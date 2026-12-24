@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bible translation="Bibbia di prova" status="Public Domain">
+<testament name="Old"><book number="1"><chapter number="1"><verse number="1">Primo testo di prova.</verse>
+<verse number="2">Secondo testo, con una virgola.</verse>
+<verse number="3">Terzo testo: è già così.</verse></chapter>
+<chapter number="2"><verse number="1">Altro capitolo.</verse></chapter></book></testament>
+<testament name="New"><book number="43"><chapter number="3"><verse number="16">Testo del Vangelo di prova.</verse></chapter></book></testament>
+</bible>

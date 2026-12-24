@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bible name="Bibbia di prova">
+<b n="Genesi"><c n="1"><v n="1">Primo testo di prova.</v>
+<v n="2">Secondo testo, con una virgola.</v>
+<v n="3">Terzo testo: è già così.</v></c>
+<c n="2"><v n="1">Altro capitolo.</v></c></b>
+<b n="Giovanni"><c n="3"><v n="16">Testo del Vangelo di prova.</v></c></b>
+</bible>

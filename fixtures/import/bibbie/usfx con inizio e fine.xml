@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<usfx><languageCode>ita</languageCode>
+<book id="FRT"><h>Prefazione</h><p>Testo che non è della Bibbia <v id="1"/>falso<ve/></p></book>
+<book id="GEN"><id id="GEN">note</id><h>Genesi</h><toc level="1">Genesi</toc><p sfm="mt">Genesi</p>
+<c id="1"/><s>Un titolo</s><p><v id="1"/>Primo testo di prova<f caller="+"><ft>Una nota</ft></f>.<ve/>
+<v id="2"/>Secondo testo<x>rimando</x>, con una virgola.<ve/></p><q><v id="3"/>Terzo testo:</q><q>è già così.<ve/></q>
+<c id="2"/><d>Un sottotitolo</d><p><v id="1"/>Altro capitolo.<ve/></p></book>
+<book id="JHN"><h>Giovanni</h><c id="3"/><p><v id="16"/>Testo del Vangelo di prova.<ve/></p></book>
+</usfx>

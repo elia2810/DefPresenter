@@ -209,11 +209,11 @@ Al primo avvio il database è vuoto. L'app, l'installer e l'APK non contengono B
 
 SQLite nella cartella dati dell'utente (`%APPDATA%`), con migrazioni numerate e una copia di sicurezza automatica prima di ogni migrazione.
 
-- `songs`: id, titolo, autore, **testo**, date di creazione e modifica
+- `songs`: id, titolo, titolo senza accenti (ordine e doppioni), autore, **testo**, date di creazione e modifica
 - `songs_fts`: indice di ricerca su titolo, autore e testo, senza distinguere accenti e maiuscole
 - `bibles`: id, nome, sigla, lingua, file di origine
 - `bible_books`: Bibbia, codice, nome, sigla, gruppo, ordine
-- `bible_verses`: Bibbia, libro, capitolo, versetto, testo
+- `bible_verses`: libro, capitolo, versetto, ultimo versetto se ne unisce più di uno, testo
 - `settings`: chiave, valore
 - `devices`: id, nome, tipo, permesso, impronta del token, ultimo accesso
 
@@ -353,7 +353,8 @@ Dal PC:
 ```
 
 - `token` in `hello` è facoltativo. In `role` arriva una volta sola, subito dopo il codice giusto.
-- Azioni: `show`, `next`, `prev`, `goto`, `black`, `clear`.
+- Azioni: `show`, `next`, `prev`, `goto`, `black`, `clear`. `black` porta lo stato voluto (`"on":true`) invece di invertirlo: se due persone premono "Nero" insieme, lo schermo resta nero.
+- Le slide dei versetti hanno anche `reference`, per esempio "Giovanni 3:16".
 - Ricerche: `songs`, `song`, `bibles`, `books`, `chapter`.
 - `rev` cresce a ogni cambio. `next` e `prev` con un `rev` vecchio vengono rifiutati: se due persone premono "Avanti" insieme, si avanza di una strofa sola.
 - Lo stato contiene tutte le slide del canto, quindi il telefono mostra "Dopo" senza chiederlo.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMLBIBLE biblename="Bibbia di prova" type="x-bible">
+<INFORMATION><title>Bibbia di prova</title><identifier>PROVA</identifier><language>ITA</language></INFORMATION>
+<BIBLEBOOK bnumber="1" bname="Genesi" bsname="Gen">
+<CHAPTER cnumber="1"><CAPTION vref="1">Un titolo</CAPTION>
+<VERS vnumber="1">Primo <gr str="H1">testo</gr> di prova<NOTE>Una nota</NOTE>.</VERS>
+<VERS vnumber="2">Secondo <STYLE css="x">testo</STYLE> <XREF fscope="Gen 1:1"/>, con una virgola.</VERS>
+<VERS vnumber="3">Terzo testo:<BR art="x-nl"/>è già così.</VERS></CHAPTER>
+<CHAPTER cnumber="2"><VERS vnumber="1">Altro capitolo.</VERS></CHAPTER></BIBLEBOOK>
+<BIBLEBOOK bnumber="43" bname="Giovanni" bsname="Gv"><CHAPTER cnumber="3"><VERS vnumber="16">Testo del Vangelo di prova.</VERS></CHAPTER></BIBLEBOOK>
+</XMLBIBLE>
