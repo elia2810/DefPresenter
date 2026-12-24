@@ -49,8 +49,8 @@ fn declared(bytes: &[u8]) -> Option<&'static Encoding> {
     let head = String::from_utf8_lossy(head);
     let prolog = head.trim_start().strip_prefix("<?xml")?.split("?>").next()?;
     let value = prolog.split("encoding").nth(1)?.trim_start().strip_prefix('=')?.trim_start();
-    let quote = value.chars().next()?;
-    Encoding::for_label(value[1..].split(quote).next()?.as_bytes())
+    let name = value.strip_prefix(['"', '\''])?.split(['"', '\'']).next()?;
+    Encoding::for_label(name.as_bytes())
 }
 
 #[cfg(test)]

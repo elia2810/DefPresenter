@@ -119,6 +119,26 @@ fn unusual_canons_and_verses() {
 }
 
 #[test]
+fn split_verses_marked_only_at_the_start_and_end() {
+    let file = read("usfx con versetti divisi.xml").unwrap();
+    let verses: Vec<(u32, u32, u32, &str)> = file.bible.books[0]
+        .verses
+        .iter()
+        .map(|v| (v.chapter, v.number, v.last, v.text.as_str()))
+        .collect();
+    assert_eq!(
+        verses,
+        [
+            (1, 1, 1, "Uno."),
+            (1, 2, 2, "Prima metà e seconda metà."),
+            (1, 3, 4, "Tre e quattro senza fine"),
+            (2, 1, 1, "Altro capitolo."),
+        ]
+    );
+    assert!(file.problems.is_empty());
+}
+
+#[test]
 fn wrong_files_say_why() {
     assert!(matches!(read("rovinata.xml"), Err(ReadError::BrokenXml { line: 5 })));
     assert!(matches!(read("senza versetti.xml"), Err(ReadError::NoVerses)));

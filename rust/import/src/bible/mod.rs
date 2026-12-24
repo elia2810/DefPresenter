@@ -108,6 +108,8 @@ struct Builder {
     chapter: u32,
     /// Posizione del versetto aperto nell'ultimo libro.
     open: Option<usize>,
+    /// Quanto testo c'era già quando si è aperto, se il versetto era diviso.
+    start: usize,
     unnumbered: usize,
     /// Un pezzo appena saltato può aver lasciato uno spazio di troppo.
     gap: bool,
@@ -160,6 +162,7 @@ impl Builder {
         if !verse.text.is_empty() {
             verse.text.push(' ');
         }
+        self.start = verse.text.len();
         self.open = Some(index);
         self.gap = false;
     }
@@ -172,10 +175,13 @@ impl Builder {
         self.open.is_some()
     }
 
-    /// Vero se il versetto aperto ha già del testo.
+    /// Vero se da quando si è aperto il versetto è arrivato del testo.
     fn has_text(&self) -> bool {
         let Some(index) = self.open else { return false };
-        self.books.last().is_some_and(|b| !b.verses[index].text.trim().is_empty())
+        let Some(book) = self.books.last() else { return false };
+        // Togliendo uno spazio di troppo il testo può essersi accorciato.
+        let added = book.verses[index].text.get(self.start..).unwrap_or_default();
+        !added.trim().is_empty()
     }
 
     /// Testo del versetto aperto. Fuori dai versetti si ignora.
