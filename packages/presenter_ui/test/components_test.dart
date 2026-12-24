@@ -109,6 +109,57 @@ void main() {
     expect(values, ['stelle']);
   });
 
+  testWidgets('il menu si usa da tastiera e si chiude da solo', (tester) async {
+    int choice = 1;
+    final outside = <LogicalKeyboardKey>[];
+    await tester.pumpWidget(
+      themed(
+        StatefulBuilder(
+          builder: (context, setState) => Focus(
+            onKeyEvent: (_, event) {
+              outside.add(event.logicalKey);
+              return KeyEventResult.ignored;
+            },
+            child: Center(
+              child: MenuButton(
+                label: 'Apri',
+                value: choice,
+                onSelected: (v) => setState(() => choice = v),
+                options: const [
+                  MenuOption(value: 1, label: 'Uno'),
+                  MenuOption(value: 2, label: 'Due'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Apri'));
+    await tester.pumpAndSettle();
+    expect(find.text('Due'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(choice, 2);
+    expect(find.text('Due'), findsNothing);
+    expect(outside, isEmpty, reason: 'i tasti del menu non escono dal menu');
+
+    for (final close in [
+      () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+      () => tester.tapAt(const Offset(5, 5)),
+    ]) {
+      await tester.tap(find.text('Apri'));
+      await tester.pumpAndSettle();
+      expect(find.text('Uno'), findsOneWidget);
+      await close();
+      await tester.pumpAndSettle();
+      expect(find.text('Uno'), findsNothing);
+      expect(choice, 2);
+    }
+  });
+
   testWidgets('la pagina di prova si apre in ogni sezione e misura', (
     tester,
   ) async {

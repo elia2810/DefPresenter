@@ -160,6 +160,105 @@ void main() {
   );
 
   golden(
+    'options',
+    const Size(560, 330),
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
+      children: [
+        SizedBox(
+          width: 200,
+          child: Column(
+            spacing: 4,
+            children: [
+              NavItem(
+                icon: IconPaths.appearance,
+                label: 'Aspetto',
+                selected: true,
+                onTap: () {},
+              ),
+              NavItem(
+                icon: IconPaths.picture,
+                label: 'Sfondo',
+                selected: false,
+                onTap: () {},
+              ),
+              NavItem(
+                icon: IconPaths.lines,
+                label: 'Canti e Bibbia',
+                selected: false,
+                onTap: () {},
+              ),
+              MenuButton(
+                label: 'Bibbia di esempio',
+                value: 1,
+                options: const [],
+                onSelected: (_) {},
+              ),
+            ],
+          ),
+        ),
+        for (final compact in [true, false])
+          Expanded(
+            child: OptionCard(
+              title: 'Colline',
+              subtitle: compact ? null : 'Con descrizione',
+              compact: compact,
+              selected: compact,
+              onTap: () {},
+              preview: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: const SizedBox(
+                  height: 86,
+                  child: Wallpaper(WallpaperKind.hills),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  testWidgets('menu aperto', (tester) async {
+    tester.setWindow(const Size(360, 280));
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        themed(
+          key: ValueKey(brightness),
+          appearance: Appearance(brightness: brightness),
+          Builder(
+            builder: (context) => ColoredBox(
+              color: context.colors.panel,
+              child: Align(
+                alignment: const Alignment(-0.8, -0.9),
+                child: MenuButton(
+                  label: 'Bibbia di esempio',
+                  value: 1,
+                  onSelected: (_) {},
+                  options: const [
+                    MenuOption(
+                      value: 1,
+                      label: 'Bibbia di esempio',
+                      detail: 'ESE, 66 libri',
+                    ),
+                    MenuOption(value: 2, label: 'Nuovo Testamento di prova'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(MenuButton<int>));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/menu_${brightness.name}.png'),
+      );
+    }
+  });
+
+  golden(
     'books',
     const Size(640, 200),
     GridView.count(

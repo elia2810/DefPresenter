@@ -1,0 +1,129 @@
+import 'dart:io';
+
+import 'package:defpresenter_desktop/src/state/settings.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+import 'support.dart';
+
+void main() {
+  test('le impostazioni tornano uguali dopo un riavvio', () {
+    const settings = AppSettings(
+      appearance: Appearance(
+        brightness: Brightness.light,
+        tint: Tint.plum,
+        accent: Accent.lilac,
+        transparentPanels: true,
+        speed: MotionSpeed.slow,
+      ),
+      wallpaper: WallpaperKind.stars,
+      wallpaperMoves: false,
+      blocksInGrid: true,
+      bibleAsList: true,
+    );
+    final read = AppSettings.fromMap(settings.toMap());
+    expect(read.toMap(), settings.toMap());
+    expect(read.appearance, settings.appearance);
+
+    final image = settings.copyWith(imageName: 'a.png', useImage: true);
+    expect(AppSettings.fromMap(image.toMap()).toMap(), image.toMap());
+  });
+
+  test('valori mancanti o sconosciuti valgono come quelli iniziali', () {
+    final usual = const AppSettings().toMap();
+    expect(AppSettings.fromMap({}).toMap(), usual);
+    expect(
+      AppSettings.fromMap({
+        'theme': 'viola',
+        'tint': '',
+        'wallpaper': 'mare',
+        'altro': 'x',
+      }).toMap(),
+      usual,
+    );
+  });
+
+  testWidgets('ogni scelta si vede subito e si salva', (tester) async {
+    final engine = await tester.openApp();
+    PresenterTheme theme() =>
+        PresenterTheme.of(tester.element(find.byType(Scaffold)));
+
+    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.click(find.text('Chiaro'));
+    expect(theme().colors.brightness, Brightness.light);
+    await tester.click(find.text('Rapide'));
+    await tester.click(tester.button('Menta'));
+    expect(theme().colors.accent, Accent.mint.light);
+
+    await tester.click(find.text('Sfondo'));
+    await tester.click(find.text('Arcate'));
+    await tester.click(tester.button('Prugna'));
+    await tester.click(find.text('Trasparenti'));
+    await tester.click(find.text('No'));
+
+    await tester.click(find.text('Canti e Bibbia'));
+    await tester.click(find.text('Griglia'));
+    await tester.click(find.text('Elenco'));
+    expect(engine.saved, {
+      'theme': 'light',
+      'motion': 'fast',
+      'accent': 'mint',
+      'wallpaper': 'arches',
+      'tint': 'plum',
+      'panels': 'transparent',
+      'wallpaper_moves': 'no',
+      'blocks': 'grid',
+      'bible_view': 'list',
+    });
+  });
+
+  testWidgets('la tua immagine viene copiata accanto alla libreria', (
+    tester,
+  ) async {
+    final folder = Directory.systemTemp.createTempSync('defpresenter');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final photo = File('${folder.path}/Foto.PNG')
+      ..writeAsBytesSync(
+        File('test/goldens/songs_dark.png').existsSync()
+            ? File('test/goldens/songs_dark.png').readAsBytesSync()
+            : [1, 2, 3],
+      );
+    String? answer;
+    final engine = await tester.openApp(
+      folder: folder.path,
+      pickImage: () async => answer,
+    );
+    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.click(find.text('Sfondo'));
+
+    Future<void> pick() async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text('La tua immagine'));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      });
+      await tester.pumpAndSettle();
+    }
+
+    await pick();
+    expect(engine.saved, isEmpty, reason: 'scelta annullata');
+
+    answer = photo.path;
+    await pick();
+    expect(engine.saved['wallpaper'], 'image');
+    final first = engine.saved['wallpaper_image']!;
+    expect(first, matches(r'^sfondo-\d+\.png$'));
+    expect(File('${folder.path}/$first').existsSync(), isTrue);
+
+    // Cambiandola, la copia di prima sparisce.
+    await pick();
+    final second = engine.saved['wallpaper_image']!;
+    expect(second, isNot(first));
+    expect(File('${folder.path}/$first').existsSync(), isFalse);
+    expect(File('${folder.path}/$second').existsSync(), isTrue);
+
+    await tester.click(find.text('Raggi'));
+    expect(engine.saved['wallpaper'], 'rays');
+    expect(engine.saved['wallpaper_image'], second, reason: 'resta pronta');
+  });
+}

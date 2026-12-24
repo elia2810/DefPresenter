@@ -49,6 +49,13 @@ void main() {
     expect(normal, greaterThan(fast));
   });
 
+  testWidgets('un elemento senza entrata è già al suo posto', (tester) async {
+    await tester.pumpWidget(
+      themed(const RiseIn(animate: false, child: Text('riga'))),
+    );
+    expect(opacityOf(tester, 'riga'), 1);
+  });
+
   testWidgets('con "riduci animazioni" si vede subito tutto', (tester) async {
     await tester.pumpWidget(themed(rows, reduceMotion: true));
     expect(opacityOf(tester, 'prima'), 1);

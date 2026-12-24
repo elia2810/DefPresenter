@@ -1,0 +1,168 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+import '../engine/engine.dart';
+
+/// Tutto ciò che si sceglie nelle impostazioni.
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.appearance = const Appearance(),
+    this.wallpaper = WallpaperKind.hills,
+    this.imageName,
+    this.useImage = false,
+    this.wallpaperMoves = true,
+    this.blocksInGrid = false,
+    this.bibleAsList = false,
+  });
+
+  /// Un valore sconosciuto, per esempio di una versione più nuova, vale come
+  /// se non ci fosse.
+  factory AppSettings.fromMap(Map<String, String> map) {
+    const usual = AppSettings();
+    T choice<T extends Enum>(String key, List<T> values, T otherwise) =>
+        values.asNameMap()[map[key]] ?? otherwise;
+    return AppSettings(
+      appearance: Appearance(
+        brightness: choice(
+          'theme',
+          Brightness.values,
+          usual.appearance.brightness,
+        ),
+        tint: choice('tint', Tint.values, usual.appearance.tint),
+        accent: choice('accent', Accent.values, usual.appearance.accent),
+        speed: choice('motion', MotionSpeed.values, usual.appearance.speed),
+        transparentPanels: map['panels'] == 'transparent',
+      ),
+      wallpaper: choice('wallpaper', WallpaperKind.values, usual.wallpaper),
+      imageName: (map['wallpaper_image'] ?? '').isEmpty
+          ? null
+          : map['wallpaper_image'],
+      useImage: map['wallpaper'] == 'image',
+      wallpaperMoves: map['wallpaper_moves'] != 'no',
+      blocksInGrid: map['blocks'] == 'grid',
+      bibleAsList: map['bible_view'] == 'list',
+    );
+  }
+
+  final Appearance appearance;
+  final WallpaperKind wallpaper;
+
+  /// Il nome dell'immagine copiata nella cartella della libreria.
+  final String? imageName;
+  final bool useImage;
+
+  /// Lo sfondo segue lo scorrimento.
+  final bool wallpaperMoves;
+  final bool blocksInGrid;
+  final bool bibleAsList;
+
+  Map<String, String> toMap() => {
+    'theme': appearance.brightness.name,
+    'tint': appearance.tint.name,
+    'accent': appearance.accent.name,
+    'motion': appearance.speed.name,
+    'panels': appearance.transparentPanels ? 'transparent' : 'solid',
+    'wallpaper': useImage ? 'image' : wallpaper.name,
+    'wallpaper_image': imageName ?? '',
+    'wallpaper_moves': wallpaperMoves ? 'yes' : 'no',
+    'blocks': blocksInGrid ? 'grid' : 'vertical',
+    'bible_view': bibleAsList ? 'list' : 'table',
+  };
+
+  AppSettings copyWith({
+    Appearance? appearance,
+    WallpaperKind? wallpaper,
+    String? imageName,
+    bool? useImage,
+    bool? wallpaperMoves,
+    bool? blocksInGrid,
+    bool? bibleAsList,
+  }) => AppSettings(
+    appearance: appearance ?? this.appearance,
+    wallpaper: wallpaper ?? this.wallpaper,
+    imageName: imageName ?? this.imageName,
+    useImage: useImage ?? this.useImage,
+    wallpaperMoves: wallpaperMoves ?? this.wallpaperMoves,
+    blocksInGrid: blocksInGrid ?? this.blocksInGrid,
+    bibleAsList: bibleAsList ?? this.bibleAsList,
+  );
+}
+
+/// Le impostazioni lette all'avvio. Si impostano in `main`.
+final initialSettingsProvider = Provider((ref) => const AppSettings());
+
+/// La cartella della libreria, dove sta anche l'immagine di sfondo.
+final libraryFolderProvider = Provider<String>(
+  (ref) => throw UnimplementedError('libraryFolderProvider'),
+);
+
+/// Apre la finestra di Windows per scegliere un'immagine.
+final imagePickerProvider = Provider<Future<String?> Function()>(
+  (ref) => () async {
+    const images = XTypeGroup(
+      label: 'Immagini',
+      extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'],
+    );
+    return (await openFile(acceptedTypeGroups: const [images]))?.path;
+  },
+);
+
+final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
+  SettingsController.new,
+);
+
+class SettingsController extends Notifier<AppSettings> {
+  @override
+  AppSettings build() => ref.watch(initialSettingsProvider);
+
+  /// Applica subito le scelte e salva solo ciò che è cambiato.
+  void change(AppSettings Function(AppSettings current) edit) {
+    final before = state.toMap();
+    state = edit(state);
+    final engine = ref.read(engineProvider);
+    for (final MapEntry(:key, :value) in state.toMap().entries) {
+      if (before[key] != value) {
+        unawaited(
+          engine.setSetting(key, value).onError((error, _) {
+            debugPrint('Impostazione $key non salvata: $error');
+          }),
+        );
+      }
+    }
+  }
+
+  /// Chiede un'immagine e ne tiene una copia: lo sfondo resta anche se il file
+  /// originale viene spostato.
+  Future<void> pickImage() async {
+    final source = await ref.read(imagePickerProvider)();
+    if (source == null) return;
+    final folder = ref.read(libraryFolderProvider);
+    final extension = source.split('.').last.toLowerCase();
+    // Un nome sempre nuovo, altrimenti Flutter mostra l'immagine di prima.
+    final name = 'sfondo-${DateTime.now().millisecondsSinceEpoch}.$extension';
+    await File(source).copy('$folder${Platform.pathSeparator}$name');
+    final old = state.imageName;
+    change((s) => s.copyWith(imageName: name, useImage: true));
+    if (old != null) {
+      try {
+        await File('$folder${Platform.pathSeparator}$old').delete();
+      } on FileSystemException {
+        // Una copia vecchia rimasta lì non dà fastidio.
+      }
+    }
+  }
+}
+
+/// Il file dell'immagine scelta, se c'è.
+final wallpaperImageProvider = Provider<File?>((ref) {
+  final name = ref.watch(settingsProvider.select((s) => s.imageName));
+  if (name == null) return null;
+  final folder = ref.watch(libraryFolderProvider);
+  return File('$folder${Platform.pathSeparator}$name');
+});

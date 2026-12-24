@@ -6,21 +6,25 @@ import 'motion.dart';
 /// Fa entrare [child] dal basso. Con [index] crescente, gli elementi di un
 /// elenco entrano uno dopo l'altro.
 ///
-/// Per rifare l'entrata, cambia la `key`.
+/// Per rifare l'entrata, cambia la `key`. Con [animate] falso l'elemento è già
+/// al suo posto: serve per ciò che compare scorrendo un elenco.
 class RiseIn extends StatelessWidget {
   const RiseIn({
     super.key,
     this.index = 0,
     this.delay = Duration.zero,
+    this.animate = true,
     required this.child,
   });
 
   final int index;
   final Duration delay;
+  final bool animate;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => _Entrance(
+    animate: animate,
     delay: delay + Motion.riseStep * index.clamp(0, Motion.riseMaxSteps),
     duration: Motion.rise,
     curve: Curves.ease,
@@ -59,6 +63,7 @@ class GrowIn extends StatelessWidget {
 
 class _Entrance extends StatefulWidget {
   const _Entrance({
+    this.animate = true,
     required this.delay,
     required this.duration,
     required this.curve,
@@ -66,6 +71,8 @@ class _Entrance extends StatefulWidget {
     required this.child,
   });
 
+  /// Conta solo quando l'elemento nasce.
+  final bool animate;
   final Duration delay;
   final Duration duration;
   final Curve curve;
@@ -86,7 +93,7 @@ class _EntranceState extends State<_Entrance>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final motion = context.motion;
-    if (motion.reduced) {
+    if (motion.reduced || (!_started && !widget.animate)) {
       _progress = const AlwaysStoppedAnimation(1);
       _started = true;
       return;

@@ -2,7 +2,7 @@
 
 App Windows per proiettare canti e Bibbia in chiesa, con un'app Android che si collega al PC in rete locale.
 
-**Stato:** fase 3 finita. La base grafica è in `packages/presenter_ui` e il motore in `rust/`. Le app si aprono ma sono ancora vuote.
+**Stato:** fase 4 finita. L'app Windows mostra canti, Bibbia e impostazioni, ma non importa e non proietta ancora. L'app Android è ancora vuota.
 
 L'app parte senza canti e senza Bibbie: ognuno importa i propri.
 

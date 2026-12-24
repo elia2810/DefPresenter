@@ -1,0 +1,88 @@
+import 'package:defpresenter_desktop/main.dart' as app;
+import 'package:defpresenter_desktop/src/engine/engine.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+/// L'app vera con il motore vero, sulla libreria di prova.
+///
+/// ```text
+/// cargo run -p presenter_import --example libreria_di_prova -- prova.db
+/// flutter test integration_test -d windows --dart-define=LIBRARY=<percorso di prova.db>
+/// ```
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('dal canto al versetto, con la tastiera', (tester) async {
+    await app.main();
+    await tester.pumpAndSettle();
+    final engine = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    ).read(engineProvider);
+
+    Future<void> click(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+      // Il motore risponde da un altro thread.
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> key(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+    }
+
+    Future<ProjectionState> state() => engine.states().first;
+
+    // Cerca senza accento, apre e proietta con la barra spaziatrice.
+    await tester.enterText(find.byType(TextField).hitTestable(), 'perche');
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    await click(find.text('Perché così è già città'));
+    await key(LogicalKeyboardKey.space);
+    expect((await state()).live!.title, 'Perché così è già città');
+    await key(LogicalKeyboardKey.arrowRight);
+    await key(LogicalKeyboardKey.arrowRight);
+    await key(LogicalKeyboardKey.arrowRight);
+    final last = (await state()).live!;
+    expect((last.index, last.slides.last.label), (2, 'Finale'));
+    await key(LogicalKeyboardKey.keyN);
+    expect((await state()).black, isTrue);
+
+    // Un versetto dalla tavola.
+    await click(find.bySemanticsLabel('Apri la Bibbia'));
+    expect(find.text('66 libri'), findsOneWidget);
+    await click(
+      find.byWidgetPredicate((w) => w is BookCell && w.name == 'Giovanni'),
+    );
+    await click(find.bySemanticsLabel('Capitolo 3'));
+    await click(find.text('Versetto 2'));
+    final verse = (await state()).live!;
+    expect(verse.slides[verse.index].reference, 'Giovanni 3:2');
+    expect((await state()).black, isFalse);
+
+    // Cambio di Bibbia: il capitolo resta, lo schermo non cambia.
+    await click(find.text('Bibbia di esempio').hitTestable());
+    await click(find.text('Nuovo Testamento di prova'));
+    expect(find.text('Giovanni 3').hitTestable(), findsWidgets);
+    expect((await state()).live!.subtitle, 'Bibbia di esempio');
+
+    // Le impostazioni finiscono nel database.
+    await click(find.bySemanticsLabel('Torna ai canti'));
+    await click(find.bySemanticsLabel('Apri le impostazioni'));
+    await click(find.text('Chiaro'));
+    await click(find.text('Scuro'));
+    final settings = await engine.settings();
+    expect(settings['theme'], 'dark');
+    expect(settings['active_bible'], '2');
+
+    await click(find.text('Togli'));
+    expect((await state()).live, isNull);
+    expect(tester.takeException(), isNull);
+  });
+}

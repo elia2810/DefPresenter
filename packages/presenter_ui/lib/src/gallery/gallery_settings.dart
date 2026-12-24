@@ -26,6 +26,7 @@ class _SettingsGallery extends StatefulWidget {
 
 class _SettingsGalleryState extends State<_SettingsGallery> {
   int _verse = 0;
+  int _choice = 0;
   bool _sideBySide = false;
 
   static final _verses = [
@@ -137,6 +138,46 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                       semanticLabel: 'Lo sfondo segue lo scorrimento',
                       onChanged: widget.onParallax,
                     ),
+                  ),
+                  _Setting(
+                    'Menu a tendina',
+                    MenuButton(
+                      label: ['Prima scelta', 'Seconda scelta'][_choice],
+                      value: _choice,
+                      onSelected: (v) => setState(() => _choice = v),
+                      options: const [
+                        MenuOption(
+                          value: 0,
+                          label: 'Prima scelta',
+                          detail: 'Con una descrizione',
+                        ),
+                        MenuOption(value: 1, label: 'Seconda scelta'),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    spacing: 12,
+                    children: [
+                      for (final kind in WallpaperKind.values.take(2))
+                        SizedBox(
+                          width: narrow ? 140 : 180,
+                          child: OptionCard(
+                            compact: true,
+                            title: kind.label,
+                            selected: kind == widget.wallpaper,
+                            onTap: () => widget.onWallpaper(kind),
+                            preview: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                Metrics.smallRadius,
+                              ),
+                              child: SizedBox(
+                                height: 86,
+                                child: Wallpaper(kind),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   Text('Pulsanti', style: TextStyles.heading),
                   Wrap(

@@ -55,6 +55,16 @@ fn a_new_library_is_empty() {
 }
 
 #[test]
+fn a_damaged_library_is_left_alone() {
+    let folder = tempdir().unwrap();
+    let path = folder.path().join("libreria.db");
+    let text = "questo non è un database ".repeat(100);
+    std::fs::write(&path, &text).unwrap();
+    assert!(matches!(Library::open(&path), Err(Error::Damaged)));
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+}
+
+#[test]
 fn everything_survives_a_restart() {
     let folder = tempdir().unwrap();
     let path = folder.path().join("libreria.db");
@@ -67,6 +77,7 @@ fn everything_survives_a_restart() {
     let library = Library::open(&path).unwrap();
     assert_eq!(library.song(id).unwrap().slides().len(), 2);
     assert_eq!(library.setting("tema").unwrap().as_deref(), Some("chiaro"));
+    assert_eq!(library.settings().unwrap(), [("tema".into(), "chiaro".into())].into());
 }
 
 #[test]

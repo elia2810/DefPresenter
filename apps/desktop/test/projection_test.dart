@@ -1,0 +1,207 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+import 'fake_engine.dart';
+import 'support.dart';
+
+void main() {
+  Future<void> key(WidgetTester tester, LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('dal canto allo schermo, e indietro', (tester) async {
+    final engine = await tester.openApp();
+    expect(find.text('Togli'), findsNothing);
+
+    await tester.click(find.text('Canto di esempio'));
+    await tester.click(find.text('Ritornello').first);
+    expect(engine.commands, ['song 5 1']);
+    expect(find.text('In proiezione'), findsOneWidget);
+    expect(find.text('Togli'), findsOneWidget);
+
+    await tester.click(tester.button('Avanti, Strofa 2'));
+    expect(engine.state.live!.index, 2);
+    await tester.click(tester.button('Indietro'));
+    expect(engine.state.live!.index, 1);
+
+    await tester.click(find.text('Nero'));
+    expect(engine.state.black, isTrue);
+    expect(find.text('Schermo nero'), findsNWidgets(2));
+
+    await tester.click(find.text('Togli'));
+    expect(engine.state.live, isNull);
+    expect(find.text('Togli'), findsNothing);
+  });
+
+  testWidgets('un altro clic sul blocco a schermo lo toglie', (tester) async {
+    final engine = await tester.openApp();
+    await tester.click(find.text('Canto di esempio'));
+    await tester.click(find.text('Strofa 1'));
+    await tester.click(find.text('Strofa 1').first);
+    expect(engine.commands, ['song 5 0', 'clear']);
+  });
+
+  testWidgets('guardare altro non cambia lo schermo', (tester) async {
+    final engine = await tester.openApp();
+    await tester.click(find.text('Canto di esempio'));
+    await tester.click(find.text('Strofa 2'));
+
+    await tester.click(find.text('Canto di lode'));
+    await tester.click(tester.button('Chiudi il canto'));
+    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.click(tester.button('Giovanni'));
+    await tester.click(tester.button('Capitolo 3'));
+    expect(engine.commands, ['song 5 2']);
+    expect(
+      find.text('Canto di esempio'),
+      findsOneWidget,
+      reason: 'nella barra',
+    );
+
+    // Dalla barra si torna a ciò che è a schermo.
+    await tester.click(find.text('Canto di esempio'));
+    expect(find.text('In proiezione'), findsOneWidget);
+    expect(find.bySemanticsLabel('Chiudi il canto'), findsOneWidget);
+  });
+
+  testWidgets('la barra dice quando non c\'è altro', (tester) async {
+    final engine = await tester.openApp();
+    await tester.click(find.text('Canto di esempio'));
+    await tester.click(find.text('Strofa 3'));
+    expect(find.text('del canto'), findsOneWidget);
+    await tester.tap(tester.button('Fine, del canto'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(engine.commands, ['song 5 4']);
+  });
+
+  group('tastiera', () {
+    testWidgets('frecce, spazio e N', (tester) async {
+      final engine = await tester.openApp();
+      await tester.click(find.text('Canto di esempio'));
+
+      // Senza niente a schermo si comincia dal canto aperto.
+      await key(tester, LogicalKeyboardKey.space);
+      expect(engine.commands, ['song 5 0']);
+      await key(tester, LogicalKeyboardKey.arrowRight);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(engine.state.live!.index, 2);
+      await key(tester, LogicalKeyboardKey.arrowLeft);
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(engine.state.live!.index, 0);
+      await key(tester, LogicalKeyboardKey.keyN);
+      expect(engine.state.black, isTrue);
+      await key(tester, LogicalKeyboardKey.keyN);
+      expect(engine.state.black, isFalse);
+    });
+
+    testWidgets('mentre si scrive i tasti restano al testo', (tester) async {
+      final engine = await tester.openApp();
+      await tester.click(find.text('Canto di esempio'));
+      await key(tester, LogicalKeyboardKey.space);
+      final before = engine.commands.length;
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      for (final k in [
+        LogicalKeyboardKey.space,
+        LogicalKeyboardKey.keyN,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowDown,
+      ]) {
+        await key(tester, k);
+      }
+      expect(engine.commands.length, before);
+
+      await tester.enterText(find.byType(TextField).hitTestable(), 'natale');
+      await tester.pumpAndSettle();
+      expect(find.text('Canto di Natale'), findsOneWidget);
+      expect(find.text('Canto di lode'), findsNothing);
+
+      // Esc esce dalla ricerca e la tastiera torna alla regia.
+      await key(tester, LogicalKeyboardKey.escape);
+      await key(tester, LogicalKeyboardKey.space);
+      expect(engine.commands.last, 'next');
+    });
+
+    testWidgets('tenere premuto un tasto vale una volta sola', (tester) async {
+      final engine = await tester.openApp();
+      await tester.click(find.text('Canto di esempio'));
+      await key(tester, LogicalKeyboardKey.space);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+      for (var i = 0; i < 5; i++) {
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(engine.state.live!.index, 1);
+    });
+
+    testWidgets('lo spazio va avanti anche con un pulsante selezionato', (
+      tester,
+    ) async {
+      final engine = await tester.openApp();
+      await tester.click(find.text('Canto di esempio'));
+      await key(tester, LogicalKeyboardKey.space);
+      // Il primo Tab porta alla ricerca, il secondo alla prima riga.
+      await key(tester, LogicalKeyboardKey.tab);
+      await key(tester, LogicalKeyboardKey.tab);
+      await key(tester, LogicalKeyboardKey.space);
+      expect(engine.commands, ['song 5 0', 'next']);
+      expect(find.text('Canto di esempio'), findsNWidgets(3));
+    });
+
+    testWidgets('dopo un clic i tasti funzionano ancora', (tester) async {
+      final engine = await tester.openApp();
+      await tester.click(tester.button('Apri le impostazioni'));
+      await tester.click(find.text('Sfondo'));
+      await tester.click(tester.button('Torna ai canti'));
+      await tester.click(find.text('Canto di esempio'));
+      await key(tester, LogicalKeyboardKey.space);
+      expect(engine.commands, ['song 5 0']);
+    });
+  });
+
+  testWidgets('l\'elenco segue ciò che è a schermo', (tester) async {
+    await tester.openApp(size: const Size(1100, 600));
+    await tester.click(find.text('Canto di esempio'));
+    await key(tester, LogicalKeyboardKey.space);
+    final view = tester.getRect(find.byType(MaterialApp));
+    for (var i = 0; i < 4; i++) {
+      await key(tester, LogicalKeyboardKey.space);
+    }
+    final live = tester.getRect(
+      find.ancestor(
+        of: find.text('In proiezione'),
+        matching: find.byType(TextBlock),
+      ),
+    );
+    expect(live.top, greaterThan(view.top));
+    expect(live.bottom, lessThan(600 - 120));
+  });
+
+  testWidgets('un clic su un blocco in vista non sposta l\'elenco', (
+    tester,
+  ) async {
+    await tester.openApp();
+    await tester.click(find.text('Canto di esempio'));
+    final before = tester.getTopLeft(find.text('Strofa 1'));
+    await tester.click(find.text('Ritornello').first);
+    expect(tester.getTopLeft(find.text('Strofa 1')), before);
+  });
+
+  testWidgets('senza canti né Bibbie lo dice', (tester) async {
+    final engine = FakeEngine(songs: [], bibles: []);
+    await tester.openApp(engine: engine);
+    expect(find.text('Ancora nessun canto.'), findsOneWidget);
+    await key(tester, LogicalKeyboardKey.space);
+    await key(tester, LogicalKeyboardKey.keyN);
+    expect(engine.commands, isEmpty);
+    await tester.click(tester.button('Apri la Bibbia'));
+    expect(find.text('Ancora nessuna Bibbia.'), findsOneWidget);
+  });
+}

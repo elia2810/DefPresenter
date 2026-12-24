@@ -8,13 +8,20 @@ environment:
   sdk: ^3.14.4
 
 dependencies:
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.5.0
+  # La stessa versione di rust/bridge/Cargo.toml.
+  flutter_rust_bridge: 2.13.0
+  flutter_rust_bridge_hooks: 2.13.0
   material_ui: ^1.14.0
   presenter_ui: ^0.1.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
 flutter:

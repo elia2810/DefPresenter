@@ -7,5 +7,7 @@ analyzer:
     strict-raw-types: true
   exclude:
     - "**/build/**"
+    # Generato da flutter_rust_bridge.
+    - "**/src/rust/**"
     - "docs/**"
     - "target/**"
