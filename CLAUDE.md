@@ -1,0 +1,56 @@
+# DefPresenter
+
+App Windows (Flutter + Rust) per proiettare canti e Bibbia, con app Android che
+si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
+
+## Regole
+- Una fase del piano alla volta, su un branch con PR. Alla fine fermati.
+- Lo stato in proiezione vive solo in rust/core. Le interfacce mandano comandi.
+- "Aperto" e "in proiezione" sono due cose diverse: aprire altro non toglie nulla dallo schermo.
+- rust/core non dipende da rete, Flutter o interfaccia.
+- L'app parte vuota: mai includere Bibbie o canti in app, installer, APK o repo.
+  Vale anche per mockup, test e fixtures: solo testi segnaposto.
+- Un canto è un testo unico. Le slide si ricavano dal testo (righe vuote = nuova slide)
+  con l'unica funzione in rust/core, mai ricalcolate altrove e mai salvate.
+- I permessi si controllano sul server. Il device_id non autorizza: serve il token.
+- Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
+- Se cambi il protocollo: aggiorna fixtures/protocol, test Rust, test Dart e docs/protocollo.md.
+- Testi dell'app in italiano, nomi nel codice in inglese.
+- Niente funzioni fuori piano: scrivile in docs/idee.md.
+- Mai segreti o keystore nel repo.
+- Non modificare il canvas originale del mockup.
+
+## Prima di dire che è finito
+- dart format, flutter analyze e flutter test
+- cargo fmt --check, cargo clippy -- -D warnings e cargo test
+- Avvia l'app e prova davvero il percorso toccato
+- Di' cosa non hai potuto provare
+
+## Comandi
+Dalla radice del repo, dove non è scritto altro:
+
+| Cosa | Comando |
+|---|---|
+| Dipendenze | `flutter pub get` |
+| Formattazione Dart | `dart format .` |
+| Analisi Dart | `flutter analyze` |
+| Test Dart | `flutter test` dentro `apps/desktop`, `apps/remote` o il pacchetto |
+| Formattazione Rust | `cargo fmt --all` |
+| Analisi Rust | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Test Rust | `cargo test --workspace` |
+| Avvio Windows | `flutter run -d windows` dentro `apps/desktop` |
+| Avvio Android | `flutter run -d <dispositivo>` dentro `apps/remote` |
+| Build Windows | `flutter build windows --release` dentro `apps/desktop` |
+| Build APK | `flutter build apk --release` dentro `apps/remote` |
+
+Sul PC di sviluppo principale:
+- Flutter 3.50.4 è in `C:\dev\flutter-3.50.4`. Quello nel PATH è una versione
+  più vecchia, usata da un altro progetto: non aggiornarlo.
+- La toolchain Rust predefinita è GNU. Per questa cartella è impostata la MSVC con
+  `rustup override set 1.100.0-x86_64-pc-windows-msvc`.
+- L'NDK 28.2.13676358, richiesto dalla build dell'APK, è già installato. Se una versione nuova di
+  Flutter ne chiede un altro, Gradle qui non riesce a installarlo da solo: usa
+  `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
+
+## Fase attuale
+Fase 0

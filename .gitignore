@@ -1,0 +1,35 @@
+# Dart e Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+build/
+coverage/
+*.log
+app.*.symbols
+app.*.map.json
+
+# Rust
+/target/
+
+# Android
+local.properties
+.gradle/
+.kotlin/
+.cxx/
+
+# Editor e sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Segreti: mai nel repo
+*.jks
+*.keystore
+key.properties
+.env
+
+# Dati personali: mai nel repo
+*.db
+*.sqlite

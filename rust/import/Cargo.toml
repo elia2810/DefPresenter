@@ -1,0 +1,10 @@
+[package]
+name = "presenter_import"
+description = "Lettura di Bibbie e canti dai vari formati"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

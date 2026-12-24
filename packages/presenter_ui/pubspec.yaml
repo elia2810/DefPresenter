@@ -1,0 +1,12 @@
+name: presenter_ui
+description: Tema, animazioni e componenti condivisi di DefPresenter.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
