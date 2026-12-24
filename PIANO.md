@@ -152,7 +152,8 @@ Raggi: pannelli 24, pulsanti laterali 20, blocchi 18, righe 14. Pulsanti lateral
 | Parte | Scelta |
 |---|---|
 | Interfacce | Flutter stabile (al 24/12/2026: 3.50.4, Dart 3.14.4) |
-| Ponte Flutter–Rust | `flutter_rust_bridge` (2.13.0 alla stessa data) |
+| Ponte Flutter–Rust | `flutter_rust_bridge` 2.13.0 con i Native Assets ([decisione 002](docs/decisioni/002-rust-in-flutter.md)) |
+| Finestra del proiettore | Secondo processo della stessa app ([decisione 001](docs/decisioni/001-finestra-proiettore.md)) |
 | Database | SQLite con `rusqlite`, SQLite incluso, ricerca FTS5 |
 | Lettura XML | `quick-xml`, a flusso, senza caricare entità esterne |
 | Server | `axum` con WebSocket, `tokio` |
@@ -360,7 +361,7 @@ Dal PC:
 
 ### Attenzioni
 
-- **Android 17:** le app che puntano all'API 37 o superiore devono dichiarare e chiedere `ACCESS_LOCAL_NETWORK`. Gestisci anche il rifiuto. https://developer.android.com/privacy-and-security/local-network-permission
+- **Android 17:** le app che puntano all'API 37 o superiore devono dichiarare e chiedere `ACCESS_LOCAL_NETWORK`. Gestisci anche il rifiuto: senza permesso il collegamento con IP va in timeout, senza un errore chiaro ([decisione 003](docs/decisioni/003-rete.md)). https://developer.android.com/privacy-and-security/local-network-permission
 - **Firewall di Windows:** il primo avvio può bloccare le connessioni. Succede anche se Windows considera pubblica la rete della chiesa, perché la regola vale solo per le reti private. L'app deve accorgersene e spiegare cosa fare.
 - **Più schede di rete o VPN sul PC:** scegli l'indirizzo giusto per il QR e lascia cambiarlo a mano.
 - **Wi-Fi con isolamento dei client:** alcune reti impediscono ai dispositivi di vedersi. Se il collegamento non riesce, dillo tra le cause possibili.
@@ -460,8 +461,8 @@ Queste schermate sono nel mockup delle schermate mancanti, che va approvato prim
 
 ### Fase 6: proiezione
 
-- Finestra del proiettore con la soluzione scelta nella fase 1.
-- Se la soluzione è il secondo processo: server minimo su `127.0.0.1`, con lo stesso protocollo della sezione 5. La fase 7 lo apre alla rete.
+- Finestra del proiettore come secondo processo, secondo la decisione 001. Se il processo muore, la regia lo riapre.
+- Server minimo su `127.0.0.1`, con lo stesso protocollo della sezione 5. La fase 7 lo apre alla rete.
 - Impostazioni, sezione "Proiettore": scelta del monitor, ricordata al riavvio.
 - Schermo nero, dissolvenza breve tra le slide, nessun cursore visibile.
 - PC che non va in sospensione durante la proiezione.

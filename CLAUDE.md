@@ -19,6 +19,8 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Niente funzioni fuori piano: scrivile in docs/idee.md.
 - Mai segreti o keystore nel repo.
 - Non modificare il canvas originale del mockup.
+- Le scelte tecniche già misurate stanno in docs/decisioni/. Leggile prima di toccare finestra
+  del proiettore, ponte Rust o rete.
 
 ## Prima di dire che è finito
 - dart format, flutter analyze e flutter test
@@ -44,6 +46,8 @@ Dalla radice del repo, dove non è scritto altro:
 | Build APK | `flutter build apk --release` dentro `apps/remote` |
 
 Sul PC di sviluppo principale:
+- Nel PATH c'è una virgoletta fuori posto dopo la voce di Tailscale: alcuni programmi, come
+  `flutter_rust_bridge_codegen`, non trovano `cargo`. Metti `~/.cargo/bin` all'inizio del PATH.
 - Flutter 3.50.4 è in `C:\dev\flutter-3.50.4`. Quello nel PATH è una versione
   più vecchia, usata da un altro progetto: non aggiornarlo.
 - La toolchain Rust predefinita è GNU. Per questa cartella è impostata la MSVC con
@@ -53,4 +57,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 0
+Fase 1 finita. La prossima è la fase 2.
