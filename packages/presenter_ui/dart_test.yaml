@@ -1,0 +1,4 @@
+tags:
+  # Immagini di riferimento: si creano e si confrontano solo su Windows,
+  # perché ogni sistema disegna il testo in modo un po' diverso.
+  golden:

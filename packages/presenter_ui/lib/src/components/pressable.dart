@@ -1,0 +1,166 @@
+import 'package:flutter/widgets.dart';
+
+import '../motion/motion.dart';
+import '../theme/theme.dart';
+
+@immutable
+class PressState {
+  const PressState({this.hovered = false, this.pressed = false});
+
+  final bool hovered;
+  final bool pressed;
+}
+
+/// Base di tutto ciò che si preme: mouse, tocco, tastiera, focus visibile e
+/// lettori di schermo.
+class Pressable extends StatefulWidget {
+  const Pressable({
+    super.key,
+    required this.onTap,
+    required this.radius,
+    this.semanticLabel,
+    this.selected,
+    this.toggled,
+    this.onHover,
+    required this.builder,
+  });
+
+  /// Con `null` è disattivato.
+  final VoidCallback? onTap;
+
+  /// Raggio del contorno di focus.
+  final double radius;
+  final String? semanticLabel;
+  final bool? selected;
+  final bool? toggled;
+  final ValueChanged<bool>? onHover;
+  final Widget Function(BuildContext context, PressState state) builder;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
+    return Semantics(
+      button: widget.toggled == null,
+      enabled: enabled,
+      selected: widget.selected,
+      toggled: widget.toggled,
+      label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
+      onTap: widget.semanticLabel != null ? widget.onTap : null,
+      child: FocusableActionDetector(
+        enabled: enabled,
+        mouseCursor: enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onShowHoverHighlight: (value) {
+          setState(() => _hovered = value);
+          widget.onHover?.call(value);
+        },
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) => widget.onTap?.call(),
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          onTapDown: enabled ? (_) => _setPressed(true) : null,
+          onTapUp: enabled ? (_) => _setPressed(false) : null,
+          onTapCancel: enabled ? () => _setPressed(false) : null,
+          child: CustomPaint(
+            foregroundPainter: _focused
+                ? _FocusRing(context.colors.accent, widget.radius)
+                : null,
+            child: widget.builder(
+              context,
+              PressState(hovered: _hovered, pressed: _pressed),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Contorno di 2 pixel, staccato di 2 dal bordo.
+class _FocusRing extends CustomPainter {
+  const _FocusRing(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      (Offset.zero & size).inflate(3),
+      Radius.circular(radius + 3),
+    ),
+    Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2,
+  );
+
+  @override
+  bool shouldRepaint(_FocusRing old) =>
+      old.color != color || old.radius != radius;
+}
+
+/// Fondo che cambia colore con dolcezza, con un bordo interno facoltativo.
+class Surface extends StatelessWidget {
+  const Surface({
+    super.key,
+    required this.color,
+    required this.radius,
+    this.ring,
+    this.ringWidth = 2,
+    this.padding = EdgeInsets.zero,
+    this.constraints,
+    this.alignment,
+    required this.child,
+  });
+
+  final Color color;
+  final double radius;
+  final Color? ring;
+  final double ringWidth;
+  final EdgeInsets padding;
+  final BoxConstraints? constraints;
+  final AlignmentGeometry? alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderRadius = BorderRadius.circular(radius);
+    return AnimatedContainer(
+      duration: context.motion.fixed(Motion.color),
+      curve: Curves.ease,
+      padding: padding,
+      constraints: constraints,
+      alignment: alignment,
+      decoration: BoxDecoration(color: color, borderRadius: borderRadius),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: borderRadius,
+        border: Border.all(
+          color: ring ?? color.withValues(alpha: 0),
+          width: ringWidth,
+        ),
+      ),
+      child: child,
+    );
+  }
+}

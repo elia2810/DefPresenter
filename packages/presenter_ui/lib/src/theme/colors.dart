@@ -1,0 +1,176 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+
+import 'oklch.dart';
+
+/// Tinta da cui derivano tutti i colori neutri.
+enum Tint {
+  petrol('Petrolio', 218, 1),
+  night('Blu notte', 268, 1.25),
+  plum('Prugna', 345, 1),
+  graphite('Grafite', 218, 0.12);
+
+  const Tint(this.label, this.hue, this.saturation);
+
+  final String label;
+  final double hue;
+  final double saturation;
+
+  /// Il campione mostrato nelle impostazioni.
+  Color sample(Brightness brightness) => oklch(
+    brightness == Brightness.dark ? 0.5 : 0.72,
+    0.075 * saturation,
+    hue,
+  );
+}
+
+/// Colore in evidenza.
+enum Accent {
+  peach('Pesca', Color(0xFFFFC9AD), Color(0xFFA8431A)),
+  sky('Cielo', Color(0xFFA9D4FF), Color(0xFF1B5FA8)),
+  mint('Menta', Color(0xFFA8E0C8), Color(0xFF0F6B4C)),
+  lilac('Lilla', Color(0xFFD6C6FF), Color(0xFF5B3FB0));
+
+  const Accent(this.label, this.dark, this.light);
+
+  final String label;
+  final Color dark;
+  final Color light;
+
+  Color of(Brightness brightness) =>
+      brightness == Brightness.dark ? dark : light;
+}
+
+/// Gruppi di libri della Bibbia, ognuno con la sua tinta.
+enum BookGroup {
+  pentateuch('Pentateuco', 200),
+  history('Storici', 245),
+  poetry('Poetici', 290),
+  majorProphets('Profeti maggiori', 335),
+  minorProphets('Profeti minori', 15),
+  gospelsAndActs('Vangeli e Atti', 60),
+  paul('Lettere di Paolo', 105),
+  otherLetters('Altre lettere e Apocalisse', 160);
+
+  const BookGroup(this.label, this.hue);
+
+  final String label;
+  final double hue;
+}
+
+/// Tutti i colori dell'interfaccia per una combinazione di tema, tinta e accento.
+@immutable
+class PresenterColors {
+  const PresenterColors({
+    required this.brightness,
+    required this.sky,
+    required this.far,
+    required this.middle,
+    required this.near,
+    required this.moon,
+    required this.panel,
+    required this.card,
+    required this.cardHover,
+    required this.ink,
+    required this.muted,
+    required this.line,
+    required this.accent,
+    required this.onAccent,
+    required this.bookInk,
+    required this.shadow,
+  });
+
+  factory PresenterColors.of(Brightness brightness, Tint tint, Accent accent) {
+    final dark = brightness == Brightness.dark;
+    Color tone(double l, double c) => oklch(l, c * tint.saturation, tint.hue);
+    if (dark) {
+      return PresenterColors(
+        brightness: brightness,
+        sky: tone(0.40, 0.060),
+        far: tone(0.36, 0.052),
+        middle: tone(0.315, 0.043),
+        near: tone(0.265, 0.036),
+        moon: const Color(0xFFF6DCCB),
+        panel: tone(0.245, 0.030),
+        card: tone(0.31, 0.036),
+        cardHover: tone(0.375, 0.044),
+        ink: oklch(0.965, 0.006, tint.hue),
+        muted: tone(0.78, 0.026),
+        line: tone(0.38, 0.040),
+        accent: accent.dark,
+        onAccent: const Color(0xFF16252B),
+        bookInk: const Color(0xFFF3F8F8),
+        shadow: const Color(0x73030A0E),
+      );
+    }
+    return PresenterColors(
+      brightness: brightness,
+      sky: tone(0.87, 0.042),
+      far: tone(0.79, 0.050),
+      middle: tone(0.70, 0.060),
+      near: tone(0.60, 0.066),
+      moon: const Color(0xFFFFF6EC),
+      panel: const Color(0xFFFFFFFF),
+      card: tone(0.96, 0.008),
+      cardHover: tone(0.925, 0.014),
+      ink: tone(0.25, 0.030),
+      muted: tone(0.47, 0.030),
+      line: tone(0.89, 0.014),
+      accent: accent.light,
+      onAccent: const Color(0xFFFFFFFF),
+      bookInk: const Color(0xFF10252C),
+      shadow: const Color(0x40102837),
+    );
+  }
+
+  final Brightness brightness;
+
+  /// Il fondo, dietro alle forme dello sfondo.
+  final Color sky;
+
+  /// Le tre profondità dello sfondo, dalla più lontana alla più vicina.
+  final Color far;
+  final Color middle;
+  final Color near;
+  final Color moon;
+
+  final Color panel;
+  final Color card;
+  final Color cardHover;
+  final Color ink;
+  final Color muted;
+  final Color line;
+  final Color accent;
+  final Color onAccent;
+
+  /// Testo sopra il colore di un gruppo di libri.
+  final Color bookInk;
+  final Color shadow;
+
+  Color book(BookGroup group) =>
+      oklch(brightness == Brightness.dark ? 0.41 : 0.88, 0.055, group.hue);
+
+  static PresenterColors lerp(PresenterColors a, PresenterColors b, double t) {
+    Color mix(Color Function(PresenterColors) of) =>
+        Color.lerp(of(a), of(b), t)!;
+    return PresenterColors(
+      brightness: t < 0.5 ? a.brightness : b.brightness,
+      sky: mix((c) => c.sky),
+      far: mix((c) => c.far),
+      middle: mix((c) => c.middle),
+      near: mix((c) => c.near),
+      moon: mix((c) => c.moon),
+      panel: mix((c) => c.panel),
+      card: mix((c) => c.card),
+      cardHover: mix((c) => c.cardHover),
+      ink: mix((c) => c.ink),
+      muted: mix((c) => c.muted),
+      line: mix((c) => c.line),
+      accent: mix((c) => c.accent),
+      onAccent: mix((c) => c.onAccent),
+      bookInk: mix((c) => c.bookInk),
+      shadow: mix((c) => c.shadow),
+    );
+  }
+}

@@ -1,0 +1,75 @@
+import 'package:flutter/widgets.dart';
+
+import '../theme/metrics.dart';
+import '../theme/theme.dart';
+import 'pressable.dart';
+
+/// Scelta tra poche opzioni affiancate.
+class SegmentedSelector<T> extends StatelessWidget {
+  const SegmentedSelector({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.expand = false,
+  });
+
+  final Map<T, String> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  /// Divide tutta la larghezza in parti uguali.
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: context.colors.card,
+      borderRadius: BorderRadius.circular(Metrics.fieldRadius),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(4),
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        spacing: 4,
+        children: [
+          for (final MapEntry(key: option, value: label) in options.entries)
+            if (expand)
+              Expanded(child: _segment(context, option, label))
+            else
+              _segment(context, option, label),
+        ],
+      ),
+    ),
+  );
+
+  Widget _segment(BuildContext context, T option, String label) {
+    final colors = context.colors;
+    final selected = option == value;
+    return Pressable(
+      onTap: () => onChanged(option),
+      radius: Metrics.smallRadius,
+      selected: selected,
+      builder: (context, state) => Surface(
+        color: selected ? colors.accent : colors.accent.withValues(alpha: 0),
+        radius: Metrics.smallRadius,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        constraints: const BoxConstraints(
+          minHeight: Metrics.touch,
+          maxHeight: Metrics.touch,
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyles.medium.copyWith(
+              color: selected ? colors.onAccent : colors.ink,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

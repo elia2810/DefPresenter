@@ -14,6 +14,9 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
   con l'unica funzione in rust/core, mai ricalcolate altrove e mai salvate.
 - I permessi si controllano sul server. Il device_id non autorizza: serve il token.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
+- Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
+  Se ne aggiungi uno, mettilo anche lì e tra le immagini di riferimento.
+- La misura del testo di una slide la decide solo `SlideLayout`. `isSmall` è l'avviso "testo piccolo".
 - Se cambi il protocollo: aggiorna fixtures/protocol, test Rust, test Dart e docs/protocollo.md.
 - Testi dell'app in italiano, nomi nel codice in inglese.
 - Niente funzioni fuori piano: scrivile in docs/idee.md.
@@ -37,6 +40,8 @@ Dalla radice del repo, dove non è scritto altro:
 | Formattazione Dart | `dart format .` |
 | Analisi Dart | `flutter analyze` |
 | Test Dart | `flutter test` dentro `apps/desktop`, `apps/remote` o il pacchetto |
+| Pagina di prova dei componenti | `flutter run -d windows -t lib/main_gallery.dart` dentro `apps/desktop` |
+| Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui` |
 | Formattazione Rust | `cargo fmt --all` |
 | Analisi Rust | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Test Rust | `cargo test --workspace` |
@@ -57,4 +62,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 1 finita. La prossima è la fase 2.
+Fase 2 finita. La prossima è la fase 3.

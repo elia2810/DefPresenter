@@ -28,7 +28,7 @@ jobs:
       - name: Test
         run: |
           for dir in apps/* packages/*; do
-            if [ -d "$dir/test" ]; then (cd "$dir" && flutter test); fi
+            if [ -d "$dir/test" ]; then (cd "$dir" && flutter test --exclude-tags golden); fi
           done
 
   rust:
@@ -52,6 +52,17 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get --enforce-lockfile
+      # Solo qui: le immagini di riferimento sono state create su Windows.
+      - name: Immagini di riferimento
+        run: flutter test --tags golden
+        working-directory: packages/presenter_ui
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: differenze-immagini
+          path: packages/presenter_ui/test/failures
+          if-no-files-found: ignore
+          retention-days: 7
       - run: flutter build windows --release
         working-directory: apps/desktop
       - uses: actions/upload-artifact@v7
