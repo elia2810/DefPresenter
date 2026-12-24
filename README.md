@@ -2,7 +2,7 @@
 
 App Windows per proiettare canti e Bibbia in chiesa, con un'app Android che si collega al PC in rete locale.
 
-**Stato:** fase 0, preparazione. Le app si aprono ma sono ancora vuote.
+**Stato:** fase 1 finita. Le scelte tecniche sono misurate e scritte in `docs/decisioni`. Le app si aprono ma sono ancora vuote.
 
 L'app parte senza canti e senza Bibbie: ognuno importa i propri.
 
