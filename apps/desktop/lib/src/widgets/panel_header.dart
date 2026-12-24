@@ -7,12 +7,16 @@ class PanelHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.actions = const [],
     required this.closeLabel,
     required this.onClose,
   });
 
   final String title;
   final Widget? subtitle;
+
+  /// Altri pulsanti, prima di quello per chiudere.
+  final List<Widget> actions;
   final String closeLabel;
   final VoidCallback onClose;
 
@@ -35,10 +39,16 @@ class PanelHeader extends StatelessWidget {
             ],
           ),
         ),
-        NumberButton(
-          icon: IconPaths.close,
-          semanticLabel: closeLabel,
-          onTap: onClose,
+        Row(
+          spacing: 8,
+          children: [
+            ...actions,
+            NumberButton(
+              icon: IconPaths.close,
+              semanticLabel: closeLabel,
+              onTap: onClose,
+            ),
+          ],
         ),
       ],
     ),

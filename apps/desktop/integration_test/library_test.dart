@@ -1,0 +1,137 @@
+import 'dart:io';
+
+import 'package:defpresenter_desktop/main.dart' as app;
+import 'package:defpresenter_desktop/src/engine/engine.dart';
+import 'package:defpresenter_desktop/src/state/importer.dart';
+import 'package:defpresenter_desktop/src/state/library.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+/// Una Bibbia intera da usare al posto di quella piccola di prova.
+const _bible = String.fromEnvironment('BIBLE');
+
+/// Dalla libreria vuota al canto a schermo, con il motore vero.
+///
+/// I file si passano direttamente all'importazione: le finestre di Windows per
+/// sceglierli non si possono comandare da qui.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('da un’app vuota a una libreria pronta', (tester) async {
+    final folder = Directory.systemTemp.createTempSync('defpresenter');
+    final songs = Directory('${folder.path}\\Canti di prova')..createSync();
+    for (var i = 1; i <= 300; i++) {
+      File('${songs.path}\\Prova $i.txt').writeAsStringSync(
+        'Autore: Autore di esempio\r\n\r\n[Strofa 1]\r\nperché la riga $i\r\n'
+        '\r\n[Ritornello]\r\nuguale per tutti',
+      );
+    }
+    File('${songs.path}\\rovinato.xml').writeAsStringSync('<song><lyrics>');
+    final bible = _bible.isNotEmpty ? _bible : '${folder.path}\\bibbia.xml';
+    if (_bible.isEmpty) {
+      File(bible).writeAsStringSync(
+        '<XMLBIBLE biblename="Bibbia di prova">'
+        '<BIBLEBOOK bnumber="43" bname="Giovanni"><CHAPTER cnumber="1">'
+        '<VERS vnumber="1">Primo versetto.</VERS>'
+        '<VERS vnumber="2">Secondo versetto.</VERS>'
+        '</CHAPTER></BIBLEBOOK></XMLBIBLE>',
+      );
+    }
+
+    await app.openLibrary('${folder.path}\\libreria.db');
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    );
+    final engine = container.read(engineProvider);
+    final importer = container.read(importerProvider.notifier);
+
+    Future<void> settle() async {
+      // Il motore risponde da un altro thread.
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> click(Finder finder) async {
+      await tester.tap(finder.hitTestable());
+      await settle();
+    }
+
+    Finder field(String label) => find.descendant(
+      of: find.byWidgetPredicate((w) => w is AppField && w.label == label),
+      matching: find.byType(TextField),
+    );
+
+    expect(find.text('Ancora nessun canto').hitTestable(), findsOneWidget);
+
+    // Una cartella intera, con un file rovinato.
+    await importer.start([songs.path]);
+    await settle();
+    expect(
+      find.text(
+        'Cartella «Canti di prova», 301 file. 300 nuovi, 1 non leggibile.',
+      ),
+      findsOneWidget,
+    );
+    await click(find.text('Importa 300 canti'));
+    expect(find.text('Importazione finita'), findsOneWidget);
+    expect(find.text('rovinato.xml'), findsOneWidget);
+    await click(find.text('Chiudi'));
+    expect(await engine.songCount(), 300);
+
+    // Un canto incollato, subito cercabile e pronto.
+    await click(find.bySemanticsLabel('Aggiungi un canto'));
+    await click(find.text('Scrivi un canto'));
+    await tester.enterText(field('Titolo'), 'Città nuova');
+    await tester.enterText(
+      field('Testo'),
+      '[Strofa 1]\r\nprima riga\r\n\r\n\r\nseconda slide',
+    );
+    await settle();
+    expect(find.text('2 slide'), findsOneWidget);
+    await click(find.text('Salva'));
+    await tester.enterText(find.byType(TextField).hitTestable(), 'citta');
+    await settle();
+    expect(find.byType(ListRow).hitTestable(), findsOneWidget);
+    await click(find.text('Slide 2'));
+    var state = await engine.states().first;
+    expect(state.live!.slides[state.live!.index].text, 'seconda slide');
+
+    // Una Bibbia, mentre il canto resta a schermo.
+    await click(find.bySemanticsLabel('Apri la Bibbia'));
+    expect(find.text('Ancora nessuna Bibbia').hitTestable(), findsOneWidget);
+    await importer.start([bible]);
+    await settle();
+    expect(find.text('Controlla prima di importare'), findsOneWidget);
+    await click(find.text('Importa la Bibbia'));
+    for (var i = 0; i < 100 && (await engine.bibles()).isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await settle();
+    final john = (await engine.books((await engine.bibles()).single.id))
+        .firstWhere((b) => b.code == 'JHN')
+        .name;
+    await click(find.byWidgetPredicate((w) => w is BookCell && w.name == john));
+    await click(find.text('Versetto 2'));
+    state = await engine.states().first;
+    expect(state.live!.slides[1].reference, '$john 1:2');
+
+    // Copia, libreria svuotata, ripristino: torna tutto e lo schermo resta.
+    final copy = '${folder.path}\\copia.defpresenter';
+    await engine.exportLibrary(copy);
+    final library = container.read(libraryProvider);
+    await library.deleteBible((await engine.bibles()).single.id);
+    await settle();
+    state = await engine.states().first;
+    expect(state.live!.bookId, isNull);
+    expect(state.live!.title, '$john 1');
+    await engine.restoreLibrary(copy);
+    expect(await engine.bibles(), hasLength(1));
+    expect(await engine.songCount(), 301);
+    expect((await engine.states().first).live!.title, '$john 1');
+    expect(tester.takeException(), isNull);
+  });
+}

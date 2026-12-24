@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 
 use presenter_core::{Library, SongDraft, split_slides};
 use presenter_import::{
-    Choice, Document, Format, ReadError, SongFile, SongImport, SongOutcome, SongResult, collect,
-    read_bytes, read_file,
+    Choice, Document, Format, Import, ReadError, SongFile, SongImport, SongOutcome, SongResult,
+    collect, read_bytes, read_file,
 };
 
 fn folder() -> PathBuf {
@@ -139,7 +139,7 @@ fn reading_does_not_lock_the_library() {
     let files = collect(&[self::folder()]).unwrap();
     // Mentre si leggono i file, l'utente salva un'impostazione.
     let mut save = |_| other.set_setting("tema", "chiaro").is_ok();
-    assert!(SongImport::read(&files, &library, &mut save).unwrap().is_some());
+    assert!(Import::read(&files, &library, &mut save).unwrap().is_some());
 }
 
 #[test]
@@ -162,7 +162,7 @@ fn plan(library: &Library, files: &[(&str, &str)]) -> SongImport {
         std::fs::write(folder.path().join(name), text).unwrap();
     }
     let paths = collect(&[folder.path().to_owned()]).unwrap();
-    SongImport::read(&paths, library, &mut |_| true).unwrap().unwrap()
+    Import::read(&paths, library, &mut |_| true).unwrap().unwrap().songs
 }
 
 fn apply(import: &SongImport, library: &mut Library, choice: Choice) -> SongResult {
@@ -184,7 +184,7 @@ fn library_with(title: &str, text: &str) -> Library {
 fn a_whole_folder_with_broken_files() {
     let mut library = Library::in_memory().unwrap();
     let files = collect(&[folder()]).unwrap();
-    let import = SongImport::read(&files, &library, &mut |_| true).unwrap().unwrap();
+    let import = Import::read(&files, &library, &mut |_| true).unwrap().unwrap().songs;
     assert_eq!(import.entries.len(), files.len());
     let result = apply(&import, &mut library, Choice::Skip);
     // Le quattro codifiche dello stesso canto contano una volta sola.
@@ -193,7 +193,7 @@ fn a_whole_folder_with_broken_files() {
     assert_eq!(library.song_count().unwrap(), 7);
 
     // Importare di nuovo la stessa cartella non aggiunge nulla.
-    let again = SongImport::read(&files, &library, &mut |_| true).unwrap().unwrap();
+    let again = Import::read(&files, &library, &mut |_| true).unwrap().unwrap().songs;
     let result = apply(&again, &mut library, Choice::KeepBoth);
     assert_eq!(result, SongResult { added: 0, replaced: 0, skipped: 10, failed: 4 });
 }
@@ -256,7 +256,7 @@ fn cancelling_leaves_nothing_behind() {
     assert_eq!(titles(&library), ["Uno"]);
 
     let paths = collect(&[folder()]).unwrap();
-    assert!(SongImport::read(&paths, &library, &mut |done| done < 2).unwrap().is_none());
+    assert!(Import::read(&paths, &library, &mut |done| done < 2).unwrap().is_none());
 }
 
 #[test]

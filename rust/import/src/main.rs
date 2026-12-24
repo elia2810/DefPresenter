@@ -12,7 +12,7 @@ use std::time::Instant;
 
 use presenter_core::Library;
 use presenter_import::{
-    BibleFile, BibleImport, Choice, Document, SongImport, SongOutcome, collect, read_file,
+    BibleFile, BibleImport, Choice, Document, Import, SongOutcome, collect, read_file,
 };
 
 const HELP: &str = "\
@@ -70,7 +70,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                 print_bible(&path, &file, start);
                 if let Some(library) = &mut library {
                     let start = Instant::now();
-                    BibleImport { file }.apply(library, &mut |_| true)?;
+                    BibleImport { path, file }.apply(library, &mut |_| true)?;
                     println!("  salvata in {:?}", start.elapsed());
                 }
             }
@@ -80,7 +80,7 @@ fn run() -> Result<(), Box<dyn Error>> {
 
     let scratch = Library::in_memory()?;
     let target = library.as_ref().unwrap_or(&scratch);
-    let import = SongImport::read(&songs, target, &mut |_| true)?.expect("nessuno la annulla");
+    let import = Import::read(&songs, target, &mut |_| true)?.expect("nessuno la annulla").songs;
     for entry in &import.entries {
         let name = entry.path.file_name().unwrap_or_default().to_string_lossy();
         let (state, song) = match &entry.outcome {

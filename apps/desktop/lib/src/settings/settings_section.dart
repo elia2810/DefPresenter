@@ -9,12 +9,15 @@ import '../layout.dart';
 import '../state/navigation.dart';
 import '../state/settings.dart';
 import '../widgets/section_button.dart';
+import 'library_page.dart';
+import 'page_body.dart';
 import 'previews.dart';
 
 enum _Page {
   appearance('Aspetto', IconPaths.appearance),
   wallpaper('Sfondo', IconPaths.picture),
-  reading('Canti e Bibbia', IconPaths.lines);
+  reading('Canti e Bibbia', IconPaths.lines),
+  library('Libreria', IconPaths.library);
 
   const _Page(this.label, this.icon);
 
@@ -49,6 +52,7 @@ class _SettingsSectionState extends State<SettingsSection> {
                   _Page.appearance => const _Appearance(),
                   _Page.wallpaper => const _Wallpaper(),
                   _Page.reading => const _Reading(),
+                  _Page.library => const LibraryPage(),
                 },
               );
               if (constraints.maxWidth < 660) {
@@ -131,7 +135,7 @@ class _Appearance extends ConsumerWidget {
     void change(Appearance next) => ref
         .read(settingsProvider.notifier)
         .change((s) => s.copyWith(appearance: next));
-    return _PageBody(
+    return PageBody(
       title: 'Aspetto',
       children: [
         _Setting(
@@ -179,7 +183,7 @@ class _Wallpaper extends ConsumerWidget {
     final image = ref.watch(wallpaperImageProvider);
     final controller = ref.read(settingsProvider.notifier);
     final appearance = settings.appearance;
-    return _PageBody(
+    return PageBody(
       title: 'Sfondo',
       children: [
         _CardGrid(
@@ -264,7 +268,7 @@ class _Reading extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
-    return _PageBody(
+    return PageBody(
       title: 'Canti e Bibbia',
       children: [
         _Choice('Strofe e versetti', [
@@ -306,23 +310,6 @@ class _Reading extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _PageBody extends StatelessWidget {
-  const _PageBody({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 20,
-    children: [
-      Semantics(header: true, child: Text(title, style: TextStyles.heading)),
-      ...children,
-    ],
-  );
 }
 
 class _Setting extends StatelessWidget {

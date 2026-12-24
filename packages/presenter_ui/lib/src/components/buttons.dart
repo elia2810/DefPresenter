@@ -4,6 +4,7 @@ import '../motion/motion.dart';
 import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
+import 'icon_paths.dart';
 import 'panel.dart';
 import 'pressable.dart';
 
@@ -95,6 +96,7 @@ class NumberButton extends StatelessWidget {
     this.icon,
     this.semanticLabel,
     this.selected = false,
+    this.raised = false,
     this.height = Metrics.touch,
     required this.onTap,
   }) : assert(label != null || semanticLabel != null);
@@ -103,6 +105,9 @@ class NumberButton extends StatelessWidget {
   final String? icon;
   final String? semanticLabel;
   final bool selected;
+
+  /// Si stacca dal fondo di una scheda.
+  final bool raised;
   final double height;
   final VoidCallback? onTap;
 
@@ -117,7 +122,9 @@ class NumberButton extends StatelessWidget {
       builder: (context, state) => Surface(
         color: selected
             ? colors.accent
-            : state.hovered
+            : state.hovered && raised
+            ? Color.lerp(colors.cardHover, colors.ink, 0.1)!
+            : state.hovered || raised
             ? colors.cardHover
             : colors.card,
         radius: Metrics.smallRadius,
@@ -127,7 +134,13 @@ class NumberButton extends StatelessWidget {
           minWidth: Metrics.touch,
         ),
         padding: EdgeInsets.symmetric(
-          horizontal: (label?.length ?? 0) > 3 ? 14 : 0,
+          horizontal: label == null
+              ? 0
+              : raised
+              ? 18
+              : label!.length > 3
+              ? 14
+              : 0,
         ),
         child: DefaultTextStyle.merge(
           style: TextStyles.medium.copyWith(
@@ -135,7 +148,13 @@ class NumberButton extends StatelessWidget {
           ),
           child: Center(
             widthFactor: 1,
-            child: icon != null ? AppIcon(icon!, size: 18) : Text(label!),
+            child: icon != null
+                ? AppIcon(
+                    icon!,
+                    size: icon == IconPaths.more ? 20 : 18,
+                    strokeWidth: icon == IconPaths.more ? 3.8 : 2,
+                  )
+                : Text(label!),
           ),
         ),
       ),

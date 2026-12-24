@@ -13,6 +13,10 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Un canto è un testo unico. Le slide si ricavano dal testo (righe vuote = nuova slide)
   con l'unica funzione in rust/core, mai ricalcolate altrove e mai salvate.
 - Una migrazione del database già uscita non si modifica: se ne aggiunge una nuova.
+- Eliminare canti e Bibbie o ripristinare una copia passa da `Engine`, non da `Library`: ciò che è
+  in proiezione resta a schermo ma perde il suo id, che SQLite potrebbe dare a un altro canto.
+- Le finestre al centro (`ModalLayer`) stanno fuori dal `FocusScope` della regia, altrimenti i tasti
+  comandano la proiezione mentre si compila un campo.
 - rust/bridge traduce soltanto i tipi: la logica sta in rust/core. Se lo cambi, rigenera il codice Dart.
 - I permessi si controllano sul server. Il device_id non autorizza: serve il token.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
@@ -71,4 +75,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 4 finita. La prossima è la fase 5.
+Fase 5 finita. La prossima è la fase 6.

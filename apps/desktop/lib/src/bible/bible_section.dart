@@ -5,6 +5,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 import '../engine/engine.dart';
 import '../layout.dart';
 import '../state/bible.dart';
+import '../state/importer.dart';
 import '../state/navigation.dart';
 import '../state/projection.dart';
 import '../state/settings.dart';
@@ -36,10 +37,17 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
     final layout = widget.layout;
     final open = ref.watch(openChapterProvider) != null;
     final asList = ref.watch(settingsProvider.select((s) => s.bibleAsList));
+    final empty = ref.watch(biblesProvider).value?.isEmpty ?? false;
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        if (asList)
+        if (empty)
+          MovingPanel(
+            key: const ValueKey('vuoto'),
+            rect: layout.list(open: false),
+            child: const Panel(child: _NoBibles()),
+          )
+        else if (asList)
           MovingPanel(
             key: const ValueKey('elenco'),
             rect: layout.list(open: open),
@@ -82,6 +90,27 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
   }
 }
 
+class _NoBibles extends ConsumerWidget {
+  const _NoBibles();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => EmptyState(
+    icon: IconPaths.bible,
+    title: 'Ancora nessuna Bibbia',
+    text:
+        'Importa un file XML. Il formato viene riconosciuto da solo: Zefania, '
+        'OSIS, OpenSong, Beblia o USFX.',
+    actions: [
+      AppButton(
+        label: 'Importa una Bibbia',
+        primary: true,
+        onTap: ref.read(importerProvider.notifier).pickBible,
+      ),
+    ],
+    note: 'Puoi anche trascinare il file sulla finestra.',
+  );
+}
+
 class _BookList extends ConsumerWidget {
   const _BookList();
 
@@ -107,11 +136,7 @@ class _BookList extends ConsumerWidget {
         ),
         Expanded(
           child: shown.isEmpty
-              ? EmptyMessage(
-                  books.isEmpty
-                      ? 'Ancora nessuna Bibbia.'
-                      : 'Nessun libro trovato.',
-                )
+              ? const EmptyMessage('Nessun libro trovato.')
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
                   itemCount: shown.length,

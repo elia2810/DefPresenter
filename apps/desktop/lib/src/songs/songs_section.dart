@@ -4,6 +4,9 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
 import '../layout.dart';
+import '../library/import_menu.dart';
+import '../state/editor.dart';
+import '../state/library.dart';
 import '../state/navigation.dart';
 import '../state/projection.dart';
 import '../state/settings.dart';
@@ -11,6 +14,7 @@ import '../state/songs.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
 import '../widgets/section_button.dart';
+import 'song_editor.dart';
 
 /// L'elenco dei canti, che si sposta di lato quando se ne apre uno.
 class SongsSection extends ConsumerWidget {
@@ -20,22 +24,30 @@ class SongsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final editing = ref.watch(editorProvider) != null;
     final open = ref.watch(openSongProvider) != null;
+    final empty = ref.watch(songCountProvider).value == 0;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         MovingPanel(
           rect: layout.list(open: open),
-          visible: !layout.narrow || !open,
+          visible: !editing && !empty && (!layout.narrow || !open),
           hiddenOffset: const Offset(-60, 0),
           child: const GrowIn(child: Panel(child: _SongList())),
         ),
         MovingPanel(
+          rect: layout.list(open: false),
+          visible: empty && !editing,
+          child: Panel(child: empty ? const _NoSongs() : const SizedBox()),
+        ),
+        MovingPanel(
           rect: layout.detail,
-          visible: open,
+          visible: open && !editing,
           hiddenOffset: const Offset(70, 0),
           child: const Panel(child: _OpenSong()),
         ),
+        SongEditorPanels(layout: layout),
         SectionButton(
           layout: layout,
           left: true,
@@ -53,6 +65,33 @@ class SongsSection extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _NoSongs extends ConsumerWidget {
+  const _NoSongs();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => EmptyState(
+    icon: IconPaths.music,
+    title: 'Ancora nessun canto',
+    text:
+        'Importa quelli che hai già, anche una cartella intera, oppure '
+        'scrivine uno.',
+    actions: [
+      AddSongMenu(
+        canWrite: false,
+        anchor: (context, open) =>
+            AppButton(label: 'Importa canti', primary: true, onTap: open),
+      ),
+      AppButton(
+        label: 'Scrivi un canto',
+        onTap: ref.read(editorProvider.notifier).create,
+      ),
+    ],
+    note:
+        'Puoi anche trascinare i file sulla finestra. Vanno bene TXT, '
+        'OpenLyrics, OpenSong e ChordPro.',
+  );
 }
 
 class _SongList extends ConsumerStatefulWidget {
@@ -80,20 +119,31 @@ class _SongListState extends ConsumerState<_SongList> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: SearchField(
-            hint: 'Titolo o parole',
-            focusNode: ref.watch(searchFocusProvider(Section.songs)),
-            onChanged: ref.read(songQueryProvider.notifier).set,
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: SearchField(
+                  hint: 'Titolo o parole',
+                  focusNode: ref.watch(searchFocusProvider(Section.songs)),
+                  onChanged: ref.read(songQueryProvider.notifier).set,
+                ),
+              ),
+              AddSongMenu(
+                anchor: (context, open) => AppButton(
+                  icon: IconPaths.add,
+                  semanticLabel: 'Aggiungi un canto',
+                  height: 52,
+                  onTap: open,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
           child: switch (found) {
             null => EmptyMessage(songs.hasError ? '${songs.error}' : ''),
-            [] => EmptyMessage(
-              ref.watch(songQueryProvider).trim().isEmpty
-                  ? 'Ancora nessun canto.'
-                  : 'Nessun canto trovato.',
-            ),
+            [] => const EmptyMessage('Nessun canto trovato.'),
             _ => ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
               itemCount: found.length,
@@ -154,6 +204,7 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
                     ),
                   ),
                 ),
+          actions: [_menu(song, live: live?.songId == song.id)],
           closeLabel: 'Chiudi il canto',
           onClose: ref.read(openSongProvider.notifier).close,
         ),
@@ -163,7 +214,7 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
               : BlockList(
                   key: ValueKey(song.id),
                   slides: song.slides,
-                  liveIndex: live?.songId == song.id ? live?.index : null,
+                  liveIndex: live?.indexIn(song),
                   black: ref.watch(
                     projectionProvider.select((s) => s.value?.black ?? false),
                   ),
@@ -172,10 +223,40 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
                   ),
                   onTap: (index) => ref
                       .read(projectionCommandsProvider)
-                      .toggleSong(song.id, index),
+                      .toggleSong(song, index),
                 ),
         ),
       ],
     );
   }
+
+  Widget _menu(SongDetails song, {required bool live}) => ActionMenu(
+    width: 300,
+    anchor: (context, open) => NumberButton(
+      icon: IconPaths.more,
+      semanticLabel: 'Altre azioni sul canto',
+      onTap: open,
+    ),
+    actions: [
+      MenuAction(
+        label: 'Modifica',
+        onSelected: () => ref.read(editorProvider.notifier).edit(song),
+      ),
+      MenuAction(
+        label: 'Duplica',
+        onSelected: () => ref.read(libraryProvider).duplicateSong(song.id),
+      ),
+      MenuAction(
+        label: 'Elimina…',
+        confirmation: Confirmation(
+          title: 'Eliminare questo canto?',
+          detail: live
+              ? 'Non si può annullare. A schermo resta finché non lo togli.'
+              : 'Non si può annullare.',
+          action: 'Elimina',
+        ),
+        onSelected: () => ref.read(libraryProvider).deleteSong(song.id),
+      ),
+    ],
+  );
 }

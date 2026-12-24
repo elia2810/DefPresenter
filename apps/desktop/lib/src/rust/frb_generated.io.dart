@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/import.dart';
 import 'api/models.dart';
 import 'api/presenter.dart';
 
@@ -23,6 +24,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_ImportJobPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJobPtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_PresenterPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenterPtr;
 
@@ -30,8 +35,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
   @protected
+  ImportJob
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    dynamic raw,
+  );
+
+  @protected
   Presenter
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+    dynamic raw,
+  );
+
+  @protected
+  ImportJob
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
     dynamic raw,
   );
 
@@ -43,6 +60,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
+
+  @protected
+  ImportJob
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    dynamic raw,
+  );
 
   @protected
   Presenter
@@ -83,6 +106,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  ImportPreview dco_decode_box_autoadd_import_preview(dynamic raw);
+
+  @protected
+  ImportResult dco_decode_box_autoadd_import_result(dynamic raw);
+
+  @protected
   LiveContent dco_decode_box_autoadd_live_content(dynamic raw);
 
   @protected
@@ -98,16 +127,55 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommandOutcome dco_decode_command_outcome(dynamic raw);
 
   @protected
+  DuplicateChoice dco_decode_duplicate_choice(dynamic raw);
+
+  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  ImportBible dco_decode_import_bible(dynamic raw);
+
+  @protected
+  ImportPreview dco_decode_import_preview(dynamic raw);
+
+  @protected
+  ImportProblem dco_decode_import_problem(dynamic raw);
+
+  @protected
+  ImportProgress dco_decode_import_progress(dynamic raw);
+
+  @protected
+  ImportResult dco_decode_import_result(dynamic raw);
+
+  @protected
+  ImportSong dco_decode_import_song(dynamic raw);
+
+  @protected
+  ImportStatus dco_decode_import_status(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
   List<BibleItem> dco_decode_list_bible_item(dynamic raw);
 
   @protected
   List<BookItem> dco_decode_list_book_item(dynamic raw);
+
+  @protected
+  List<DuplicateChoice> dco_decode_list_duplicate_choice(dynamic raw);
+
+  @protected
+  List<ImportBible> dco_decode_list_import_bible(dynamic raw);
+
+  @protected
+  List<ImportProblem> dco_decode_list_import_problem(dynamic raw);
+
+  @protected
+  List<ImportSong> dco_decode_list_import_song(dynamic raw);
 
   @protected
   Int32List dco_decode_list_prim_i_32_strict(dynamic raw);
@@ -144,6 +212,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  ImportPreview? dco_decode_opt_box_autoadd_import_preview(dynamic raw);
+
+  @protected
+  ImportResult? dco_decode_opt_box_autoadd_import_result(dynamic raw);
 
   @protected
   LiveContent? dco_decode_opt_box_autoadd_live_content(dynamic raw);
@@ -185,8 +259,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
   @protected
+  ImportJob
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Presenter
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImportJob
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
     SseDeserializer deserializer,
   );
 
@@ -198,6 +284,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Map<String, String> sse_decode_Map_String_String_None(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImportJob
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
     SseDeserializer deserializer,
   );
 
@@ -244,6 +336,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  ImportPreview sse_decode_box_autoadd_import_preview(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImportResult sse_decode_box_autoadd_import_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LiveContent sse_decode_box_autoadd_live_content(SseDeserializer deserializer);
 
   @protected
@@ -259,16 +361,59 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommandOutcome sse_decode_command_outcome(SseDeserializer deserializer);
 
   @protected
+  DuplicateChoice sse_decode_duplicate_choice(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  ImportBible sse_decode_import_bible(SseDeserializer deserializer);
+
+  @protected
+  ImportPreview sse_decode_import_preview(SseDeserializer deserializer);
+
+  @protected
+  ImportProblem sse_decode_import_problem(SseDeserializer deserializer);
+
+  @protected
+  ImportProgress sse_decode_import_progress(SseDeserializer deserializer);
+
+  @protected
+  ImportResult sse_decode_import_result(SseDeserializer deserializer);
+
+  @protected
+  ImportSong sse_decode_import_song(SseDeserializer deserializer);
+
+  @protected
+  ImportStatus sse_decode_import_status(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
   List<BibleItem> sse_decode_list_bible_item(SseDeserializer deserializer);
 
   @protected
   List<BookItem> sse_decode_list_book_item(SseDeserializer deserializer);
+
+  @protected
+  List<DuplicateChoice> sse_decode_list_duplicate_choice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImportBible> sse_decode_list_import_bible(SseDeserializer deserializer);
+
+  @protected
+  List<ImportProblem> sse_decode_list_import_problem(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ImportSong> sse_decode_list_import_song(SseDeserializer deserializer);
 
   @protected
   Int32List sse_decode_list_prim_i_32_strict(SseDeserializer deserializer);
@@ -313,6 +458,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  ImportPreview? sse_decode_opt_box_autoadd_import_preview(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ImportResult? sse_decode_opt_box_autoadd_import_result(
+    SseDeserializer deserializer,
+  );
 
   @protected
   LiveContent? sse_decode_opt_box_autoadd_live_content(
@@ -364,8 +519,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ImportJob self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
     Presenter self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ImportJob self,
     SseSerializer serializer,
   );
 
@@ -379,6 +548,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_Map_String_String_None(
     Map<String, String> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ImportJob self,
     SseSerializer serializer,
   );
 
@@ -435,6 +611,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_import_preview(
+    ImportPreview self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_import_result(
+    ImportResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_live_content(
     LiveContent self,
     SseSerializer serializer,
@@ -462,10 +650,43 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_duplicate_choice(
+    DuplicateChoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_bible(ImportBible self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_preview(ImportPreview self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_problem(ImportProblem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_progress(
+    ImportProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_import_result(ImportResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_song(ImportSong self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_import_status(ImportStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_bible_item(
@@ -475,6 +696,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_book_item(List<BookItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_duplicate_choice(
+    List<DuplicateChoice> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_import_bible(
+    List<ImportBible> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_import_problem(
+    List<ImportProblem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_import_song(
+    List<ImportSong> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_i_32_strict(
@@ -540,6 +785,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_import_preview(
+    ImportPreview? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_import_result(
+    ImportResult? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_live_content(
     LiveContent? self,
     SseSerializer serializer,
@@ -601,6 +858,40 @@ class RustLibWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJobPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_defpresenter_desktop_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJobPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJobPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_defpresenter_desktop_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJobPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(

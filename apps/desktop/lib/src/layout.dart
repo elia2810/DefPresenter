@@ -34,6 +34,20 @@ class DesktopLayout {
   /// Il pannello grande accanto all'elenco.
   Rect get detail => narrow ? full : _rect(428, _top, size.width - 92, _bottom);
 
+  /// La scrittura di un canto, con le slide di fianco.
+  Rect get editor => narrow
+      ? full
+      : _rect(92, _top, size.width - 92 - _previewWidth - 14, _bottom);
+
+  Rect get preview => narrow
+      ? full
+      : _rect(size.width - 92 - _previewWidth, _top, size.width - 92, _bottom);
+
+  static const _previewWidth = 350.0;
+
+  /// Un avviso, sopra la barra "In proiezione" se c'è.
+  double get toastBottom => narrow ? 92 : (live ? 128 : 24);
+
   /// I capitoli e i versetti di un libro aperto dalla tavola: affiancati, o uno
   /// sopra l'altro se non c'è spazio.
   Rect get chapters => narrow

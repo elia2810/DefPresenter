@@ -1,9 +1,11 @@
 import 'package:defpresenter_desktop/src/app.dart';
 import 'package:defpresenter_desktop/src/engine/engine.dart';
+import 'package:defpresenter_desktop/src/state/file_picker.dart';
 import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart';
 
 import 'fake_engine.dart';
 
@@ -15,6 +17,7 @@ extension DesktopTester on WidgetTester {
     Size size = const Size(1280, 764),
     String folder = '',
     Future<String?> Function()? pickImage,
+    FakePicker? picker,
   }) async {
     engine ??= FakeEngine();
     view
@@ -31,6 +34,7 @@ extension DesktopTester on WidgetTester {
           libraryFolderProvider.overrideWithValue(folder),
           if (pickImage != null)
             imagePickerProvider.overrideWithValue(pickImage),
+          filePickerProvider.overrideWithValue(picker ?? FakePicker()),
         ],
         child: const DesktopApp(),
       ),
@@ -44,5 +48,31 @@ extension DesktopTester on WidgetTester {
     await pumpAndSettle();
   }
 
+  ProviderContainer get container =>
+      ProviderScope.containerOf(element(find.byType(Scaffold)));
+
+  Finder field(String label) => find.descendant(
+    of: find.byWidgetPredicate((w) => w is AppField && w.label == label),
+    matching: find.byType(TextField),
+  );
+
   Finder button(String label) => find.bySemanticsLabel(label);
+}
+
+/// Sceglie sempre gli stessi file, senza aprire le finestre di Windows.
+class FakePicker implements FilePicker {
+  @override
+  Future<List<String>> songs() async => [r'C:\canti\uno.txt'];
+
+  @override
+  Future<String?> folder() async => r'C:\canti';
+
+  @override
+  Future<String?> bible() async => r'C:\bibbia.xml';
+
+  @override
+  Future<String?> openCopy() async => r'C:\copia.defpresenter';
+
+  @override
+  Future<String?> saveCopy(String day) async => 'C:\\$day.defpresenter';
 }

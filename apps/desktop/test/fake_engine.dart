@@ -18,8 +18,8 @@ SlideData _slide(String label, int from) => SlideData(
 /// Un motore in memoria, con le stesse risposte di quello vero.
 class FakeEngine implements Engine {
   FakeEngine({List<SongDetails>? songs, List<FakeBible>? bibles})
-    : _songs = songs ?? sampleSongs,
-      _bibles = bibles ?? sampleBibles;
+    : _songs = [...songs ?? sampleSongs],
+      _bibles = [...bibles ?? sampleBibles];
 
   static final sampleSongs = [
     for (final (i, (title, author)) in const [
@@ -36,6 +36,7 @@ class FakeEngine implements Engine {
         id: i + 1,
         title: title,
         author: author,
+        text: '[Strofa 1]\n${_lines.join('\n')}',
         slides: [
           _slide('Strofa 1', 0),
           _slide('Ritornello', 2),
@@ -56,6 +57,19 @@ class FakeEngine implements Engine {
   final List<SongDetails> _songs;
   final List<FakeBible> _bibles;
   int _active = 1;
+
+  /// Cosa troverà la prossima importazione.
+  FakeImport? nextImport;
+
+  /// Il prossimo comando sulla libreria fallisce con questo messaggio.
+  String? failure;
+
+  void _check() {
+    final message = failure;
+    failure = null;
+    if (message != null) throw message;
+  }
+
   final saved = <String, String>{};
 
   ProjectionState state = const ProjectionState(rev: 0, black: false);
@@ -72,7 +86,7 @@ class FakeEngine implements Engine {
 
   @override
   Future<List<SongItem>> searchSongs(String query) async => [
-    for (final s in _songs)
+    for (final s in _songs.sortedByTitle)
       if (s.title.toLowerCase().contains(query.trim().toLowerCase()))
         SongItem(id: s.id, title: s.title, author: s.author),
   ];
@@ -82,11 +96,95 @@ class FakeEngine implements Engine {
       _songs.where((s) => s.id == id).firstOrNull;
 
   @override
+  Future<int> songCount() async => _songs.length;
+
+  @override
+  Future<int> saveSong({
+    int? id,
+    required String title,
+    required String author,
+    required String text,
+  }) async {
+    _check();
+    final used = _songs.map((s) => s.id).fold(0, (a, b) => a > b ? a : b);
+    final song = SongDetails(
+      id: id ?? used + 1,
+      title: title.trim(),
+      author: author.trim(),
+      text: text,
+      slides: splitText(text),
+    );
+    _songs.removeWhere((s) => s.id == id);
+    _songs.add(song);
+    return song.id;
+  }
+
+  @override
+  Future<int> duplicateSong(int id) async {
+    final s = (await song(id))!;
+    return saveSong(
+      title: '${s.title} (copia)',
+      author: s.author,
+      text: s.text,
+    );
+  }
+
+  @override
+  Future<void> deleteSong(int id) async {
+    _check();
+    _songs.removeWhere((s) => s.id == id);
+    if (state.live?.songId == id) {
+      _set(live: _at(state.live!, 0, linked: false));
+    }
+  }
+
+  /// Basta per i test: quella vera è una sola e sta in Rust.
+  @override
+  List<SlideData> splitText(String text) => [
+    for (final (i, block) in text.trim().split(RegExp(r'\n\n+')).indexed)
+      if (block.isNotEmpty)
+        SlideData(
+          label: RegExp(r'^\[(.+)\]').firstMatch(block)?[1] ?? 'Slide ${i + 1}',
+          text: block.replaceFirst(RegExp(r'^\[.+\]\n?'), ''),
+        ),
+  ];
+
+  @override
+  Future<void> deleteBible(int id) async {
+    _check();
+    _bibles.removeWhere((b) => b.id == id);
+  }
+
+  @override
+  Future<FileImport> newImport() async {
+    _check();
+    return nextImport!..engine = this;
+  }
+
+  @override
+  Future<void> exportLibrary(String path) async {
+    _check();
+    commands.add('export $path');
+  }
+
+  @override
+  Future<void> restoreLibrary(String path) async {
+    _check();
+    commands.add('restore $path');
+    _songs.clear();
+    _bibles.clear();
+    saved
+      ..clear()
+      ..['theme'] = 'light';
+  }
+
+  @override
   Future<List<BibleItem>> bibles() async => [for (final b in _bibles) b.item];
 
   @override
   Future<BibleItem?> activeBible() async =>
-      _bibles.where((b) => b.id == _active).firstOrNull?.item;
+      (_bibles.where((b) => b.id == _active).firstOrNull ?? _bibles.firstOrNull)
+          ?.item;
 
   @override
   Future<void> setActiveBible(int id) async => _active = id;
@@ -137,15 +235,16 @@ class FakeEngine implements Engine {
     return CommandOutcome.done;
   }
 
-  LiveContent _at(LiveContent live, int index) => LiveContent(
-    songId: live.songId,
-    bookId: live.bookId,
-    chapter: live.chapter,
-    title: live.title,
-    subtitle: live.subtitle,
-    slides: live.slides,
-    index: index,
-  );
+  LiveContent _at(LiveContent live, int index, {bool linked = true}) =>
+      LiveContent(
+        songId: linked ? live.songId : null,
+        bookId: live.bookId,
+        chapter: live.chapter,
+        title: live.title,
+        subtitle: live.subtitle,
+        slides: live.slides,
+        index: index,
+      );
 
   @override
   Future<CommandOutcome> showSong(int songId, int index) async {
@@ -208,6 +307,60 @@ class FakeEngine implements Engine {
   }
 }
 
+/// Un'importazione che ha già letto i suoi file.
+class FakeImport implements FileImport {
+  FakeImport({this.songs = const [], this.bibles = const [], this.wait});
+
+  final List<ImportSong> songs;
+  final List<ImportBible> bibles;
+
+  /// La lettura e il salvataggio aspettano questo, se c'è.
+  final Future<void>? wait;
+  late FakeEngine engine;
+  List<String>? paths;
+  List<DuplicateChoice>? choices;
+  bool cancelled = false;
+
+  @override
+  Future<ImportPreview?> read(List<String> paths) async {
+    this.paths = paths;
+    await wait;
+    return cancelled ? null : ImportPreview(songs: songs, bibles: bibles);
+  }
+
+  @override
+  Future<ImportResult?> saveSongs(List<DuplicateChoice> choices) async {
+    this.choices = choices;
+    var (added, replaced, skipped) = (0, 0, 0);
+    for (final (i, song) in songs.indexed) {
+      final enters =
+          song.status == ImportStatus.new_ ||
+          (song.status == ImportStatus.different &&
+              choices[i] != DuplicateChoice.skip);
+      if (enters) {
+        await engine.saveSong(title: song.title, author: '', text: 'Testo');
+        added++;
+      } else if (song.status != ImportStatus.failed) {
+        skipped++;
+      }
+    }
+    return ImportResult(added: added, replaced: replaced, skipped: skipped);
+  }
+
+  @override
+  Future<int?> saveBible(int index, String name, String abbreviation) async {
+    final id = engine._bibles.length + 10;
+    engine._bibles.add(FakeBible(id, name, abbreviation, fakeBooks(id * 1000)));
+    return id;
+  }
+
+  @override
+  ImportProgress get progress => const ImportProgress(done: 12, total: 340);
+
+  @override
+  void cancel() => cancelled = true;
+}
+
 class FakeBible {
   const FakeBible(this.id, this.name, this.abbreviation, this.books);
 
@@ -267,4 +420,9 @@ List<BookItem> fakeBooks(int firstId) {
     }
   }
   return books;
+}
+
+extension on List<SongDetails> {
+  List<SongDetails> get sortedByTitle => [...this]
+    ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
 }

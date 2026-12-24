@@ -197,11 +197,11 @@ void main() {
   testWidgets('senza canti né Bibbie lo dice', (tester) async {
     final engine = FakeEngine(songs: [], bibles: []);
     await tester.openApp(engine: engine);
-    expect(find.text('Ancora nessun canto.'), findsOneWidget);
+    expect(find.text('Ancora nessun canto'), findsOneWidget);
     await key(tester, LogicalKeyboardKey.space);
     await key(tester, LogicalKeyboardKey.keyN);
     expect(engine.commands, isEmpty);
     await tester.click(tester.button('Apri la Bibbia'));
-    expect(find.text('Ancora nessuna Bibbia.'), findsOneWidget);
+    expect(find.text('Ancora nessuna Bibbia'), findsOneWidget);
   });
 }

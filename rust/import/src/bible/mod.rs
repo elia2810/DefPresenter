@@ -57,6 +57,20 @@ pub enum BibleProblem {
     UnnumberedVerses(usize),
 }
 
+impl BibleProblem {
+    /// Cosa comporta, in parole semplici.
+    pub fn consequence(&self) -> &'static str {
+        match self {
+            Self::UnknownBooks(b) if b.len() == 1 => "Entra lo stesso, in fondo all'elenco",
+            Self::UnknownBooks(_) => "Entrano lo stesso, in fondo all'elenco",
+            Self::EmptyVerses(v) if v.len() == 1 => "Resta vuoto e non si può proiettare",
+            Self::EmptyVerses(_) => "Restano vuoti e non si possono proiettare",
+            Self::MissingVerses(_) => "In molte traduzioni è normale",
+            Self::UnnumberedVerses(_) => "Il resto del testo entra normalmente",
+        }
+    }
+}
+
 impl fmt::Display for BibleProblem {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let list = |f: &mut fmt::Formatter, one: &str, many: &str, items: &[String]| {
@@ -86,7 +100,7 @@ pub fn read(format: Format, text: &str, file: &str, stem: &str) -> Result<BibleF
         Format::OpenSongBible => opensong::read(&mut xml, &mut builder)?,
         Format::Beblia => beblia::read(&mut xml, &mut builder)?,
         Format::Usfx => usfx::read(&mut xml, &mut builder)?,
-        _ => return Err(ReadError::IsSong),
+        _ => return Err(ReadError::UnknownFormat),
     }
     builder.finish(format, file, stem)
 }

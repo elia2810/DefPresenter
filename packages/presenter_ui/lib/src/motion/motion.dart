@@ -41,6 +41,12 @@ abstract final class Motion {
   /// Dopo questo elemento, tutti entrano insieme.
   static const riseMaxSteps = 14;
 
+  /// Menu e riquadri accanto a un pulsante.
+  static const popover = Duration(milliseconds: 400);
+
+  /// Finestre al centro.
+  static const dialog = Duration(milliseconds: 500);
+
   static const wallpaper = Duration(milliseconds: 700);
 
   /// Colori al passaggio e alla selezione.

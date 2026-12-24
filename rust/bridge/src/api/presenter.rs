@@ -1,9 +1,11 @@
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Arc;
 
 use flutter_rust_bridge::frb;
-use presenter_core::{Action, CommandError, Engine, Error, Item, Library};
+use presenter_core::{Action, CommandError, Engine, Error, Item, Library, SongDraft};
 
+use super::import::ImportJob;
 use super::models::{self, *};
 use crate::frb_generated::StreamSink;
 
@@ -51,7 +53,60 @@ impl Presenter {
             slides: models::slides(&s.slides()),
             title: s.title,
             author: s.author,
+            text: s.text,
         }))
+    }
+
+    pub fn song_count(&self) -> Result<u32, String> {
+        self.engine.library().song_count().map_err(message)
+    }
+
+    /// Salva un canto nuovo, o le modifiche a quello con questo `id`.
+    /// Restituisce il suo id.
+    pub fn save_song(
+        &self,
+        id: Option<i64>,
+        title: String,
+        author: String,
+        text: String,
+    ) -> Result<i64, String> {
+        let draft = SongDraft { title, author, text };
+        let mut library = self.engine.library();
+        match id {
+            Some(id) => library.update_song(id, &draft).map(|()| id),
+            None => library.add_song(&draft),
+        }
+        .map_err(message)
+    }
+
+    pub fn duplicate_song(&self, id: i64) -> Result<i64, String> {
+        self.engine.library().duplicate_song(id).map_err(message)
+    }
+
+    /// Se è in proiezione resta a schermo.
+    pub fn delete_song(&self, id: i64) -> Result<(), String> {
+        self.engine.delete_song(id).map_err(message)
+    }
+
+    /// Se è in proiezione resta a schermo.
+    pub fn delete_bible(&self, id: i64) -> Result<(), String> {
+        self.engine.delete_bible(id).map_err(message)
+    }
+
+    /// Una nuova importazione, con un collegamento suo alla libreria: ricerca
+    /// e proiezione non si fermano.
+    pub fn new_import(&self) -> Result<ImportJob, String> {
+        self.reopen().map(ImportJob::new)
+    }
+
+    /// Salva canti, Bibbie e impostazioni in un file.
+    pub fn export_library(&self, path: String) -> Result<(), String> {
+        self.reopen()?.export_to(Path::new(&path)).map_err(message)
+    }
+
+    /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
+    pub fn restore_library(&self, path: String) -> Result<(), String> {
+        self.engine.restore_from(Path::new(&path)).map_err(message)
     }
 
     pub fn bibles(&self) -> Result<Vec<BibleItem>, String> {
@@ -139,6 +194,11 @@ impl Presenter {
         self.run(Action::Clear, None)
     }
 
+    fn reopen(&self) -> Result<Library, String> {
+        let library = self.engine.library().reopen();
+        library.expect("la libreria dell'app è sempre su file").map_err(message)
+    }
+
     fn run(&self, action: Action, rev: Option<u64>) -> Result<CommandOutcome, String> {
         Ok(match self.engine.dispatch(action, rev) {
             Ok(_) => CommandOutcome::Done,
@@ -154,6 +214,12 @@ impl Presenter {
     }
 }
 
+/// Le slide che si ricavano da un testo, per l'anteprima mentre si scrive.
+#[frb(sync)]
+pub fn split_text(text: String) -> Vec<SlideData> {
+    models::slides(&presenter_core::split_slides(&text))
+}
+
 /// Ciò che non esiste più non è un errore.
 fn optional<T>(result: presenter_core::Result<T>) -> Result<Option<T>, String> {
     match result {
@@ -163,7 +229,7 @@ fn optional<T>(result: presenter_core::Result<T>) -> Result<Option<T>, String> {
     }
 }
 
-fn message(error: Error) -> String {
+pub(super) fn message(error: Error) -> String {
     let text = error.to_string();
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |c| c.to_uppercase().chain(letters).collect())
