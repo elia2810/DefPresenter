@@ -22,6 +22,7 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
 - Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
   Se ne aggiungi uno, mettilo anche lì e tra le immagini di riferimento.
+- La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - La misura del testo di una slide la decide solo `SlideLayout`. `isSmall` è l'avviso "testo piccolo".
 - Se cambi il protocollo: aggiorna fixtures/protocol, test Rust, test Dart e docs/protocollo.md.
 - Testi dell'app in italiano, nomi nel codice in inglese.
@@ -46,6 +47,7 @@ Dalla radice del repo, dove non è scritto altro:
 | Formattazione Dart | `dart format .` |
 | Analisi Dart | `flutter analyze` |
 | Test Dart | `flutter test` dentro `apps/desktop`, `apps/remote` o il pacchetto |
+| Elenco degli schermi collegati | `cargo run -p presenter_projector --example schermi`, con `-- --numeri` per vederli a video |
 | Pagina di prova dei componenti | `flutter run -d windows -t lib/main_gallery.dart` dentro `apps/desktop` |
 | Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui` o `apps/desktop` |
 | Formattazione Rust | `cargo fmt --all` |
@@ -75,4 +77,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 5 finita. La prossima è la fase 6.
+Fase 6 finita. La prossima è la fase 7.

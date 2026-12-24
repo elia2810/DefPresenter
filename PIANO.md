@@ -185,6 +185,7 @@ DefPresenter/
 │  ├─ core/                database, ricerca, slide, stato. Niente rete e niente Flutter
 │  ├─ import/              lettura di Bibbie e canti dai vari formati
 │  ├─ server/              WebSocket, mDNS, permessi
+│  ├─ projector/           schermi collegati e finestra del proiettore, solo Windows
 │  └─ bridge/              funzioni esposte a Flutter
 ├─ fixtures/
 │  ├─ protocol/            messaggi JSON di esempio, usati dai test Rust e Dart

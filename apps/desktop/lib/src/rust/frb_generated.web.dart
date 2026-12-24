@@ -81,6 +81,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<ProjectorState> dco_decode_StreamSink_projector_state_Sse(
+    dynamic raw,
+  );
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
@@ -192,6 +197,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
 
   @protected
+  List<ScreenItem> dco_decode_list_screen_item(dynamic raw);
+
+  @protected
   List<SlideData> dco_decode_list_slide_data(dynamic raw);
 
   @protected
@@ -234,7 +242,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProjectionState dco_decode_projection_state(dynamic raw);
 
   @protected
+  ProjectorState dco_decode_projector_state(dynamic raw);
+
+  @protected
+  ProjectorStatus dco_decode_projector_status(dynamic raw);
+
+  @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
+
+  @protected
+  ScreenItem dco_decode_screen_item(dynamic raw);
 
   @protected
   SlideData dco_decode_slide_data(dynamic raw);
@@ -303,6 +320,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RustStreamSink<ProjectionState> sse_decode_StreamSink_projection_state_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<ProjectorState> sse_decode_StreamSink_projector_state_Sse(
     SseDeserializer deserializer,
   );
 
@@ -432,6 +454,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ScreenItem> sse_decode_list_screen_item(SseDeserializer deserializer);
+
+  @protected
   List<SlideData> sse_decode_list_slide_data(SseDeserializer deserializer);
 
   @protected
@@ -488,9 +513,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ProjectionState sse_decode_projection_state(SseDeserializer deserializer);
 
   @protected
+  ProjectorState sse_decode_projector_state(SseDeserializer deserializer);
+
+  @protected
+  ProjectorStatus sse_decode_projector_status(SseDeserializer deserializer);
+
+  @protected
   (String, String) sse_decode_record_string_string(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScreenItem sse_decode_screen_item(SseDeserializer deserializer);
 
   @protected
   SlideData sse_decode_slide_data(SseDeserializer deserializer);
@@ -570,6 +604,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_StreamSink_projection_state_Sse(
     RustStreamSink<ProjectionState> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_projector_state_Sse(
+    RustStreamSink<ProjectorState> self,
     SseSerializer serializer,
   );
 
@@ -748,6 +788,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_screen_item(
+    List<ScreenItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_slide_data(
     List<SlideData> self,
     SseSerializer serializer,
@@ -820,10 +866,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_projector_state(
+    ProjectorState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_projector_status(
+    ProjectorStatus self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_record_string_string(
     (String, String) self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_screen_item(ScreenItem self, SseSerializer serializer);
 
   @protected
   void sse_encode_slide_data(SlideData self, SseSerializer serializer);

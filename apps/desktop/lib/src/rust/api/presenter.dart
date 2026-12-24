@@ -9,7 +9,8 @@ import 'models.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `message`, `optional`, `reopen`, `run`
+// These functions are ignored because they are not marked as `pub`: `capitalized`, `message`, `optional`, `reopen`, `run`, `start`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Projection`
 
 /// Le slide che si ricavano da un testo, per l'anteprima mentre si scrive.
 List<SlideData> splitText({required String text}) =>
@@ -61,6 +62,10 @@ abstract class Presenter implements RustOpaqueInterface {
 
   Future<CommandOutcome> previous({required PlatformInt64 rev});
 
+  /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
+  /// cambio.
+  Stream<ProjectorState> projectorStates();
+
   /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
   Future<void> restoreLibrary({required String path});
 
@@ -88,6 +93,12 @@ abstract class Presenter implements RustOpaqueInterface {
     required int chapter,
     required int index,
   });
+
+  /// Mostra le slide su uno schermo, o su nessuno.
+  Future<void> showProjectorOn({String? screenId});
+
+  /// Fa comparire per poco un numero su ogni schermo.
+  void showScreenNumbers();
 
   Future<CommandOutcome> showSong({
     required PlatformInt64 songId,

@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1687690756;
+  int get rustContentHash => 8273936;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -167,6 +167,10 @@ abstract class RustLibApi extends BaseApi {
     required PlatformInt64 rev,
   });
 
+  Stream<ProjectorState> crateApiPresenterPresenterProjectorStates({
+    required Presenter that,
+  });
+
   Future<void> crateApiPresenterPresenterRestoreLibrary({
     required Presenter that,
     required String path,
@@ -211,6 +215,13 @@ abstract class RustLibApi extends BaseApi {
     required int chapter,
     required int index,
   });
+
+  Future<void> crateApiPresenterPresenterShowProjectorOn({
+    required Presenter that,
+    String? screenId,
+  });
+
+  void crateApiPresenterPresenterShowScreenNumbers({required Presenter that});
 
   Future<CommandOutcome> crateApiPresenterPresenterShowSong({
     required Presenter that,
@@ -941,6 +952,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Stream<ProjectorState> crateApiPresenterPresenterProjectorStates({
+    required Presenter that,
+  }) {
+    final sink = RustStreamSink<ProjectorState>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+              that,
+              serializer,
+            );
+            sse_encode_StreamSink_projector_state_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 20,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: null,
+          ),
+          constMeta: kCrateApiPresenterPresenterProjectorStatesConstMeta,
+          argValues: [that, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterProjectorStatesConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_projector_states",
+        argNames: ["that", "sink"],
+      );
+
+  @override
   Future<void> crateApiPresenterPresenterRestoreLibrary({
     required Presenter that,
     required String path,
@@ -957,7 +1009,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1001,7 +1053,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1039,7 +1091,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1077,7 +1129,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1115,7 +1167,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1155,7 +1207,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1191,7 +1243,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1230,7 +1282,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1252,6 +1304,73 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterShowProjectorOn({
+    required Presenter that,
+    String? screenId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_opt_String(screenId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterShowProjectorOnConstMeta,
+        argValues: [that, screenId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterShowProjectorOnConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_show_projector_on",
+        argNames: ["that", "screenId"],
+      );
+
+  @override
+  void crateApiPresenterPresenterShowScreenNumbers({required Presenter that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPresenterPresenterShowScreenNumbersConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterShowScreenNumbersConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_show_screen_numbers",
+        argNames: ["that"],
+      );
+
+  @override
   Future<CommandOutcome> crateApiPresenterPresenterShowSong({
     required Presenter that,
     required PlatformInt64 songId,
@@ -1270,7 +1389,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1308,7 +1427,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1342,7 +1461,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1381,7 +1500,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 31,
+              funcId: 34,
               port: port_,
             );
           },
@@ -1411,7 +1530,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_slide_data,
@@ -1514,6 +1633,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<ProjectionState> dco_decode_StreamSink_projection_state_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<ProjectorState> dco_decode_StreamSink_projector_state_Sse(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -1817,6 +1944,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ScreenItem> dco_decode_list_screen_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_screen_item).toList();
+  }
+
+  @protected
   List<SlideData> dco_decode_list_slide_data(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_slide_data).toList();
@@ -1919,6 +2052,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProjectorState dco_decode_projector_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ProjectorState(
+      screens: dco_decode_list_screen_item(arr[0]),
+      status: dco_decode_projector_status(arr[1]),
+      problem: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  ProjectorStatus dco_decode_projector_status(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ProjectorStatus.values[raw as int];
+  }
+
+  @protected
   (String, String) dco_decode_record_string_string(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1926,6 +2078,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('Expected 2 elements, got ${arr.length}');
     }
     return (dco_decode_String(arr[0]), dco_decode_String(arr[1]));
+  }
+
+  @protected
+  ScreenItem dco_decode_screen_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ScreenItem(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_String(arr[1]),
+      width: dco_decode_i_32(arr[2]),
+      height: dco_decode_i_32(arr[3]),
+      control: dco_decode_bool(arr[4]),
+    );
   }
 
   @protected
@@ -2083,6 +2250,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<ProjectionState> sse_decode_StreamSink_projection_state_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<ProjectorState> sse_decode_StreamSink_projector_state_Sse(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -2462,6 +2637,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ScreenItem> sse_decode_list_screen_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScreenItem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_screen_item(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<SlideData> sse_decode_list_slide_data(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2640,6 +2827,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProjectorState sse_decode_projector_state(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_screens = sse_decode_list_screen_item(deserializer);
+    var var_status = sse_decode_projector_status(deserializer);
+    var var_problem = sse_decode_opt_String(deserializer);
+    return ProjectorState(
+      screens: var_screens,
+      status: var_status,
+      problem: var_problem,
+    );
+  }
+
+  @protected
+  ProjectorStatus sse_decode_projector_status(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ProjectorStatus.values[inner];
+  }
+
+  @protected
   (String, String) sse_decode_record_string_string(
     SseDeserializer deserializer,
   ) {
@@ -2647,6 +2854,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_field0 = sse_decode_String(deserializer);
     var var_field1 = sse_decode_String(deserializer);
     return (var_field0, var_field1);
+  }
+
+  @protected
+  ScreenItem sse_decode_screen_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_width = sse_decode_i_32(deserializer);
+    var var_height = sse_decode_i_32(deserializer);
+    var var_control = sse_decode_bool(deserializer);
+    return ScreenItem(
+      id: var_id,
+      name: var_name,
+      width: var_width,
+      height: var_height,
+      control: var_control,
+    );
   }
 
   @protected
@@ -2820,6 +3044,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       self.setupAndSerialize(
         codec: SseCodec(
           decodeSuccessData: sse_decode_projection_state,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_projector_state_Sse(
+    RustStreamSink<ProjectorState> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_projector_state,
           decodeErrorData: sse_decode_AnyhowException,
         ),
       ),
@@ -3175,6 +3416,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_screen_item(
+    List<ScreenItem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_screen_item(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_slide_data(
     List<SlideData> self,
     SseSerializer serializer,
@@ -3346,6 +3599,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_projector_state(
+    ProjectorState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_screen_item(self.screens, serializer);
+    sse_encode_projector_status(self.status, serializer);
+    sse_encode_opt_String(self.problem, serializer);
+  }
+
+  @protected
+  void sse_encode_projector_status(
+    ProjectorStatus self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_record_string_string(
     (String, String) self,
     SseSerializer serializer,
@@ -3353,6 +3626,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.$1, serializer);
     sse_encode_String(self.$2, serializer);
+  }
+
+  @protected
+  void sse_encode_screen_item(ScreenItem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_i_32(self.width, serializer);
+    sse_encode_i_32(self.height, serializer);
+    sse_encode_bool(self.control, serializer);
   }
 
   @protected
@@ -3544,6 +3827,11 @@ class PresenterImpl extends RustOpaque implements Presenter {
       .api
       .crateApiPresenterPresenterPrevious(that: this, rev: rev);
 
+  /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
+  /// cambio.
+  Stream<ProjectorState> projectorStates() => RustLib.instance.api
+      .crateApiPresenterPresenterProjectorStates(that: this);
+
   /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
   Future<void> restoreLibrary({required String path}) => RustLib.instance.api
       .crateApiPresenterPresenterRestoreLibrary(that: this, path: path);
@@ -3596,6 +3884,17 @@ class PresenterImpl extends RustOpaque implements Presenter {
     chapter: chapter,
     index: index,
   );
+
+  /// Mostra le slide su uno schermo, o su nessuno.
+  Future<void> showProjectorOn({String? screenId}) =>
+      RustLib.instance.api.crateApiPresenterPresenterShowProjectorOn(
+        that: this,
+        screenId: screenId,
+      );
+
+  /// Fa comparire per poco un numero su ogni schermo.
+  void showScreenNumbers() => RustLib.instance.api
+      .crateApiPresenterPresenterShowScreenNumbers(that: this);
 
   Future<CommandOutcome> showSong({
     required PlatformInt64 songId,

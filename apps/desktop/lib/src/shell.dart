@@ -15,6 +15,7 @@ import 'songs/songs_section.dart';
 import 'state/editor.dart';
 import 'state/navigation.dart';
 import 'state/projection.dart';
+import 'state/projector.dart';
 import 'state/settings.dart';
 import 'state/toast.dart';
 import 'widgets/projection_bar.dart';
@@ -87,6 +88,9 @@ class _ShellState extends ConsumerState<Shell> {
     final live = ref.watch(liveProvider) != null;
     final settings = ref.watch(settingsProvider);
     final image = ref.watch(wallpaperImageProvider);
+    ref
+      ..watch(projectorTargetProvider)
+      ..watch(projectorAlertsProvider);
 
     return Scaffold(
       body: DropArea(
@@ -171,6 +175,8 @@ class _ToastArea extends ConsumerWidget {
             child: Toast(
               title: message.title,
               detail: message.detail,
+              action: message.action,
+              onAction: message.onAction,
               onClose: ref.read(toastProvider.notifier).close,
             ),
           ),

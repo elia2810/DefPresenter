@@ -1,0 +1,21 @@
+{
+  "type": "state",
+  "rev": 43,
+  "black": true,
+  "live": {
+    "kind": "song",
+    "title": "Canto di esempio",
+    "subtitle": "Autore di esempio",
+    "slides": [
+      {
+        "label": "Strofa 1",
+        "text": "Qui va la prima riga,\npoi la seconda."
+      },
+      {
+        "label": "Ritornello",
+        "text": "Una riga con gli accenti: perché, città."
+      }
+    ],
+    "index": 1
+  }
+}

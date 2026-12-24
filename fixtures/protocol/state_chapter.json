@@ -1,0 +1,18 @@
+{
+  "type": "state",
+  "rev": 44,
+  "black": false,
+  "live": {
+    "kind": "chapter",
+    "title": "Giovanni 3",
+    "subtitle": "Bibbia di esempio",
+    "slides": [
+      {
+        "label": "Versetto 1",
+        "text": "Qui comparirà il testo.",
+        "reference": "Giovanni 3:1"
+      }
+    ],
+    "index": 0
+  }
+}

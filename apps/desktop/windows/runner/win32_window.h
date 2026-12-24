@@ -28,6 +28,10 @@ class Win32Window {
   Win32Window();
   virtual ~Win32Window();
 
+  /// Finestra del proiettore: senza bordi, sopra a tutto, mai attiva, sullo
+  /// schermo con questo nome di interfaccia. Va chiamata prima di Create.
+  void SetProjector(const std::wstring& monitor_id);
+
   // Creates a win32 window with |title| that is positioned and sized using
   // |origin| and |size|. New windows are created on the default monitor. Window
   // sizes are specified to the OS in physical pixels, hence to ensure a
@@ -71,6 +75,8 @@ class Win32Window {
   // Called when Destroy is called.
   virtual void OnDestroy();
 
+  bool projector() const { return projector_; }
+
  private:
   friend class WindowClassRegistrar;
 
@@ -89,6 +95,15 @@ class Win32Window {
 
   // Update the window frame's theme to match the system theme.
   static void UpdateTheme(HWND const window);
+
+  /// Copre lo schermo scelto. Se non è collegato, nasconde la finestra.
+  void PlaceOnMonitor();
+
+  bool projector_ = false;
+  std::wstring monitor_id_;
+
+  /// Diventa vero quando c'è qualcosa da mostrare.
+  bool ready_ = false;
 
   bool quit_on_close_ = false;
 

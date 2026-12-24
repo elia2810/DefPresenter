@@ -1,0 +1,10 @@
+{
+  "type": "welcome",
+  "v": 1,
+  "role": "viewer",
+  "state": {
+    "rev": 0,
+    "black": false,
+    "live": null
+  }
+}

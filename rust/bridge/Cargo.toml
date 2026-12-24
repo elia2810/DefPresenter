@@ -13,6 +13,8 @@ crate-type = ["cdylib", "staticlib"]
 flutter_rust_bridge = "=2.13.0"
 presenter_core.workspace = true
 presenter_import.workspace = true
+presenter_projector.workspace = true
+presenter_server.workspace = true
 
 # Non eredita i lint del workspace: il codice generato usa `unsafe`.
 [lints.rust]

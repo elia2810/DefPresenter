@@ -41,12 +41,29 @@ Build release, Flutter 3.50.4, Windows 11. Regia su 3840×2160 al 150%, proietto
   anche se la regia va in crash.
 - **Rust:** il processo del proiettore non lo carica.
 
+## Com'è diventata nella fase 6
+
+- Schermi, processo e PC tenuto sveglio stanno in `rust/projector`, che un thread controlla ogni 100 ms.
+- Se il processo muore si riapre subito. Se muore di continuo si riprova con attese crescenti e la regia lo dice.
+- **Mai sopra la regia:** se la finestra della regia è sullo schermo scelto, il proiettore non si apre e l'app spiega
+  cosa fare. Il controllo vale anche mentre la regia si sta aprendo e non si vede ancora: altrimenti il proiettore la
+  copriva all'avvio.
+- L'app non sceglie mai uno schermo di sua iniziativa.
+
+| Prova dal vero, build release | Risultato |
+|---|---|
+| Finestra del proiettore terminata di colpo | Riaperta dopo circa 0,5 s, con la stessa slide |
+| Regia terminata di colpo | Proiettore chiuso in circa 0,1 s |
+| Dal clic su "Avanti" alla slide cambiata | Circa 70 ms, compreso il tempo di misura |
+| PC tenuto sveglio | Sì mentre il proiettore è aperto, no dopo la chiusura |
+
+Queste prove sono fatte con un solo schermo collegato, con la regia spostata fuori dallo schermo.
+
 ## Attenzione
 
 - Flutter dichiara al proiettore la scala del monitor principale (1,5) anche se il suo è al 100%. L'immagine è
   comunque nitida. La slide va quindi disegnata sulla tela fissa 1920×1080 di `SlideView`, senza usare misure
   logiche della finestra.
-- La regia deve riaprire il proiettore se il suo processo muore. La prova non lo faceva.
 
 ## Non provato
 

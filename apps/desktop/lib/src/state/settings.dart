@@ -19,6 +19,9 @@ class AppSettings {
     this.wallpaperMoves = true,
     this.blocksInGrid = false,
     this.bibleAsList = false,
+    this.projectorOn = true,
+    this.projectorScreen,
+    this.projectorName = '',
   });
 
   /// Un valore sconosciuto, per esempio di una versione più nuova, vale come
@@ -47,6 +50,11 @@ class AppSettings {
       wallpaperMoves: map['wallpaper_moves'] != 'no',
       blocksInGrid: map['blocks'] == 'grid',
       bibleAsList: map['bible_view'] == 'list',
+      projectorOn: map['projector_on'] != 'no',
+      projectorScreen: (map['projector_screen'] ?? '').isEmpty
+          ? null
+          : map['projector_screen'],
+      projectorName: map['projector_name'] ?? '',
     );
   }
 
@@ -62,6 +70,14 @@ class AppSettings {
   final bool blocksInGrid;
   final bool bibleAsList;
 
+  /// Mostra le slide sullo schermo scelto.
+  final bool projectorOn;
+
+  /// Lo schermo scelto, anche se ora non è collegato. `null` se nessuno l'ha
+  /// mai scelto: l'app non occupa uno schermo di sua iniziativa.
+  final String? projectorScreen;
+  final String projectorName;
+
   Map<String, String> toMap() => {
     'theme': appearance.brightness.name,
     'tint': appearance.tint.name,
@@ -73,6 +89,9 @@ class AppSettings {
     'wallpaper_moves': wallpaperMoves ? 'yes' : 'no',
     'blocks': blocksInGrid ? 'grid' : 'vertical',
     'bible_view': bibleAsList ? 'list' : 'table',
+    'projector_on': projectorOn ? 'yes' : 'no',
+    'projector_screen': projectorScreen ?? '',
+    'projector_name': projectorName,
   };
 
   AppSettings copyWith({
@@ -83,6 +102,9 @@ class AppSettings {
     bool? wallpaperMoves,
     bool? blocksInGrid,
     bool? bibleAsList,
+    bool? projectorOn,
+    String? projectorScreen,
+    String? projectorName,
   }) => AppSettings(
     appearance: appearance ?? this.appearance,
     wallpaper: wallpaper ?? this.wallpaper,
@@ -91,6 +113,23 @@ class AppSettings {
     wallpaperMoves: wallpaperMoves ?? this.wallpaperMoves,
     blocksInGrid: blocksInGrid ?? this.blocksInGrid,
     bibleAsList: bibleAsList ?? this.bibleAsList,
+    projectorOn: projectorOn ?? this.projectorOn,
+    projectorScreen: projectorScreen ?? this.projectorScreen,
+    projectorName: projectorName ?? this.projectorName,
+  );
+
+  /// Le stesse scelte, ma con il proiettore di [other].
+  AppSettings withProjectorOf(AppSettings other) => AppSettings(
+    appearance: appearance,
+    wallpaper: wallpaper,
+    imageName: imageName,
+    useImage: useImage,
+    wallpaperMoves: wallpaperMoves,
+    blocksInGrid: blocksInGrid,
+    bibleAsList: bibleAsList,
+    projectorOn: other.projectorOn,
+    projectorScreen: other.projectorScreen,
+    projectorName: other.projectorName,
   );
 }
 
@@ -121,18 +160,30 @@ class SettingsController extends Notifier<AppSettings> {
   @override
   AppSettings build() => ref.watch(initialSettingsProvider);
 
-  /// Rilegge le scelte salvate, dopo il ripristino di una copia.
+  /// Rilegge le scelte salvate, dopo il ripristino di una copia. Il proiettore
+  /// resta quello di adesso: la copia può venire da un altro PC.
   Future<void> reload() async {
-    state = AppSettings.fromMap(await ref.read(engineProvider).settings());
+    final before = state;
+    final saved = AppSettings.fromMap(
+      await ref.read(engineProvider).settings(),
+    );
+    // Prima lo stato letto, così si salva solo la differenza.
+    state = saved.withProjectorOf(before);
+    _save(saved, state);
   }
 
   /// Applica subito le scelte e salva solo ciò che è cambiato.
   void change(AppSettings Function(AppSettings current) edit) {
-    final before = state.toMap();
+    final before = state;
     state = edit(state);
+    _save(before, state);
+  }
+
+  void _save(AppSettings before, AppSettings after) {
+    final old = before.toMap();
     final engine = ref.read(engineProvider);
-    for (final MapEntry(:key, :value) in state.toMap().entries) {
-      if (before[key] != value) {
+    for (final MapEntry(:key, :value) in after.toMap().entries) {
+      if (old[key] != value) {
         unawaited(
           engine.setSetting(key, value).onError((error, _) {
             debugPrint('Impostazione $key non salvata: $error');

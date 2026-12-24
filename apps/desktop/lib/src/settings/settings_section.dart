@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,99 +11,93 @@ import '../widgets/section_button.dart';
 import 'library_page.dart';
 import 'page_body.dart';
 import 'previews.dart';
+import 'projector_page.dart';
 
-enum _Page {
-  appearance('Aspetto', IconPaths.appearance),
-  wallpaper('Sfondo', IconPaths.picture),
-  reading('Canti e Bibbia', IconPaths.lines),
-  library('Libreria', IconPaths.library);
-
-  const _Page(this.label, this.icon);
-
-  final String label;
-  final String icon;
-}
-
-class SettingsSection extends StatefulWidget {
+class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key, required this.layout});
 
   final DesktopLayout layout;
 
   @override
-  State<SettingsSection> createState() => _SettingsSectionState();
-}
-
-class _SettingsSectionState extends State<SettingsSection> {
-  _Page _page = _Page.appearance;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      MovingPanel(
-        rect: widget.layout.settings,
-        child: Panel(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final page = RiseIn(
-                key: ValueKey(_page),
-                child: switch (_page) {
-                  _Page.appearance => const _Appearance(),
-                  _Page.wallpaper => const _Wallpaper(),
-                  _Page.reading => const _Reading(),
-                  _Page.library => const LibraryPage(),
-                },
-              );
-              if (constraints.maxWidth < 660) {
-                return SingleChildScrollView(
-                  key: ValueKey(_page),
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _nav(),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 28, 12, 0),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(settingsPageProvider);
+    final nav = _Nav(current);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        MovingPanel(
+          rect: layout.settings,
+          child: Panel(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final page = RiseIn(
+                  key: ValueKey(current),
+                  child: switch (current) {
+                    SettingsPage.appearance => const _Appearance(),
+                    SettingsPage.wallpaper => const _Wallpaper(),
+                    SettingsPage.reading => const _Reading(),
+                    SettingsPage.library => const LibraryPage(),
+                    SettingsPage.projector => const ProjectorPage(),
+                  },
+                );
+                if (constraints.maxWidth < 660) {
+                  return SingleChildScrollView(
+                    key: ValueKey(current),
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        nav,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 28, 12, 0),
+                          child: page,
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: 240,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+                        child: nav,
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        key: ValueKey(current),
+                        padding: const EdgeInsets.fromLTRB(16, 30, 28, 28),
                         child: page,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    width: 240,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-                      child: _nav(),
-                    ),
-                  ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      key: ValueKey(_page),
-                      padding: const EdgeInsets.fromLTRB(16, 30, 28, 28),
-                      child: page,
-                    ),
-                  ),
-                ],
-              );
-            },
+              },
+            ),
           ),
         ),
-      ),
-      SectionButton(
-        layout: widget.layout,
-        left: true,
-        target: Section.songs,
-        icon: IconPaths.music,
-        label: 'Torna ai canti',
-      ),
-    ],
-  );
+        SectionButton(
+          layout: layout,
+          left: true,
+          target: Section.songs,
+          icon: IconPaths.music,
+          label: 'Torna ai canti',
+        ),
+      ],
+    );
+  }
+}
 
-  Widget _nav() => Column(
+class _Nav extends ConsumerWidget {
+  const _Nav(this.current);
+
+  final SettingsPage current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
@@ -115,12 +108,12 @@ class _SettingsSectionState extends State<SettingsSection> {
           child: Text('Impostazioni', style: TextStyles.title),
         ),
       ),
-      for (final page in _Page.values)
+      for (final page in SettingsPage.values)
         NavItem(
           icon: page.icon,
           label: page.label,
-          selected: page == _page,
-          onTap: () => setState(() => _page = page),
+          selected: page == current,
+          onTap: () => ref.read(settingsPageProvider.notifier).open(page),
         ),
     ],
   );
@@ -186,7 +179,7 @@ class _Wallpaper extends ConsumerWidget {
     return PageBody(
       title: 'Sfondo',
       children: [
-        _CardGrid(
+        CardGrid(
           minWidth: 170,
           children: [
             for (final kind in WallpaperKind.values)
@@ -353,37 +346,8 @@ class _Choice extends StatelessWidget {
     spacing: 12,
     children: [
       Text(label, style: TextStyles.medium),
-      _CardGrid(minWidth: 200, children: cards),
+      CardGrid(minWidth: 200, children: cards),
     ],
-  );
-}
-
-/// Schede affiancate, quante ne entrano, tutte larghe uguali.
-class _CardGrid extends StatelessWidget {
-  const _CardGrid({required this.minWidth, required this.children});
-
-  final double minWidth;
-  final List<Widget> children;
-
-  static const _gap = 12.0;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final columns = math.max(
-        1,
-        ((constraints.maxWidth + _gap) / (minWidth + _gap)).floor(),
-      );
-      final width = (constraints.maxWidth - _gap * (columns - 1)) / columns;
-      return Wrap(
-        spacing: _gap,
-        runSpacing: _gap,
-        children: [
-          for (final child in children)
-            SizedBox(width: width - 0.01, child: child),
-        ],
-      );
-    },
   );
 }
 
