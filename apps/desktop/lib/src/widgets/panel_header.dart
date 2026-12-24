@@ -1,0 +1,63 @@
+import 'package:flutter/widgets.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+/// Titolo di un pannello, con ciò che sta sotto e il pulsante per chiudere.
+class PanelHeader extends StatelessWidget {
+  const PanelHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.closeLabel,
+    required this.onClose,
+  });
+
+  final String title;
+  final Widget? subtitle;
+  final String closeLabel;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 24, 24, 14),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: TextStyles.title),
+              ),
+              ?subtitle,
+            ],
+          ),
+        ),
+        NumberButton(
+          icon: IconPaths.close,
+          semanticLabel: closeLabel,
+          onTap: onClose,
+        ),
+      ],
+    ),
+  );
+}
+
+/// Una frase al centro di un pannello senza contenuto.
+class EmptyMessage extends StatelessWidget {
+  const EmptyMessage(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    // Allineata al testo delle righe di un elenco.
+    padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+    child: Text(
+      text,
+      style: TextStyles.body.copyWith(color: context.colors.muted),
+    ),
+  );
+}

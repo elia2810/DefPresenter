@@ -12,5 +12,11 @@ abstract final class IconPaths {
   static const check = 'm5 12.5 4.5 4.5L19 7.5';
   static const chevronDown = 'm6 9 6 6 6-6';
   static const previous = 'm15 5-7 7 7 7';
+  static const appearance =
+      'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM12 3v18M12 8h7.5M12 13h8.5M12 18h6';
+  static const picture =
+      'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z'
+      'M3 17l5-5 4 4 3-3 6 5M14.3 8.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z';
+  static const lines = 'M4 6h16M4 12h16M4 18h10';
   static const next = 'm9 5 7 7-7 7';
 }

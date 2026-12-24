@@ -13,6 +13,7 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Un canto è un testo unico. Le slide si ricavano dal testo (righe vuote = nuova slide)
   con l'unica funzione in rust/core, mai ricalcolate altrove e mai salvate.
 - Una migrazione del database già uscita non si modifica: se ne aggiunge una nuova.
+- rust/bridge traduce soltanto i tipi: la logica sta in rust/core. Se lo cambi, rigenera il codice Dart.
 - I permessi si controllano sul server. Il device_id non autorizza: serve il token.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
 - Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
@@ -42,10 +43,14 @@ Dalla radice del repo, dove non è scritto altro:
 | Analisi Dart | `flutter analyze` |
 | Test Dart | `flutter test` dentro `apps/desktop`, `apps/remote` o il pacchetto |
 | Pagina di prova dei componenti | `flutter run -d windows -t lib/main_gallery.dart` dentro `apps/desktop` |
-| Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui` |
+| Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui` o `apps/desktop` |
 | Formattazione Rust | `cargo fmt --all` |
 | Analisi Rust | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Test Rust | `cargo test --workspace` |
+| Rigenerare il ponte | `flutter_rust_bridge_codegen generate` dentro `apps/desktop`, poi `cargo fmt --all` e `dart format .` |
+| Libreria finta per provare l'app | `cargo run -p presenter_import --example libreria_di_prova -- <file.db>` |
+| Avvio con la libreria finta | `flutter run -d windows --dart-define=LIBRARY=<file.db>` dentro `apps/desktop` |
+| Prova dell'app con il motore vero | `flutter test integration_test -d windows --dart-define=LIBRARY=<file.db>` dentro `apps/desktop` |
 | Provare l'importazione | `cargo run -p presenter_import -- <file o cartelle>`, con `--libreria prova.db` per salvare |
 | Avvio Windows | `flutter run -d windows` dentro `apps/desktop` |
 | Avvio Android | `flutter run -d <dispositivo>` dentro `apps/remote` |
@@ -55,6 +60,8 @@ Dalla radice del repo, dove non è scritto altro:
 Sul PC di sviluppo principale:
 - Nel PATH c'è una virgoletta fuori posto dopo la voce di Tailscale: alcuni programmi, come
   `flutter_rust_bridge_codegen`, non trovano `cargo`. Metti `~/.cargo/bin` all'inizio del PATH.
+- `flutter_rust_bridge_codegen` 2.13.0 e `cargo-expand` non sono installati: si aggiungono con
+  `cargo install`, chiedendo prima all'utente.
 - Flutter 3.50.4 è in `C:\dev\flutter-3.50.4`. Quello nel PATH è una versione
   più vecchia, usata da un altro progetto: non aggiornarlo.
 - La toolchain Rust predefinita è GNU. Per questa cartella è impostata la MSVC con
@@ -64,4 +71,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 3 finita. La prossima è la fase 4.
+Fase 4 finita. La prossima è la fase 5.

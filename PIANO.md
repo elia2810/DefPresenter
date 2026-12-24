@@ -442,7 +442,7 @@ La prova passa se: la finestra va a schermo intero sul monitor scelto, è nitida
 - Bibbia in vista Tavola ed Elenco, capitoli e versetti, scelta della versione.
 - Barra "In proiezione" con Nero, Togli, indietro e avanti.
 - Impostazioni salvate: Aspetto, Sfondo, Canti e Bibbia.
-- Tastiera: frecce e barra spaziatrice per avanti e indietro, un tasto per lo schermo nero, un tasto per la ricerca. I tasti non devono interferire mentre si scrive.
+- Tastiera: frecce e barra spaziatrice per avanti e indietro, `N` per lo schermo nero, `Ctrl+F` per la ricerca ed `Esc` per uscirne. I tasti non devono interferire mentre si scrive.
 
 Durante questa fase i dati arrivano dai file di prova, caricati con un comando di sviluppo che non finisce nella versione distribuita.
 

@@ -1,17 +1,39 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const DesktopApp());
-}
+import 'src/app.dart';
+import 'src/engine/engine.dart';
+import 'src/engine/rust_engine.dart';
+import 'src/state/settings.dart';
 
-class DesktopApp extends StatelessWidget {
-  const DesktopApp({super.key});
+/// Solo per lo sviluppo: una libreria di prova al posto di quella dell'utente.
+/// Si sceglie quando si compila, quindi nella versione distribuita non c'è.
+const _developmentLibrary = String.fromEnvironment('LIBRARY');
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'DefPresenter',
-      home: Scaffold(body: Center(child: Text('DefPresenter'))),
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final path = _developmentLibrary.isNotEmpty
+      ? _developmentLibrary
+      : '${Platform.environment['APPDATA']}\\DefPresenter\\libreria.db';
+  try {
+    final engine = await RustEngine.open(path);
+    final settings = AppSettings.fromMap(await engine.settings());
+    runApp(
+      ProviderScope(
+        // Le letture sono locali: se una fallisce, riprovare non serve.
+        retry: (_, _) => null,
+        overrides: [
+          engineProvider.overrideWithValue(engine),
+          libraryFolderProvider.overrideWithValue(File(path).parent.path),
+          initialSettingsProvider.overrideWithValue(settings),
+        ],
+        child: const DesktopApp(),
+      ),
     );
+  } on Object catch (error, stack) {
+    debugPrintStack(label: '$error', stackTrace: stack);
+    runApp(StartupError(message: '$error', path: path));
   }
 }

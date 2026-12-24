@@ -25,9 +25,10 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
+      # I test di apps/desktop compilano il motore: girano nel lavoro Windows.
       - name: Test
         run: |
-          for dir in apps/* packages/*; do
+          for dir in apps/remote packages/*; do
             if [ -d "$dir/test" ]; then (cd "$dir" && flutter test --exclude-tags golden); fi
           done
 
@@ -51,16 +52,28 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
           cache: true
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
       - run: flutter pub get --enforce-lockfile
       # Solo qui: le immagini di riferimento sono state create su Windows.
       - name: Immagini di riferimento
         run: flutter test --tags golden
         working-directory: packages/presenter_ui
+      - name: Test dell'app desktop
+        run: flutter test
+        working-directory: apps/desktop
+      - name: Libreria di prova
+        run: cargo run -p presenter_import --example libreria_di_prova --locked -- "${{ runner.temp }}/prova.db"
+      - name: App vera con il motore vero
+        run: flutter test integration_test -d windows --dart-define=LIBRARY="${{ runner.temp }}/prova.db"
+        working-directory: apps/desktop
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: differenze-immagini
-          path: packages/presenter_ui/test/failures
+          path: |
+            packages/presenter_ui/test/failures
+            apps/desktop/test/failures
           if-no-files-found: ignore
           retention-days: 7
       - run: flutter build windows --release

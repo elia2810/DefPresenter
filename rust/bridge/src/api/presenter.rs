@@ -1,0 +1,170 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use flutter_rust_bridge::frb;
+use presenter_core::{Action, CommandError, Engine, Error, Item, Library};
+
+use super::models::{self, *};
+use crate::frb_generated::StreamSink;
+
+/// Il motore: libreria e stato della proiezione.
+///
+/// Gli errori sono frasi in italiano, pronte da mostrare.
+#[frb(opaque)]
+pub struct Presenter {
+    engine: Arc<Engine>,
+}
+
+impl Presenter {
+    /// Apre la libreria in `path`, creandola vuota se non c'è.
+    pub fn open(path: String) -> Result<Presenter, String> {
+        let library = Library::open(path).map_err(message)?;
+        Ok(Presenter { engine: Arc::new(Engine::new(library)) })
+    }
+
+    /// Lo stato della proiezione: quello attuale, poi ogni cambio.
+    pub fn states(&self, sink: StreamSink<ProjectionState>) {
+        let updates = self.engine.subscribe();
+        // Un thread suo: aspetta per sempre e non deve occupare quelli comuni.
+        std::thread::spawn(move || {
+            for state in updates {
+                if sink.add(models::state(&state)).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
+    pub fn search_songs(&self, query: String) -> Result<Vec<SongItem>, String> {
+        let songs = self.engine.library().search_songs(&query).map_err(message)?;
+        Ok(songs
+            .into_iter()
+            .map(|s| SongItem { id: s.id, title: s.title, author: s.author })
+            .collect())
+    }
+
+    /// `None` se il canto non c'è più.
+    pub fn song(&self, id: i64) -> Result<Option<SongDetails>, String> {
+        let song = optional(self.engine.library().song(id))?;
+        Ok(song.map(|s| SongDetails {
+            id: s.id,
+            slides: models::slides(&s.slides()),
+            title: s.title,
+            author: s.author,
+        }))
+    }
+
+    pub fn bibles(&self) -> Result<Vec<BibleItem>, String> {
+        let bibles = self.engine.library().bibles().map_err(message)?;
+        Ok(bibles.into_iter().map(models::bible).collect())
+    }
+
+    pub fn active_bible(&self) -> Result<Option<BibleItem>, String> {
+        let bible = self.engine.library().active_bible().map_err(message)?;
+        Ok(bible.map(models::bible))
+    }
+
+    pub fn set_active_bible(&self, id: i64) -> Result<(), String> {
+        self.engine.library().set_active_bible(id).map_err(message)
+    }
+
+    pub fn books(&self, bible_id: i64) -> Result<Vec<BookItem>, String> {
+        let books = self.engine.library().books(bible_id).map_err(message)?;
+        Ok(books
+            .into_iter()
+            .map(|b| BookItem {
+                id: b.id,
+                code: b.code,
+                name: b.name,
+                abbreviation: b.abbreviation,
+                group: b.group.map(models::group),
+                chapters: b.chapters.into_iter().map(|c| c as i32).collect(),
+            })
+            .collect())
+    }
+
+    /// Gli id dei libri che corrispondono alla ricerca.
+    pub fn matching_books(&self, bible_id: i64, query: String) -> Result<Vec<i64>, String> {
+        let books = self.engine.library().search_books(bible_id, &query).map_err(message)?;
+        Ok(books.into_iter().map(|b| b.id).collect())
+    }
+
+    /// `None` se il capitolo non c'è.
+    pub fn chapter(&self, book_id: i64, number: u32) -> Result<Option<ChapterDetails>, String> {
+        let chapter = optional(self.engine.library().chapter(book_id, number))?;
+        Ok(chapter.map(|c| ChapterDetails {
+            book_id,
+            number,
+            title: c.title(),
+            slides: models::slides(&c.slides()),
+        }))
+    }
+
+    pub fn settings(&self) -> Result<HashMap<String, String>, String> {
+        self.engine.library().settings().map_err(message)
+    }
+
+    pub fn set_setting(&self, key: String, value: String) -> Result<(), String> {
+        self.engine.library().set_setting(&key, &value).map_err(message)
+    }
+
+    pub fn show_song(&self, song_id: i64, index: u32) -> Result<CommandOutcome, String> {
+        self.run(Action::Show { item: Item::Song { song_id }, index: index as usize }, None)
+    }
+
+    pub fn show_chapter(
+        &self,
+        book_id: i64,
+        chapter: u32,
+        index: u32,
+    ) -> Result<CommandOutcome, String> {
+        let item = Item::Chapter { book_id, chapter };
+        self.run(Action::Show { item, index: index as usize }, None)
+    }
+
+    /// `rev` è lo stato che si vedeva quando si è premuto.
+    pub fn next(&self, rev: i64) -> Result<CommandOutcome, String> {
+        self.run(Action::Next, Some(rev as u64))
+    }
+
+    pub fn previous(&self, rev: i64) -> Result<CommandOutcome, String> {
+        self.run(Action::Previous, Some(rev as u64))
+    }
+
+    pub fn set_black(&self, black: bool) -> Result<CommandOutcome, String> {
+        self.run(Action::Black(black), None)
+    }
+
+    pub fn clear(&self) -> Result<CommandOutcome, String> {
+        self.run(Action::Clear, None)
+    }
+
+    fn run(&self, action: Action, rev: Option<u64>) -> Result<CommandOutcome, String> {
+        Ok(match self.engine.dispatch(action, rev) {
+            Ok(_) => CommandOutcome::Done,
+            Err(CommandError::Stale) => CommandOutcome::Stale,
+            Err(CommandError::NothingLive) => CommandOutcome::NothingLive,
+            Err(CommandError::AtStart) => CommandOutcome::AtStart,
+            Err(CommandError::AtEnd) => CommandOutcome::AtEnd,
+            Err(CommandError::NoSuchSlide | CommandError::Library(Error::NotFound)) => {
+                CommandOutcome::Missing
+            }
+            Err(CommandError::Library(error)) => return Err(message(error)),
+        })
+    }
+}
+
+/// Ciò che non esiste più non è un errore.
+fn optional<T>(result: presenter_core::Result<T>) -> Result<Option<T>, String> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(Error::NotFound) => Ok(None),
+        Err(error) => Err(message(error)),
+    }
+}
+
+fn message(error: Error) -> String {
+    let text = error.to_string();
+    let mut letters = text.chars();
+    letters.next().map_or_else(String::new, |c| c.to_uppercase().chain(letters).collect())
+}

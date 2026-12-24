@@ -5,7 +5,9 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("errore del database: {0}")]
-    Database(#[from] rusqlite::Error),
+    Database(rusqlite::Error),
+    #[error("il file della libreria è rovinato, oppure non è di DefPresenter")]
+    Damaged,
     #[error("errore di lettura o scrittura: {0}")]
     Io(#[from] std::io::Error),
     #[error("la libreria è stata creata da una versione più recente di DefPresenter")]
@@ -18,4 +20,14 @@ pub enum Error {
     EmptyTitle,
     #[error("manca il nome")]
     EmptyName,
+}
+
+impl From<rusqlite::Error> for Error {
+    fn from(error: rusqlite::Error) -> Self {
+        use rusqlite::ErrorCode::{DatabaseCorrupt, NotADatabase};
+        match error.sqlite_error_code() {
+            Some(DatabaseCorrupt | NotADatabase) => Self::Damaged,
+            _ => Self::Database(error),
+        }
+    }
 }

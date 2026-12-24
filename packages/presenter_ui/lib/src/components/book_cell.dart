@@ -13,7 +13,7 @@ class BookCell extends StatelessWidget {
     this.number,
     required this.abbreviation,
     required this.name,
-    required this.group,
+    this.group,
     this.selected = false,
     this.dimmed = false,
     this.onHover,
@@ -24,7 +24,9 @@ class BookCell extends StatelessWidget {
   final int? number;
   final String abbreviation;
   final String name;
-  final BookGroup group;
+
+  /// Senza gruppo la casella è neutra.
+  final BookGroup? group;
   final bool selected;
 
   /// Vero quando la ricerca esclude questo libro.
@@ -35,7 +37,11 @@ class BookCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final ink = TextStyles.strong.copyWith(color: colors.bookInk, height: 1);
+    final group = this.group;
+    final ink = TextStyles.strong.copyWith(
+      color: group == null ? colors.ink : colors.bookInk,
+      height: 1,
+    );
     return Pressable(
       onTap: onTap,
       radius: Metrics.smallRadius,
@@ -54,7 +60,7 @@ class BookCell extends StatelessWidget {
               ? 1.1
               : 1,
           child: Surface(
-            color: colors.book(group),
+            color: group == null ? colors.cardHover : colors.book(group),
             radius: Metrics.smallRadius,
             ring: selected ? colors.ink : null,
             ringWidth: 3,

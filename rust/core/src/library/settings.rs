@@ -1,9 +1,17 @@
+use std::collections::HashMap;
+
 use rusqlite::OptionalExtension;
 
 use super::Library;
 use crate::Result;
 
 impl Library {
+    pub fn settings(&self) -> Result<HashMap<String, String>> {
+        let mut statement = self.connection.prepare_cached("SELECT key, value FROM settings")?;
+        let settings = statement.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(settings.collect::<rusqlite::Result<_>>()?)
+    }
+
     pub fn setting(&self, key: &str) -> Result<Option<String>> {
         Ok(self
             .connection

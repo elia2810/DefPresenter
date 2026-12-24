@@ -1,0 +1,88 @@
+@Tags(['golden'])
+library;
+
+import 'package:defpresenter_desktop/src/state/settings.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support.dart';
+
+/// Per aggiornare le immagini, su Windows:
+/// `flutter test --update-goldens --tags golden`
+void main() {
+  Future<void> check(WidgetTester tester, String name) => expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
+
+  AppSettings light([AppSettings settings = const AppSettings()]) =>
+      settings.copyWith(
+        appearance: settings.appearance.copyWith(brightness: Brightness.light),
+      );
+
+  Future<void> showSong(WidgetTester tester) async {
+    await tester.click(find.text('Canto di esempio'));
+    await tester.click(find.text('Ritornello').first);
+  }
+
+  Future<void> openJohn(WidgetTester tester) async {
+    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.click(tester.button('Giovanni'));
+    await tester.click(find.text('Versetto 2'));
+  }
+
+  testWidgets('canti', (tester) async {
+    await tester.openApp();
+    await check(tester, 'songs_list');
+    for (final (name, settings) in [
+      ('dark', const AppSettings()),
+      ('light', light()),
+    ]) {
+      await tester.openApp(settings: settings);
+      await showSong(tester);
+      await check(tester, 'songs_$name');
+    }
+    await tester.openApp(settings: const AppSettings(blocksInGrid: true));
+    await showSong(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await tester.click(find.text('Canto di lode'));
+    await check(tester, 'songs_grid_other_open');
+  });
+
+  testWidgets('Bibbia', (tester) async {
+    await tester.openApp();
+    await tester.click(tester.button('Apri la Bibbia'));
+    await check(tester, 'bible_table');
+    await tester.openApp(settings: light());
+    await openJohn(tester);
+    await check(tester, 'bible_book_light');
+    await tester.openApp(settings: const AppSettings(bibleAsList: true));
+    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.click(find.text('Genesi'));
+    await check(tester, 'bible_list');
+  });
+
+  testWidgets('impostazioni', (tester) async {
+    await tester.openApp();
+    await tester.click(tester.button('Apri le impostazioni'));
+    await check(tester, 'settings_appearance');
+    await tester.click(find.text('Sfondo'));
+    await check(tester, 'settings_wallpaper');
+    await tester.click(find.text('Canti e Bibbia'));
+    await check(tester, 'settings_reading');
+  });
+
+  testWidgets('finestra piccola', (tester) async {
+    const size = Size(640, 600);
+    await tester.openApp(size: size);
+    await showSong(tester);
+    await check(tester, 'small_song');
+    await tester.openApp(size: size);
+    await openJohn(tester);
+    await check(tester, 'small_bible');
+    await tester.click(tester.button('Torna ai canti'));
+    await tester.click(tester.button('Apri le impostazioni'));
+    await check(tester, 'small_settings');
+  });
+}
