@@ -13,7 +13,7 @@ Servono:
 - Flutter **3.50.4** (la versione è fissata in `pubspec.yaml`)
 - Rust **1.100.0** con toolchain MSVC (fissata in `rust-toolchain.toml`)
 - Visual Studio con "Sviluppo di applicazioni desktop con C++"
-- Android SDK
+- Android SDK con NDK 28.2.13676358
 
 ```
 flutter pub get

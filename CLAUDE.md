@@ -48,6 +48,9 @@ Sul PC di sviluppo principale:
   più vecchia, usata da un altro progetto: non aggiornarlo.
 - La toolchain Rust predefinita è GNU. Per questa cartella è impostata la MSVC con
   `rustup override set 1.100.0-x86_64-pc-windows-msvc`.
+- L'NDK 28.2.13676358, richiesto dalla build dell'APK, è già installato. Se una versione nuova di
+  Flutter ne chiede un altro, Gradle qui non riesce a installarlo da solo: usa
+  `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
 Fase 0
