@@ -1,0 +1,167 @@
+use presenter_core::{
+    Action, CommandError, Engine, Error, Item, Library, NewBible, NewBook, NewVerse, SongDraft,
+};
+
+fn draft(text: &str) -> SongDraft {
+    SongDraft { title: "Canto di esempio".into(), author: "Autore".into(), text: text.into() }
+}
+
+/// Un motore con un canto di tre slide, già in proiezione dalla prima.
+fn showing() -> (Engine, Item) {
+    let mut library = Library::in_memory().unwrap();
+    let song_id = library.add_song(&draft("[Strofa 1]\nuno\n\ndue\n\ntre")).unwrap();
+    let engine = Engine::new(library);
+    let item = Item::Song { song_id };
+    engine.dispatch(Action::Show { item, index: 0 }, None).unwrap();
+    (engine, item)
+}
+
+fn index(engine: &Engine) -> usize {
+    engine.state().live.as_ref().unwrap().index
+}
+
+#[test]
+fn nothing_is_live_at_the_start() {
+    let engine = Engine::new(Library::in_memory().unwrap());
+    let state = engine.state();
+    assert!(state.live.is_none() && !state.black);
+    for action in [Action::Next, Action::Previous, Action::GoTo(0)] {
+        assert!(matches!(engine.dispatch(action, None), Err(CommandError::NothingLive)));
+    }
+    let missing = Action::Show { item: Item::Song { song_id: 9 }, index: 0 };
+    assert!(matches!(engine.dispatch(missing, None), Err(CommandError::Library(Error::NotFound))));
+    assert_eq!(engine.state().rev, 0);
+}
+
+#[test]
+fn from_the_first_slide_to_the_last() {
+    let (engine, _) = showing();
+    let state = engine.state();
+    let live = state.live.as_ref().unwrap();
+    assert_eq!((live.title.as_str(), live.subtitle.as_str()), ("Canto di esempio", "Autore"));
+    assert_eq!(live.slide().label, "Strofa 1");
+    assert_eq!(live.next().unwrap().text, "due");
+
+    assert!(matches!(engine.dispatch(Action::Previous, None), Err(CommandError::AtStart)));
+    engine.dispatch(Action::Next, None).unwrap();
+    engine.dispatch(Action::Next, None).unwrap();
+    assert!(engine.state().live.as_ref().unwrap().next().is_none());
+    let before = engine.state();
+    assert!(matches!(engine.dispatch(Action::Next, None), Err(CommandError::AtEnd)));
+    assert_eq!(engine.state(), before, "un comando rifiutato non cambia nulla");
+
+    engine.dispatch(Action::GoTo(1), None).unwrap();
+    assert_eq!(index(&engine), 1);
+    assert!(matches!(engine.dispatch(Action::GoTo(3), None), Err(CommandError::NoSuchSlide)));
+}
+
+#[test]
+fn two_people_pressing_next_move_one_slide() {
+    let (engine, _) = showing();
+    let seen = engine.state().rev;
+    engine.dispatch(Action::Next, Some(seen)).unwrap();
+    assert!(matches!(engine.dispatch(Action::Next, Some(seen)), Err(CommandError::Stale)));
+    assert!(matches!(engine.dispatch(Action::Previous, Some(seen)), Err(CommandError::Stale)));
+    assert_eq!(index(&engine), 1);
+    // Gli altri comandi dicono già dove andare, quindi valgono sempre.
+    engine.dispatch(Action::GoTo(2), Some(seen)).unwrap();
+    engine.dispatch(Action::Black(true), Some(seen)).unwrap();
+    assert!(engine.state().black);
+}
+
+#[test]
+fn two_threads_pressing_next_move_one_slide() {
+    for _ in 0..50 {
+        let (engine, _) = showing();
+        let seen = engine.state().rev;
+        let done = std::thread::scope(|s| {
+            let press = || engine.dispatch(Action::Next, Some(seen)).is_ok();
+            let threads = [s.spawn(press), s.spawn(press), s.spawn(press)];
+            threads.into_iter().map(|t| t.join().unwrap() as u32).sum::<u32>()
+        });
+        assert_eq!((done, index(&engine)), (1, 1));
+    }
+}
+
+#[test]
+fn black_screen() {
+    let (engine, item) = showing();
+    engine.dispatch(Action::Black(true), None).unwrap();
+    let rev = engine.state().rev;
+    engine.dispatch(Action::Black(true), None).unwrap();
+    assert_eq!(engine.state().rev, rev, "niente è cambiato");
+    assert_eq!(index(&engine), 0, "la slide resta al suo posto");
+
+    engine.dispatch(Action::Next, None).unwrap();
+    assert!(!engine.state().black, "avanti riaccende lo schermo");
+
+    engine.dispatch(Action::Black(true), None).unwrap();
+    engine.dispatch(Action::Show { item, index: 2 }, None).unwrap();
+    assert!(!engine.state().black);
+
+    engine.dispatch(Action::Clear, None).unwrap();
+    assert!(engine.state().live.is_none());
+}
+
+#[test]
+fn editing_a_live_song_does_not_change_the_screen() {
+    let (engine, item) = showing();
+    let Item::Song { song_id } = item else { unreachable!() };
+    engine.library().update_song(song_id, &draft("nuovo")).unwrap();
+    assert_eq!(engine.state().live.as_ref().unwrap().slides.len(), 3);
+    engine.library().delete_song(song_id).unwrap();
+    engine.dispatch(Action::Next, None).unwrap();
+    assert_eq!(engine.state().live.as_ref().unwrap().slide().text, "due");
+
+    let song_id = engine.library().add_song(&draft("nuovo")).unwrap();
+    engine.dispatch(Action::Show { item: Item::Song { song_id }, index: 0 }, None).unwrap();
+    assert_eq!(engine.state().live.as_ref().unwrap().slide().text, "nuovo");
+}
+
+#[test]
+fn an_empty_song_cannot_be_shown() {
+    let (engine, item) = showing();
+    let song_id = engine.library().add_song(&draft("[Strofa 1]")).unwrap();
+    let empty = Action::Show { item: Item::Song { song_id }, index: 0 };
+    assert!(matches!(engine.dispatch(empty, None), Err(CommandError::NoSuchSlide)));
+    assert_eq!(engine.state().live.as_ref().unwrap().item, item, "resta ciò che c'era");
+}
+
+#[test]
+fn chapters_carry_their_reference() {
+    let mut library = Library::in_memory().unwrap();
+    let verse =
+        |number, text: &str| NewVerse { chapter: 3, number, last: number, text: text.into() };
+    let id = library
+        .add_bible(&NewBible {
+            name: "Bibbia di prova".into(),
+            books: vec![NewBook {
+                name: "Giovanni".into(),
+                abbreviation: "Gv".into(),
+                verses: vec![verse(16, "sedici"), verse(17, "diciassette")],
+                ..Default::default()
+            }],
+            ..Default::default()
+        })
+        .unwrap();
+    let book_id = library.books(id).unwrap()[0].id;
+    let engine = Engine::new(library);
+    let item = Item::Chapter { book_id, chapter: 3 };
+    let state = engine.dispatch(Action::Show { item, index: 1 }, None).unwrap();
+    let live = state.live.as_ref().unwrap();
+    assert_eq!((live.title.as_str(), live.subtitle.as_str()), ("Giovanni 3", "Bibbia di prova"));
+    assert_eq!(live.slide().reference.as_deref(), Some("Giovanni 3:17"));
+}
+
+#[test]
+fn listeners_receive_every_change_in_order() {
+    let (engine, _) = showing();
+    let updates = engine.subscribe();
+    drop(engine.subscribe());
+    engine.dispatch(Action::Next, None).unwrap();
+    engine.dispatch(Action::Black(true), None).unwrap();
+    engine.dispatch(Action::Black(true), None).unwrap();
+    engine.dispatch(Action::Clear, None).unwrap();
+    let revs: Vec<u64> = updates.try_iter().map(|s| s.rev).collect();
+    assert_eq!(revs, [1, 2, 3, 4]);
+}

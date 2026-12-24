@@ -12,6 +12,7 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
   Vale anche per mockup, test e fixtures: solo testi segnaposto.
 - Un canto è un testo unico. Le slide si ricavano dal testo (righe vuote = nuova slide)
   con l'unica funzione in rust/core, mai ricalcolate altrove e mai salvate.
+- Una migrazione del database già uscita non si modifica: se ne aggiunge una nuova.
 - I permessi si controllano sul server. Il device_id non autorizza: serve il token.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
 - Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
@@ -45,6 +46,7 @@ Dalla radice del repo, dove non è scritto altro:
 | Formattazione Rust | `cargo fmt --all` |
 | Analisi Rust | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Test Rust | `cargo test --workspace` |
+| Provare l'importazione | `cargo run -p presenter_import -- <file o cartelle>`, con `--libreria prova.db` per salvare |
 | Avvio Windows | `flutter run -d windows` dentro `apps/desktop` |
 | Avvio Android | `flutter run -d <dispositivo>` dentro `apps/remote` |
 | Build Windows | `flutter build windows --release` dentro `apps/desktop` |
@@ -62,4 +64,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 2 finita. La prossima è la fase 3.
+Fase 3 finita. La prossima è la fase 4.

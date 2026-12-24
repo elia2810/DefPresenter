@@ -1,0 +1,277 @@
+use presenter_core::{Error, Library, NewBible, NewBook, NewVerse, SongDraft};
+use tempfile::tempdir;
+
+fn song(title: &str, author: &str, text: &str) -> SongDraft {
+    SongDraft { title: title.into(), author: author.into(), text: text.into() }
+}
+
+fn titles(library: &Library, query: &str) -> Vec<String> {
+    library.search_songs(query).unwrap().into_iter().map(|s| s.title).collect()
+}
+
+fn bible(name: &str) -> NewBible {
+    let verse =
+        |chapter, number, last, text: &str| NewVerse { chapter, number, last, text: text.into() };
+    let book = |code: &str, name: &str, abbreviation: &str, verses| NewBook {
+        code: code.into(),
+        name: name.into(),
+        abbreviation: abbreviation.into(),
+        group: presenter_core::Book::by_code(code).map(|b| b.group),
+        verses,
+    };
+    NewBible {
+        name: name.into(),
+        books: vec![
+            book(
+                "JHN",
+                "Giovanni",
+                "Gv",
+                vec![
+                    verse(1, 1, 1, "Testo uno"),
+                    verse(1, 2, 3, "Testo unito"),
+                    verse(1, 4, 4, ""),
+                    verse(2, 1, 1, "Altro capitolo"),
+                ],
+            ),
+            book("1JN", "1 Giovanni", "1Gv", vec![verse(1, 1, 1, "Testo")]),
+        ],
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_new_library_is_empty() {
+    let folder = tempdir().unwrap();
+    let library = Library::open(folder.path().join("dati/libreria.db")).unwrap();
+    assert_eq!(library.song_count().unwrap(), 0);
+    assert!(library.search_songs("").unwrap().is_empty());
+    assert!(library.search_songs("stelle").unwrap().is_empty());
+    assert!(library.bibles().unwrap().is_empty());
+    assert!(library.active_bible().unwrap().is_none());
+    assert!(library.books(1).unwrap().is_empty());
+    assert!(matches!(library.song(1), Err(Error::NotFound)));
+    assert!(matches!(library.chapter(1, 1), Err(Error::NotFound)));
+    assert_eq!(library.setting("tema").unwrap(), None);
+}
+
+#[test]
+fn everything_survives_a_restart() {
+    let folder = tempdir().unwrap();
+    let path = folder.path().join("libreria.db");
+    let id = {
+        let mut library = Library::open(&path).unwrap();
+        library.set_setting("tema", "scuro").unwrap();
+        library.set_setting("tema", "chiaro").unwrap();
+        library.add_song(&song("Canto", "", "uno\n\ndue")).unwrap()
+    };
+    let library = Library::open(&path).unwrap();
+    assert_eq!(library.song(id).unwrap().slides().len(), 2);
+    assert_eq!(library.setting("tema").unwrap().as_deref(), Some("chiaro"));
+}
+
+#[test]
+fn songs_are_cleaned_edited_and_deleted() {
+    let mut library = Library::in_memory().unwrap();
+    let id =
+        library.add_song(&song("  Un   canto ", " Autore ", "\r\nuno\r\n\r\ndue\r\n")).unwrap();
+    let saved = library.song(id).unwrap();
+    assert_eq!((saved.title.as_str(), saved.author.as_str()), ("Un canto", "Autore"));
+    assert_eq!(saved.text, "uno\n\ndue");
+    assert!(saved.created_at > 0);
+
+    library.update_song(id, &song("Nuovo titolo", "", "tre")).unwrap();
+    assert_eq!(titles(&library, "nuovo"), ["Nuovo titolo"]);
+    assert!(titles(&library, "due").is_empty(), "l'indice contiene ancora il testo vecchio");
+
+    library.delete_song(id).unwrap();
+    assert!(titles(&library, "nuovo").is_empty());
+    assert!(matches!(library.delete_song(id), Err(Error::NotFound)));
+    assert!(matches!(library.update_song(id, &song("x", "", "")), Err(Error::NotFound)));
+    assert!(matches!(library.add_song(&song("  ", "", "testo")), Err(Error::EmptyTitle)));
+}
+
+#[test]
+fn search_ignores_accents_and_case() {
+    let mut library = Library::in_memory().unwrap();
+    library.add_song(&song("Perché così", "Niccolò", "Città e virtù")).unwrap();
+    library.add_song(&song("Altro", "", "niente")).unwrap();
+    for query in ["perche", "PERCHÉ", "cosi perche", "citta", "Virtu\u{300}", "niccolo", "per"] {
+        assert_eq!(titles(&library, query), ["Perché così"], "{query}");
+    }
+    assert!(titles(&library, "perche niente").is_empty());
+}
+
+#[test]
+fn search_accepts_anything_the_user_types() {
+    let mut library = Library::in_memory().unwrap();
+    library.add_song(&song("L'amore AND la pace", "", "a \"virgolette\" (b)")).unwrap();
+    for query in ["l'am", "l’amore", "AND", "\"virgolette\"", "(b", "amore-la", "pace*"] {
+        let found = titles(&library, query);
+        let expected = if query == "amore-la" { 0 } else { 1 };
+        assert_eq!(found.len(), expected, "{query}");
+    }
+    for query in ["\"", "*", "()", "title:x", "NEAR(", "-"] {
+        library.search_songs(query).unwrap();
+    }
+}
+
+#[test]
+fn titles_come_first_and_lists_are_alphabetical() {
+    let mut library = Library::in_memory().unwrap();
+    library.add_song(&song("Zeta", "", "stelle stelle stelle")).unwrap();
+    library.add_song(&song("Sotto le stelle", "", "altro")).unwrap();
+    library.add_song(&song("Èlogio", "", "x")).unwrap();
+    library.add_song(&song("edera", "", "x")).unwrap();
+    assert_eq!(titles(&library, "stelle"), ["Sotto le stelle", "Zeta"]);
+    assert_eq!(titles(&library, " "), ["edera", "Èlogio", "Sotto le stelle", "Zeta"]);
+}
+
+#[test]
+fn bibles_books_and_chapters() {
+    let mut library = Library::in_memory().unwrap();
+    let first = library.add_bible(&bible("Prima")).unwrap();
+    let second = library.add_bible(&bible("Seconda")).unwrap();
+
+    let books = library.books(first).unwrap();
+    assert_eq!(books[0].chapters, [1, 2]);
+    assert_eq!(books[0].group, Some(presenter_core::BookGroup::GospelsAndActs));
+
+    let names = |query: &str| -> Vec<String> {
+        library.search_books(first, query).unwrap().into_iter().map(|b| b.name).collect()
+    };
+    assert_eq!(names("giov"), ["Giovanni", "1 Giovanni"]);
+    assert_eq!(names("1gv"), ["1 Giovanni"]);
+    assert_eq!(names("GV"), ["Giovanni"]);
+    assert_eq!(names("1giov"), ["1 Giovanni"]);
+    assert_eq!(names("").len(), 2);
+    assert!(names("salmi").is_empty());
+
+    let chapter = library.chapter(books[0].id, 1).unwrap();
+    assert_eq!(chapter.title(), "Giovanni 1");
+    let slides = chapter.slides();
+    assert_eq!(slides.len(), 2, "il versetto vuoto non si proietta");
+    assert_eq!(slides[0].label, "Versetto 1");
+    assert_eq!(slides[0].reference.as_deref(), Some("Giovanni 1:1"));
+    assert_eq!(slides[1].label, "Versetti 2-3");
+    assert_eq!(slides[1].reference.as_deref(), Some("Giovanni 1:2-3"));
+
+    assert_eq!(library.active_bible().unwrap().unwrap().id, first);
+    library.set_active_bible(second).unwrap();
+    assert_eq!(library.active_bible().unwrap().unwrap().id, second);
+    library.delete_bible(second).unwrap();
+    assert_eq!(library.active_bible().unwrap().unwrap().id, first);
+    assert!(library.books(second).unwrap().is_empty());
+    assert!(matches!(library.set_active_bible(second), Err(Error::NotFound)));
+}
+
+#[test]
+fn a_dropped_transaction_changes_nothing() {
+    let mut library = Library::in_memory().unwrap();
+    {
+        let transaction = library.transaction().unwrap();
+        transaction.add_song(&song("Canto", "", "uno")).unwrap();
+        // Importazione annullata a metà: niente commit.
+        let stopped = transaction.add_bible(&bible("Prova"), &mut |books| books < 1).unwrap();
+        assert_eq!(stopped, None);
+    }
+    assert_eq!(library.song_count().unwrap(), 0);
+    assert!(library.bibles().unwrap().is_empty());
+}
+
+#[test]
+fn reading_works_while_another_connection_writes() {
+    let folder = tempdir().unwrap();
+    let mut library = Library::open(folder.path().join("libreria.db")).unwrap();
+    library.add_song(&song("Canto", "", "uno")).unwrap();
+    let mut background = library.reopen().unwrap().unwrap();
+    let transaction = background.transaction().unwrap();
+    transaction.add_song(&song("Nuovo", "", "due")).unwrap();
+
+    assert_eq!(titles(&library, ""), ["Canto"]);
+    transaction.commit().unwrap();
+    assert_eq!(titles(&library, ""), ["Canto", "Nuovo"]);
+}
+
+#[test]
+fn backup_and_restore() {
+    let folder = tempdir().unwrap();
+    let copy = folder.path().join("copia.defpresenter");
+    let mut library = Library::open(folder.path().join("a/libreria.db")).unwrap();
+    library.add_song(&song("Perché", "", "uno")).unwrap();
+    library.add_bible(&bible("Prova")).unwrap();
+    library.set_setting("tema", "chiaro").unwrap();
+    library.export_to(&copy).unwrap();
+    library.export_to(&copy).unwrap();
+
+    let mut other = Library::open(folder.path().join("b/libreria.db")).unwrap();
+    other.add_song(&song("Da sostituire", "", "x")).unwrap();
+    other.restore_from(&copy).unwrap();
+
+    assert_eq!(titles(&other, ""), ["Perché"]);
+    assert_eq!(titles(&other, "perche"), ["Perché"]);
+    assert!(titles(&other, "sostituire").is_empty());
+    assert_eq!(other.setting("tema").unwrap().as_deref(), Some("chiaro"));
+    let id = other.bibles().unwrap()[0].id;
+    assert_eq!(other.books(id).unwrap().len(), 2);
+    // Dopo il ripristino si continua a lavorare normalmente.
+    other.add_song(&song("Nuovo", "", "y")).unwrap();
+    // Nessun file provvisorio rimasto.
+    let left: Vec<_> = std::fs::read_dir(folder.path().join("b"))
+        .unwrap()
+        .map(|f| f.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.contains(".tmp"))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+}
+
+#[test]
+fn restoring_a_wrong_file_changes_nothing() {
+    let folder = tempdir().unwrap();
+    let mut library = Library::open(folder.path().join("libreria.db")).unwrap();
+    library.add_song(&song("Canto", "", "uno")).unwrap();
+
+    let text = folder.path().join("lettera.txt");
+    std::fs::write(&text, "non sono un database, ma sono abbastanza lungo ".repeat(40)).unwrap();
+    assert!(matches!(library.restore_from(&text), Err(Error::NotALibrary(_))));
+
+    let empty = folder.path().join("vuoto.db");
+    std::fs::write(&empty, "").unwrap();
+    assert!(matches!(library.restore_from(&empty), Err(Error::NotALibrary(_))));
+
+    assert!(library.restore_from(&folder.path().join("manca")).is_err());
+    assert_eq!(titles(&library, ""), ["Canto"]);
+}
+
+#[test]
+fn search_is_fast_with_five_thousand_songs() {
+    // Parole inventate, prese a rotazione con un generatore fisso.
+    const SYLLABLES: [&str; 12] =
+        ["lu", "ce", "ma", "ré", "so", "le", "ca", "nto", "vi", "tà", "gra", "zie"];
+    let mut seed = 7u64;
+    let mut next = |n: usize| {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (seed >> 33) as usize % n
+    };
+    let mut word = || (0..2 + next(2)).map(|_| SYLLABLES[next(12)]).collect::<String>();
+
+    let folder = tempdir().unwrap();
+    let mut library = Library::open(folder.path().join("libreria.db")).unwrap();
+    let transaction = library.transaction().unwrap();
+    for i in 0..5000 {
+        let line = |word: &mut dyn FnMut() -> String| (0..6).map(|_| word()).collect::<Vec<_>>();
+        let text: Vec<String> = (0..16)
+            .map(|l| line(&mut word).join(" ") + if l % 4 == 3 { "\n" } else { "" })
+            .collect();
+        let title = format!("{} {} {i}", word(), word());
+        transaction.add_song(&song(&title, "Autore", &text.join("\n"))).unwrap();
+    }
+    transaction.commit().unwrap();
+
+    for query in ["", "l", "lu", "luce", "canto vita", "grazie luce sole", "zzz", "4321"] {
+        let start = std::time::Instant::now();
+        let found = library.search_songs(query).unwrap().len();
+        let elapsed = start.elapsed();
+        println!("{query:20} {found:5} canti in {elapsed:?}");
+        assert!(elapsed.as_millis() < 50, "«{query}» ha impiegato {elapsed:?}");
+    }
+}

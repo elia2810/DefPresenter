@@ -49,6 +49,7 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 - **Server minimo già nella fase 6,** raggiungibile solo dal PC stesso, per la finestra del proiettore.
 - **"Consenti il collegamento" spento** chiude tutto, anche la sola lettura.
 - **Mockup nel repo con testi segnaposto:** il repo è pubblico e non contiene canti né versetti.
+- **Versione Windows:** si distribuisce solo come `.exe` che installa l'app, mai portabile.
 - **APK fuori dal Play Store:** la registrazione come sviluppatore si decide più avanti, prima della fase 9.
 
 ---
@@ -209,11 +210,11 @@ Al primo avvio il database è vuoto. L'app, l'installer e l'APK non contengono B
 
 SQLite nella cartella dati dell'utente (`%APPDATA%`), con migrazioni numerate e una copia di sicurezza automatica prima di ogni migrazione.
 
-- `songs`: id, titolo, autore, **testo**, date di creazione e modifica
+- `songs`: id, titolo, titolo senza accenti (ordine e doppioni), autore, **testo**, date di creazione e modifica
 - `songs_fts`: indice di ricerca su titolo, autore e testo, senza distinguere accenti e maiuscole
 - `bibles`: id, nome, sigla, lingua, file di origine
 - `bible_books`: Bibbia, codice, nome, sigla, gruppo, ordine
-- `bible_verses`: Bibbia, libro, capitolo, versetto, testo
+- `bible_verses`: libro, capitolo, versetto, ultimo versetto se ne unisce più di uno, testo
 - `settings`: chiave, valore
 - `devices`: id, nome, tipo, permesso, impronta del token, ultimo accesso
 
@@ -353,7 +354,8 @@ Dal PC:
 ```
 
 - `token` in `hello` è facoltativo. In `role` arriva una volta sola, subito dopo il codice giusto.
-- Azioni: `show`, `next`, `prev`, `goto`, `black`, `clear`.
+- Azioni: `show`, `next`, `prev`, `goto`, `black`, `clear`. `black` porta lo stato voluto (`"on":true`) invece di invertirlo: se due persone premono "Nero" insieme, lo schermo resta nero.
+- Le slide dei versetti hanno anche `reference`, per esempio "Giovanni 3:16".
 - Ricerche: `songs`, `song`, `bibles`, `books`, `chapter`.
 - `rev` cresce a ogni cambio. `next` e `prev` con un `rev` vecchio vengono rifiutati: se due persone premono "Avanti" insieme, si avanza di una strofa sola.
 - Lo stato contiene tutte le slide del canto, quindi il telefono mostra "Dopo" senza chiederlo.
@@ -493,7 +495,7 @@ Qui esce la **v0.1**: app Windows usabile da sola.
 
 ### Fase 9: rilascio
 
-- Installer Windows con regola del firewall per le reti private, e versione portabile in zip.
+- Un solo `.exe` che installa l'app, con la regola del firewall per le reti private. Nessuna versione portabile.
 - Prima di tutto: decidere con l'utente la registrazione come sviluppatore Android. Google la estende a tutto il mondo nel 2027, anche per le app fuori dal Play Store.
 - APK universale firmato. Il keystore lo crea e lo conserva l'utente: guidalo, non generarlo di nascosto.
 - Release GitHub automatica a ogni tag `v*`.

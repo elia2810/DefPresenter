@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<song>
+  <title>Canto OpenSong</title>
+  <author>Autore di prova</author>
+  <presentation>V1 C V2 C B</presentation>
+  <lyrics>[V]
+.D        G
+1Prima stro__fa
+2Seconda strofa
+.A        D
+1continua la prima
+2continua la seconda
+
+[C]
+;un commento
+.G   D
+ Riga   del ritornello || dopo la divisione
+[B]
+ Riga del ponte | su due righe</lyrics>
+</song>

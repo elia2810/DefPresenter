@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMLBIBLE biblename="Casi difficili">
+<BIBLEBOOK bnumber="99" bname="Libro inventato"><CHAPTER cnumber="1"><VERS vnumber="1">Testo del libro inventato.</VERS></CHAPTER></BIBLEBOOK>
+<BIBLEBOOK bnumber="69" bname="Tobia"><CHAPTER cnumber="1"><VERS vnumber="1">Testo di un libro deuterocanonico.</VERS></CHAPTER></BIBLEBOOK>
+<BIBLEBOOK bnumber="43" bname="Giovanni">
+<CHAPTER cnumber="1"><VERS vnumber="1">Uno.</VERS><VERS vnumber="2-3">Due e tre.</VERS><VERS vnumber="4"></VERS><VERS vnumber="7a">Sette</VERS><VERS vnumber="7b">continua.</VERS><VERS>Senza numero.</VERS></CHAPTER>
+<CHAPTER cnumber="3"><VERS vnumber="1">Capitolo tre.</VERS></CHAPTER></BIBLEBOOK>
+<BIBLEBOOK bnumber="44" bname="Atti"><CHAPTER cnumber="1"></CHAPTER></BIBLEBOOK>
+</XMLBIBLE>

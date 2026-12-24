@@ -1,0 +1,23 @@
+{title: Canto ChordPro}
+{artist: Autore di prova}
+{key: G}
+# un commento del file
+
+{c: Strofa 1}
+[G]Prima ri[C]ga con [D7]accordi
+[G]  [C]  [D]
+secon[Em]da riga
+
+{start_of_chorus}
+[C]Riga del ritor[G]nello
+{end_of_chorus}
+
+{sot}
+e|--0--|
+{eot}
+
+[Verse 2]
+[G]Altra strofa
+[B7]
+
+{chorus}

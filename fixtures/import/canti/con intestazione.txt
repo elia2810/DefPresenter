@@ -1,0 +1,5 @@
+Titolo: Canto con intestazione
+Autore: Autore di prova
+
+[Strofa 1]
+Prima riga
