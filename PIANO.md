@@ -4,6 +4,7 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 
 - **Prodotto:** un'app Windows che proietta canti e Bibbia in chiesa, più un'app Android (telefono e tablet) che si collega al PC in rete locale.
 - **Mockup:** https://claude.ai/artifact/XhHDLcJsmFvjQQXkvZskrU
+- **Mockup delle schermate mancanti:** https://claude.ai/artifact/6AbxnoQED8cq5Z15qTLTbw (da approvare prima della fase 4)
 - **Account GitHub:** `elia2810`
 - **Nome dell'app e del repo:** DefPresenter
 - **Repo:** https://github.com/elia2810/DefPresenter (lo crea l'utente a mano, vuoto)
@@ -36,14 +37,18 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 - **Importazione dalle impostazioni:** Bibbie in XML, canti in TXT o altri formati.
 - **Un canto è un unico blocco di testo.** Un doppio a capo divide le slide in automatico, come in Holyrics.
 
-### Scelte proposte in questo piano, da confermare con l'utente
+### Decisioni prese prima della fase 0 (24/12/2026)
 
-Chiedi conferma alla fine della fase 0, tutte insieme:
-
-- **Chi può comandare.** Seguire le parole è libero per chi è sulla rete. Per comandare serve il codice a 6 cifre mostrato sul PC (sezione 5).
-- **Slide proiettata:** testo bianco su nero, dimensione automatica. Nel mockup non c'è una schermata per personalizzarla.
-- **Schermate mancanti nel mockup:** libreria con importazione, scrittura di un canto e schermate vuote. La proposta è nella fase 5.
-- **Etichette delle slide:** una prima riga come `[Ritornello]` dà il nome alla slide e non viene proiettata. Senza etichetta la slide si chiama "Slide 1", "Slide 2" e così via.
+- **Chi può comandare.** Seguire le parole è libero per chi è sulla rete. Per comandare serve il codice a 6 cifre mostrato sul PC; dopo il codice il telefono riceve un token segreto (sezione 5).
+- **Slide proiettata:** testo bianco su nero, dimensione automatica. Per i versetti il riferimento compare in piccolo.
+- **Etichette delle slide:** una riga come `[Ritornello]` dà il nome alla slide e non viene proiettata. Se è seguita da una riga vuota, passa alla slide dopo. Senza etichetta la slide si chiama "Slide 1", "Slide 2" e così via.
+- **Aperto e in proiezione sono due cose diverse,** sul PC come sul telefono. Aprire un altro canto, chiudere un pannello o cambiare capitolo non toglie nulla dallo schermo. Una barra in basso mostra sempre cosa è in proiezione, con Nero, Togli, indietro e avanti.
+- **Scelta del monitor:** nelle impostazioni, sezione "Proiettore".
+- **Schermate mancanti:** disegnate in un secondo mockup. Vanno approvate prima di scriverle.
+- **Server minimo già nella fase 6,** raggiungibile solo dal PC stesso, per la finestra del proiettore.
+- **"Consenti il collegamento" spento** chiude tutto, anche la sola lettura.
+- **Mockup nel repo con testi segnaposto:** il repo è pubblico e non contiene canti né versetti.
+- **APK fuori dal Play Store:** la registrazione come sviluppatore si decide più avanti, prima della fase 9.
 
 ---
 
@@ -58,7 +63,7 @@ Leggi il canvas dal link. I due file che contano sono:
 
 Gli altri `.dc.html` aprono le stesse due app in uno stato diverso: usali come riferimento visivo delle singole schermate.
 
-Nella fase 0 copia i sorgenti in `docs/mockup/`, così le sessioni successive non dipendono dal link. Se il link non si legge, chiedi all'utente di esportare il design dal canvas (Share, poi Export) e di metterlo in quella cartella.
+I sorgenti sono copiati in `docs/mockup/` con testi segnaposto e un'anteprima per ogni schermata, così le sessioni successive non dipendono dal link. Se il link non si legge, chiedi all'utente di esportare il design dal canvas (Share, poi Export) e di metterlo in quella cartella.
 
 I file sono HTML: servono a ricavare misure, colori, tempi e logica. Vanno riscritti in Flutter, non convertiti né mostrati in una webview.
 
@@ -72,6 +77,8 @@ I file sono HTML: servono a ricavare misure, colori, tempi e logica. Vanno riscr
 - "PC sala", gli indirizzi IP e i dispositivi in elenco.
 - Il nome "Canti" nella barra del titolo: l'app si chiama DefPresenter.
 - La voce "Telefono e iPad": nella v1 chiamala "Telefono e tablet".
+- Il testo "Inquadra il QR, oppure scrivi il codice": il QR serve a seguire, il codice a comandare.
+- Sul PC, il canto aperto che coincide con quello in proiezione: vale la decisione della sezione 1.
 
 ### Valori di design
 
@@ -145,7 +152,7 @@ Raggi: pannelli 24, pulsanti laterali 20, blocchi 18, righe 14. Pulsanti lateral
 | Parte | Scelta |
 |---|---|
 | Interfacce | Flutter stabile (al 24/12/2026: 3.50.4, Dart 3.14.4) |
-| Ponte Flutter–Rust | `flutter_rust_bridge` (2.12.0 alla stessa data) |
+| Ponte Flutter–Rust | `flutter_rust_bridge` (2.13.0 alla stessa data) |
 | Database | SQLite con `rusqlite`, SQLite incluso, ricerca FTS5 |
 | Lettura XML | `quick-xml`, a flusso, senza caricare entità esterne |
 | Server | `axum` con WebSocket, `tokio` |
@@ -162,7 +169,9 @@ DefPresenter/
 ├─ CLAUDE.md
 ├─ PIANO.md                questo file
 ├─ README.md
-├─ pubspec.yaml            workspace Dart
+├─ pubspec.yaml            workspace Dart, versione di Flutter
+├─ Cargo.toml              workspace Rust
+├─ rust-toolchain.toml     versione di Rust
 ├─ apps/
 │  ├─ desktop/             Windows, in futuro macOS
 │  └─ remote/              Android, in futuro iOS
@@ -204,7 +213,7 @@ SQLite nella cartella dati dell'utente (`%APPDATA%`), con migrazioni numerate e 
 - `bible_books`: Bibbia, codice, nome, sigla, gruppo, ordine
 - `bible_verses`: Bibbia, libro, capitolo, versetto, testo
 - `settings`: chiave, valore
-- `devices`: id, nome, tipo, permesso, ultimo accesso
+- `devices`: id, nome, tipo, permesso, impronta del token, ultimo accesso
 
 Le slide di un canto **non** si salvano: si ricavano sempre dal testo.
 
@@ -218,6 +227,7 @@ Una sola funzione in `rust/core`, usata da regia, proiettore, telefoni e antepri
 4. Un a capo singolo resta un a capo dentro la slide.
 5. Righe vuote all'inizio e alla fine del testo si ignorano.
 6. Se la prima riga di una slide è solo `[testo]`, diventa l'etichetta e non si proietta.
+7. Un'etichetta da sola, seguita da una riga vuota, non crea una slide: passa a quella dopo.
 
 Esempio:
 
@@ -275,6 +285,8 @@ Per i TXT:
 - `Autore:`, `Artista:` o `Author:` sono facoltativi.
 - Codifiche: UTF-8 con e senza BOM, UTF-16 e Windows-1252. Gli accenti italiani devono arrivare giusti.
 
+Se il file indica l'ordine di esecuzione (`verseOrder` in OpenLyrics, `presentation` in OpenSong), il testo importato lo segue per esteso: il ritornello si ripete dove va cantato, così "Avanti" segue il canto.
+
 Attenzione a ChordPro: lì le parentesi quadre contengono accordi, mentre nel nostro testo una riga `[Ritornello]` è un'etichetta. Converti prima di salvare.
 
 ### Comportamento comune
@@ -305,8 +317,10 @@ Piccoli file scritti apposta in `fixtures/import/`, uno per formato, più casi d
 - Il QR contiene solo l'indirizzo, **mai il codice**: così si può proiettare a tutta l'assemblea senza dare il comando a chiunque.
 - Il codice si chiede quando si sceglie "Comando". Questa piccola schermata non è nel mockup: falla nello stesso stile.
 - Nel modulo con l'IP, il campo del codice diventa facoltativo.
-- Il telefono autorizzato resta autorizzato anche dopo un riavvio, finché il PC non lo rimuove.
-- Massimo 5 tentativi al minuto per dispositivo.
+- Dopo il codice giusto il PC dà al telefono un token casuale, che il telefono conserva e ripresenta a ogni collegamento. Il `device_id` da solo non autorizza nulla. Sul PC si salva solo l'impronta del token.
+- Il telefono autorizzato resta autorizzato anche dopo un riavvio, finché il PC non lo rimuove. Rimuoverlo annulla il token.
+- Massimo 5 tentativi al minuto per dispositivo e per indirizzo IP, perché il `device_id` si può cambiare.
+- Chi è in sola lettura riceve lo stato, ma non può fare ricerche né mandare comandi.
 - I permessi si controllano sul server, a ogni comando. Nascondere un pulsante non basta.
 - Funziona anche con nessuno al PC: basta che l'app sia aperta e il telefono già autorizzato.
 
@@ -319,7 +333,7 @@ JSON su WebSocket, con numero di versione.
 Dal telefono:
 
 ```json
-{"type":"hello","v":1,"device_id":"…","name":"Telefono regia","form":"phone"}
+{"type":"hello","v":1,"device_id":"…","name":"Telefono regia","form":"phone","token":"…"}
 {"type":"claim_control","id":1,"code":"482913"}
 {"type":"command","id":2,"action":"next","rev":41}
 {"type":"command","id":3,"action":"show","item":{"kind":"song","song_id":12},"index":0}
@@ -331,11 +345,12 @@ Dal PC:
 ```json
 {"type":"welcome","v":1,"server_id":"…","name":"PC sala","role":"viewer","state":{}}
 {"type":"state","rev":42,"black":false,"live":{"kind":"song","title":"…","subtitle":"…","slides":[{"label":"Strofa 1","text":"…"}],"index":1}}
-{"type":"role","role":"controller"}
+{"type":"role","role":"controller","token":"…"}
 {"type":"result","id":4,"ok":true,"data":[]}
 {"type":"result","id":2,"ok":false,"error":"stale"}
 ```
 
+- `token` in `hello` è facoltativo. In `role` arriva una volta sola, subito dopo il codice giusto.
 - Azioni: `show`, `next`, `prev`, `goto`, `black`, `clear`.
 - Ricerche: `songs`, `song`, `bibles`, `books`, `chapter`.
 - `rev` cresce a ogni cambio. `next` e `prev` con un `rev` vecchio vengono rifiutati: se due persone premono "Avanti" insieme, si avanza di una strofa sola.
@@ -346,7 +361,7 @@ Dal PC:
 ### Attenzioni
 
 - **Android 17:** le app che puntano all'API 37 o superiore devono dichiarare e chiedere `ACCESS_LOCAL_NETWORK`. Gestisci anche il rifiuto. https://developer.android.com/privacy-and-security/local-network-permission
-- **Firewall di Windows:** il primo avvio può bloccare le connessioni. L'app deve accorgersene e spiegare cosa fare.
+- **Firewall di Windows:** il primo avvio può bloccare le connessioni. Succede anche se Windows considera pubblica la rete della chiesa, perché la regola vale solo per le reti private. L'app deve accorgersene e spiegare cosa fare.
 - **Più schede di rete o VPN sul PC:** scegli l'indirizzo giusto per il QR e lascia cambiarlo a mano.
 - **Wi-Fi con isolamento dei client:** alcune reti impediscono ai dispositivi di vedersi. Se il collegamento non riesce, dillo tra le cause possibili.
 
@@ -377,7 +392,7 @@ Va fatta su un PC Windows: l'app Windows si compila solo lì.
 
 ### Fase 1: prove sui punti rischiosi
 
-Codice minimo, da buttare. Serve a scegliere, non a costruire.
+Codice minimo, da buttare. Serve a scegliere, non a costruire. Resta su un branch non unito: in `main` vanno solo le decisioni.
 
 **A. Finestra sul proiettore.** È il rischio più grande. Prova in questo ordine e fermati alla prima che passa:
 
@@ -418,9 +433,12 @@ La prova passa se: la finestra va a schermo intero sul monitor scelto, è nitida
 
 ### Fase 4: app desktop
 
+**Prima di iniziare** serve l'ok dell'utente al mockup delle schermate mancanti.
+
 - Apertura animata, pannello centrale, ricerca, elenco che si sposta di lato e blocchi.
 - Bibbia a sinistra e impostazioni a destra, con scorrimento di tutta l'interfaccia.
 - Bibbia in vista Tavola ed Elenco, capitoli e versetti, scelta della versione.
+- Barra "In proiezione" con Nero, Togli, indietro e avanti.
 - Impostazioni salvate: Aspetto, Sfondo, Canti e Bibbia.
 - Tastiera: frecce e barra spaziatrice per avanti e indietro, un tasto per lo schermo nero, un tasto per la ricerca. I tasti non devono interferire mentre si scrive.
 
@@ -430,7 +448,7 @@ Durante questa fase i dati arrivano dai file di prova, caricati con un comando d
 
 ### Fase 5: libreria
 
-Queste schermate non sono nel mockup. **Prima di scriverle, mostra all'utente una proposta grafica nello stesso stile e aspetta l'ok.**
+Queste schermate sono nel mockup delle schermate mancanti, che va approvato prima.
 
 - **Impostazioni, nuova sezione "Libreria":** importa Bibbie, importa canti, Bibbie presenti con rimozione, copia di sicurezza e ripristino.
 - **Schermate vuote** per Canti e Bibbia.
@@ -443,7 +461,8 @@ Queste schermate non sono nel mockup. **Prima di scriverle, mostra all'utente un
 ### Fase 6: proiezione
 
 - Finestra del proiettore con la soluzione scelta nella fase 1.
-- Scelta del monitor, ricordata al riavvio.
+- Se la soluzione è il secondo processo: server minimo su `127.0.0.1`, con lo stesso protocollo della sezione 5. La fase 7 lo apre alla rete.
+- Impostazioni, sezione "Proiettore": scelta del monitor, ricordata al riavvio.
 - Schermo nero, dissolvenza breve tra le slide, nessun cursore visibile.
 - PC che non va in sospensione durante la proiezione.
 - Se il proiettore si scollega, la regia continua e avvisa.
@@ -454,7 +473,7 @@ Qui esce la **v0.1**: app Windows usabile da sola.
 
 ### Fase 7: server e permessi
 
-- Server WebSocket nell'app desktop, mDNS, QR vero, codice, dispositivi collegati.
+- Il server della fase 6 si apre alla rete locale: mDNS, QR vero, codice, token, dispositivi collegati.
 - Impostazioni, sezione "Telefono e tablet", come nel mockup.
 - Protocollo della sezione 5, documentato in `docs/protocollo.md`.
 - Client Dart in `presenter_protocol`, con riconnessione automatica.
@@ -475,6 +494,7 @@ Qui esce la **v0.1**: app Windows usabile da sola.
 ### Fase 9: rilascio
 
 - Installer Windows con regola del firewall per le reti private, e versione portabile in zip.
+- Prima di tutto: decidere con l'utente la registrazione come sviluppatore Android. Google la estende a tutto il mondo nel 2027, anche per le app fuori dal Play Store.
 - APK universale firmato. Il keystore lo crea e lo conserva l'utente: guidalo, non generarlo di nascosto.
 - Release GitHub automatica a ogni tag `v*`.
 - Controllo che installer e APK non contengano Bibbie o canti.
@@ -494,40 +514,9 @@ Qui esce la **v0.2**: Windows e Android insieme.
 
 ---
 
-## 7. `CLAUDE.md` da mettere nel repo
+## 7. `CLAUDE.md`
 
-```markdown
-# DefPresenter
-
-App Windows (Flutter + Rust) per proiettare canti e Bibbia, con app Android che
-si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
-
-## Regole
-- Una fase del piano alla volta, su un branch con PR. Alla fine fermati.
-- Lo stato in proiezione vive solo in rust/core. Le interfacce mandano comandi.
-- rust/core non dipende da rete, Flutter o interfaccia.
-- L'app parte vuota: mai includere Bibbie o canti in app, installer, APK o repo.
-- Un canto è un testo unico. Le slide si ricavano dal testo (righe vuote = nuova slide)
-  con l'unica funzione in rust/core, mai ricalcolate altrove e mai salvate.
-- I permessi si controllano sul server.
-- Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
-- Se cambi il protocollo: aggiorna fixtures/protocol, test Rust, test Dart e docs/protocollo.md.
-- Testi dell'app in italiano, nomi nel codice in inglese.
-- Niente funzioni fuori piano: scrivile in docs/idee.md.
-- Mai segreti o keystore nel repo.
-
-## Prima di dire che è finito
-- dart format, flutter analyze e flutter test
-- cargo fmt --check, cargo clippy -- -D warnings e cargo test
-- Avvia l'app e prova davvero il percorso toccato
-- Di' cosa non hai potuto provare
-
-## Comandi
-(da compilare nella fase 0 con i comandi reali del repo)
-
-## Fase attuale
-Fase 0
-```
+Il file è nel repo: [CLAUDE.md](CLAUDE.md). Si aggiorna lì, non qui.
 
 ---
 

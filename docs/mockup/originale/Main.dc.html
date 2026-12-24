@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>App canti e Bibbia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+.app{--k:1;--h:218;--m:1;--sky:oklch(.4 calc(.06*var(--m)) var(--h));--h1:oklch(.36 calc(.052*var(--m)) var(--h));--h2:oklch(.315 calc(.043*var(--m)) var(--h));--h3:oklch(.265 calc(.036*var(--m)) var(--h));--moon:#f6dccb;--tile:oklch(.245 calc(.03*var(--m)) var(--h));--card:oklch(.31 calc(.036*var(--m)) var(--h));--cardh:oklch(.375 calc(.044*var(--m)) var(--h));--ink:oklch(.965 .006 var(--h));--mut:oklch(.78 calc(.026*var(--m)) var(--h));--line:oklch(.38 calc(.04*var(--m)) var(--h));--acc:#ffc9ad;--on:#16252b;--cl:.41;--cc:.055;--ci:#f3f8f8;--sh:0 24px 60px rgba(3,10,14,.45)}
+.app[data-theme=chiaro]{--sky:oklch(.87 calc(.042*var(--m)) var(--h));--h1:oklch(.79 calc(.05*var(--m)) var(--h));--h2:oklch(.7 calc(.06*var(--m)) var(--h));--h3:oklch(.6 calc(.066*var(--m)) var(--h));--moon:#fff6ec;--tile:#fff;--card:oklch(.96 calc(.008*var(--m)) var(--h));--cardh:oklch(.925 calc(.014*var(--m)) var(--h));--ink:oklch(.25 calc(.03*var(--m)) var(--h));--mut:oklch(.47 calc(.03*var(--m)) var(--h));--line:oklch(.89 calc(.014*var(--m)) var(--h));--acc:#a8431a;--on:#fff;--cl:.88;--cc:.055;--ci:#10252c;--sh:0 24px 60px rgba(16,40,55,.25)}
+.app[data-tint=prugna]{--h:345}.app[data-tint=notte]{--h:268;--m:1.25}.app[data-tint=grafite]{--m:.12}
+.app[data-glass=true] .tile{background:color-mix(in oklab,var(--tile) 74%,transparent);backdrop-filter:blur(22px)}
+.app[data-acc=cielo]{--acc:#a9d4ff}.app[data-acc=menta]{--acc:#a8e0c8}.app[data-acc=lilla]{--acc:#d6c6ff}
+.app[data-theme=chiaro][data-acc=cielo]{--acc:#1b5fa8}.app[data-theme=chiaro][data-acc=menta]{--acc:#0f6b4c}.app[data-theme=chiaro][data-acc=lilla]{--acc:#5b3fb0}
+:where(.app) *{box-sizing:border-box;min-width:0}:where(.app) button,:where(.app) input{font:inherit;color:inherit}:where(.app) button{border:0;background:none;cursor:pointer;text-align:left}
+.app button:focus-visible,.app input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app .slide{transition:transform calc(.75s*var(--k)) cubic-bezier(.05,.9,.1,1.04)}
+.screen{position:relative;flex:1;transform:scale(.9);opacity:.35;visibility:hidden;transition:transform calc(.75s*var(--k)) cubic-bezier(.05,.9,.1,1.04),opacity calc(.5s*var(--k)),visibility 0s calc(.6s*var(--k))}.screen[data-on=true]{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.tile{position:absolute;display:flex;flex-direction:column;background:var(--tile);border-radius:24px;box-shadow:var(--sh);overflow:hidden;transition:all calc(.65s*var(--k)) cubic-bezier(.05,.9,.1,1.04)}
+.list{left:calc(50% - 280px);width:560px;top:56px;bottom:56px;animation:apri calc(.8s*var(--k)) cubic-bezier(.05,.9,.1,1.04)}.list[data-open=true]{left:92px;width:320px;top:28px;bottom:28px}
+.side{left:428px;right:92px;top:28px;bottom:28px}.tile[data-show=false]{opacity:0;visibility:hidden;transform:translateX(70px) scale(.96)}.tile.big[data-show=false]{transform:scale(.92)}.tile.left[data-show=false]{transform:translateX(-50px) scale(.96)}
+.row{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:8px 16px;border-radius:14px;transition:background .25s,padding .3s}.row:hover{background:var(--card);padding-left:20px}.row[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
+.block{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:18px;background:var(--card);transition:background .3s,color .3s,transform .35s cubic-bezier(.05,.9,.1,1.4)}.block:hover{background:var(--cardh);transform:translateY(-3px)}.block[aria-pressed=true]{background:var(--acc);color:var(--on)}.block .lab{color:var(--mut)}.block[aria-pressed=true] .lab{color:inherit}
+.lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.app .stack[data-dir=verticale]{grid-template-columns:minmax(0,1fr)!important}.stack[data-dir=verticale] .block{display:grid;grid-template-columns:104px minmax(0,1fr);gap:20px}.stack[data-dir=verticale] .lab{flex-direction:column;justify-content:flex-start;gap:2px;line-height:1.72}.stack[data-dir=verticale] .block:hover{transform:translateY(-2px)}
+.app .nav{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:14px;font-weight:500;transition:background .3s,color .3s}.app .nav:hover{background:var(--card)}.app .nav[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.sw{position:relative;flex:none;width:56px;height:32px;border-radius:16px;background:var(--line);transition:background .3s}.sw::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .35s cubic-bezier(.05,.9,.1,1.3),background .3s}.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(24px);background:var(--on)}
+.pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.edge{position:absolute;top:50%;margin-top:-30px;width:60px;height:60px;display:grid;place-items:center;border-radius:20px;background:var(--tile);box-shadow:var(--sh);transition:background .25s,color .25s,transform .35s cubic-bezier(.05,.9,.1,1.4)}.edge:hover{background:var(--acc);color:var(--on);transform:scale(1.08)}
+.app .num{height:44px;border-radius:12px;background:var(--card);text-align:center;font-weight:500;transition:background .25s}.app .num:hover{background:var(--cardh)}.app .num[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.app .cell{display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;border-radius:12px;color:var(--ci);transition:transform .3s cubic-bezier(.05,.9,.1,1.4),opacity .3s}.cell:hover,.cell:focus-visible{transform:scale(1.1);z-index:2}
+.app .seg{height:44px;padding:0 18px;border-radius:12px;font-weight:500;transition:background .3s,color .3s}.app .seg[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.app .pick{border-radius:18px;padding:16px;background:var(--card);box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .3s}.app .pick[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
+.scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.field::placeholder{color:var(--mut);opacity:1}
+@keyframes sfuma{from{opacity:0}}@keyframes apri{from{opacity:0;transform:scale(.86)}}@keyframes sali{from{opacity:0;transform:translateY(22px)}}@keyframes sali2{from{opacity:0;transform:translateY(22px)}}
+@media(max-width:900px){.app .list,.app .list[data-open=true],.app .side,.app .big,.app .left{left:14px;right:14px;width:auto;top:14px;bottom:92px}.app .list[data-open=true]{opacity:0;visibility:hidden;transform:translateX(-60px)}.app .edge{top:auto;bottom:16px;margin:0}.app .left[data-show=true]{bottom:auto;height:40%}.app .left[data-show=true]+.side{top:calc(40% + 26px)}}
+@media(prefers-reduced-motion:reduce){.app *,.app{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-theme="{{ theme }}" data-acc="{{ accent }}" data-tint="{{ tint }}" data-glass="{{ glass }}" style="position: relative; display: flex; flex-direction: column; height: 100vh; min-height: 480px; overflow: clip; background: var(--sky); color: var(--ink); font: 16px/1.5 Figtree, 'Segoe UI', sans-serif; --k: {{ k }}">
+
+  <div style="flex: none; position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; height: 36px; padding-left: 16px; background: var(--tile); font-size: 13px">
+    <span>Canti</span>
+    <span style="flex: 1; padding: 0 12px; text-align: right; color: var(--mut)">{{ linked }}</span>
+    <svg width="138" height="36" viewBox="0 0 138 36" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M18 18.5h10M64.500 13.500h9v9h-9zM110 13l10 10M120 13l-10 10"></path></svg>
+  </div>
+
+  <div style="position: relative; flex: 1; overflow: clip">
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="w-colline" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><circle cx="1370" cy="180" r="34" style="fill: var(--moon)"></circle><path d="M0 420C220 300 420 330 640 420S1120 500 1600 300V764H0Z" style="fill: var(--h1)"></path><path d="M0 520C260 600 480 430 800 500S1320 640 1600 480V764H0Z" style="fill: var(--h2)"></path><path d="M0 680C300 560 620 700 900 640S1400 580 1600 660V764H0Z" style="fill: var(--h3)"></path></symbol>
+      <symbol id="w-arcate" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><path d="M0 764V310a200 200 0 0 1 400 0V764ZM400 764V310a200 200 0 0 1 400 0V764ZM800 764V310a200 200 0 0 1 400 0V764ZM1200 764V310a200 200 0 0 1 400 0V764Z" style="fill: var(--h1)"></path><path d="M50 764V310a150 150 0 0 1 300 0V764ZM450 764V310a150 150 0 0 1 300 0V764ZM850 764V310a150 150 0 0 1 300 0V764ZM1250 764V310a150 150 0 0 1 300 0V764Z" style="fill: var(--h2)"></path><path d="M100 764V310a100 100 0 0 1 200 0V764ZM500 764V310a100 100 0 0 1 200 0V764ZM900 764V310a100 100 0 0 1 200 0V764ZM1300 764V310a100 100 0 0 1 200 0V764Z" style="fill: var(--h3)"></path></symbol>
+      <symbol id="w-raggi" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><path d="M800 860L-900 900V560ZM800 860L-900 260V-140ZM800 860L-420 -300H20ZM800 860L330 -300H600ZM800 860L1000 -300H1270ZM800 860L1580 -300H2020ZM800 860L2500 -140V260ZM800 860L2500 560V900Z" style="fill: var(--h1)"></path><circle cx="800" cy="860" r="430" style="fill: var(--h2)"></circle><circle cx="800" cy="860" r="250" style="fill: var(--h3)"></circle></symbol>
+      <symbol id="w-stelle" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><path d="M0 0H1600V764H0Z" style="fill: var(--h1)"></path><path d="M1295 268Q1295 281 1308 281Q1295 281 1295 294Q1295 281 1282 281Q1295 281 1295 268ZM1539 374Q1539 387 1552 387Q1539 387 1539 400Q1539 387 1526 387Q1539 387 1539 374ZM1434 36Q1434 49 1447 49Q1434 49 1434 62Q1434 49 1421 49Q1434 49 1434 36ZM973 262Q973 275 986 275Q973 275 973 288Q973 275 960 275Q973 275 973 262ZM341 122Q341 135 354 135Q341 135 341 148Q341 135 328 135Q341 135 341 122ZM781 487Q781 500 794 500Q781 500 781 513Q781 500 768 500Q781 500 781 487ZM524 396Q524 409 537 409Q524 409 524 422Q524 409 511 409Q524 409 524 396ZM1133 111Q1133 124 1146 124Q1133 124 1133 137Q1133 124 1120 124Q1133 124 1133 111ZM1195 262Q1195 275 1208 275Q1195 275 1195 288Q1195 275 1182 275Q1195 275 1195 262ZM46 228Q46 241 59 241Q46 241 46 254Q46 241 33 241Q46 241 46 228ZM855 293Q855 306 868 306Q855 306 855 319Q855 306 842 306Q855 306 855 293ZM392 405Q392 418 405 418Q392 418 392 431Q392 418 379 418Q392 418 392 405ZM304 462Q304 475 317 475Q304 475 304 488Q304 475 291 475Q304 475 304 462ZM23 12Q23 25 36 25Q23 25 23 38Q23 25 10 25Q23 25 23 12ZM448 227Q448 240 461 240Q448 240 448 253Q448 240 435 240Q448 240 448 227ZM612 328Q612 341 625 341Q612 341 612 354Q612 341 599 341Q612 341 612 328ZM64 376Q64 389 77 389Q64 389 64 402Q64 389 51 389Q64 389 64 376ZM869 176Q869 189 882 189Q869 189 869 202Q869 189 856 189Q869 189 869 176ZM318 277Q318 290 331 290Q318 290 318 303Q318 290 305 290Q318 290 318 277ZM637 10Q637 23 650 23Q637 23 637 36Q637 23 624 23Q637 23 637 10ZM1240 353Q1240 366 1253 366Q1240 366 1240 379Q1240 366 1227 366Q1240 366 1240 353ZM155 324Q155 337 168 337Q155 337 155 350Q155 337 142 337Q155 337 155 324ZM747 320Q747 333 760 333Q747 333 747 346Q747 333 734 333Q747 333 747 320ZM847 25Q847 38 860 38Q847 38 847 51Q847 38 834 38Q847 38 847 25ZM1144 435Q1144 448 1157 448Q1144 448 1144 461Q1144 448 1131 448Q1144 448 1144 435ZM1204 16Q1204 29 1217 29Q1204 29 1204 42Q1204 29 1191 29Q1204 29 1204 16ZM947 54Q947 67 960 67Q947 67 947 80Q947 67 934 67Q947 67 947 54ZM1469 192Q1469 205 1482 205Q1469 205 1469 218Q1469 205 1456 205Q1469 205 1469 192ZM966 359Q966 372 979 372Q966 372 966 385Q966 372 953 372Q966 372 966 359ZM1069 370Q1069 383 1082 383Q1069 383 1069 396Q1069 383 1056 383Q1069 383 1069 370ZM1094 263Q1094 276 1107 276Q1094 276 1094 289Q1094 276 1081 276Q1094 276 1094 263ZM584 101Q584 114 597 114Q584 114 584 127Q584 114 571 114Q584 114 584 101Z" style="fill: var(--mut)"></path><path d="M647 175Q647 201 673 201Q647 201 647 227Q647 201 621 201Q647 201 647 175ZM180 146Q180 172 206 172Q180 172 180 198Q180 172 154 172Q180 172 180 146ZM1010 159Q1010 185 1036 185Q1010 185 1010 211Q1010 185 984 185Q1010 185 1010 159ZM185 409Q185 435 211 435Q185 435 185 461Q185 435 159 435Q185 435 185 409ZM1353 425Q1353 451 1379 451Q1353 451 1353 477Q1353 451 1327 451Q1353 451 1353 425ZM1327 27Q1327 53 1353 53Q1327 53 1327 79Q1327 53 1301 53Q1327 53 1327 27ZM616 475Q616 501 642 501Q616 501 616 527Q616 501 590 501Q616 501 616 475ZM759 58Q759 84 785 84Q759 84 759 110Q759 84 733 84Q759 84 759 58ZM1434 294Q1434 320 1460 320Q1434 320 1434 346Q1434 320 1408 320Q1434 320 1434 294ZM371 522Q371 548 397 548Q371 548 371 574Q371 548 345 548Q371 548 371 522ZM1136 518Q1136 544 1162 544Q1136 544 1136 570Q1136 544 1110 544Q1136 544 1136 518ZM878 413Q878 439 904 439Q878 439 878 465Q878 439 852 439Q878 439 878 413ZM483 499Q483 525 509 525Q483 525 483 551Q483 525 457 525Q483 525 483 499ZM68 118Q68 144 94 144Q68 144 68 170Q68 144 42 144Q68 144 68 118Z" style="fill: var(--moon)"></path><path d="M0 650C300 560 560 690 860 630S1360 570 1600 650V764H0Z" style="fill: var(--h3)"></path></symbol>
+    </svg>
+    <div class="slide" aria-hidden="true" style="position: absolute; left: -15%; top: 0; width: 130%; height: 100%; transform: translateX({{ wallX }})">
+      <sc-for list="{{ walls }}" as="w" hint-placeholder-count="1"><svg width="100%" height="100%" style="position: absolute; inset: 0; opacity: {{ w.op }}; transition: opacity .7s"><use href="{{ w.ref }}" width="100%" height="100%"></use></svg></sc-for>
+      <sc-if value="{{ showPhoto }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: center / cover no-repeat; background-image: {{ photo }}; animation: sfuma .7s"></div></sc-if>
+    </div>
+
+    <div class="slide" style="position: absolute; top: 0; left: 0; display: flex; width: 300%; height: 100%; transform: translateX({{ trackX }})">
+
+      <!-- BIBBIA -->
+      <section class="screen" data-on="{{ onBible }}" aria-label="Bibbia">
+        <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+          <div class="tile list" data-open="{{ bookOpen }}">
+            <div style="flex: none; padding: 20px 20px 12px">
+              <label style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-radius: 16px; background: var(--card)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                <input class="field" id="cerca-libro" aria-label="Cerca un libro" placeholder="Cerca un libro" value="{{ bq }}" onChange="{{ setBq }}" style="flex: 1; height: 44px; border: 0; background: none; outline-offset: 0">
+              </label>
+            </div>
+            <div class="scroll" style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 4px 20px 20px">
+              <sc-for list="{{ books }}" as="b" hint-placeholder-count="10">
+                <button class="row" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="animation: sali .5s {{ b.delay }} backwards"><span style="font-weight: 600">{{ b.name }}</span><span style="flex: none; font-size: 14px; color: var(--mut)">{{ b.capText }}</span></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isTable }}" hint-placeholder-val="{{ true }}">
+          <div class="tile big" data-show="{{ tableShow }}" style="left: 92px; right: 92px; top: 28px; bottom: 28px; padding: 24px">
+            <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 24px">
+              <div><div style="font-size: 26px; line-height: 1.2; font-weight: 600">{{ readout }}</div><div style="font-size: 14px; color: var(--mut)">{{ readoutSub }}</div></div>
+              <label style="display: flex; align-items: center; gap: 12px; width: 280px; height: 48px; padding: 0 16px; border-radius: 16px; background: var(--card)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                <input class="field" id="cerca-tavola" aria-label="Cerca un libro" placeholder="Cerca un libro" value="{{ bq }}" onChange="{{ setBq }}" style="flex: 1; height: 44px; border: 0; background: none; outline-offset: 0">
+              </label>
+            </div>
+            <div class="scroll" style="flex: 1; overflow: auto; margin: 4px -12px -12px; padding: 0 12px 12px">
+              <div style="display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); grid-template-rows: 44px repeat(6, minmax(52px, 1fr)); gap: 6px; min-width: 860px; height: 100%">
+                <sc-for list="{{ groups }}" as="g" hint-placeholder-count="8">
+                  <div style="grid-column: {{ g.col }}; grid-row: {{ g.row }}; align-self: end; padding: 0 2px 2px; font-size: 13px; line-height: 1.2; color: var(--mut)">{{ g.name }}</div>
+                </sc-for>
+                <sc-for list="{{ cells }}" as="c" hint-placeholder-count="66">
+                  <button class="cell" title="{{ c.name }}" aria-label="{{ c.name }}" onClick="{{ c.pick }}" onMouseEnter="{{ c.over }}" onFocus="{{ c.over }}" onMouseLeave="{{ out }}" style="grid-column: {{ c.col }}; grid-row: {{ c.row }}; background: oklch(var(--cl) var(--cc) {{ c.hue }}); opacity: {{ c.op }}; animation: {{ c.anim }} .5s {{ c.delay }} backwards"><span style="font-size: 12px; line-height: 1">{{ c.n }}</span><span style="font-size: 22px; line-height: 1; font-weight: 600">{{ c.ab }}</span></button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div class="tile left" data-show="{{ bookOpen }}" style="left: 92px; width: 320px; top: 28px; bottom: 28px; padding: 20px; gap: 16px">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 22px; padding: 18px 20px; border-radius: 18px; color: var(--ci); background: oklch(var(--cl) var(--cc) {{ bookHue }})">
+              <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ bookN }}</span><span>{{ bookCaps }}</span></div>
+              <div><div style="font-size: 56px; line-height: 1; font-weight: 600">{{ bookAb }}</div><div style="margin-top: 6px; font-size: 18px">{{ bookName }}</div></div>
+            </div>
+            <div class="scroll" style="flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 44px; gap: 8px; align-content: start; padding: 3px">
+              <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="20">
+                <button class="num" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" aria-label="{{ c.aria }}">{{ c.n }}</button>
+              </sc-for>
+            </div>
+            <button class="num" onClick="{{ closeBook }}" style="flex: none; height: 48px">Torna alla tavola</button>
+          </div>
+        </sc-if>
+
+        <div class="tile side" data-show="{{ bookOpen }}">
+          <div style="flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 14px">
+            <div><h2 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600">{{ bookRef }}</h2><div style="margin-top: 4px; font-size: 14px; color: var(--mut)">Riveduta Luzzi</div></div>
+            <button class="num" aria-label="Chiudi il libro" onClick="{{ closeBook }}" style="flex: none; width: 44px; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </div>
+          <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+            <div class="scroll" style="flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; max-height: 156px; padding: 3px 24px 12px">
+              <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="20">
+                <button class="num" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" aria-label="{{ c.aria }}">{{ c.n }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div class="scroll stack" data-dir="{{ dir }}" style="flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-content: start; padding: 6px 24px 24px">
+            <sc-for list="{{ verses }}" as="v" hint-placeholder-count="6">
+              <button class="block" aria-pressed="{{ v.on }}" onClick="{{ v.pick }}" style="animation: {{ v.anim }} .55s {{ v.delay }} backwards"><span class="lab"><span>{{ v.label }}</span><span>{{ v.live }}</span></span><span>{{ v.text }}</span></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <button class="edge" aria-label="Torna ai canti" title="Canti" onClick="{{ goSongs }}" style="right: 16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></button>
+      </section>
+
+      <!-- CANTI -->
+      <section class="screen" data-on="{{ onSongs }}" aria-label="Canti">
+        <div class="tile list" data-open="{{ songOpen }}">
+          <div style="flex: none; padding: 20px 20px 12px">
+            <label style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-radius: 16px; background: var(--card)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+              <input class="field" id="cerca-canto" aria-label="Cerca un canto" placeholder="Cerca per titolo o parole" value="{{ q }}" onChange="{{ setQ }}" style="flex: 1; height: 44px; border: 0; background: none; outline-offset: 0">
+            </label>
+          </div>
+          <div class="scroll" style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 4px 20px 20px">
+            <sc-for list="{{ songs }}" as="s" hint-placeholder-count="9">
+              <button class="row" aria-pressed="{{ s.on }}" onClick="{{ s.pick }}" style="animation: sali .55s {{ s.delay }} backwards"><span><span style="display: block; font-weight: 600; line-height: 1.3">{{ s.title }}</span><span style="display: block; font-size: 14px; color: var(--mut)">{{ s.author }}</span></span></button>
+            </sc-for>
+            <sc-if value="{{ noSongs }}" hint-placeholder-val="{{ false }}"><p style="margin: 24px 16px; color: var(--mut)">Nessun canto trovato.</p></sc-if>
+          </div>
+        </div>
+
+        <div class="tile side" data-show="{{ songOpen }}">
+          <div style="flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 14px">
+            <div><h2 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600">{{ songTitle }}</h2><div style="margin-top: 4px; font-size: 14px; color: var(--mut)">{{ songAuthor }}</div></div>
+            <button class="num" aria-label="Chiudi il canto" onClick="{{ closeSong }}" style="flex: none; width: 44px; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </div>
+          <div class="scroll stack" data-dir="{{ dir }}" style="flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-content: start; padding: 6px 24px 24px">
+            <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="4">
+              <button class="block" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="animation: {{ b.anim }} .55s {{ b.delay }} backwards"><span class="lab"><span>{{ b.label }}</span><span>{{ b.live }}</span></span><span style="white-space: pre-line">{{ b.text }}</span></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <button class="edge" aria-label="Apri la Bibbia" title="Bibbia" onClick="{{ goBible }}" style="left: 16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.500v-15A2.500 2.500 0 0 1 6.500 2H20v20H6.500a2.500 2.500 0 0 1 0-5H20M12.500 5.500v8M10 8.200h5"></path></svg></button>
+        <button class="edge" aria-label="Apri le impostazioni" title="Impostazioni" onClick="{{ goSettings }}" style="right: 16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.220 2h-.440a2 2 0 0 0-2 2v.180a2 2 0 0 1-1 1.730l-.430.250a2 2 0 0 1-2 0l-.150-.080a2 2 0 0 0-2.730.730l-.220.380a2 2 0 0 0 .730 2.730l.150.100a2 2 0 0 1 1 1.720v.510a2 2 0 0 1-1 1.740l-.150.090a2 2 0 0 0-.730 2.730l.220.380a2 2 0 0 0 2.730.730l.150-.080a2 2 0 0 1 2 0l.430.250a2 2 0 0 1 1 1.730V20a2 2 0 0 0 2 2h.440a2 2 0 0 0 2-2v-.180a2 2 0 0 1 1-1.730l.430-.250a2 2 0 0 1 2 0l.150.080a2 2 0 0 0 2.730-.730l.220-.390a2 2 0 0 0-.730-2.730l-.150-.080a2 2 0 0 1-1-1.740v-.500a2 2 0 0 1 1-1.740l.150-.090a2 2 0 0 0 .730-2.730l-.220-.380a2 2 0 0 0-2.730-.730l-.150.080a2 2 0 0 1-2 0l-.430-.250a2 2 0 0 1-1-1.730V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+      </section>
+
+      <!-- IMPOSTAZIONI -->
+      <section class="screen" data-on="{{ onSettings }}" aria-label="Impostazioni">
+        <div style="position: absolute; inset: 28px 92px; display: grid; place-items: center">
+          <div class="tile scroll" style="position: relative; flex-flow: row wrap; width: 100%; max-width: 900px; height: 100%; max-height: 640px; overflow-y: auto">
+            <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px 8px"><h2 style="margin: 0 14px 14px; font-size: 28px; line-height: 1.15; font-weight: 600">Impostazioni</h2><button class="nav" aria-pressed="{{ tabLook }}" onClick="{{ goLook }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18M12 8h7.500M12 13h8.500M12 18h6"></path></svg>Aspetto</button><button class="nav" aria-pressed="{{ tabBg }}" onClick="{{ goBg }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="m3 17 5-5 4 4 3-3 6 5"></path><circle cx="15.500" cy="8.500" r="1.200"></circle></svg>Sfondo</button><button class="nav" aria-pressed="{{ tabRead }}" onClick="{{ goRead }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Canti e Bibbia</button><button class="nav" aria-pressed="{{ tabDev }}" onClick="{{ goDev }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="3" y="3" width="12" height="16" rx="2.500"></rect><rect x="13" y="10" width="8" height="12" rx="2" style="fill: var(--tile)"></rect></svg>Telefono e iPad</button></div>
+            <div class="scroll pane" style="flex: 999 1 420px; max-height: 100%; padding: 30px 28px 28px 16px">
+          <sc-if value="{{ tabLook }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 20px; animation: sali .45s">
+              <h3 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600">Aspetto</h3>
+              <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 500">{{ o.name }}</span>
+                  <div style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--card)"><sc-for list="{{ o.items }}" as="i" hint-placeholder-count="2"><button class="seg" aria-pressed="{{ i.on }}" onClick="{{ i.pick }}">{{ i.name }}</button></sc-for></div>
+                </div>
+              </sc-for><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Colore in evidenza</span>
+                <div style="display: flex; gap: 4px"><sc-for list="{{ accents }}" as="a" hint-placeholder-count="4"><button aria-label="{{ a.name }}" title="{{ a.name }}" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; box-shadow: {{ a.ring }}; transition: box-shadow .3s"><span style="width: 30px; height: 30px; border-radius: 50%; background: {{ a.color }}"></span></button></sc-for></div>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ tabBg }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 20px; animation: sali .45s">
+              <h3 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600">Sfondo</h3>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px">
+                <sc-for list="{{ wallPicks }}" as="w" hint-placeholder-count="4"><button class="pick" aria-pressed="{{ w.on }}" onClick="{{ w.pick }}" style="padding: 8px 8px 12px"><span style="display: block; height: 86px; border-radius: 12px; overflow: hidden; background: var(--sky)"><svg width="100%" height="100%" aria-hidden="true" style="display: block"><use href="{{ w.ref }}" width="100%" height="100%"></use></svg></span><span style="display: block; margin: 10px 6px 0; font-weight: 500">{{ w.name }}</span></button></sc-for>
+                <label class="pick" style="position: relative; display: block; padding: 8px 8px 12px; cursor: pointer; box-shadow: {{ photoRing }}"><input id="sfondo-foto" type="file" accept="image/*" onChange="{{ loadPhoto }}" aria-label="Scegli una tua immagine" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer"><span style="display: grid; place-items: center; height: 86px; border-radius: 12px; background: center / cover no-repeat var(--cardh); background-image: {{ photo }}"><sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg></sc-if></span><span style="display: block; margin: 10px 6px 0; font-weight: 500">La tua immagine</span></label>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Tinta</span>
+                <div style="display: flex; gap: 4px"><sc-for list="{{ tints }}" as="a" hint-placeholder-count="4"><button aria-label="{{ a.name }}" title="{{ a.name }}" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; box-shadow: {{ a.ring }}; transition: box-shadow .3s"><span style="width: 30px; height: 30px; border-radius: 50%; background: {{ a.color }}"></span></button></sc-for></div>
+              </div><sc-for list="{{ bgOptions }}" as="o" hint-placeholder-count="3">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 500">{{ o.name }}</span>
+                  <div style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--card)"><sc-for list="{{ o.items }}" as="i" hint-placeholder-count="2"><button class="seg" aria-pressed="{{ i.on }}" onClick="{{ i.pick }}">{{ i.name }}</button></sc-for></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ tabRead }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 20px; animation: sali .45s">
+              <h3 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600">Canti e Bibbia</h3>
+              <div style="display: flex; flex-direction: column; gap: 12px"><span style="font-weight: 500">Strofe e versetti</span><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px"><button class="pick" aria-pressed="{{ isVert }}" onClick="{{ pickVert }}"><svg viewBox="0 0 220 96" width="100%" aria-hidden="true" style="display: block"><g style="fill: var(--mut)"><rect x="30" y="4" width="160" height="20" rx="6"></rect><rect x="30" y="28" width="160" height="20" rx="6"></rect><rect x="30" y="52" width="160" height="20" rx="6"></rect><rect x="30" y="76" width="160" height="20" rx="6"></rect></g></svg><span style="display: block; margin-top: 12px; font-weight: 600">Verticale</span><span style="display: block; font-size: 14px; color: var(--mut)">Uno sotto l&#39;altro</span></button><button class="pick" aria-pressed="{{ isGrid }}" onClick="{{ pickGrid }}"><svg viewBox="0 0 220 96" width="100%" aria-hidden="true" style="display: block"><g style="fill: var(--mut)"><rect x="30" y="4" width="77" height="42" rx="8"></rect><rect x="30" y="52" width="77" height="42" rx="8"></rect><rect x="113" y="4" width="77" height="42" rx="8"></rect><rect x="113" y="52" width="77" height="42" rx="8"></rect></g></svg><span style="display: block; margin-top: 12px; font-weight: 600">Griglia</span><span style="display: block; font-size: 14px; color: var(--mut)">Affiancati su più colonne</span></button></div></div>
+              <div style="display: flex; flex-direction: column; gap: 12px"><span style="font-weight: 500">Vista della Bibbia</span><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px"><button class="pick" aria-pressed="{{ isTable }}" onClick="{{ pickTable }}"><svg viewBox="0 0 220 96" width="100%" aria-hidden="true" style="display: block"><g style="fill: oklch(var(--cl) .07 200)"><rect x="4" y="20" width="18" height="72" rx="4"></rect><rect x="26" y="4" width="40" height="88" rx="4" style="fill: oklch(var(--cl) .07 250)"></rect><rect x="70" y="20" width="18" height="72" rx="4" style="fill: oklch(var(--cl) .07 300)"></rect><rect x="92" y="4" width="40" height="88" rx="4" style="fill: oklch(var(--cl) .07 20)"></rect><rect x="136" y="20" width="18" height="72" rx="4" style="fill: oklch(var(--cl) .07 60)"></rect><rect x="158" y="36" width="58" height="56" rx="4" style="fill: oklch(var(--cl) .07 100)"></rect></g><path d="M0 18h220M0 34h220M0 50h220M0 66h220M0 80h220M46 0v96M112 0v96M178 0v96M198 0v96" style="stroke: var(--card); stroke-width: 3"></path></svg><span style="display: block; margin-top: 12px; font-weight: 600">Tavola</span><span style="display: block; font-size: 14px; color: var(--mut)">Tutti i libri a colpo d'occhio</span></button>
+                <button class="pick" aria-pressed="{{ isList }}" onClick="{{ pickList }}"><svg viewBox="0 0 220 96" width="100%" aria-hidden="true" style="display: block"><rect x="50" y="4" width="120" height="18" rx="7" style="fill: var(--mut)"></rect><g style="fill: var(--cardh)"><rect x="50" y="28" width="120" height="14" rx="5"></rect><rect x="50" y="46" width="120" height="14" rx="5"></rect><rect x="50" y="64" width="120" height="14" rx="5"></rect><rect x="50" y="82" width="120" height="14" rx="5"></rect></g></svg><span style="display: block; margin-top: 12px; font-weight: 600">Elenco</span><span style="display: block; font-size: 14px; color: var(--mut)">Uguale ai canti</span></button></div></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ tabDev }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 20px; animation: sali .45s">
+              <h3 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600">Telefono e iPad</h3>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div id="ctrl" style="font-weight: 500">Consenti il controllo di questo PC</div><div style="font-size: 14px; color: var(--mut)">Telefono e PC devono stare sulla stessa rete Wi-Fi</div></div><button class="sw" role="switch" aria-labelledby="ctrl" aria-checked="{{ allow }}" onClick="{{ toggleAllow }}"></button></div>
+              <sc-if value="{{ allow }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 16px; border-radius: 18px; background: var(--card); animation: sali .45s">
+                <div style="flex: none; padding: 12px; border-radius: 14px; background: #fff"><svg width="132" height="132" viewBox="0 0 21 21" role="img" aria-label="QR d&#39;esempio" shape-rendering="crispEdges" style="display: block"><path d="{{ qr }}" fill="#10232b"></path></svg></div>
+                <div style="flex: 1 1 200px"><div style="font-size: 14px; color: var(--mut)">Inquadra il QR dall&#39;app, oppure scrivi il codice</div><div style="margin: 4px 0 10px; font-size: 36px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums">{{ code }}</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="seg" onClick="{{ newCode }}" style="background: var(--cardh)">Nuovo codice</button><button class="seg" onClick="{{ addDevice }}" style="background: var(--cardh)">Simula collegamento</button></div>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 500">Dispositivi collegati</span>
+                <sc-for list="{{ devices }}" as="d" hint-placeholder-count="2">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--card); animation: sali .5s">
+                    <sc-if value="{{ d.pad }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="4" y="2.500" width="16" height="19" rx="2.500"></rect><path d="M10.500 18.500h3"></path></svg></sc-if><sc-if value="{{ d.phone }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"></rect><path d="M11 18.500h2"></path></svg></sc-if>
+                    <span style="flex: 1 1 120px; font-weight: 500">{{ d.name }}</span>
+                    <button class="seg" aria-label="{{ d.aria }}" onClick="{{ d.flip }}" style="padding: 0 14px; background: var(--cardh)">{{ d.role }}</button>
+                    <button class="num" aria-label="{{ d.off }}" title="Scollega" onClick="{{ d.remove }}" style="display: grid; place-items: center; width: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ noDevices }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: var(--mut)">Nessun dispositivo collegato.</p></sc-if>
+              </div>
+              </sc-if>
+            </div>
+          </sc-if>
+            </div>
+          </div>
+        </div>
+        <button class="edge" aria-label="Torna ai canti" title="Canti" onClick="{{ goSongs }}" style="left: 16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></button>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":"canti"},"$preview":{"width":1280,"height":800}}'>
+const S = 'Strofa ', R = 'Ritornello';
+const RIGHE = ['Qui va la prima riga della strofa,', 'poi una seconda riga un poco più lunga,', 'una terza riga breve,', 'e la quarta chiude il pensiero.', 'Una quinta riga, se serve,', 'e infine l\'ultima riga.'];
+const righe = (n, da = 0) => Array.from({ length: n }, (_, i) => RIGHE[(da + i) % 6]).join('\n');
+const SONGS = [
+  ['Canto di esempio', 'Autore di esempio', [[S + 1, righe(6)], [S + 2, righe(6, 1)], [S + 3, righe(6, 2)]]],
+  ['Canto di apertura', 'Tradizionale', [[S + 1, righe(3)], [R, righe(3, 2)], [S + 2, righe(3, 3)], [S + 3, righe(3, 1)]]],
+  ['Canto della sera', 'Autore di esempio', [[S + 1, righe(4)], [S + 2, righe(4, 1)], [S + 3, righe(4, 2)]]],
+  ['Canto di Natale', 'Tradizionale', [[S + 1, righe(4)], [S + 2, righe(4, 2)]]],
+  ['Canto di lode', 'Secondo autore', [[S + 1, righe(4)], [R, righe(2, 3)], [S + 2, righe(4, 1)]]],
+  ['Canto con etichette libere', 'Terzo autore', [['Lode', righe(3)], ['Sole', righe(3, 1)], ['Luna', righe(4, 2)], ['Acqua', righe(3, 3)]]],
+  ['Inno di esempio', 'Secondo autore', [[S + 1, righe(4)], [S + 2, righe(4, 1)], [S + 3, righe(4, 3)]]],
+  ['Canto del mattino', 'Quarto autore', [[S + 1, righe(4)], [S + 2, righe(4, 2)]]],
+  ['Canto con un titolo lungo per provare lo spazio', 'Autore di esempio, trad. Secondo autore', [[S + 1, righe(5)], [S + 2, righe(5, 1)]]],
+  ['Canto di chiusura', 'Terzo autore', [[S + 1, righe(4)], [S + 2, righe(4, 1)]]],
+  ['Canto breve', 'Quarto autore', [[S + 1, righe(4)]]],
+  ['Canto per i bambini', 'Tradizionale', [[S + 1, righe(4)], [S + 2, righe(4, 3)]]]
+].map(([title, author, blocks]) => ({ title, author, blocks }));
+
+// nome gruppo, colonna iniziale, tinta, colonne di libri [sigla, nome, capitoli]
+const GROUPS = [
+  ['Pentateuco', 1, 200, [[['Gen', 'Genesi', 50], ['Es', 'Esodo', 40], ['Lev', 'Levitico', 27], ['Num', 'Numeri', 36], ['Dt', 'Deuteronomio', 34]]]],
+  ['Storici', 2, 245, [[['Gs', 'Giosuè', 24], ['Gdc', 'Giudici', 21], ['Rt', 'Rut', 4], ['1Sam', '1 Samuele', 31], ['2Sam', '2 Samuele', 24], ['1Re', '1 Re', 22]], [['2Re', '2 Re', 25], ['1Cr', '1 Cronache', 29], ['2Cr', '2 Cronache', 36], ['Esd', 'Esdra', 10], ['Ne', 'Neemia', 13], ['Est', 'Ester', 10]]]],
+  ['Poetici', 4, 290, [[['Gb', 'Giobbe', 42], ['Sal', 'Salmi', 150], ['Pr', 'Proverbi', 31], ['Ec', 'Ecclesiaste', 12], ['Ct', 'Cantico dei cantici', 8]]]],
+  ['Profeti maggiori', 5, 335, [[['Is', 'Isaia', 66], ['Ger', 'Geremia', 52], ['Lam', 'Lamentazioni', 5], ['Ez', 'Ezechiele', 48], ['Dan', 'Daniele', 12]]]],
+  ['Profeti minori', 6, 15, [[['Os', 'Osea', 14], ['Gl', 'Gioele', 3], ['Am', 'Amos', 9], ['Abd', 'Abdia', 1], ['Gio', 'Giona', 4], ['Mi', 'Michea', 7]], [['Na', 'Naum', 3], ['Ab', 'Abacuc', 3], ['Sof', 'Sofonia', 3], ['Ag', 'Aggeo', 2], ['Zc', 'Zaccaria', 14], ['Mal', 'Malachia', 4]]]],
+  ['Vangeli e Atti', 8, 60, [[['Mt', 'Matteo', 28], ['Mc', 'Marco', 16], ['Lc', 'Luca', 24], ['Gv', 'Giovanni', 21], ['At', 'Atti', 28]]]],
+  ['Lettere di Paolo', 9, 105, [[['Rm', 'Romani', 16], ['1Cor', '1 Corinzi', 16], ['2Cor', '2 Corinzi', 13], ['Gal', 'Galati', 6], ['Ef', 'Efesini', 6]], [['Fil', 'Filippesi', 4], ['Col', 'Colossesi', 4], ['1Ts', '1 Tessalonicesi', 5], ['2Ts', '2 Tessalonicesi', 3]], [['1Tm', '1 Timoteo', 6], ['2Tm', '2 Timoteo', 4], ['Tt', 'Tito', 3], ['Fm', 'Filemone', 1]]]],
+  ['Altre lettere e Apocalisse', 12, 160, [[['Eb', 'Ebrei', 13], ['Gc', 'Giacomo', 5], ['1Pt', '1 Pietro', 5], ['2Pt', '2 Pietro', 3], ['1Gv', '1 Giovanni', 5]], [['2Gv', '2 Giovanni', 1], ['3Gv', '3 Giovanni', 1], ['Gd', 'Giuda', 1], ['Ap', 'Apocalisse', 22]]]]
+];
+const BOOKS = [];
+GROUPS.forEach(([, col, hue, cols]) => cols.forEach((list, ci) => list.forEach(([ab, name, caps], ri) =>
+  BOOKS.push({ ab, name, caps, hue, col: col + ci, row: 8 - list.length + ri, n: BOOKS.length + 1 }))));
+
+// testi segnaposto: i versetti non sono inclusi
+const TEXT = {};
+const FIRST = { Salmi: 23 };
+const SPEED = { lente: 1.8, normali: 1, rapide: 0.55 };
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const WALLS = [['colline', 'Colline'], ['arcate', 'Arcate'], ['raggi', 'Raggi'], ['stelle', 'Stelle'], ['unita', 'Tinta unita']];
+const NEW_DEVICES = [['iPad del coro', true], ['Telefono di riserva', false], ['iPad pulpito', true]];
+// QR finto: tre riquadri d'angolo veri, il resto è un motivo fisso che non porta da nessuna parte
+const QR = (() => {
+  let d = '', n = 7;
+  const inBox = (x, y) => (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) { n = (n * 73 + 41) % 1009; if (!inBox(x, y) && n % 9 < 4) d += 'M' + x + ' ' + y + 'h1v1h-1z'; }
+  [[0, 0], [14, 0], [0, 14]].forEach(([x, y]) => { d += 'M' + x + ' ' + y + 'h7v1h-7zM' + x + ' ' + (y + 6) + 'h7v1h-7zM' + x + ' ' + (y + 1) + 'h1v5h-1zM' + (x + 6) + ' ' + (y + 1) + 'h1v5h-1zM' + (x + 2) + ' ' + (y + 2) + 'h3v3h-3z'; });
+  return d;
+})();
+const caps = (n) => n === 1 ? '1 capitolo' : n + ' capitoli';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const s = (props && props.start) || 'canti';
+    const gv = BOOKS.find((b) => b.ab === 'Gv');
+    this.state = { view: 0, q: '', bq: '', song: null, block: null, book: null, chap: 1, verse: null, hover: null, style: 'tavola', theme: 'scuro', accent: 'pesca', speed: 'normali', tick: 0, tab: 'look', dir: 'verticale', wall: 'colline', tint: 'petrolio', glass: 'pieni', drift: 'si', photo: null, allow: true, code: '482 913', added: 0, devices: [{ id: 1, name: 'Telefono regia', pad: false, ctrl: true }, { id: 2, name: 'iPad palco', pad: true, ctrl: false }] };
+    const set = {
+      canto: { song: SONGS[0], block: 0 },
+      tavola: { view: -1 },
+      libro: { view: -1, book: gv, verse: 0 },
+      elenco: { view: -1, style: 'elenco', book: BOOKS[18], chap: 23, verse: 0 },
+      impostazioni: { view: 1, theme: 'chiaro' },
+      sfondo: { view: 1, tab: 'bg', wall: 'arcate', tint: 'prugna', glass: 'vetro' },
+      lettura: { view: 1, tab: 'read' },
+      dispositivi: { view: 1, tab: 'dev' }
+    }[s];
+    Object.assign(this.state, set || {});
+  }
+  componentDidMount() { this.t = setTimeout(() => { this.booted = true; }, 1600); }
+  componentDidUpdate(_, p) {
+    if (p && (p.tick !== this.state.tick || p.tab !== this.state.tab)) document.querySelectorAll('.stack, .pane').forEach((e) => { e.scrollTop = 0; });
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const s = this.state, go = (o) => () => this.setState(o);
+    if (s.song) this.lastSong = s.song;
+    if (s.book) this.lastBook = s.book;
+    const song = this.lastSong || SONGS[0], book = this.lastBook || BOOKS[0];
+    const k = SPEED[s.speed], sec = (i, base) => ((base + Math.min(i, 14) * 0.05) * k).toFixed(2) + 's';
+    const wait = this.booted ? 0 : 0.35, anim = s.tick % 2 ? 'sali2' : 'sali';
+    const q = norm(s.q.trim()), bq = norm(s.bq.trim());
+    const songs = SONGS.filter((x) => !q || norm(x.title + ' ' + x.author + ' ' + x.blocks.map((b) => b[1]).join(' ')).includes(q));
+    const hit = (b) => !bq || norm(b.name).includes(bq) || norm(b.ab).startsWith(bq);
+    const openBook = (b) => () => this.setState({ book: b, chap: FIRST[b.name] || 1, verse: null, hover: null, tick: s.tick + 1 });
+    const ref = book.name + ' ' + s.chap;
+    const text = TEXT[ref] || Array.from({ length: 6 }, (_, i) => 'Qui comparirà il testo di ' + ref + ':' + (i + 1) + '.');
+    const live = (on) => on ? 'In proiezione' : '';
+    const opt = (name, key, vals) => ({ name, items: vals.map(([v, n]) => ({ name: n, on: s[key] === v, pick: go({ [key]: v }) })) });
+    const h = s.hover;
+    return {
+      theme: s.theme, accent: s.accent, k, tint: s.tint, glass: String(s.glass === 'vetro'), dir: s.dir,
+      tabLook: s.tab === 'look', tabBg: s.tab === 'bg', tabRead: s.tab === 'read', tabDev: s.tab === 'dev',
+      goLook: go({ tab: 'look' }), goBg: go({ tab: 'bg' }), goRead: go({ tab: 'read' }), goDev: go({ tab: 'dev' }),
+      isVert: s.dir === 'verticale', isGrid: s.dir === 'griglia', pickVert: go({ dir: 'verticale' }), pickGrid: go({ dir: 'griglia' }),
+      walls: WALLS.slice(0, 4).map(([id]) => ({ ref: '#w-' + id, op: s.wall === id ? 1 : 0 })),
+      wallPicks: WALLS.map(([id, name]) => ({ name, ref: '#w-' + id, on: s.wall === id, pick: go({ wall: id }) })),
+      showPhoto: s.wall === 'foto', noPhoto: !s.photo, photo: s.photo ? 'url("' + s.photo + '")' : 'none',
+      photoRing: s.wall === 'foto' ? 'inset 0 0 0 2px var(--acc)' : 'none',
+      loadPhoto: (e) => { const f = e.target.files && e.target.files[0]; if (!f || !f.type.startsWith('image/')) return; const rd = new FileReader(); rd.onload = () => this.setState({ photo: rd.result, wall: 'foto' }); rd.readAsDataURL(f); },
+      tints: [['petrolio', 'Petrolio', 218, 1], ['notte', 'Blu notte', 268, 1.25], ['prugna', 'Prugna', 345, 1], ['grafite', 'Grafite', 218, 0.12]].map(([id, name, h, m]) => ({ name, on: s.tint === id, color: 'oklch(' + (s.theme === 'scuro' ? .5 : .72) + ' ' + (0.075 * m) + ' ' + h + ')', ring: s.tint === id ? 'inset 0 0 0 3px var(--ink)' : 'none', pick: go({ tint: id }) })),
+      bgOptions: [opt('Pannelli', 'glass', [['pieni', 'Pieni'], ['vetro', 'Trasparenti']]), opt('Lo sfondo segue lo scorrimento', 'drift', [['si', 'Sì'], ['no', 'No']])],
+      allow: s.allow, toggleAllow: go({ allow: !s.allow }), qr: QR, code: s.code,
+      newCode: () => this.setState({ code: String(100 + Math.floor(Math.random() * 900)) + ' ' + String(100 + Math.floor(Math.random() * 900)) }),
+      addDevice: () => { const [name, pad] = NEW_DEVICES[s.added % 3]; this.setState({ added: s.added + 1, devices: [...s.devices, { id: Date.now(), name, pad, ctrl: true }] }); },
+      devices: s.devices.map((d) => ({ ...d, phone: !d.pad, role: d.ctrl ? 'Può comandare' : 'Solo lettura', aria: d.name + ': ' + (d.ctrl ? 'può comandare' : 'solo lettura') + ', cambia', off: 'Scollega ' + d.name, flip: go({ devices: s.devices.map((x) => x.id === d.id ? { ...x, ctrl: !x.ctrl } : x) }), remove: go({ devices: s.devices.filter((x) => x.id !== d.id) }) })),
+      noDevices: s.devices.length === 0,
+      linked: !s.allow || !s.devices.length ? '' : s.devices.length === 1 ? '1 dispositivo collegato' : s.devices.length + ' dispositivi collegati',
+      trackX: (-(s.view + 1) * 33.3333) + '%', wallX: (s.drift === 'si' ? -s.view * 5 : 0) + '%',
+      onBible: String(s.view === -1), onSongs: String(s.view === 0), onSettings: String(s.view === 1),
+      goBible: go({ view: -1 }), goSongs: go({ view: 0 }), goSettings: go({ view: 1 }),
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      bq: s.bq, setBq: (e) => this.setState({ bq: e.target.value }),
+      songs: songs.map((x, i) => ({ ...x, on: s.song === x, delay: sec(i, wait), pick: go({ song: x, block: null, tick: s.tick + 1 }) })),
+      noSongs: songs.length === 0,
+      songOpen: String(!!s.song), songTitle: song.title, songAuthor: song.author, closeSong: go({ song: null, block: null }),
+      blocks: song.blocks.map(([label, t], i) => { const on = s.block === i; return { label, text: t, on, live: live(on), anim, delay: sec(i, 0.18), pick: go({ block: on ? null : i }) }; }),
+      isList: s.style === 'elenco', isTable: s.style === 'tavola',
+      pickList: go({ style: 'elenco' }), pickTable: go({ style: 'tavola' }),
+      books: BOOKS.filter(hit).map((b, i) => ({ ...b, on: s.book === b, capText: caps(b.caps), delay: sec(i, 0), pick: openBook(b) })),
+      groups: GROUPS.map(([name, col, , cols]) => ({ name, col: col + ' / span ' + cols.length, row: 7 - Math.max(...cols.map((c) => c.length)) })),
+      cells: BOOKS.map((b) => ({ ...b, op: hit(b) ? 1 : 0.18, anim: s.view === -1 ? 'sali' : 'none', delay: ((0.12 + b.col * 0.035 + b.row * 0.02) * k).toFixed(2) + 's', pick: openBook(b), over: go({ hover: b }) })),
+      out: go({ hover: null }),
+      readout: h ? h.name : 'Scegli un libro', readoutSub: h ? caps(h.caps) : '66 libri',
+      tableShow: String(!s.book), bookOpen: String(!!s.book), closeBook: go({ book: null, verse: null }),
+      bookAb: book.ab, bookName: book.name, bookN: book.n, bookCaps: caps(book.caps), bookHue: book.hue, bookRef: ref,
+      chapters: Array.from({ length: book.caps }, (_, i) => ({ n: i + 1, aria: 'Capitolo ' + (i + 1), on: s.chap === i + 1, pick: go({ chap: i + 1, verse: null, tick: s.tick + 1 }) })),
+      verses: text.map((t, i) => { const on = s.verse === i; return { label: 'Versetto ' + (i + 1), text: t, on, live: live(on), anim, delay: sec(i, 0.18), pick: go({ verse: on ? null : i }) }; }),
+      options: [opt('Tema', 'theme', [['scuro', 'Scuro'], ['chiaro', 'Chiaro']]), opt('Animazioni', 'speed', [['lente', 'Lente'], ['normali', 'Normali'], ['rapide', 'Rapide']])],
+      accents: [['pesca', 'Pesca', '#ffc9ad', '#a8431a'], ['cielo', 'Cielo', '#a9d4ff', '#1b5fa8'], ['menta', 'Menta', '#a8e0c8', '#0f6b4c'], ['lilla', 'Lilla', '#d6c6ff', '#5b3fb0']].map(([id, name, d, l]) => ({ name, on: s.accent === id, color: s.theme === 'scuro' ? d : l, ring: s.accent === id ? 'inset 0 0 0 3px var(--ink)' : 'none', pick: go({ accent: id }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

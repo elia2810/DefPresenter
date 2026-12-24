@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>App telefono e tablet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+.app{--k:1;--h:218;--m:1;--sky:oklch(.4 calc(.06*var(--m)) var(--h));--h1:oklch(.36 calc(.052*var(--m)) var(--h));--h2:oklch(.315 calc(.043*var(--m)) var(--h));--h3:oklch(.265 calc(.036*var(--m)) var(--h));--moon:#f6dccb;--tile:oklch(.245 calc(.03*var(--m)) var(--h));--card:oklch(.31 calc(.036*var(--m)) var(--h));--cardh:oklch(.375 calc(.044*var(--m)) var(--h));--ink:oklch(.965 .006 var(--h));--mut:oklch(.78 calc(.026*var(--m)) var(--h));--line:oklch(.38 calc(.04*var(--m)) var(--h));--acc:#ffc9ad;--on:#16252b;--cl:.41;--cc:.055;--ci:#f3f8f8;--sh:0 24px 60px rgba(3,10,14,.45)}
+.app[data-theme=chiaro]{--sky:oklch(.87 calc(.042*var(--m)) var(--h));--h1:oklch(.79 calc(.05*var(--m)) var(--h));--h2:oklch(.7 calc(.06*var(--m)) var(--h));--h3:oklch(.6 calc(.066*var(--m)) var(--h));--moon:#fff6ec;--tile:#fff;--card:oklch(.96 calc(.008*var(--m)) var(--h));--cardh:oklch(.925 calc(.014*var(--m)) var(--h));--ink:oklch(.25 calc(.03*var(--m)) var(--h));--mut:oklch(.47 calc(.03*var(--m)) var(--h));--line:oklch(.89 calc(.014*var(--m)) var(--h));--acc:#a8431a;--on:#fff;--cl:.88;--cc:.055;--ci:#10252c;--sh:0 24px 60px rgba(16,40,55,.25)}
+.app[data-tint=prugna]{--h:345}.app[data-tint=notte]{--h:268;--m:1.25}.app[data-tint=grafite]{--m:.12}
+.app[data-glass=true] .tile{background:color-mix(in oklab,var(--tile) 74%,transparent);backdrop-filter:blur(22px)}
+.app[data-acc=cielo]{--acc:#a9d4ff}.app[data-acc=menta]{--acc:#a8e0c8}.app[data-acc=lilla]{--acc:#d6c6ff}
+.app[data-theme=chiaro][data-acc=cielo]{--acc:#1b5fa8}.app[data-theme=chiaro][data-acc=menta]{--acc:#0f6b4c}.app[data-theme=chiaro][data-acc=lilla]{--acc:#5b3fb0}
+:where(.app) *{box-sizing:border-box;min-width:0}:where(.app) button,:where(.app) input{font:inherit;color:inherit}:where(.app) button{border:0;background:none;cursor:pointer;text-align:left}
+.app button:focus-visible,.app input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app .slide{transition:transform calc(.75s*var(--k)) cubic-bezier(.05,.9,.1,1.04)}
+.tile{position:absolute;display:flex;flex-direction:column;background:var(--tile);border-radius:24px;box-shadow:var(--sh);overflow:hidden;transition:all calc(.65s*var(--k)) cubic-bezier(.05,.9,.1,1.04)}
+.row{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:8px 16px;border-radius:14px;transition:background .25s,padding .3s}.row:hover{background:var(--card);padding-left:20px}.row[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 2px var(--acc)}
+.block{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:18px;background:var(--card);transition:background .3s,color .3s,transform .35s cubic-bezier(.05,.9,.1,1.4)}.block:hover{background:var(--cardh);transform:translateY(-3px)}.block[aria-pressed=true]{background:var(--acc);color:var(--on)}.block .lab{color:var(--mut)}.block[aria-pressed=true] .lab{color:inherit}
+.lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.app .stack[data-dir=verticale]{grid-template-columns:minmax(0,1fr)!important}.stack[data-dir=verticale] .block{display:grid;grid-template-columns:104px minmax(0,1fr);gap:20px}.stack[data-dir=verticale] .lab{flex-direction:column;justify-content:flex-start;gap:2px;line-height:1.72}.stack[data-dir=verticale] .block:hover{transform:translateY(-2px)}
+.app .nav{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:14px;font-weight:500;transition:background .3s,color .3s}.app .nav:hover{background:var(--card)}.app .nav[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.sw{position:relative;flex:none;width:56px;height:32px;border-radius:16px;background:var(--line);transition:background .3s}.sw::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .35s cubic-bezier(.05,.9,.1,1.3),background .3s}.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(24px);background:var(--on)}
+.pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.app .num{height:44px;border-radius:12px;background:var(--card);text-align:center;font-weight:500;transition:background .25s}.app .num:hover{background:var(--cardh)}.app .num[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.app .cell{display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;border-radius:12px;color:var(--ci);transition:transform .3s cubic-bezier(.05,.9,.1,1.4),opacity .3s}.cell:hover,.cell:focus-visible{transform:scale(1.1);z-index:2}
+.app .seg{height:44px;padding:0 18px;border-radius:12px;font-weight:500;transition:background .3s,color .3s}.app .seg[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.app .pick{border-radius:18px;padding:16px;background:var(--card);box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .3s}.app .pick[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)}
+.scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.field::placeholder{color:var(--mut);opacity:1}
+@keyframes sfuma{from{opacity:0}}@keyframes apri{from{opacity:0;transform:scale(.86)}}@keyframes sali{from{opacity:0;transform:translateY(22px)}}@keyframes sali2{from{opacity:0;transform:translateY(22px)}}
+:where(.app) *{min-height:0}.app .tile{position:relative}.app .pg{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform calc(.65s*var(--k)) cubic-bezier(.05,.9,.1,1.04),opacity calc(.4s*var(--k)),visibility 0s}.app .pg[data-at=sx]{transform:translateX(-104%);opacity:0;visibility:hidden;transition-delay:0s,0s,calc(.5s*var(--k))}.app .pg[data-at=dx]{transform:translateX(104%);opacity:0;visibility:hidden;transition-delay:0s,0s,calc(.5s*var(--k))}
+.app .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 18px;border-radius:18px;background:var(--card);font-weight:600;text-align:center;transition:background .25s,transform .3s cubic-bezier(.05,.9,.1,1.4),opacity .3s}.app .btn:active{transform:scale(.96)}.app .btn[data-main=true]{background:var(--acc);color:var(--on)}.app .btn:disabled{opacity:.4;cursor:default}.app .btn[aria-pressed=true]{background:var(--ink);color:var(--tile)}
+.app .block{width:100%;flex:none;padding:16px 18px;gap:6px}.app .block:hover{transform:none}.app .block:active{transform:scale(.98)}
+.app .row:hover{padding-left:16px}.app .cell:hover{transform:none}.app .cell:active{transform:scale(.92)}
+.strofa{position:absolute;display:flex;flex-direction:column;gap:10px;border-radius:24px;padding:20px 22px;background:var(--tile);box-shadow:var(--sh);overflow:hidden;transition:all calc(.7s*var(--k)) cubic-bezier(.05,.9,.1,1.02)}
+.verso{padding-left:.9em;text-indent:-.9em;text-wrap:balance}.strofa .txt{line-height:1.36;font-weight:600;transform-origin:0 0;transition:transform calc(.7s*var(--k)) cubic-bezier(.05,.9,.1,1.02),color .5s}
+.strofa .lab{flex:none;font-size:15px;color:var(--mut)}.strofa[data-pos=ora] .lab b{color:var(--acc)}.strofa[data-pos=dopo] .txt{color:var(--mut);transform:scale(.8)}
+.strofa{left:0;right:0}.strofa[data-pos=ora]{top:0;height:57%}.strofa[data-pos=dopo]{top:calc(57% + 12px);height:calc(43% - 12px)}.strofa[data-pos=prima]{top:-62%;height:57%;opacity:0}.strofa[data-pos=poi]{top:110%;height:43%;opacity:0}
+[data-two=false] .strofa[data-pos=ora]{height:100%}[data-two=false] .strofa[data-pos=dopo]{top:110%;opacity:0}
+[data-form=largo][data-two=true] .strofa{right:auto;top:0;height:100%}[data-form=largo][data-two=true] .strofa[data-pos=ora]{left:0;width:62%}[data-form=largo][data-two=true] .strofa[data-pos=dopo]{left:calc(62% + 16px);width:calc(38% - 16px)}[data-form=largo][data-two=true] .strofa[data-pos=prima]{left:-66%;width:62%}[data-form=largo][data-two=true] .strofa[data-pos=poi]{left:110%;width:38%}[data-form=largo] .strofa .scroll{display:flex}[data-form=largo] .strofa .txt{flex:none;margin-block:auto;transform-origin:0 50%}[data-form=largo] .strofa[data-pos=dopo] .txt,[data-form=largo] .strofa[data-pos=poi] .txt{transform:scale(.68)}
+.app:not([data-form=telefono]) .strofa{padding:28px 32px}
+@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(150px)}}@keyframes punto{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.app *,.app{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div ref="{{ root }}" class="app" data-form="{{ form }}" data-theme="{{ theme }}" data-acc="{{ accent }}" data-tint="{{ tint }}" data-glass="false" style="position: relative; width: {{ w }}; height: {{ h }}; overflow: clip; background: var(--sky); color: var(--ink); font: 16px/1.5 Figtree, Roboto, sans-serif; --k: {{ k }}">
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="w-colline" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><circle cx="1370" cy="180" r="34" style="fill: var(--moon)"></circle><path d="M0 420C220 300 420 330 640 420S1120 500 1600 300V764H0Z" style="fill: var(--h1)"></path><path d="M0 520C260 600 480 430 800 500S1320 640 1600 480V764H0Z" style="fill: var(--h2)"></path><path d="M0 680C300 560 620 700 900 640S1400 580 1600 660V764H0Z" style="fill: var(--h3)"></path></symbol>
+      <symbol id="w-arcate" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><path d="M0 764V310a200 200 0 0 1 400 0V764ZM400 764V310a200 200 0 0 1 400 0V764ZM800 764V310a200 200 0 0 1 400 0V764ZM1200 764V310a200 200 0 0 1 400 0V764Z" style="fill: var(--h1)"></path><path d="M50 764V310a150 150 0 0 1 300 0V764ZM450 764V310a150 150 0 0 1 300 0V764ZM850 764V310a150 150 0 0 1 300 0V764ZM1250 764V310a150 150 0 0 1 300 0V764Z" style="fill: var(--h2)"></path><path d="M100 764V310a100 100 0 0 1 200 0V764ZM500 764V310a100 100 0 0 1 200 0V764ZM900 764V310a100 100 0 0 1 200 0V764ZM1300 764V310a100 100 0 0 1 200 0V764Z" style="fill: var(--h3)"></path></symbol>
+      <symbol id="w-raggi" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><path d="M800 860L-900 900V560ZM800 860L-900 260V-140ZM800 860L-420 -300H20ZM800 860L330 -300H600ZM800 860L1000 -300H1270ZM800 860L1580 -300H2020ZM800 860L2500 -140V260ZM800 860L2500 560V900Z" style="fill: var(--h1)"></path><circle cx="800" cy="860" r="430" style="fill: var(--h2)"></circle><circle cx="800" cy="860" r="250" style="fill: var(--h3)"></circle></symbol>
+      <symbol id="w-stelle" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice"><path d="M0 0H1600V764H0Z" style="fill: var(--h1)"></path><path d="M1295 268Q1295 281 1308 281Q1295 281 1295 294Q1295 281 1282 281Q1295 281 1295 268ZM1539 374Q1539 387 1552 387Q1539 387 1539 400Q1539 387 1526 387Q1539 387 1539 374ZM1434 36Q1434 49 1447 49Q1434 49 1434 62Q1434 49 1421 49Q1434 49 1434 36ZM973 262Q973 275 986 275Q973 275 973 288Q973 275 960 275Q973 275 973 262ZM341 122Q341 135 354 135Q341 135 341 148Q341 135 328 135Q341 135 341 122ZM781 487Q781 500 794 500Q781 500 781 513Q781 500 768 500Q781 500 781 487ZM524 396Q524 409 537 409Q524 409 524 422Q524 409 511 409Q524 409 524 396ZM1133 111Q1133 124 1146 124Q1133 124 1133 137Q1133 124 1120 124Q1133 124 1133 111ZM1195 262Q1195 275 1208 275Q1195 275 1195 288Q1195 275 1182 275Q1195 275 1195 262ZM46 228Q46 241 59 241Q46 241 46 254Q46 241 33 241Q46 241 46 228ZM855 293Q855 306 868 306Q855 306 855 319Q855 306 842 306Q855 306 855 293ZM392 405Q392 418 405 418Q392 418 392 431Q392 418 379 418Q392 418 392 405ZM304 462Q304 475 317 475Q304 475 304 488Q304 475 291 475Q304 475 304 462ZM23 12Q23 25 36 25Q23 25 23 38Q23 25 10 25Q23 25 23 12ZM448 227Q448 240 461 240Q448 240 448 253Q448 240 435 240Q448 240 448 227ZM612 328Q612 341 625 341Q612 341 612 354Q612 341 599 341Q612 341 612 328ZM64 376Q64 389 77 389Q64 389 64 402Q64 389 51 389Q64 389 64 376ZM869 176Q869 189 882 189Q869 189 869 202Q869 189 856 189Q869 189 869 176ZM318 277Q318 290 331 290Q318 290 318 303Q318 290 305 290Q318 290 318 277ZM637 10Q637 23 650 23Q637 23 637 36Q637 23 624 23Q637 23 637 10ZM1240 353Q1240 366 1253 366Q1240 366 1240 379Q1240 366 1227 366Q1240 366 1240 353ZM155 324Q155 337 168 337Q155 337 155 350Q155 337 142 337Q155 337 155 324ZM747 320Q747 333 760 333Q747 333 747 346Q747 333 734 333Q747 333 747 320ZM847 25Q847 38 860 38Q847 38 847 51Q847 38 834 38Q847 38 847 25ZM1144 435Q1144 448 1157 448Q1144 448 1144 461Q1144 448 1131 448Q1144 448 1144 435ZM1204 16Q1204 29 1217 29Q1204 29 1204 42Q1204 29 1191 29Q1204 29 1204 16ZM947 54Q947 67 960 67Q947 67 947 80Q947 67 934 67Q947 67 947 54ZM1469 192Q1469 205 1482 205Q1469 205 1469 218Q1469 205 1456 205Q1469 205 1469 192ZM966 359Q966 372 979 372Q966 372 966 385Q966 372 953 372Q966 372 966 359ZM1069 370Q1069 383 1082 383Q1069 383 1069 396Q1069 383 1056 383Q1069 383 1069 370ZM1094 263Q1094 276 1107 276Q1094 276 1094 289Q1094 276 1081 276Q1094 276 1094 263ZM584 101Q584 114 597 114Q584 114 584 127Q584 114 571 114Q584 114 584 101Z" style="fill: var(--mut)"></path><path d="M647 175Q647 201 673 201Q647 201 647 227Q647 201 621 201Q647 201 647 175ZM180 146Q180 172 206 172Q180 172 180 198Q180 172 154 172Q180 172 180 146ZM1010 159Q1010 185 1036 185Q1010 185 1010 211Q1010 185 984 185Q1010 185 1010 159ZM185 409Q185 435 211 435Q185 435 185 461Q185 435 159 435Q185 435 185 409ZM1353 425Q1353 451 1379 451Q1353 451 1353 477Q1353 451 1327 451Q1353 451 1353 425ZM1327 27Q1327 53 1353 53Q1327 53 1327 79Q1327 53 1301 53Q1327 53 1327 27ZM616 475Q616 501 642 501Q616 501 616 527Q616 501 590 501Q616 501 616 475ZM759 58Q759 84 785 84Q759 84 759 110Q759 84 733 84Q759 84 759 58ZM1434 294Q1434 320 1460 320Q1434 320 1434 346Q1434 320 1408 320Q1434 320 1434 294ZM371 522Q371 548 397 548Q371 548 371 574Q371 548 345 548Q371 548 371 522ZM1136 518Q1136 544 1162 544Q1136 544 1136 570Q1136 544 1110 544Q1136 544 1136 518ZM878 413Q878 439 904 439Q878 439 878 465Q878 439 852 439Q878 439 878 413ZM483 499Q483 525 509 525Q483 525 483 551Q483 525 457 525Q483 525 483 499ZM68 118Q68 144 94 144Q68 144 68 170Q68 144 42 144Q68 144 68 118Z" style="fill: var(--moon)"></path><path d="M0 650C300 560 560 690 860 630S1360 570 1600 650V764H0Z" style="fill: var(--h3)"></path></symbol>
+    </svg>
+  <div class="slide" aria-hidden="true" style="position: absolute; left: -20%; top: 0; width: 140%; height: 100%; transform: translateX({{ wallX }})"><sc-for list="{{ walls }}" as="w" hint-placeholder-count="1"><svg width="100%" height="100%" style="position: absolute; inset: 0; opacity: {{ w.op }}; transition: opacity .7s"><use href="{{ w.ref }}" width="100%" height="100%"></use></svg></sc-for></div>
+
+  <!-- 1. COLLEGAMENTO -->
+  <div class="pg" data-at="{{ atLink }}" style="align-items: center; justify-content: center; padding: 16px">
+    <div class="tile scroll" style="width: 100%; max-width: 420px; max-height: 100%; padding: 24px 20px 20px; gap: 16px; overflow-y: auto; animation: apri .8s cubic-bezier(.05,.9,.1,1.04)">
+      <div style="padding: 0 4px"><h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600">Collegati al PC</h1><p style="margin: 6px 0 0; color: var(--mut)">Telefono e PC devono stare sulla stessa rete Wi-Fi. Internet non serve.</p></div>
+      <sc-if value="{{ showQr }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ connect }}" aria-label="Inquadra il QR mostrato dal PC" style="position: relative; height: 230px; padding: 0; border-radius: 20px; overflow: hidden; background: var(--h3); animation: sali .5s .15s backwards">
+          <svg viewBox="0 0 340 230" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="display: block"><rect x="38" y="6" width="264" height="190" rx="12" style="fill: var(--cardh)"></rect><path d="M140 196h60l10 34h-80z" style="fill: var(--cardh)"></path><rect x="118" y="48" width="104" height="104" rx="10" fill="#fff"></rect><svg x="128" y="58" width="84" height="84" viewBox="0 0 21 21" shape-rendering="crispEdges"><path d="M8 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM11 2h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM9 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM11 9h1v1h-1zM14 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM2 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM11 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM19 16h1v1h-1zM8 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM0 0h7v1h-7zM0 6h7v1h-7zM0 1h1v5h-1zM6 1h1v5h-1zM2 2h3v3h-3zM14 0h7v1h-7zM14 6h7v1h-7zM14 1h1v5h-1zM20 1h1v5h-1zM16 2h3v3h-3zM0 14h7v1h-7zM0 20h7v1h-7zM0 15h1v5h-1zM6 15h1v5h-1zM2 16h3v3h-3z" fill="#16252b"></path></svg><path d="M98 54V40a14 14 0 0 1 14-14h14M214 26h14a14 14 0 0 1 14 14v14M242 146v14a14 14 0 0 1-14 14h-14M126 174h-14a14 14 0 0 1-14-14v-14" fill="none" stroke-width="5" stroke-linecap="round" style="stroke: var(--acc)"></path></svg>
+          <span aria-hidden="true" style="position: absolute; left: 30%; right: 30%; top: 38px; height: 3px; border-radius: 2px; background: var(--acc); animation: scan 2.8s ease-in-out infinite"></span>
+          <span style="position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 14px; font-weight: 500">Inquadra il QR sul PC</span>
+        </button>
+        <div style="display: flex; flex-direction: column; gap: 8px; animation: sali .5s .25s backwards">
+          <span style="padding: 0 4px; font-size: 14px; color: var(--mut)">Oppure scegli un PC trovato in rete</span>
+          <button class="row" onClick="{{ connect }}" style="background: var(--card)"><span><span style="display: block; font-weight: 600; line-height: 1.3">PC sala</span><span style="display: block; font-size: 14px; color: var(--mut)">192.168.1.20</span></span><span style="font-size: 14px; font-weight: 600; color: var(--acc)">{{ linkText }}</span></button>
+        </div>
+        <button class="btn" onClick="{{ goIp }}" style="animation: sali .5s .35s backwards">Scrivi l'indirizzo a mano</button>
+      </sc-if>
+      <sc-if value="{{ showIp }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 14px; animation: sali .45s">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">Indirizzo IP del PC<input class="field" id="ip" inputmode="decimal" placeholder="192.168.1.20" value="{{ ip }}" onChange="{{ setIp }}" style="height: 56px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--card); font-size: 20px"></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500">Codice mostrato sul PC<input class="field" id="codice" inputmode="numeric" placeholder="482 913" value="{{ pin }}" onChange="{{ setPin }}" style="height: 56px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--card); font-size: 20px"></label>
+          <button class="btn" data-main="true" onClick="{{ connect }}">{{ ipText }}</button>
+          <button class="btn" onClick="{{ goQr }}">Torna al QR</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- 2. SCELTA MODALITÀ -->
+  <div class="pg" data-at="{{ atMode }}" style="align-items: center; justify-content: center; padding: 16px">
+    <div class="tile scroll" style="width: 100%; max-width: 760px; max-height: 100%; padding: 24px 20px 20px; gap: 18px; overflow-y: auto">
+      <div style="padding: 0 4px"><h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600">Cosa devi fare?</h1><p style="margin: 6px 0 0; color: var(--mut)">Collegato a PC sala. Puoi cambiare quando vuoi.</p></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px">
+        <button class="pick" onClick="{{ goSing }}" style="padding: 18px"><svg viewBox="0 0 300 120" width="100%" aria-hidden="true" style="display: block"><rect width="300" height="66" rx="14" style="fill: var(--cardh)"></rect><path d="M18 22h150M18 38h200M18 54h120" stroke-width="8" stroke-linecap="round" style="stroke: var(--acc)"></path><rect y="74" width="300" height="46" rx="14" style="fill: var(--cardh)"></rect><path d="M18 90h120M18 104h160" stroke-width="6" stroke-linecap="round" style="stroke: var(--mut)"></path></svg><span style="display: block; margin-top: 16px; font-size: 22px; line-height: 1.2; font-weight: 600">Canto</span><span style="display: block; margin-top: 4px; color: var(--mut)">Leggi le parole mentre canti, con la strofa dopo già pronta. Le slide le cambia chi sta al PC.</span></button>
+        <button class="pick" onClick="{{ goDrive }}" style="padding: 18px"><svg viewBox="0 0 300 120" width="100%" aria-hidden="true" style="display: block"><rect width="300" height="54" rx="14" style="fill: var(--cardh)"></rect><path d="M18 20h130M18 36h180" stroke-width="6" stroke-linecap="round" style="stroke: var(--mut)"></path><rect y="62" width="86" height="58" rx="14" style="fill: var(--cardh)"></rect><rect x="94" y="62" width="206" height="58" rx="14" style="fill: var(--acc)"></rect><path d="m48 80-11 11 11 11" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--ink)"></path><path d="m192 80 11 11-11 11" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--on)"></path></svg><span style="display: block; margin-top: 16px; font-size: 22px; line-height: 1.2; font-weight: 600">Comando</span><span style="display: block; margin-top: 4px; color: var(--mut)">Scegli canti e versetti e cambi le slide da qui. Al PC può non esserci nessuno.</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. APP -->
+  <div class="pg" data-at="{{ atApp }}" style="gap: {{ gap }}; padding: {{ pad }}">
+    <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: flex; align-items: center; gap: 10px; font-weight: 500"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--acc)"></span>Collegato a PC sala</div></sc-if>
+      <div class="tile" style="flex: 1 1 auto; max-width: 380px; flex-direction: row; gap: 4px; padding: 5px; border-radius: 20px"><button class="seg" aria-pressed="{{ sing }}" onClick="{{ goSing }}" style="flex: 1; height: 46px; border-radius: 15px; text-align: center">Canto</button><button class="seg" aria-pressed="{{ drive }}" onClick="{{ goDrive }}" style="flex: 1; height: 46px; border-radius: 15px; text-align: center">Comando</button></div>
+      <div style="flex: {{ gearFlex }}; display: flex; justify-content: flex-end"><button class="tile" aria-label="Impostazioni" title="Impostazioni" onClick="{{ openSet }}" style="display: grid; place-items: center; width: 56px; height: 56px; border-radius: 20px; background: var(--tile)"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.220 2h-.440a2 2 0 0 0-2 2v.180a2 2 0 0 1-1 1.730l-.430.250a2 2 0 0 1-2 0l-.150-.080a2 2 0 0 0-2.730.730l-.220.380a2 2 0 0 0 .730 2.730l.150.100a2 2 0 0 1 1 1.720v.510a2 2 0 0 1-1 1.740l-.150.090a2 2 0 0 0-.730 2.730l.220.380a2 2 0 0 0 2.730.730l.150-.080a2 2 0 0 1 2 0l.430.250a2 2 0 0 1 1 1.730V20a2 2 0 0 0 2 2h.440a2 2 0 0 0 2-2v-.180a2 2 0 0 1 1-1.730l.430-.250a2 2 0 0 1 2 0l.150.080a2 2 0 0 0 2.730-.730l.220-.390a2 2 0 0 0-.730-2.730l-.150-.080a2 2 0 0 1-1-1.740v-.500a2 2 0 0 1 1-1.740l.150-.090a2 2 0 0 0 .730-2.730l-.220-.380a2 2 0 0 0-2.730-.730l-.150.080a2 2 0 0 1-2 0l-.430-.250a2 2 0 0 1-1-1.730V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
+    </div>
+
+    <div style="position: relative; flex: 1">
+      <!-- CANTO -->
+      <section class="pg" aria-label="Modalità canto" data-at="{{ atSing }}" style="gap: {{ gap }}">
+        <div style="flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 8px"><h2 style="margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600">{{ liveTitle }}</h2><span style="flex: none; font-size: 15px">{{ liveCount }}</span></div>
+        <div data-two="{{ two }}" data-form="{{ form }}" aria-live="polite" style="position: relative; flex: 1; overflow: clip; border-radius: 24px">
+          <sc-for list="{{ strofe }}" as="s" hint-placeholder-count="2">
+            <article class="strofa" data-pos="{{ s.pos }}" aria-hidden="{{ s.hide }}"><div class="lab"><span><b>{{ s.when }}</b> {{ s.label }}</span></div><div class="scroll" style="flex: 1; margin-right: -14px; padding-right: 14px; overflow-x: hidden"><div class="txt" style="width: {{ s.tw }}; font-size: {{ fs }}"><sc-for list="{{ s.lines }}" as="r" hint-placeholder-count="4"><div class="verso">{{ r }}</div></sc-for></div></div></article>
+          </sc-for>
+          <sc-if value="{{ nothing }}" hint-placeholder-val="{{ false }}"><div class="tile" style="position: absolute; inset: 0; align-items: center; justify-content: center; padding: 32px; text-align: center; animation: apri .6s"><div style="font-size: 24px; line-height: 1.25; font-weight: 600">In attesa del PC</div><p style="margin: 8px 0 0; color: var(--mut)">Le parole compaiono qui appena parte un canto.</p></div></sc-if>
+        </div>
+        <div class="tile" style="flex: none; flex-direction: row; align-items: center; gap: 8px; padding: 8px; border-radius: 22px"><button class="btn" aria-label="Testo più piccolo" onClick="{{ smaller }}" disabled="{{ minSize }}" style="width: 56px; padding: 0; font-size: 16px">A</button><button class="btn" aria-label="Testo più grande" onClick="{{ bigger }}" disabled="{{ maxSize }}" style="width: 56px; padding: 0; font-size: 24px">A</button><span style="flex: 1"></span><button class="btn" onClick="{{ simulate }}">Simula cambio dal PC</button></div>
+      </section>
+
+      <!-- COMANDO -->
+      <section class="pg" aria-label="Modalità comando" data-at="{{ atDrive }}" style="gap: {{ gap }}">
+        <div style="position: relative; flex: 1; display: flex; gap: 16px">
+          <div class="{{ paneClass }}" data-at="{{ atList }}" style="{{ listStyle }}">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 10px">
+              <div style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--card)"><button class="seg" aria-pressed="{{ inBible }}" onClick="{{ goBible }}" style="flex: 1; text-align: center">Bibbia</button><button class="seg" aria-pressed="{{ inSongs }}" onClick="{{ goSongs }}" style="flex: 1; text-align: center">Canti</button></div>
+              <label style="display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px; border-radius: 16px; background: var(--card)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input class="field" id="cerca" aria-label="Cerca" placeholder="{{ hint }}" value="{{ q }}" onChange="{{ setQ }}" style="flex: 1; width: 100%; height: 44px; border: 0; background: none; outline-offset: 0"></label>
+            </div>
+            <div style="position: relative; flex: 1; overflow: clip">
+              <div class="pg scroll" data-at="{{ atBible }}" style="padding: 4px 14px 16px; gap: 14px">
+                <sc-if value="{{ isTable }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ groups }}" as="g" hint-placeholder-count="8"><div style="flex: none"><div style="margin: 0 2px 6px; font-size: 14px; color: var(--mut)">{{ g.name }}</div><div style="display: grid; grid-template-columns: repeat({{ cols }}, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ g.books }}" as="c" hint-placeholder-count="5"><button class="cell" aria-label="{{ c.name }}" onClick="{{ c.pick }}" style="height: 50px; align-items: center; justify-content: center; padding: 0; background: oklch(var(--cl) var(--cc) {{ c.hue }}); box-shadow: {{ c.ring }}; font-size: 16px; font-weight: 600">{{ c.ab }}</button></sc-for></div></div></sc-for></sc-if>
+                <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{ books }}" as="b" hint-placeholder-count="8"><button class="row" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}"><span style="font-weight: 600">{{ b.name }}</span><span style="flex: none; font-size: 14px; color: var(--mut)">{{ b.capText }}</span></button></sc-for></div></sc-if>
+              </div>
+              <div class="pg scroll" data-at="{{ atSongs }}" style="padding: 4px 14px 16px; gap: 4px">
+                <sc-for list="{{ songs }}" as="s" hint-placeholder-count="7"><button class="row" aria-pressed="{{ s.on }}" onClick="{{ s.pick }}" style="animation: sali .5s {{ s.delay }} backwards"><span><span style="display: block; font-weight: 600; line-height: 1.3">{{ s.title }}</span><span style="display: block; font-size: 14px; color: var(--mut)">{{ s.author }}</span></span></button></sc-for>
+                <sc-if value="{{ noSongs }}" hint-placeholder-val="{{ false }}"><p style="margin: 24px 16px; color: var(--mut)">Nessun canto trovato.</p></sc-if>
+              </div>
+            </div>
+          </div>
+
+          <div class="{{ paneClass }}" data-at="{{ atDetail }}" style="{{ detailStyle }}">
+            <div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px 14px">
+              <sc-if value="{{ phone }}" hint-placeholder-val="{{ true }}"><button class="num" aria-label="Torna all'elenco" onClick="{{ back }}" style="flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button></sc-if>
+              <div style="flex: 1; padding-left: 4px"><h2 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600">{{ openTitle }}</h2><div style="font-size: 14px; color: var(--mut)">{{ openSub }}</div></div>
+            </div>
+            <sc-if value="{{ openBible }}" hint-placeholder-val="{{ false }}"><div class="caps scroll" aria-label="Capitoli" style="flex: none; display: flex; gap: 6px; overflow: auto hidden; padding: 4px 14px 10px"><sc-for list="{{ chapters }}" as="c" hint-placeholder-count="8"><button class="num" aria-pressed="{{ c.on }}" aria-label="{{ c.aria }}" onClick="{{ c.pick }}" style="flex: none; width: 48px">{{ c.n }}</button></sc-for></div></sc-if>
+            <div class="scroll blocks" style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 16px">
+              <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="3"><button class="block" aria-pressed="{{ b.on }}" onClick="{{ b.pick }}" style="animation: {{ anim }} .5s {{ b.delay }} backwards"><span class="lab"><span>{{ b.label }}</span><span>{{ b.live }}</span></span><span style="white-space: pre-line">{{ b.text }}</span></button></sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile" style="flex: none; flex-direction: {{ dockDir }}; align-items: stretch; gap: 10px; padding: 12px">
+          <div style="flex: 1; display: flex; align-items: center; gap: 12px">
+            <div aria-hidden="true" style="flex: none; display: grid; place-items: center; width: 92px; height: 52px; padding: 4px; border-radius: 10px; overflow: hidden; background: #000; color: #fff; font-size: 5px; line-height: 1.35; font-weight: 600; text-align: center; white-space: pre-line">{{ slide }}</div>
+            <div style="flex: 1; line-height: 1.3"><div style="font-weight: 600">{{ dockLabel }}</div><div style="overflow: hidden; font-size: 14px; color: var(--mut); white-space: nowrap; text-overflow: ellipsis">{{ dockTitle }}</div></div>
+            <button class="btn" aria-pressed="{{ black }}" onClick="{{ toggleBlack }}" style="min-height: 48px; padding: 0 14px; font-size: 15px">Nero</button>
+          </div>
+          <div style="display: flex; gap: 10px; width: {{ dockW }}">
+            <button class="btn" aria-label="Precedente" onClick="{{ prev }}" disabled="{{ noPrev }}" style="flex: 1; min-height: 68px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button>
+            <button class="btn" data-main="true" onClick="{{ next }}" disabled="{{ noNext }}" style="flex: 3; min-height: 68px; justify-content: space-between; text-align: left; line-height: 1.25"><span><span style="display: block; font-size: 14px; font-weight: 500">{{ nextHint }}</span><span style="display: block; font-size: 18px">{{ nextLabel }}</span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m9 5 7 7-7 7"></path></svg></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- IMPOSTAZIONI -->
+  <div class="pg" data-at="{{ atSet }}" style="align-items: center; justify-content: center; padding: {{ pad }}">
+    <div class="tile" style="width: 100%; max-width: 620px; height: 100%; max-height: 820px">
+      <div style="flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px 6px 14px"><button class="num" aria-label="Chiudi le impostazioni" onClick="{{ closeSet }}" style="flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button><h2 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600">Impostazioni</h2></div>
+      <div class="scroll" style="flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 10px 18px 20px">
+        <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 18px; background: var(--card)"><div style="line-height: 1.35"><div style="font-weight: 600">PC sala</div><div style="font-size: 14px; color: var(--mut)">192.168.1.20, collegato</div></div><button class="seg" onClick="{{ unlink }}" style="background: var(--cardh)">Scollega</button></div>
+        <sc-for list="{{ options }}" as="o" hint-placeholder-count="5"><div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px"><span style="font-weight: 500">{{ o.name }}</span><div style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--card)"><sc-for list="{{ o.items }}" as="i" hint-placeholder-count="2"><button class="seg" aria-pressed="{{ i.on }}" onClick="{{ i.pick }}" style="padding: 0 15px">{{ i.name }}</button></sc-for></div></div></sc-for>
+        <sc-for list="{{ colors }}" as="r" hint-placeholder-count="2"><div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: 500">{{ r.name }}</span><div style="display: flex"><sc-for list="{{ r.items }}" as="a" hint-placeholder-count="4"><button aria-label="{{ a.name }}" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; box-shadow: {{ a.ring }}; transition: box-shadow .3s"><span style="width: 30px; height: 30px; border-radius: 50%; background: {{ a.color }}"></span></button></sc-for></div></div></sc-for>
+        <div style="flex: none"><span style="font-weight: 500">Sfondo</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px"><sc-for list="{{ wallPicks }}" as="w" hint-placeholder-count="4"><button class="pick" aria-pressed="{{ w.on }}" onClick="{{ w.pick }}" style="padding: 6px 6px 8px; border-radius: 16px; text-align: center; font-size: 14px"><span style="display: block; height: 64px; margin-bottom: 6px; border-radius: 11px; overflow: hidden; background: var(--sky)"><svg width="100%" height="100%" aria-hidden="true" style="display: block"><use href="{{ w.ref }}" width="100%" height="100%"></use></svg></span>{{ w.name }}</button></sc-for></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":"collega"},"w":{"editor":null,"default":390},"h":{"editor":null,"default":844},"$preview":{"width":390,"height":844}}'>
+const S = 'Strofa ', R = 'Ritornello';
+const RIGHE = ['Qui va la prima riga della strofa,', 'poi una seconda riga un poco più lunga,', 'una terza riga breve,', 'e la quarta chiude il pensiero.', 'Una quinta riga, se serve,', 'e infine l\'ultima riga.'];
+const righe = (n, da = 0) => Array.from({ length: n }, (_, i) => RIGHE[(da + i) % 6]).join('\n');
+const SONGS = [
+  ['Canto di esempio', 'Autore di esempio', [[S + 1, righe(6)], [S + 2, righe(6, 1)], [S + 3, righe(6, 2)]]],
+  ['Canto di apertura', 'Tradizionale', [[S + 1, righe(3)], [R, righe(3, 2)], [S + 2, righe(3, 3)], [S + 3, righe(3, 1)]]],
+  ['Canto della sera', 'Autore di esempio', [[S + 1, righe(4)], [S + 2, righe(4, 1)], [S + 3, righe(4, 2)]]],
+  ['Canto di Natale', 'Tradizionale', [[S + 1, righe(4)], [S + 2, righe(4, 2)]]],
+  ['Canto di lode', 'Secondo autore', [[S + 1, righe(4)], [R, righe(2, 3)], [S + 2, righe(4, 1)]]],
+  ['Canto con etichette libere', 'Terzo autore', [['Lode', righe(3)], ['Sole', righe(3, 1)], ['Luna', righe(4, 2)], ['Acqua', righe(3, 3)]]],
+  ['Inno di esempio', 'Secondo autore', [[S + 1, righe(4)], [S + 2, righe(4, 1)], [S + 3, righe(4, 3)]]],
+  ['Canto del mattino', 'Quarto autore', [[S + 1, righe(4)], [S + 2, righe(4, 2)]]],
+  ['Canto con un titolo lungo per provare lo spazio', 'Autore di esempio, trad. Secondo autore', [[S + 1, righe(5)], [S + 2, righe(5, 1)]]],
+  ['Canto di chiusura', 'Terzo autore', [[S + 1, righe(4)], [S + 2, righe(4, 1)]]],
+  ['Canto breve', 'Quarto autore', [[S + 1, righe(4)]]],
+  ['Canto per i bambini', 'Tradizionale', [[S + 1, righe(4)], [S + 2, righe(4, 3)]]]
+].map(([title, author, blocks]) => ({ title, author, blocks }));
+
+// nome gruppo, colonna iniziale, tinta, colonne di libri [sigla, nome, capitoli]
+const GROUPS = [
+  ['Pentateuco', 1, 200, [[['Gen', 'Genesi', 50], ['Es', 'Esodo', 40], ['Lev', 'Levitico', 27], ['Num', 'Numeri', 36], ['Dt', 'Deuteronomio', 34]]]],
+  ['Storici', 2, 245, [[['Gs', 'Giosuè', 24], ['Gdc', 'Giudici', 21], ['Rt', 'Rut', 4], ['1Sam', '1 Samuele', 31], ['2Sam', '2 Samuele', 24], ['1Re', '1 Re', 22]], [['2Re', '2 Re', 25], ['1Cr', '1 Cronache', 29], ['2Cr', '2 Cronache', 36], ['Esd', 'Esdra', 10], ['Ne', 'Neemia', 13], ['Est', 'Ester', 10]]]],
+  ['Poetici', 4, 290, [[['Gb', 'Giobbe', 42], ['Sal', 'Salmi', 150], ['Pr', 'Proverbi', 31], ['Ec', 'Ecclesiaste', 12], ['Ct', 'Cantico dei cantici', 8]]]],
+  ['Profeti maggiori', 5, 335, [[['Is', 'Isaia', 66], ['Ger', 'Geremia', 52], ['Lam', 'Lamentazioni', 5], ['Ez', 'Ezechiele', 48], ['Dan', 'Daniele', 12]]]],
+  ['Profeti minori', 6, 15, [[['Os', 'Osea', 14], ['Gl', 'Gioele', 3], ['Am', 'Amos', 9], ['Abd', 'Abdia', 1], ['Gio', 'Giona', 4], ['Mi', 'Michea', 7]], [['Na', 'Naum', 3], ['Ab', 'Abacuc', 3], ['Sof', 'Sofonia', 3], ['Ag', 'Aggeo', 2], ['Zc', 'Zaccaria', 14], ['Mal', 'Malachia', 4]]]],
+  ['Vangeli e Atti', 8, 60, [[['Mt', 'Matteo', 28], ['Mc', 'Marco', 16], ['Lc', 'Luca', 24], ['Gv', 'Giovanni', 21], ['At', 'Atti', 28]]]],
+  ['Lettere di Paolo', 9, 105, [[['Rm', 'Romani', 16], ['1Cor', '1 Corinzi', 16], ['2Cor', '2 Corinzi', 13], ['Gal', 'Galati', 6], ['Ef', 'Efesini', 6]], [['Fil', 'Filippesi', 4], ['Col', 'Colossesi', 4], ['1Ts', '1 Tessalonicesi', 5], ['2Ts', '2 Tessalonicesi', 3]], [['1Tm', '1 Timoteo', 6], ['2Tm', '2 Timoteo', 4], ['Tt', 'Tito', 3], ['Fm', 'Filemone', 1]]]],
+  ['Altre lettere e Apocalisse', 12, 160, [[['Eb', 'Ebrei', 13], ['Gc', 'Giacomo', 5], ['1Pt', '1 Pietro', 5], ['2Pt', '2 Pietro', 3], ['1Gv', '1 Giovanni', 5]], [['2Gv', '2 Giovanni', 1], ['3Gv', '3 Giovanni', 1], ['Gd', 'Giuda', 1], ['Ap', 'Apocalisse', 22]]]]
+];
+const BOOKS = [];
+GROUPS.forEach(([, col, hue, cols]) => cols.forEach((list, ci) => list.forEach(([ab, name, caps], ri) =>
+  BOOKS.push({ ab, name, caps, hue, col: col + ci, row: 8 - list.length + ri, n: BOOKS.length + 1 }))));
+
+// testi segnaposto: i versetti non sono inclusi
+const TEXT = {};
+const FIRST = { Salmi: 23 };
+const SPEED = { lente: 1.8, normali: 1, rapide: 0.55 };
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const caps = (n) => n === 1 ? '1 capitolo' : n + ' capitoli';
+const WALLS = [['colline', 'Colline'], ['arcate', 'Arcate'], ['raggi', 'Raggi'], ['stelle', 'Stelle']];
+const same = (a, b) => !!a && !!b && a.kind === b.kind && a.song === b.song && a.book === b.book && a.chap === b.chap;
+const items = (o) => {
+  if (!o) return [];
+  if (o.kind === 'song') return o.song.blocks;
+  const ref = o.book.name + ' ' + o.chap;
+  return (TEXT[ref] || Array.from({ length: 6 }, (_, i) => 'Qui comparirà il testo di ' + ref + ':' + (i + 1) + '.')).map((t, i) => ['Versetto ' + (i + 1), t]);
+};
+const title = (o) => !o ? '' : o.kind === 'song' ? o.song.title : o.book.name + ' ' + o.chap;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const first = { kind: 'song', song: SONGS[0] }, john = { kind: 'bible', book: BOOKS.find((b) => b.ab === 'Gv'), chap: 1 };
+    this.state = { step: 'collega', ip: '', pin: '', byIp: false, linking: false, mode: 'canto', set: false, src: 'canti', open: first, live: { ...first, i: 0 }, black: false, q: '', size: 1, two: 'due', style: 'tavola', theme: 'scuro', accent: 'pesca', tint: 'petrolio', wall: 'colline', speed: 'normali', keys: 'si', tick: 0 };
+    Object.assign(this.state, {
+      ip: { byIp: true, ip: '192.168.1.20', pin: '482 913' },
+      modo: { step: 'modo' },
+      canto: { step: 'app' },
+      comando: { step: 'app', mode: 'comando', live: { ...first, i: 1 } },
+      elenco: { step: 'app', mode: 'comando', open: null },
+      bibbia: { step: 'app', mode: 'comando', src: 'bibbia', open: null },
+      versetti: { step: 'app', mode: 'comando', src: 'bibbia', open: john, live: { ...john, i: 0 } },
+      impostazioni: { step: 'app', set: true }
+    }[props && props.start] || {});
+    this.root = { current: null };
+  }
+  componentWillUnmount() { clearTimeout(this.t); }
+  componentDidMount() { this.follow(true); }
+  componentDidUpdate(_, p) {
+    const s = this.state;
+    if (!p || p.live !== s.live || p.open !== s.open || p.mode !== s.mode) this.follow(p && p.open !== s.open);
+  }
+  follow(jump) {
+    const r = this.root.current; if (!r) return;
+    const smooth = !jump && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+    const box = r.querySelector('.blocks'), on = box && box.querySelector('.block[aria-pressed=true]');
+    if (box) box.scrollTo({ top: on ? Math.max(0, on.offsetTop - 64) : 0, behavior: smooth });
+    const caps = r.querySelector('.caps'), c = caps && caps.querySelector('[aria-pressed=true]');
+    if (c) caps.scrollLeft = c.offsetLeft - caps.clientWidth / 2;
+  }
+  renderVals() {
+    const s = this.state, go = (o) => () => this.setState(o);
+    const w = Number(this.props.w) || 390, h = Number(this.props.h) || 844;
+    const phone = w < 700, form = phone ? 'telefono' : w > h ? 'largo' : 'alto';
+    const at = (d) => d === 0 ? 'qui' : d < 0 ? 'sx' : 'dx';
+    const stepN = { collega: 0, modo: 1, app: 2 }[s.step];
+    const li = items(s.live), i = s.live ? s.live.i : -1;
+    if (s.open) this.last = s.open;
+    const open = s.open || (phone ? this.last : null), shown = items(open);
+    const q = norm(s.q.trim());
+    const songs = SONGS.filter((x) => !q || norm(x.title + ' ' + x.author + ' ' + x.blocks.map((b) => b[1]).join(' ')).includes(q));
+    const hit = (b) => !q || norm(b.name).includes(q) || norm(b.ab).startsWith(q);
+    const openBook = (b, chap) => () => this.setState({ open: { kind: 'bible', book: b, chap: chap || FIRST[b.name] || 1 }, tick: s.tick + 1 });
+    const sel = (b) => s.open && s.open.kind === 'bible' && s.open.book === b;
+    const opt = (name, key, vals) => ({ name, items: vals.map(([v, n]) => ({ name: n, on: s[key] === v, pick: go({ [key]: v }) })) });
+    // avanti e indietro: seguono ciò che è in proiezione, oppure fanno partire il canto aperto
+    const step = (d) => () => this.setState((p) => { const n = items(p.live).length, j = p.live ? p.live.i + d : 0; return p.live ? (j < 0 || j >= n ? null : { live: { ...p.live, i: j }, black: false }) : (p.open ? { live: { ...p.open, i: 0 }, black: false } : null); });
+    const nextItem = s.live ? li[i + 1] : s.open ? shown[0] : null;
+    const sizes = [0.82, 1, 1.2, 1.45], base = phone ? 21 : form === 'largo' ? 33 : 38, tw2 = form === 'largo' ? '147%' : '125%';
+    const ring = (on) => on ? 'inset 0 0 0 3px var(--ink)' : 'none', dark = s.theme === 'scuro';
+    const pane = 'display: flex; flex-direction: column; background: var(--tile); border-radius: 24px; box-shadow: var(--sh); overflow: hidden; ';
+    return {
+      root: this.root, w: w + 'px', h: h + 'px', form, phone, wide: !phone, k: SPEED[s.speed],
+      theme: s.theme, accent: s.accent, tint: s.tint, gap: phone ? '12px' : '16px', pad: phone ? '14px 12px 12px' : '20px', gearFlex: phone ? 'none' : '1',
+      wallX: (stepN === 2 ? (s.set ? -11 : s.mode === 'canto' ? -5 : -8) : stepN * -2.5) + '%',
+      walls: WALLS.map(([id]) => ({ ref: '#w-' + id, op: s.wall === id ? 1 : 0 })),
+      wallPicks: WALLS.map(([id, name]) => ({ name, ref: '#w-' + id, on: s.wall === id, pick: go({ wall: id }) })),
+      atLink: at(0 - stepN), atMode: at(1 - stepN), atApp: s.set ? 'sx' : at(2 - stepN), atSet: s.set ? 'qui' : 'dx',
+      showQr: !s.byIp, showIp: s.byIp, goIp: go({ byIp: true }), goQr: go({ byIp: false }),
+      ip: s.ip, pin: s.pin, setIp: (e) => this.setState({ ip: e.target.value }), setPin: (e) => this.setState({ pin: e.target.value }),
+      linkText: s.linking ? 'Collego…' : 'Collega', ipText: s.linking ? 'Collego…' : 'Collega',
+      connect: () => { if (s.linking) return; this.setState({ linking: true }); this.t = setTimeout(() => this.setState({ linking: false, step: 'modo' }), 900); },
+      unlink: go({ step: 'collega', set: false, byIp: false }),
+      sing: s.mode === 'canto', drive: s.mode === 'comando', goSing: go({ mode: 'canto', step: 'app' }), goDrive: go({ mode: 'comando', step: 'app' }),
+      openSet: go({ set: true }), closeSet: go({ set: false }),
+      atSing: s.mode === 'canto' ? 'qui' : 'sx', atDrive: s.mode === 'comando' ? 'qui' : 'dx',
+      // canto
+      two: String(s.two === 'due'), nothing: !s.live, fs: Math.round(base * sizes[s.size]) + 'px',
+      liveTitle: title(s.live) || 'PC sala', liveCount: s.live ? (i + 1) + ' di ' + li.length : '',
+      strofe: li.map(([label, text], j) => { const pos = j < i ? 'prima' : j === i ? 'ora' : j === i + 1 ? 'dopo' : 'poi'; return { label, lines: text.split('\n'), pos, when: pos === 'ora' ? 'Ora' : pos === 'dopo' ? 'Dopo' : '', hide: String(pos === 'prima' || pos === 'poi'), tw: pos === 'ora' || pos === 'prima' ? '100%' : tw2 }; })
+        .concat(s.live ? [{ label: '', lines: [s.live.kind === 'song' ? 'Fine del canto' : 'Fine del brano'], pos: i === li.length - 1 ? 'dopo' : 'poi', when: 'Dopo', hide: String(i !== li.length - 1), tw: tw2 }] : []),
+      smaller: go({ size: Math.max(0, s.size - 1) }), bigger: go({ size: Math.min(3, s.size + 1) }), minSize: s.size === 0, maxSize: s.size === 3,
+      simulate: () => this.setState({ live: s.live && i < li.length - 1 ? { ...s.live, i: i + 1 } : { kind: 'song', song: SONGS[(SONGS.indexOf(s.live && s.live.song) + 1) % SONGS.length], i: 0 } }),
+      // comando
+      paneClass: phone ? 'pg' : 'fisso', atList: phone && s.open ? 'sx' : 'qui', atDetail: phone && !s.open ? 'dx' : 'qui',
+      listStyle: pane + (phone ? '' : 'position: relative; flex: none; width: ' + (form === 'largo' ? 360 : 312) + 'px'), detailStyle: pane + (phone ? '' : 'position: relative; flex: 1'),
+      inBible: s.src === 'bibbia', inSongs: s.src === 'canti', goBible: go({ src: 'bibbia', q: '' }), goSongs: go({ src: 'canti', q: '' }), atBible: s.src === 'bibbia' ? 'qui' : 'sx', atSongs: s.src === 'canti' ? 'qui' : 'dx',
+      hint: s.src === 'canti' ? 'Titolo o parole' : 'Cerca un libro', q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      songs: songs.map((x, j) => ({ ...x, on: !!s.open && s.open.song === x, delay: (Math.min(j, 10) * 0.04).toFixed(2) + 's', pick: go({ open: { kind: 'song', song: x }, tick: s.tick + 1 }) })), noSongs: !songs.length,
+      isTable: s.style === 'tavola', isList: s.style === 'elenco', cols: phone ? 6 : 5,
+      groups: GROUPS.map(([name, , hue]) => ({ name, books: BOOKS.filter((b) => b.hue === hue && hit(b)).map((b) => ({ ...b, pick: openBook(b), ring: ring(sel(b)) })) })).filter((g) => g.books.length),
+      books: BOOKS.filter(hit).map((b) => ({ ...b, on: !!sel(b), capText: caps(b.caps), pick: openBook(b) })),
+      back: go({ open: null }), openTitle: title(open), openSub: !open ? '' : open.kind === 'song' ? open.song.author : 'Riveduta Luzzi', openBible: !!open && open.kind === 'bible',
+      chapters: open && open.kind === 'bible' ? Array.from({ length: open.book.caps }, (_, j) => ({ n: j + 1, aria: 'Capitolo ' + (j + 1), on: open.chap === j + 1, pick: openBook(open.book, j + 1) })) : [],
+      anim: s.tick % 2 ? 'sali2' : 'sali',
+      blocks: shown.map(([label, text], j) => { const on = same(open, s.live) && i === j; return { label, text, on, live: on ? (s.black ? 'Schermo nero' : 'In proiezione') : '', delay: (0.12 + Math.min(j, 8) * 0.05).toFixed(2) + 's', pick: go({ live: on ? null : { ...open, i: j }, black: false }) }; }),
+      slide: s.live && !s.black ? li[i][1] : '', dockLabel: !s.live ? 'Niente in proiezione' : s.black ? 'Schermo nero' : li[i][0], dockTitle: s.live ? title(s.live) : 'Tocca un blocco per iniziare',
+      black: s.black, toggleBlack: go({ black: !s.black }), prev: step(-1), next: step(1), noPrev: i < 1, noNext: !nextItem,
+      nextHint: s.live && !nextItem ? 'Non c\'è altro' : s.live ? 'Avanti' : 'Inizia', nextLabel: nextItem ? nextItem[0] : s.live ? (s.live.kind === 'song' ? 'Fine del canto' : 'Fine del capitolo') : 'Scegli un canto',
+      dockDir: form === 'telefono' ? 'column' : 'row', dockW: phone ? '100%' : form === 'largo' ? '460px' : '400px',
+      // impostazioni
+      options: [opt('Modalità canto', 'two', [['due', 'Due strofe'], ['una', 'Una']]), opt('Cambia con i tasti volume', 'keys', [['si', 'Sì'], ['no', 'No']]), opt('Vista della Bibbia', 'style', [['tavola', 'Tavola'], ['elenco', 'Elenco']]), opt('Tema', 'theme', [['scuro', 'Scuro'], ['chiaro', 'Chiaro']]), opt('Animazioni', 'speed', [['lente', 'Lente'], ['normali', 'Normali'], ['rapide', 'Rapide']])],
+      colors: [
+        { name: 'Colore', items: [['pesca', 'Pesca', '#ffc9ad', '#a8431a'], ['cielo', 'Cielo', '#a9d4ff', '#1b5fa8'], ['menta', 'Menta', '#a8e0c8', '#0f6b4c'], ['lilla', 'Lilla', '#d6c6ff', '#5b3fb0']].map(([id, name, d, l]) => ({ name, on: s.accent === id, color: dark ? d : l, ring: ring(s.accent === id), pick: go({ accent: id }) })) },
+        { name: 'Tinta', items: [['petrolio', 'Petrolio', 218, 1], ['notte', 'Blu notte', 268, 1.25], ['prugna', 'Prugna', 345, 1], ['grafite', 'Grafite', 218, 0.12]].map(([id, name, hue, m]) => ({ name, on: s.tint === id, color: 'oklch(' + (dark ? .5 : .72) + ' ' + 0.075 * m + ' ' + hue + ')', ring: ring(s.tint === id), pick: go({ tint: id }) })) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
