@@ -49,6 +49,7 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 - **Server minimo già nella fase 6,** raggiungibile solo dal PC stesso, per la finestra del proiettore.
 - **"Consenti il collegamento" spento** chiude tutto, anche la sola lettura.
 - **Mockup nel repo con testi segnaposto:** il repo è pubblico e non contiene canti né versetti.
+- **Versione Windows:** si distribuisce solo come `.exe` che installa l'app, mai portabile.
 - **APK fuori dal Play Store:** la registrazione come sviluppatore si decide più avanti, prima della fase 9.
 
 ---
@@ -494,7 +495,7 @@ Qui esce la **v0.1**: app Windows usabile da sola.
 
 ### Fase 9: rilascio
 
-- Installer Windows con regola del firewall per le reti private, e versione portabile in zip.
+- Un solo `.exe` che installa l'app, con la regola del firewall per le reti private. Nessuna versione portabile.
 - Prima di tutto: decidere con l'utente la registrazione come sviluppatore Android. Google la estende a tutto il mondo nel 2027, anche per le app fuori dal Play Store.
 - APK universale firmato. Il keystore lo crea e lo conserva l'utente: guidalo, non generarlo di nascosto.
 - Release GitHub automatica a ogni tag `v*`.
