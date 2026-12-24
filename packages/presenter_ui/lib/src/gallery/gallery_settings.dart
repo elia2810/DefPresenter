@@ -1,0 +1,264 @@
+part of '../../gallery.dart';
+
+/// Aspetto, pulsanti, slide e cambio strofa.
+class _SettingsGallery extends StatefulWidget {
+  const _SettingsGallery({
+    required this.appearance,
+    required this.onAppearance,
+    required this.wallpaper,
+    required this.onWallpaper,
+    required this.parallax,
+    required this.onParallax,
+    required this.onSongs,
+  });
+
+  final Appearance appearance;
+  final ValueChanged<Appearance> onAppearance;
+  final WallpaperKind wallpaper;
+  final ValueChanged<WallpaperKind> onWallpaper;
+  final bool parallax;
+  final ValueChanged<bool> onParallax;
+  final VoidCallback onSongs;
+
+  @override
+  State<_SettingsGallery> createState() => _SettingsGalleryState();
+}
+
+class _SettingsGalleryState extends State<_SettingsGallery> {
+  int _verse = 0;
+  bool _sideBySide = false;
+
+  static final _verses = [
+    for (final (label, count, from) in _songs.first.blocks)
+      Verse(label: label, lines: _sample(count, from).split('\n')),
+  ];
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) =>
+        _content(_fullPanel(constraints.biggest)),
+  );
+
+  Widget _content(Rect panel) {
+    final appearance = widget.appearance;
+    final change = widget.onAppearance;
+    final narrow = panel.width < 700;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fromRect(
+          rect: panel,
+          child: Panel(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(narrow ? 18 : 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 20,
+                children: [
+                  Text('Aspetto', style: TextStyles.heading),
+                  _Setting(
+                    'Tema',
+                    SegmentedSelector(
+                      options: const {
+                        Brightness.dark: 'Scuro',
+                        Brightness.light: 'Chiaro',
+                      },
+                      value: appearance.brightness,
+                      onChanged: (v) =>
+                          change(appearance.copyWith(brightness: v)),
+                    ),
+                  ),
+                  _Setting(
+                    'Animazioni',
+                    SegmentedSelector(
+                      options: {for (final s in MotionSpeed.values) s: s.label},
+                      value: appearance.speed,
+                      onChanged: (v) => change(appearance.copyWith(speed: v)),
+                    ),
+                  ),
+                  _Setting(
+                    'Colore in evidenza',
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        for (final a in Accent.values)
+                          SwatchButton(
+                            color: a.of(appearance.brightness),
+                            semanticLabel: a.label,
+                            selected: a == appearance.accent,
+                            onTap: () => change(appearance.copyWith(accent: a)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _Setting(
+                    'Tinta',
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        for (final t in Tint.values)
+                          SwatchButton(
+                            color: t.sample(appearance.brightness),
+                            semanticLabel: t.label,
+                            selected: t == appearance.tint,
+                            onTap: () => change(appearance.copyWith(tint: t)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _Setting(
+                    'Pannelli',
+                    SegmentedSelector(
+                      options: const {false: 'Pieni', true: 'Trasparenti'},
+                      value: appearance.transparentPanels,
+                      onChanged: (v) =>
+                          change(appearance.copyWith(transparentPanels: v)),
+                    ),
+                  ),
+                  _Setting(
+                    'Sfondo',
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SegmentedSelector(
+                        options: {
+                          for (final w in WallpaperKind.values) w: w.label,
+                        },
+                        value: widget.wallpaper,
+                        onChanged: widget.onWallpaper,
+                      ),
+                    ),
+                  ),
+                  _Setting(
+                    'Lo sfondo segue lo scorrimento',
+                    AppSwitch(
+                      value: widget.parallax,
+                      semanticLabel: 'Lo sfondo segue lo scorrimento',
+                      onChanged: widget.onParallax,
+                    ),
+                  ),
+                  Text('Pulsanti', style: TextStyles.heading),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      AppButton(label: 'Importa', primary: true, onTap: () {}),
+                      AppButton(label: 'Annulla', onTap: () {}),
+                      AppButton(label: 'Nero', active: true, onTap: () {}),
+                      const AppButton(label: 'Disattivato', onTap: null),
+                      AppButton(
+                        icon: IconPaths.next,
+                        semanticLabel: 'Avanti',
+                        primary: true,
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+                  Text('Slide', style: TextStyles.heading),
+                  Row(
+                    spacing: 12,
+                    children: [
+                      for (final slide in [
+                        SlideView(text: _sample(4)),
+                        const SlideView(
+                          text:
+                              'Qui comparirà il testo di un versetto lungo, '
+                              'che va a capo da solo quando serve, perché chi '
+                              'lo ha scritto non ha messo nessun a capo.',
+                          reference: 'Giovanni 1:1',
+                        ),
+                        SlideView(text: _sample(12)),
+                        const SlideView(text: '', black: true),
+                      ])
+                        Expanded(
+                          child: AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                Metrics.smallRadius,
+                              ),
+                              child: slide,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  _Setting(
+                    'Cambio strofa',
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        SegmentedSelector(
+                          options: const {
+                            false: 'Una sopra l’altra',
+                            true: 'Affiancate',
+                          },
+                          value: _sideBySide,
+                          onChanged: (v) => setState(() => _sideBySide = v),
+                        ),
+                        AppButton(
+                          icon: IconPaths.previous,
+                          semanticLabel: 'Strofa precedente',
+                          onTap: _verse == 0
+                              ? null
+                              : () => setState(() => _verse--),
+                        ),
+                        AppButton(
+                          icon: IconPaths.next,
+                          semanticLabel: 'Strofa successiva',
+                          primary: true,
+                          onTap: _verse == _verses.length - 1
+                              ? null
+                              : () => setState(() => _verse++),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Center(
+                    child: SizedBox(
+                      width: _sideBySide ? 860 : (narrow ? null : 366),
+                      height: _sideBySide ? 420 : 632,
+                      child: VerseStage(
+                        verses: _verses,
+                        index: _verse,
+                        sideBySide: _sideBySide,
+                        fontSize: _sideBySide ? 33 : 21,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        _Side(
+          left: true,
+          icon: IconPaths.music,
+          label: 'Torna ai canti',
+          onTap: widget.onSongs,
+        ),
+      ],
+    );
+  }
+}
+
+class _Setting extends StatelessWidget {
+  const _Setting(this.label, this.control);
+
+  final String label;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      Text(label, style: TextStyles.medium),
+      control,
+    ],
+  );
+}

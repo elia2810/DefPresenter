@@ -10,3 +10,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
+  path_parsing: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - fonts/Figtree-OFL.txt
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: fonts/Figtree.ttf

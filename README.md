@@ -2,7 +2,7 @@
 
 App Windows per proiettare canti e Bibbia in chiesa, con un'app Android che si collega al PC in rete locale.
 
-**Stato:** fase 1 finita. Le scelte tecniche sono misurate e scritte in `docs/decisioni`. Le app si aprono ma sono ancora vuote.
+**Stato:** fase 2 finita. La base grafica è pronta in `packages/presenter_ui`. Le app si aprono ma sono ancora vuote.
 
 L'app parte senza canti e senza Bibbie: ognuno importa i propri.
 
@@ -32,5 +32,7 @@ flutter run -d windows
 | `rust/` | Motore: dati, importazione, server, ponte con Flutter |
 | `docs/mockup` | Sorgenti e anteprime del mockup |
 | `docs/decisioni` | Scelte tecniche, una pagina ciascuna |
+
+Per vedere tutti i componenti: `flutter run -d windows -t lib/main_gallery.dart` dentro `apps/desktop`.
 
 Il piano completo è in [PIANO.md](PIANO.md).

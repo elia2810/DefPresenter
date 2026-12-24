@@ -4,7 +4,7 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 
 - **Prodotto:** un'app Windows che proietta canti e Bibbia in chiesa, più un'app Android (telefono e tablet) che si collega al PC in rete locale.
 - **Mockup:** https://claude.ai/artifact/XhHDLcJsmFvjQQXkvZskrU
-- **Mockup delle schermate mancanti:** https://claude.ai/artifact/6AbxnoQED8cq5Z15qTLTbw (da approvare prima della fase 4)
+- **Mockup delle schermate mancanti:** https://claude.ai/artifact/6AbxnoQED8cq5Z15qTLTbw (approvato il 24/12/2026)
 - **Account GitHub:** `elia2810`
 - **Nome dell'app e del repo:** DefPresenter
 - **Repo:** https://github.com/elia2810/DefPresenter (lo crea l'utente a mano, vuoto)
@@ -44,7 +44,8 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 - **Etichette delle slide:** una riga come `[Ritornello]` dà il nome alla slide e non viene proiettata. Se è seguita da una riga vuota, passa alla slide dopo. Senza etichetta la slide si chiama "Slide 1", "Slide 2" e così via.
 - **Aperto e in proiezione sono due cose diverse,** sul PC come sul telefono. Aprire un altro canto, chiudere un pannello o cambiare capitolo non toglie nulla dallo schermo. Una barra in basso mostra sempre cosa è in proiezione, con Nero, Togli, indietro e avanti.
 - **Scelta del monitor:** nelle impostazioni, sezione "Proiettore".
-- **Schermate mancanti:** disegnate in un secondo mockup. Vanno approvate prima di scriverle.
+- **Schermate mancanti:** disegnate in un secondo mockup, approvato. Vale quanto il primo.
+- **Interruttore "Mostra le slide sul proiettore":** nella sezione "Proiettore". Spento, lo schermo torna libero.
 - **Server minimo già nella fase 6,** raggiungibile solo dal PC stesso, per la finestra del proiettore.
 - **"Consenti il collegamento" spento** chiude tutto, anche la sola lettura.
 - **Mockup nel repo con testi segnaposto:** il repo è pubblico e non contiene canti né versetti.
@@ -434,8 +435,6 @@ La prova passa se: la finestra va a schermo intero sul monitor scelto, è nitida
 
 ### Fase 4: app desktop
 
-**Prima di iniziare** serve l'ok dell'utente al mockup delle schermate mancanti.
-
 - Apertura animata, pannello centrale, ricerca, elenco che si sposta di lato e blocchi.
 - Bibbia a sinistra e impostazioni a destra, con scorrimento di tutta l'interfaccia.
 - Bibbia in vista Tavola ed Elenco, capitoli e versetti, scelta della versione.
@@ -449,7 +448,7 @@ Durante questa fase i dati arrivano dai file di prova, caricati con un comando d
 
 ### Fase 5: libreria
 
-Queste schermate sono nel mockup delle schermate mancanti, che va approvato prima.
+Queste schermate sono nel mockup delle schermate mancanti.
 
 - **Impostazioni, nuova sezione "Libreria":** importa Bibbie, importa canti, Bibbie presenti con rimozione, copia di sicurezza e ripristino.
 - **Schermate vuote** per Canti e Bibbia.
@@ -463,7 +462,7 @@ Queste schermate sono nel mockup delle schermate mancanti, che va approvato prim
 
 - Finestra del proiettore come secondo processo, secondo la decisione 001. Se il processo muore, la regia lo riapre.
 - Server minimo su `127.0.0.1`, con lo stesso protocollo della sezione 5. La fase 7 lo apre alla rete.
-- Impostazioni, sezione "Proiettore": scelta del monitor, ricordata al riavvio.
+- Impostazioni, sezione "Proiettore": scelta del monitor, ricordata al riavvio, e interruttore per spegnere la proiezione.
 - Schermo nero, dissolvenza breve tra le slide, nessun cursore visibile.
 - PC che non va in sospensione durante la proiezione.
 - Se il proiettore si scollega, la regia continua e avvisa.
