@@ -49,6 +49,8 @@ class Wallpaper extends StatelessWidget {
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
                 gaplessPlayback: true,
+                // Se il file non c'è più resta il colore di fondo.
+                errorBuilder: (_, _, _) => const SizedBox.expand(),
               )
             : RepaintBoundary(
                 key: ValueKey(kind),
