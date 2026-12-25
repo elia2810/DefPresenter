@@ -28,7 +28,8 @@ enum SettingsPage {
   wallpaper('Sfondo', IconPaths.picture),
   reading('Canti e Bibbia', IconPaths.lines),
   library('Libreria', IconPaths.library),
-  projector('Proiettore', IconPaths.projector);
+  projector('Proiettore', IconPaths.projector),
+  remote('Telefono e tablet', IconPaths.devices);
 
   const SettingsPage(this.label, this.icon);
 

@@ -49,3 +49,42 @@ class CardGrid extends StatelessWidget {
     },
   );
 }
+
+/// Un interruttore con il nome e una riga che dice cosa succede.
+class SwitchSetting extends StatelessWidget {
+  const SwitchSetting({
+    super.key,
+    required this.title,
+    required this.detail,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String detail;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 16,
+    children: [
+      Expanded(
+        // Il nome lo dice già l'interruttore.
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: TextStyles.medium),
+              Text(
+                detail,
+                style: TextStyles.small.copyWith(color: context.colors.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+      AppSwitch(value: value, semanticLabel: title, onChanged: onChanged),
+    ],
+  );
+}

@@ -1,4 +1,4 @@
-use presenter_core::{Error, Library, NewBible, NewBook, NewVerse, SongDraft};
+use presenter_core::{Device, Error, Library, NewBible, NewBook, NewVerse, SongDraft};
 use tempfile::tempdir;
 
 fn song(title: &str, author: &str, text: &str) -> SongDraft {
@@ -246,6 +246,42 @@ fn backup_and_restore() {
         .filter(|n| n.contains(".tmp"))
         .collect();
     assert!(left.is_empty(), "{left:?}");
+}
+
+#[test]
+fn phones_belong_to_this_pc() {
+    let folder = tempdir().unwrap();
+    let copy = folder.path().join("copia.defpresenter");
+    let phone = |id: &str, name: &str| Device {
+        id: id.into(),
+        name: name.into(),
+        kind: "phone".into(),
+        token_hash: format!("impronta di {name}"),
+    };
+    let mut library = Library::open(folder.path().join("a/libreria.db")).unwrap();
+    assert_eq!(library.server_id(|| "primo".into()).unwrap(), "primo");
+    assert_eq!(library.server_id(|| "altro".into()).unwrap(), "primo");
+    library.authorize_device(&phone("1", "Regia")).unwrap();
+    library.authorize_device(&phone("2", "palco")).unwrap();
+    // Di nuovo: vale solo l'ultimo token.
+    library.authorize_device(&phone("1", "Zona regia")).unwrap();
+    assert_eq!(library.devices().unwrap(), [phone("2", "palco"), phone("1", "Zona regia")]);
+    library.device_seen("2", "Tablet").unwrap();
+    assert_eq!(library.devices().unwrap()[0].name, "Tablet");
+    assert!(matches!(library.device_seen("9", "x"), Err(Error::NotFound)));
+    library.export_to(&copy).unwrap();
+
+    // Su un altro PC telefoni e id restano i suoi.
+    let mut other = Library::open(folder.path().join("b/libreria.db")).unwrap();
+    other.server_id(|| "secondo".into()).unwrap();
+    other.authorize_device(&phone("3", "Suo")).unwrap();
+    other.restore_from(&copy).unwrap();
+    assert_eq!(other.server_id(|| "altro".into()).unwrap(), "secondo");
+    assert_eq!(other.devices().unwrap(), [phone("3", "Suo")]);
+
+    library.forget_device("1").unwrap();
+    library.forget_device("1").unwrap();
+    assert_eq!(library.devices().unwrap().len(), 1);
 }
 
 #[test]

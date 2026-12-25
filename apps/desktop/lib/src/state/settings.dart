@@ -22,6 +22,8 @@ class AppSettings {
     this.projectorOn = true,
     this.projectorScreen,
     this.projectorName = '',
+    this.remoteOn = false,
+    this.remoteNetwork,
   });
 
   /// Un valore sconosciuto, per esempio di una versione più nuova, vale come
@@ -55,6 +57,10 @@ class AppSettings {
           ? null
           : map['projector_screen'],
       projectorName: map['projector_name'] ?? '',
+      remoteOn: map['remote_on'] == 'yes',
+      remoteNetwork: (map['remote_network'] ?? '').isEmpty
+          ? null
+          : map['remote_network'],
     );
   }
 
@@ -78,6 +84,13 @@ class AppSettings {
   final String? projectorScreen;
   final String projectorName;
 
+  /// Accetta i telefoni. All'inizio è spento: accendendolo Windows fa la sua
+  /// domanda sul firewall, e così si capisce a cosa serve.
+  final bool remoteOn;
+
+  /// La rete da mettere nel QR. `null` se va bene quella scelta dall'app.
+  final String? remoteNetwork;
+
   Map<String, String> toMap() => {
     'theme': appearance.brightness.name,
     'tint': appearance.tint.name,
@@ -92,6 +105,8 @@ class AppSettings {
     'projector_on': projectorOn ? 'yes' : 'no',
     'projector_screen': projectorScreen ?? '',
     'projector_name': projectorName,
+    'remote_on': remoteOn ? 'yes' : 'no',
+    'remote_network': remoteNetwork ?? '',
   };
 
   AppSettings copyWith({
@@ -105,6 +120,8 @@ class AppSettings {
     bool? projectorOn,
     String? projectorScreen,
     String? projectorName,
+    bool? remoteOn,
+    String? remoteNetwork,
   }) => AppSettings(
     appearance: appearance ?? this.appearance,
     wallpaper: wallpaper ?? this.wallpaper,
@@ -116,10 +133,13 @@ class AppSettings {
     projectorOn: projectorOn ?? this.projectorOn,
     projectorScreen: projectorScreen ?? this.projectorScreen,
     projectorName: projectorName ?? this.projectorName,
+    remoteOn: remoteOn ?? this.remoteOn,
+    remoteNetwork: remoteNetwork ?? this.remoteNetwork,
   );
 
-  /// Le stesse scelte, ma con il proiettore di [other].
-  AppSettings withProjectorOf(AppSettings other) => AppSettings(
+  /// Le stesse scelte, ma con ciò che riguarda il PC, cioè schermo e rete,
+  /// preso da [other].
+  AppSettings withHardwareOf(AppSettings other) => AppSettings(
     appearance: appearance,
     wallpaper: wallpaper,
     imageName: imageName,
@@ -130,6 +150,8 @@ class AppSettings {
     projectorOn: other.projectorOn,
     projectorScreen: other.projectorScreen,
     projectorName: other.projectorName,
+    remoteOn: other.remoteOn,
+    remoteNetwork: other.remoteNetwork,
   );
 }
 
@@ -160,15 +182,15 @@ class SettingsController extends Notifier<AppSettings> {
   @override
   AppSettings build() => ref.watch(initialSettingsProvider);
 
-  /// Rilegge le scelte salvate, dopo il ripristino di una copia. Il proiettore
-  /// resta quello di adesso: la copia può venire da un altro PC.
+  /// Rilegge le scelte salvate, dopo il ripristino di una copia. Schermo e rete
+  /// restano quelli di adesso: la copia può venire da un altro PC.
   Future<void> reload() async {
     final before = state;
     final saved = AppSettings.fromMap(
       await ref.read(engineProvider).settings(),
     );
     // Prima lo stato letto, così si salva solo la differenza.
-    state = saved.withProjectorOf(before);
+    state = saved.withHardwareOf(before);
     _save(saved, state);
   }
 

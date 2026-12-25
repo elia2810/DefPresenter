@@ -1,42 +1,60 @@
 # Protocollo
 
-Messaggi JSON su WebSocket, `ws://<pc>:<porta>/ws`. La porta è 47470, o la prima libera dopo.
+Messaggi JSON su WebSocket, `ws://<pc>:<porta>/ws`. Versione 1.
 
 Gli esempi stanno in `fixtures/protocol/` e li leggono sia i test in Rust sia quelli in Dart. Se cambi un messaggio
 aggiorna esempi, test, `rust/server/src/protocol.rs`, `packages/presenter_protocol` e questa pagina.
 
-## Stato attuale
+## Le due porte
 
-| Parte | Fase |
-|---|---|
-| `hello`, `welcome`, `state`, `error` | 6, usati dalla finestra del proiettore |
-| `command` e `query` | 6: rispondono sempre `forbidden`. Dalla 7 funzionano per chi ha il permesso |
-| `claim_control`, `role`, `token`, `server_id`, nome del PC | 7 |
+| Porta | Chi | Quando |
+|---|---|---|
+| 47470, o la prima libera dopo | Telefoni e tablet, sulla rete locale | Solo se "Consenti il collegamento" è acceso |
+| Una qualsiasi, solo su `127.0.0.1` | La finestra del proiettore | Sempre. Può solo guardare |
 
-Nella fase 6 il server ascolta solo su `127.0.0.1`.
+I telefoni trovano il PC in tre modi: QR, mDNS (servizio `_defpresenter._tcp`, con `v` e `id` nelle proprietà) o
+indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&id=<server_id>`, **mai il codice**.
 
 ## Dal client al PC
 
 | Messaggio | Campi | Note |
 |---|---|---|
-| `hello` | `v`, `device_id`, `name`, `form` | Sempre il primo, entro 10 secondi. `form` è `phone`, `tablet` o `projector` |
-| `command` | `id`, `action`, `rev`… | Cambia ciò che è in proiezione |
-| `query` | `id`, `what`… | Chiede dei dati |
+| `hello` | `v`, `device_id`, `name`, `form`, `token` | Sempre il primo, entro 10 secondi. `form` è `phone`, `tablet` o `projector`. `token` solo se se ne ha uno |
+| `claim_control` | `id`, `code` | Il codice a sei cifre letto sul PC |
+| `command` | `id`, `action`, altri secondo l'azione | Cambia ciò che è in proiezione |
+| `query` | `id`, `what`, altri secondo la richiesta | Chiede dei dati |
+
+| `action` | Campi |
+|---|---|
+| `show` | `item`: `{"kind":"song","song_id":…}` oppure `{"kind":"chapter","book_id":…,"chapter":…}`, e `index` |
+| `next`, `prev` | `rev`: lo stato che si vedeva. Se intanto è cambiato la risposta è `stale` |
+| `goto` | `index` |
+| `black` | `on`: lo stato voluto, non un'inversione |
+| `clear` | |
+
+| `what` | Campi | Risposta |
+|---|---|---|
+| `songs` | `text`, anche vuoto | Elenco di `id`, `title`, `author` |
+| `song` | `song_id` | Il canto con le sue `slides` |
+| `bibles` | | Elenco di `id`, `name`, `abbreviation`, `active` |
+| `books` | `bible_id`, facoltativo: se manca vale quella in uso sul PC | Elenco di `id`, `code`, `name`, `abbreviation`, `group`, `chapters` |
+| `chapter` | `book_id`, `chapter` | Il capitolo con le sue `slides` |
 
 ## Dal PC al client
 
 | Messaggio | Campi | Note |
 |---|---|---|
-| `welcome` | `v`, `role`, `state` | Risposta a `hello`, con lo stato attuale. `role` per ora è sempre `viewer` |
+| `welcome` | `v`, `server_id`, `name`, `role`, `state` | Risposta a `hello`, con lo stato attuale |
 | `state` | `rev`, `black`, `live` | A ogni cambio. È sempre completo |
-| `result` | `id`, `ok`, `error` | Risposta a `command` e `query`, con lo stesso `id` |
+| `role` | `role`, `token` | Il permesso è cambiato: `viewer` o `controller`. Il `token` arriva una volta sola e va conservato |
+| `result` | `id`, `ok`, `data`, `error` | Risposta a `claim_control`, `command` e `query`, con lo stesso `id` |
 | `error` | `error`, `v` | Il collegamento non può continuare, subito dopo si chiude |
 
 `live` è `null` se non c'è niente in proiezione. Altrimenti:
 
 | Campo | Contenuto |
 |---|---|
-| `kind` | `song` o `chapter`. Manca se nel frattempo è stato eliminato dalla libreria |
+| `kind` con `song_id`, oppure con `book_id` e `chapter` | Cosa è. Mancano se nel frattempo è stato eliminato dalla libreria |
 | `title`, `subtitle` | Titolo e autore, oppure capitolo e nome della Bibbia |
 | `slides` | Tutte, con `label`, `text` e, per i versetti, `reference` |
 | `index` | Quella a schermo. "Dopo" è la successiva |
@@ -45,15 +63,34 @@ Nella fase 6 il server ascolta solo su `127.0.0.1`.
 
 | Codice | Significato |
 |---|---|
+| `version` | Versioni diverse: una delle due app va aggiornata. Chiude |
+| `hello_expected` | Il primo messaggio non era `hello`, o era incompleto. Chiude |
+| `removed` | Scollegato da chi sta al PC. Chiude |
+| `full` | Troppi dispositivi collegati. Chiude |
 | `forbidden` | Manca il permesso |
-| `version` | Versioni diverse: una delle due app va aggiornata |
-| `hello_expected` | Il primo messaggio non era `hello` |
+| `wrong_code` | Codice sbagliato |
+| `too_many_attempts` | Cinque codici sbagliati in un minuto, dallo stesso telefono o dallo stesso indirizzo |
+| `stale` | Qualcun altro è arrivato prima |
+| `nothing_live`, `at_start`, `at_end` | Non c'è dove andare |
+| `not_found` | Il canto, il libro o la slide non esiste più |
+| `bad_request`, `internal` | Richiesta incomprensibile, problema del PC |
+
+## Permessi
+
+- Si decidono solo sul PC, a ogni messaggio. Chi non ha il permesso riceve `forbidden` per tutto, anche per ciò che è
+  scritto male.
+- Il `device_id` serve a riconoscere il telefono nell'elenco e non autorizza nulla: per comandare ci vuole il token.
+  Chi si presenta con il `device_id` di un altro non lo scaccia e non ne prende il permesso.
+- Il PC salva solo l'impronta del token. Toglierlo dall'elenco, o dargli "Solo lettura", lo annulla.
+- Token e codice viaggiano in chiaro sulla rete locale: chi può intercettare il Wi-Fi potrebbe leggerli.
 
 ## Regole
 
 - `v` cresce solo quando un cambio non è compatibile. Un campo in più è compatibile: chi non lo conosce lo ignora, e
   così i messaggi di tipo sconosciuto.
 - Chi è lento salta gli stati vecchi e riceve l'ultimo.
-- Se il collegamento cade, il client lascia a schermo ciò che c'era e si ricollega da solo.
-- Le richieste con l'intestazione `Origin` sono rifiutate: la mandano solo i browser, e una pagina web aperta sul PC
-  non deve poter leggere cosa è in proiezione.
+- Il PC manda un ping ogni 10 secondi e chiude dopo 25 di silenzio. Il client fa lo stesso.
+- Se il collegamento cade il client lascia a schermo ciò che c'era e riprova da solo, con attese crescenti. Se arriva
+  `error` non riprova.
+- Le richieste con l'intestazione `Origin` sono rifiutate: la mandano solo i browser, e una pagina web non deve poter
+  leggere cosa è in proiezione né provare i codici.

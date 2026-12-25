@@ -16,6 +16,7 @@ import 'state/editor.dart';
 import 'state/navigation.dart';
 import 'state/projection.dart';
 import 'state/projector.dart';
+import 'state/remote.dart';
 import 'state/settings.dart';
 import 'state/toast.dart';
 import 'widgets/projection_bar.dart';
@@ -90,7 +91,9 @@ class _ShellState extends ConsumerState<Shell> {
     final image = ref.watch(wallpaperImageProvider);
     ref
       ..watch(projectorTargetProvider)
-      ..watch(projectorAlertsProvider);
+      ..watch(projectorAlertsProvider)
+      ..watch(remoteTargetProvider)
+      ..watch(windowTitleProvider);
 
     return Scaffold(
       body: DropArea(

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `projector`, `slides`, `state`
+// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `projector`, `remote`, `slides`, `state`
 
 class BibleItem {
   final PlatformInt64 id;
@@ -43,6 +43,9 @@ class BibleItem {
           language == other.language &&
           bookCount == other.bookCount;
 }
+
+/// Perché Windows non lascia passare i telefoni.
+enum BlockedReason { publicNetwork, firewall }
 
 /// Stessi nomi e stesso ordine dei gruppi della base grafica.
 enum BookGroupKind {
@@ -141,6 +144,42 @@ enum CommandOutcome {
   missing,
 }
 
+/// Un telefono collegato, o che può comandare quando si collega.
+class DeviceItem {
+  final String id;
+  final String name;
+  final bool tablet;
+  final bool canCommand;
+  final bool connected;
+
+  const DeviceItem({
+    required this.id,
+    required this.name,
+    required this.tablet,
+    required this.canCommand,
+    required this.connected,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      tablet.hashCode ^
+      canCommand.hashCode ^
+      connected.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeviceItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          tablet == other.tablet &&
+          canCommand == other.canCommand &&
+          connected == other.connected;
+}
+
 class LiveContent {
   /// C'è `song_id`, oppure `book_id` con `chapter`. Nessuno dei due se
   /// intanto è stato eliminato dalla libreria.
@@ -184,6 +223,34 @@ class LiveContent {
           subtitle == other.subtitle &&
           slides == other.slides &&
           index == other.index;
+}
+
+/// Una scheda di rete collegata.
+class NetworkItem {
+  /// Resta lo stesso anche se l'indirizzo cambia.
+  final String id;
+
+  /// "Wi-Fi", "Cavo di rete" oppure il nome dato da Windows.
+  final String name;
+  final String address;
+
+  const NetworkItem({
+    required this.id,
+    required this.name,
+    required this.address,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ address.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NetworkItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          address == other.address;
 }
 
 /// Cosa è in proiezione, visto dall'app.
@@ -247,6 +314,66 @@ enum ProjectorStatus {
 
   /// Il motivo è in `ProjectorState::problem`.
   failed,
+}
+
+/// Il collegamento dei telefoni.
+class RemoteState {
+  final bool enabled;
+
+  /// Le sei cifre per comandare.
+  final String code;
+
+  /// La migliore per prima.
+  final List<NetworkItem> networks;
+
+  /// Quella nel QR.
+  final String? networkId;
+
+  /// Il QR, una riga dopo l'altra: `true` dove è scuro. Vuoto se non c'è.
+  final List<bool> qr;
+
+  /// Perché il collegamento non parte.
+  final String? problem;
+  final BlockedReason? blocked;
+
+  /// Prima chi è collegato.
+  final List<DeviceItem> devices;
+
+  const RemoteState({
+    required this.enabled,
+    required this.code,
+    required this.networks,
+    this.networkId,
+    required this.qr,
+    this.problem,
+    this.blocked,
+    required this.devices,
+  });
+
+  @override
+  int get hashCode =>
+      enabled.hashCode ^
+      code.hashCode ^
+      networks.hashCode ^
+      networkId.hashCode ^
+      qr.hashCode ^
+      problem.hashCode ^
+      blocked.hashCode ^
+      devices.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteState &&
+          runtimeType == other.runtimeType &&
+          enabled == other.enabled &&
+          code == other.code &&
+          networks == other.networks &&
+          networkId == other.networkId &&
+          qr == other.qr &&
+          problem == other.problem &&
+          blocked == other.blocked &&
+          devices == other.devices;
 }
 
 /// Uno schermo collegato al PC.

@@ -1,6 +1,7 @@
 import 'package:defpresenter_desktop/src/app.dart';
 import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/file_picker.dart';
+import 'package:defpresenter_desktop/src/state/remote.dart';
 import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ extension DesktopTester on WidgetTester {
     String folder = '',
     Future<String?> Function()? pickImage,
     FakePicker? picker,
+    Future<void> Function(SystemPage page)? openSystemPage,
   }) async {
     engine ??= FakeEngine();
     view
@@ -35,6 +37,9 @@ extension DesktopTester on WidgetTester {
           if (pickImage != null)
             imagePickerProvider.overrideWithValue(pickImage),
           filePickerProvider.overrideWithValue(picker ?? FakePicker()),
+          openSystemPageProvider.overrideWithValue(
+            openSystemPage ?? (_) async {},
+          ),
         ],
         child: const DesktopApp(),
       ),

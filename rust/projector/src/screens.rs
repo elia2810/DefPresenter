@@ -17,9 +17,9 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::Win32::UI::WindowsAndMessaging::{
     EDD_GET_DEVICE_INTERFACE_NAME, EnumWindows, GetClassNameW, GetWindowPlacement,
-    GetWindowThreadProcessId, WINDOWPLACEMENT,
+    GetWindowThreadProcessId, SetWindowTextW, WINDOWPLACEMENT,
 };
-use windows::core::{BOOL, PCWSTR};
+use windows::core::{BOOL, HSTRING, PCWSTR};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Screen {
@@ -142,20 +142,36 @@ fn names() -> HashMap<String, String> {
 /// l'app si sta aprendo e la finestra non si vede ancora: altrimenti il
 /// proiettore le finirebbe sopra.
 fn control_monitor() -> Option<HMONITOR> {
+    let window = control_window()?;
+    let mut place =
+        WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+    // La posizione normale vale anche quando la finestra è ridotta a icona.
+    // SAFETY: la struttura dichiara la propria misura.
+    unsafe {
+        GetWindowPlacement(window, &raw mut place).ok()?;
+        let monitor = MonitorFromRect(&raw const place.rcNormalPosition, MONITOR_DEFAULTTONULL);
+        (!monitor.is_invalid()).then_some(monitor)
+    }
+}
+
+fn control_window() -> Option<HWND> {
     let mut window: Option<HWND> = None;
     // SAFETY: `find` riceve l'indirizzo di `window`, che vive fino alla fine
     // della chiamata.
     unsafe {
         let _ = EnumWindows(Some(find), LPARAM(&raw mut window as isize));
     }
-    let mut place =
-        WINDOWPLACEMENT { length: size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
-    // La posizione normale vale anche quando la finestra è ridotta a icona.
-    // SAFETY: la struttura dichiara la propria misura.
-    unsafe {
-        GetWindowPlacement(window?, &raw mut place).ok()?;
-        let monitor = MonitorFromRect(&raw const place.rcNormalPosition, MONITOR_DEFAULTTONULL);
-        (!monitor.is_invalid()).then_some(monitor)
+    window
+}
+
+/// Cambia il titolo della finestra della regia.
+pub fn set_window_title(title: &str) {
+    if let Some(window) = control_window() {
+        // SAFETY: la finestra è di questo processo e il testo vive fino alla
+        // fine della chiamata.
+        unsafe {
+            let _ = SetWindowTextW(window, &HSTRING::from(title));
+        }
     }
 }
 

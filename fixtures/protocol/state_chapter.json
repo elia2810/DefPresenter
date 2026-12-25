@@ -4,6 +4,8 @@
   "black": false,
   "live": {
     "kind": "chapter",
+    "book_id": 43,
+    "chapter": 3,
     "title": "Giovanni 3",
     "subtitle": "Bibbia di esempio",
     "slides": [

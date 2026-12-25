@@ -8,12 +8,14 @@ import '../theme/theme.dart';
 class InfoRow extends StatelessWidget {
   const InfoRow({
     super.key,
+    this.leading,
     this.title,
     this.detail,
     this.trailing = const [],
     this.stackBelow = 0,
   }) : assert(title != null || detail != null);
 
+  final Widget? leading;
   final String? title;
   final String? detail;
   final List<Widget> trailing;
@@ -61,6 +63,11 @@ class InfoRow extends StatelessWidget {
                 : Row(
                     spacing: 8,
                     children: [
+                      if (leading != null)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: leading,
+                        ),
                       Expanded(child: text),
                       ...trailing,
                     ],

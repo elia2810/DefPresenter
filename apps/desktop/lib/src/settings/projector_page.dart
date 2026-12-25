@@ -23,33 +23,12 @@ class ProjectorPage extends ConsumerWidget {
     return PageBody(
       title: 'Proiettore',
       children: [
-        Row(
-          spacing: 16,
-          children: [
-            Expanded(
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Mostra le slide sul proiettore',
-                      style: TextStyles.medium,
-                    ),
-                    Text(
-                      'Se lo spegni, lo schermo torna libero',
-                      style: TextStyles.small.copyWith(color: colors.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            AppSwitch(
-              value: settings.projectorOn,
-              semanticLabel: 'Mostra le slide sul proiettore',
-              onChanged: (on) =>
-                  controller.change((s) => s.copyWith(projectorOn: on)),
-            ),
-          ],
+        SwitchSetting(
+          title: 'Mostra le slide sul proiettore',
+          detail: 'Se lo spegni, lo schermo torna libero',
+          value: settings.projectorOn,
+          onChanged: (on) =>
+              controller.change((s) => s.copyWith(projectorOn: on)),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

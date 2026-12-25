@@ -1,0 +1,10 @@
+{
+  "type": "command",
+  "id": 4,
+  "action": "show",
+  "item": {
+    "kind": "song",
+    "song_id": 12
+  },
+  "index": 1
+}

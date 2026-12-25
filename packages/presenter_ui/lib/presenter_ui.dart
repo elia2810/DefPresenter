@@ -12,11 +12,13 @@ export 'src/components/info_row.dart';
 export 'src/components/list_row.dart';
 export 'src/components/menu_button.dart';
 export 'src/components/modal_layer.dart';
+export 'src/components/notice.dart';
 export 'src/components/option_card.dart';
 export 'src/components/panel.dart' show Panel;
 export 'src/components/popover.dart'
     show ActionMenu, ConfirmButton, Confirmation, MenuAction;
 export 'src/components/pressable.dart';
+export 'src/components/qr_view.dart';
 export 'src/components/search_field.dart';
 export 'src/components/segmented_selector.dart';
 export 'src/components/text_block.dart';

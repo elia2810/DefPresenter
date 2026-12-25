@@ -227,6 +227,38 @@ void main() {
   );
 
   golden(
+    'remote',
+    const Size(560, 420),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Notice(
+          title: 'I telefoni non riescono a collegarsi',
+          detail: 'Windows considera pubblica questa rete.',
+          actions: [
+            AppButton(label: 'Apri', primary: true, onTap: () {}),
+            AppButton(label: 'Riprova', onTap: () {}),
+          ],
+        ),
+        Row(
+          children: [
+            QrView(
+              semanticLabel: 'QR',
+              dark: [for (var i = 0; i < 25; i++) i.isEven],
+            ),
+          ],
+        ),
+        const InfoRow(
+          leading: AppIcon(IconPaths.phone, strokeWidth: 1.8),
+          title: 'Telefono regia',
+          trailing: [AppIcon(IconPaths.tablet), AppIcon(IconPaths.devices)],
+        ),
+      ],
+    ),
+  );
+
+  golden(
     'options',
     const Size(560, 330),
     Row(

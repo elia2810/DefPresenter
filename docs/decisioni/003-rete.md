@@ -49,6 +49,20 @@ Quindi:
 Sul PC di prova c'è anche una scheda virtuale di Hyper-V. L'indirizzo della scheda usata per uscire (`connect` su un
 socket UDP, senza mandare nulla) è quello giusto. Resta la scelta a mano, come nel mockup.
 
+## Com'è diventata nella fase 7
+
+- Il server ha due porte: una per il proiettore, solo sul PC, e una per i telefoni, che si apre solo se l'utente vuole.
+- L'app chiede a Windows se la sua porta è aperta (`INetFwMgr::IsPortAllowed`) e se la rete è pubblica: così spiega
+  cosa fare senza aspettare che un telefono fallisca.
+- Reti e firewall si ricontrollano ogni 3 secondi. mDNS annuncia solo gli indirizzi delle schede vere.
+
+| Prova dal vero, build release | Risultato |
+|---|---|
+| QR letto dall'immagine della finestra | Indirizzo giusto, scheda giusta |
+| PC trovato con mDNS | 61 ms, dallo stesso PC |
+| Firewall chiuso, poi "Consenti" | L'avviso compare, poi sparisce da solo |
+| Codice, ricerca, "Avanti" da un client Dart | Meno di 5 ms, dallo stesso PC |
+
 ## Non provato
 
 - Reti con isolamento dei client e reti segnate come pubbliche.

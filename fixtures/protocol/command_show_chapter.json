@@ -1,0 +1,11 @@
+{
+  "type": "command",
+  "id": 5,
+  "action": "show",
+  "item": {
+    "kind": "chapter",
+    "book_id": 43,
+    "chapter": 3
+  },
+  "index": 0
+}

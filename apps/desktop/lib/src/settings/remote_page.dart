@@ -1,0 +1,247 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+import '../engine/engine.dart';
+import '../state/remote.dart';
+import '../state/settings.dart';
+import '../state/toast.dart';
+import 'page_body.dart';
+
+/// Chi può seguire e comandare dal telefono.
+class RemotePage extends ConsumerWidget {
+  const RemotePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(settingsProvider.select((s) => s.remoteOn));
+    final remote = ref.watch(remoteProvider).value;
+    return PageBody(
+      title: 'Telefono e tablet',
+      children: [
+        SwitchSetting(
+          title: 'Consenti il collegamento a questo PC',
+          detail:
+              'Se lo spegni nessun telefono si collega, nemmeno per leggere',
+          value: on,
+          onChanged: (on) => ref
+              .read(settingsProvider.notifier)
+              .change((s) => s.copyWith(remoteOn: on)),
+        ),
+        if (on && remote != null && remote.enabled) ...[
+          if (remote.problem case final problem?)
+            InfoRow(title: 'Il collegamento non parte', detail: problem)
+          else if (remote.networks.isEmpty)
+            const InfoRow(
+              title: 'Questo PC non è in rete',
+              detail:
+                  'Collegalo allo stesso Wi-Fi dei telefoni, o con un cavo.',
+            )
+          else ...[
+            if (remote.blocked case final reason?) _Blocked(remote, reason),
+            _Pairing(remote),
+          ],
+          _Devices(remote.devices),
+        ],
+      ],
+    );
+  }
+}
+
+class _Blocked extends ConsumerWidget {
+  const _Blocked(this.remote, this.reason);
+
+  final RemoteState remote;
+  final BlockedReason reason;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final public = reason == BlockedReason.publicNetwork;
+    final wifi = _network(remote)?.name == 'Wi-Fi';
+    return Notice(
+      title: 'I telefoni non riescono a collegarsi',
+      detail: public
+          ? 'Windows considera pubblica questa rete e blocca DefPresenter. Se '
+                'è la rete della chiesa, impostala come privata.'
+          : 'Il firewall di Windows blocca DefPresenter. Se vedi la sua '
+                'domanda premi Consenti, altrimenti aggiungi DefPresenter alle '
+                'app consentite.',
+      actions: [
+        AppButton(
+          label: public
+              ? 'Apri le impostazioni di rete'
+              : 'Apri le app consentite',
+          primary: true,
+          onTap: () => ref.read(openSystemPageProvider)(
+            !public
+                ? SystemPage.firewall
+                : wifi
+                ? SystemPage.wifi
+                : SystemPage.ethernet,
+          ),
+        ),
+        AppButton(
+          label: 'Riprova',
+          onTap: ref.read(engineProvider).checkRemoteAgain,
+        ),
+      ],
+    );
+  }
+}
+
+NetworkItem? _network(RemoteState remote) =>
+    remote.networks.where((n) => n.id == remote.networkId).firstOrNull;
+
+class _Pairing extends ConsumerWidget {
+  const _Pairing(this.remote);
+
+  final RemoteState remote;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final muted = TextStyles.small.copyWith(color: colors.muted);
+    final network = _network(remote);
+    final code = remote.code;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(Metrics.blockRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Wrap(
+          spacing: 20,
+          runSpacing: 16,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (remote.qr.isNotEmpty)
+              QrView(
+                dark: remote.qr,
+                semanticLabel: 'QR per collegare un telefono',
+              ),
+            SizedBox(
+              width: 270,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Inquadra il QR per seguire le parole',
+                    style: TextStyles.medium,
+                  ),
+                  if (network != null)
+                    // Il testo si allinea al resto, non il bordo del pulsante.
+                    Transform.translate(
+                      offset: const Offset(-12, 0),
+                      child: MenuButton<String>(
+                        small: true,
+                        width: 270,
+                        label: '${network.name}, ${network.address}',
+                        value: network.id,
+                        onSelected: (id) => ref
+                            .read(settingsProvider.notifier)
+                            .change((s) => s.copyWith(remoteNetwork: id)),
+                        options: [
+                          for (final n in remote.networks)
+                            MenuOption(
+                              value: n.id,
+                              label: n.name,
+                              detail: n.address,
+                            ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  Text('Codice per comandare', style: muted),
+                  Semantics(
+                    // Letto una cifra alla volta.
+                    label: code.split('').join(' '),
+                    excludeSemantics: true,
+                    child: Text(
+                      '${code.substring(0, 3)} ${code.substring(3)}',
+                      style: TextStyles.strong.copyWith(
+                        fontSize: 36,
+                        height: 1.2,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  NumberButton(
+                    label: 'Nuovo codice',
+                    raised: true,
+                    onTap: ref.read(engineProvider).newRemoteCode,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Devices extends ConsumerWidget {
+  const _Devices(this.devices);
+
+  final List<DeviceItem> devices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final engine = ref.read(engineProvider);
+    final toast = ref.read(toastProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Text('Dispositivi collegati', style: TextStyles.medium),
+        if (devices.isEmpty)
+          Text(
+            'Nessun dispositivo collegato.',
+            style: TextStyles.body.copyWith(color: context.colors.muted),
+          ),
+        for (final device in devices)
+          InfoRow(
+            key: ValueKey(device.id),
+            leading: AppIcon(
+              device.tablet ? IconPaths.tablet : IconPaths.phone,
+              strokeWidth: 1.8,
+            ),
+            title: device.name,
+            detail: device.connected
+                ? null
+                : 'Può comandare, ora non è collegato',
+            trailing: [
+              if (device.connected)
+                NumberButton(
+                  label: device.canCommand ? 'Può comandare' : 'Solo lettura',
+                  semanticLabel:
+                      '${device.name}: '
+                      '${device.canCommand ? 'può comandare' : 'solo lettura'}'
+                      ', cambia',
+                  raised: true,
+                  onTap: () => toast.guard(
+                    'Il permesso non è cambiato',
+                    () => engine.setDevicePermission(
+                      device.id,
+                      canCommand: !device.canCommand,
+                    ),
+                  ),
+                ),
+              NumberButton(
+                icon: IconPaths.close,
+                semanticLabel: device.connected
+                    ? 'Scollega ${device.name}'
+                    : 'Dimentica ${device.name}',
+                onTap: () => toast.guard(
+                  'Il dispositivo non si scollega',
+                  () => engine.removeDevice(device.id),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}

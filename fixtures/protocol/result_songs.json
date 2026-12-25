@@ -1,0 +1,17 @@
+{
+  "type": "result",
+  "id": 9,
+  "ok": true,
+  "data": [
+    {
+      "id": 12,
+      "title": "Canto di esempio",
+      "author": "Autore di esempio"
+    },
+    {
+      "id": 7,
+      "title": "Inno di esempio",
+      "author": ""
+    }
+  ]
+}

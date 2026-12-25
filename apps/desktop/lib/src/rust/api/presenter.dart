@@ -12,6 +12,10 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `capitalized`, `message`, `optional`, `reopen`, `run`, `start`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Projection`
 
+/// Il titolo nella barra della finestra.
+void setWindowTitle({required String title}) =>
+    RustLib.instance.api.crateApiPresenterSetWindowTitle(title: title);
+
 /// Le slide che si ricavano da un testo, per l'anteprima mentre si scrive.
 List<SlideData> splitText({required String text}) =>
     RustLib.instance.api.crateApiPresenterSplitText(text: text);
@@ -29,6 +33,9 @@ abstract class Presenter implements RustOpaqueInterface {
     required PlatformInt64 bookId,
     required int number,
   });
+
+  /// Ricontrolla subito rete e firewall.
+  void checkRemoteAgain();
 
   Future<CommandOutcome> clear();
 
@@ -53,6 +60,9 @@ abstract class Presenter implements RustOpaqueInterface {
   /// e proiezione non si fermano.
   Future<ImportJob> newImport();
 
+  /// Un altro codice. Chi ha già il permesso lo conserva.
+  void newRemoteCode();
+
   /// `rev` è lo stato che si vedeva quando si è premuto.
   Future<CommandOutcome> next({required PlatformInt64 rev});
 
@@ -65,6 +75,12 @@ abstract class Presenter implements RustOpaqueInterface {
   /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
   /// cambio.
   Stream<ProjectorState> projectorStates();
+
+  /// Il collegamento dei telefoni: lo stato attuale, poi ogni cambio.
+  Stream<RemoteState> remoteStates();
+
+  /// Scollega un telefono. Per comandare di nuovo gli servirà il codice.
+  Future<void> removeDevice({required String id});
 
   /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
   Future<void> restoreLibrary({required String path});
@@ -83,6 +99,16 @@ abstract class Presenter implements RustOpaqueInterface {
   Future<void> setActiveBible({required PlatformInt64 id});
 
   Future<CommandOutcome> setBlack({required bool black});
+
+  /// Dà o toglie a un telefono il permesso di comandare.
+  Future<void> setDevicePermission({
+    required String id,
+    required bool canCommand,
+  });
+
+  /// Accetta i telefoni sulla rete locale, oppure li scollega tutti.
+  /// `network_id` è la rete da mettere nel QR, se scelta a mano.
+  Future<void> setRemote({required bool enabled, String? networkId});
 
   Future<void> setSetting({required String key, required String value});
 

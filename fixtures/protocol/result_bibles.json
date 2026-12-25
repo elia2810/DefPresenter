@@ -1,0 +1,13 @@
+{
+  "type": "result",
+  "id": 11,
+  "ok": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "Bibbia di esempio",
+      "abbreviation": "ESE",
+      "active": true
+    }
+  ]
+}

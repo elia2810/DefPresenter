@@ -4,5 +4,5 @@
 /// `fixtures/protocol`, provano questo codice e quello in Rust.
 library;
 
-export 'src/client.dart';
+export 'src/client.dart' hide ConnectionRefused;
 export 'src/messages.dart';

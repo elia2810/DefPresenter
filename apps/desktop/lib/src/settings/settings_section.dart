@@ -12,6 +12,7 @@ import 'library_page.dart';
 import 'page_body.dart';
 import 'previews.dart';
 import 'projector_page.dart';
+import 'remote_page.dart';
 
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key, required this.layout});
@@ -38,6 +39,7 @@ class SettingsSection extends ConsumerWidget {
                     SettingsPage.reading => const _Reading(),
                     SettingsPage.library => const LibraryPage(),
                     SettingsPage.projector => const ProjectorPage(),
+                    SettingsPage.remote => const RemotePage(),
                   },
                 );
                 if (constraints.maxWidth < 660) {

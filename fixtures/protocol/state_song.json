@@ -4,6 +4,7 @@
   "black": false,
   "live": {
     "kind": "song",
+    "song_id": 12,
     "title": "Canto di esempio",
     "subtitle": "Autore di esempio",
     "slides": [
