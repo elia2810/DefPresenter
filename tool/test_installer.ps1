@@ -28,7 +28,7 @@ function Get-Rule {
 
 function Assert-Rules {
     $rules = Get-Rule
-    Assert-That ($rules.Count -eq 2) "due regole del firewall, non $($rules.Count)"
+    Assert-That ($rules.Count -eq 2) "due regole del firewall, trovate: $($rules.Count)"
     $right = $rules | Where-Object {
         $_.Enabled -eq 'True' -and $_.Action -eq 'Allow' -and $_.Direction -eq 'Inbound' -and $_.Profile -eq 'Private'
     }
