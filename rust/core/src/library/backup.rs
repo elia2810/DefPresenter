@@ -10,14 +10,16 @@ use crate::{Error, Result};
 impl Library {
     /// Salva canti, Bibbie e impostazioni in `target`, sostituendolo se c'è.
     ///
-    /// I telefoni autorizzati non ci sono: valgono solo per questo PC.
+    /// I telefoni autorizzati e l'id del PC non ci sono: valgono solo qui.
     pub fn export_to(&self, target: &Path) -> Result<()> {
         // Si scrive accanto e si rinomina alla fine: una copia a metà non deve
         // mai prendere il posto di una buona.
         let temporary = TemporaryFile::beside(target);
         self.connection.execute("VACUUM INTO ?1", [temporary.0.to_string_lossy()])?;
         let copy = Connection::open(&temporary.0)?;
-        copy.execute_batch("DELETE FROM devices; VACUUM;")?;
+        copy.execute_batch(
+            "DELETE FROM devices; DELETE FROM settings WHERE key = 'server_id'; VACUUM;",
+        )?;
         copy.close().map_err(|(_, e)| e)?;
         std::fs::rename(&temporary.0, target)?;
         Ok(())
@@ -26,7 +28,7 @@ impl Library {
     /// Sostituisce canti, Bibbie e impostazioni con quelli di una copia.
     ///
     /// Se qualcosa va storto la libreria resta com'era. I telefoni già
-    /// autorizzati su questo PC non cambiano.
+    /// autorizzati e l'id di questo PC non cambiano.
     pub fn restore_from(&mut self, source: &Path) -> Result<()> {
         let folder = self
             .path
@@ -47,12 +49,14 @@ impl Library {
         let result = self.write(|t| {
             // Le Bibbie portano via i loro libri e versetti; i canti il loro indice.
             t.execute_batch(
-                "DELETE FROM songs; DELETE FROM bibles; DELETE FROM settings;
+                "DELETE FROM songs; DELETE FROM bibles;
+                 DELETE FROM settings WHERE key <> 'server_id';
                  INSERT INTO songs SELECT * FROM source.songs;
                  INSERT INTO bibles SELECT * FROM source.bibles;
                  INSERT INTO bible_books SELECT * FROM source.bible_books;
                  INSERT INTO bible_verses SELECT * FROM source.bible_verses;
-                 INSERT INTO settings SELECT * FROM source.settings;",
+                 INSERT INTO settings SELECT * FROM source.settings
+                 WHERE key <> 'server_id';",
             )?;
             Ok(())
         });

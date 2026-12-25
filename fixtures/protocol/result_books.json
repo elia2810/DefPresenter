@@ -1,0 +1,29 @@
+{
+  "type": "result",
+  "id": 12,
+  "ok": true,
+  "data": [
+    {
+      "id": 43,
+      "code": "JHN",
+      "name": "Giovanni",
+      "abbreviation": "Gv",
+      "group": "gospels_and_acts",
+      "chapters": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 67,
+      "code": "",
+      "name": "Libro sconosciuto",
+      "abbreviation": "Lib",
+      "group": null,
+      "chapters": [
+        1
+      ]
+    }
+  ]
+}

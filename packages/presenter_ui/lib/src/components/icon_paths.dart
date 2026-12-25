@@ -21,6 +21,15 @@ abstract final class IconPaths {
   static const projector =
       'M5.5 6h13a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Z'
       'M13 11.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM6 10h4M6.5 17v2.5M17.5 17v2.5';
+  static const phone =
+      'M9 2.5h6a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5H9a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 9 2.5Z'
+      'M11 18.5h2';
+  static const tablet =
+      'M6.5 2.5h11a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19V5a2.5 2.5 0 0 1 2.5-2.5Z'
+      'M10.5 18.5h3';
+  static const devices =
+      'M15 10V5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v11A2.5 2.5 0 0 0 5.5 19H13'
+      'M15 10h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z';
 
   /// Tre puntini: si disegna con un tratto di 3.8.
   static const more = 'M5 12h.01M12 12h.01M19 12h.01';

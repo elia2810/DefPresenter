@@ -17,7 +17,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 pub use numbers::show_numbers;
-pub use screens::{Screen, list as screens};
+pub use screens::{Screen, list as screens, set_window_title};
 pub use system::Windows;
 
 /// Dove si trova la finestra del proiettore.

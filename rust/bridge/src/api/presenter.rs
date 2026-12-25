@@ -6,7 +6,7 @@ use std::time::Duration;
 use flutter_rust_bridge::frb;
 use presenter_core::{Action, CommandError, Engine, Error, Item, Library, SongDraft};
 use presenter_projector::{Projector, Windows, show_numbers};
-use presenter_server::Server;
+use presenter_server::{Options, Server};
 
 use super::import::ImportJob;
 use super::models::{self, *};
@@ -27,15 +27,15 @@ pub struct Presenter {
 struct Projection {
     // In quest'ordine: prima si chiude la finestra, poi il server.
     projector: Projector,
-    _server: Server,
+    server: Server,
 }
 
 impl Projection {
-    fn start(engine: &Engine) -> Result<Self, String> {
-        let server = Server::start(engine).map_err(capitalized)?;
-        let system = Windows::new(server.port()).map_err(capitalized)?;
+    fn start(engine: &Arc<Engine>) -> Result<Self, String> {
+        let server = Server::start(engine.clone(), Options::default()).map_err(capitalized)?;
+        let system = Windows::new(server.projector_port()).map_err(capitalized)?;
         let projector = Projector::new(system).map_err(capitalized)?;
-        Ok(Self { projector, _server: server })
+        Ok(Self { projector, server })
     }
 }
 
@@ -71,6 +71,58 @@ impl Presenter {
             Err(_) => {}
         }
         Ok(())
+    }
+
+    /// Il collegamento dei telefoni: lo stato attuale, poi ogni cambio.
+    pub fn remote_states(&self, sink: StreamSink<RemoteState>) {
+        let Ok(projection) = &self.projection else { return };
+        let updates = projection.server.subscribe();
+        std::thread::spawn(move || {
+            for state in updates {
+                if sink.add(models::remote(state)).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
+    /// Accetta i telefoni sulla rete locale, oppure li scollega tutti.
+    /// `network_id` è la rete da mettere nel QR, se scelta a mano.
+    pub fn set_remote(&self, enabled: bool, network_id: Option<String>) -> Result<(), String> {
+        match &self.projection {
+            Ok(projection) => projection.server.set_remote(enabled, network_id),
+            Err(error) if enabled => return Err(error.clone()),
+            Err(_) => {}
+        }
+        Ok(())
+    }
+
+    /// Un altro codice. Chi ha già il permesso lo conserva.
+    #[frb(sync)]
+    pub fn new_remote_code(&self) {
+        if let Ok(projection) = &self.projection {
+            projection.server.new_code();
+        }
+    }
+
+    /// Ricontrolla subito rete e firewall.
+    #[frb(sync)]
+    pub fn check_remote_again(&self) {
+        if let Ok(projection) = &self.projection {
+            projection.server.check_again();
+        }
+    }
+
+    /// Dà o toglie a un telefono il permesso di comandare.
+    pub fn set_device_permission(&self, id: String, can_command: bool) -> Result<(), String> {
+        let projection = self.projection.as_ref().map_err(Clone::clone)?;
+        projection.server.set_permission(&id, can_command).map_err(capitalized)
+    }
+
+    /// Scollega un telefono. Per comandare di nuovo gli servirà il codice.
+    pub fn remove_device(&self, id: String) -> Result<(), String> {
+        let projection = self.projection.as_ref().map_err(Clone::clone)?;
+        projection.server.remove_device(&id).map_err(capitalized)
     }
 
     /// Fa comparire per poco un numero su ogni schermo.
@@ -267,6 +319,12 @@ impl Presenter {
             Err(CommandError::Library(error)) => return Err(message(error)),
         })
     }
+}
+
+/// Il titolo nella barra della finestra.
+#[frb(sync)]
+pub fn set_window_title(title: String) {
+    presenter_projector::set_window_title(&title);
 }
 
 /// Le slide che si ricavano da un testo, per l'anteprima mentre si scrive.

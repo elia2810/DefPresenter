@@ -1,0 +1,17 @@
+{
+  "type": "result",
+  "id": 13,
+  "ok": true,
+  "data": {
+    "book_id": 43,
+    "chapter": 3,
+    "title": "Giovanni 3",
+    "slides": [
+      {
+        "label": "Versetto 1",
+        "text": "Qui comparirà il testo.",
+        "reference": "Giovanni 3:1"
+      }
+    ]
+  }
+}

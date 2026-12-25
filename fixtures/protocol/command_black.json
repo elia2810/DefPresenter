@@ -1,0 +1,6 @@
+{
+  "type": "command",
+  "id": 7,
+  "action": "black",
+  "on": true
+}

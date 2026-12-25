@@ -18,7 +18,7 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Le finestre al centro (`ModalLayer`) stanno fuori dal `FocusScope` della regia, altrimenti i tasti
   comandano la proiezione mentre si compila un campo.
 - rust/bridge traduce soltanto i tipi: la logica sta in rust/core. Se lo cambi, rigenera il codice Dart.
-- I permessi si controllano sul server. Il device_id non autorizza: serve il token.
+- I permessi si decidono solo in `rust/server/src/hub.rs` e si controllano a ogni messaggio. Il device_id non autorizza: serve il token.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
 - Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
   Se ne aggiungi uno, mettilo anche lì e tra le immagini di riferimento.
@@ -48,6 +48,8 @@ Dalla radice del repo, dove non è scritto altro:
 | Analisi Dart | `flutter analyze` |
 | Test Dart | `flutter test` dentro `apps/desktop`, `apps/remote` o il pacchetto |
 | Elenco degli schermi collegati | `cargo run -p presenter_projector --example schermi`, con `-- --numeri` per vederli a video |
+| Reti di questo PC, la migliore per prima | `cargo run -p presenter_server --example rete` |
+| Cercare in rete i PC con DefPresenter | `cargo run -p presenter_server --example trova` |
 | Pagina di prova dei componenti | `flutter run -d windows -t lib/main_gallery.dart` dentro `apps/desktop` |
 | Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui` o `apps/desktop` |
 | Formattazione Rust | `cargo fmt --all` |
@@ -66,6 +68,8 @@ Dalla radice del repo, dove non è scritto altro:
 Sul PC di sviluppo principale:
 - Nel PATH c'è una virgoletta fuori posto dopo la voce di Tailscale: alcuni programmi, come
   `flutter_rust_bridge_codegen`, non trovano `cargo`. Metti `~/.cargo/bin` all'inizio del PATH.
+- I test non devono aprirsi alla rete: `Options` con `address` su `127.0.0.1` e `announce` falso.
+  Altrimenti Windows chiede il permesso del firewall per ogni eseguibile di prova.
 - `flutter_rust_bridge_codegen` 2.13.0 e `cargo-expand` non sono installati: si aggiungono con
   `cargo install`, chiedendo prima all'utente.
 - Flutter 3.50.4 è in `C:\dev\flutter-3.50.4`. Quello nel PATH è una versione
@@ -77,4 +81,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 6 finita. La prossima è la fase 7.
+Fase 7 finita. La prossima è la fase 8.

@@ -359,6 +359,24 @@ class _LibrarySamplesState extends State<_LibrarySamples> {
           ),
         ],
       ),
+      Notice(
+        title: 'I telefoni non riescono a collegarsi',
+        detail: 'Windows considera pubblica questa rete.',
+        actions: [AppButton(label: 'Riprova', onTap: () {})],
+      ),
+      Row(
+        spacing: 12,
+        children: [
+          QrView(
+            semanticLabel: 'QR di esempio',
+            dark: [
+              for (var i = 0; i < 29 * 29; i++) (i * 7 + i ~/ 29 * 3) % 5 < 2,
+            ],
+          ),
+          for (final icon in [IconPaths.phone, IconPaths.tablet])
+            AppIcon(icon, strokeWidth: 1.8),
+        ],
+      ),
       InfoRow(
         title: 'Canto di lode',
         detail: 'lode.txt, stesso titolo ma testo diverso',

@@ -209,6 +209,52 @@ class FakeEngine implements Engine {
   @override
   void showScreenNumbers() => numbersShown++;
 
+  RemoteState remote = fakeRemote();
+  final _remoteChanges = StreamController<RemoteState>.broadcast();
+
+  /// Cosa si è chiesto al collegamento, in ordine.
+  final remoteCommands = <String>[];
+  String windowTitle = '';
+
+  void setRemoteState(RemoteState state) {
+    remote = state;
+    _remoteChanges.add(state);
+  }
+
+  @override
+  Stream<RemoteState> remoteStates() async* {
+    yield remote;
+    yield* _remoteChanges.stream;
+  }
+
+  @override
+  Future<void> setRemote(bool enabled, String? networkId) async {
+    remoteCommands.add('set $enabled $networkId');
+    setRemoteState(fakeRemote(enabled: enabled, devices: remote.devices));
+  }
+
+  @override
+  void newRemoteCode() => remoteCommands.add('code');
+
+  @override
+  void checkRemoteAgain() => remoteCommands.add('check');
+
+  @override
+  Future<void> setDevicePermission(
+    String id, {
+    required bool canCommand,
+  }) async {
+    _check();
+    remoteCommands.add('permission $id $canCommand');
+  }
+
+  @override
+  Future<void> removeDevice(String id) async =>
+      remoteCommands.add('remove $id');
+
+  @override
+  void setWindowTitle(String title) => windowTitle = title;
+
   @override
   Future<FileImport> newImport() async {
     _check();
@@ -480,3 +526,29 @@ extension on List<SongDetails> {
   List<SongDetails> get sortedByTitle => [...this]
     ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
 }
+
+/// Il collegamento com'è nel mockup. Il QR è un disegno a caso.
+RemoteState fakeRemote({
+  bool enabled = false,
+  List<DeviceItem> devices = const [],
+  BlockedReason? blocked,
+  String? problem,
+  bool online = true,
+}) => RemoteState(
+  enabled: enabled,
+  code: '482913',
+  networks: [
+    if (enabled && online) ...const [
+      NetworkItem(id: 'wifi', name: 'Wi-Fi', address: '192.168.1.20'),
+      NetworkItem(id: 'cavo', name: 'Cavo di rete', address: '10.0.0.5'),
+    ],
+  ],
+  networkId: enabled && online ? 'wifi' : null,
+  qr: [
+    if (enabled && online)
+      for (var i = 0; i < 29 * 29; i++) (i * 7 + i ~/ 29 * 3) % 5 < 2,
+  ],
+  problem: problem,
+  blocked: blocked,
+  devices: devices,
+);

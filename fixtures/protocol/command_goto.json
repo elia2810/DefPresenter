@@ -1,0 +1,6 @@
+{
+  "type": "command",
+  "id": 6,
+  "action": "goto",
+  "index": 2
+}

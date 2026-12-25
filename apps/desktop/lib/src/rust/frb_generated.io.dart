@@ -84,10 +84,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<RemoteState> dco_decode_StreamSink_remote_state_Sse(
+    dynamic raw,
+  );
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
   BibleItem dco_decode_bible_item(dynamic raw);
+
+  @protected
+  BlockedReason dco_decode_blocked_reason(dynamic raw);
 
   @protected
   BookGroupKind dco_decode_book_group_kind(dynamic raw);
@@ -100,6 +108,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BibleItem dco_decode_box_autoadd_bible_item(dynamic raw);
+
+  @protected
+  BlockedReason dco_decode_box_autoadd_blocked_reason(dynamic raw);
 
   @protected
   BookGroupKind dco_decode_box_autoadd_book_group_kind(dynamic raw);
@@ -130,6 +141,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommandOutcome dco_decode_command_outcome(dynamic raw);
+
+  @protected
+  DeviceItem dco_decode_device_item(dynamic raw);
 
   @protected
   DuplicateChoice dco_decode_duplicate_choice(dynamic raw);
@@ -171,6 +185,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<BookItem> dco_decode_list_book_item(dynamic raw);
 
   @protected
+  List<bool> dco_decode_list_bool(dynamic raw);
+
+  @protected
+  List<DeviceItem> dco_decode_list_device_item(dynamic raw);
+
+  @protected
   List<DuplicateChoice> dco_decode_list_duplicate_choice(dynamic raw);
 
   @protected
@@ -181,6 +201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ImportSong> dco_decode_list_import_song(dynamic raw);
+
+  @protected
+  List<NetworkItem> dco_decode_list_network_item(dynamic raw);
 
   @protected
   Int32List dco_decode_list_prim_i_32_strict(dynamic raw);
@@ -207,10 +230,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveContent dco_decode_live_content(dynamic raw);
 
   @protected
+  NetworkItem dco_decode_network_item(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
   BibleItem? dco_decode_opt_box_autoadd_bible_item(dynamic raw);
+
+  @protected
+  BlockedReason? dco_decode_opt_box_autoadd_blocked_reason(dynamic raw);
 
   @protected
   BookGroupKind? dco_decode_opt_box_autoadd_book_group_kind(dynamic raw);
@@ -247,6 +276,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
+
+  @protected
+  RemoteState dco_decode_remote_state(dynamic raw);
 
   @protected
   ScreenItem dco_decode_screen_item(dynamic raw);
@@ -327,10 +359,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<RemoteState> sse_decode_StreamSink_remote_state_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
   BibleItem sse_decode_bible_item(SseDeserializer deserializer);
+
+  @protected
+  BlockedReason sse_decode_blocked_reason(SseDeserializer deserializer);
 
   @protected
   BookGroupKind sse_decode_book_group_kind(SseDeserializer deserializer);
@@ -343,6 +383,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BibleItem sse_decode_box_autoadd_bible_item(SseDeserializer deserializer);
+
+  @protected
+  BlockedReason sse_decode_box_autoadd_blocked_reason(
+    SseDeserializer deserializer,
+  );
 
   @protected
   BookGroupKind sse_decode_box_autoadd_book_group_kind(
@@ -381,6 +426,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommandOutcome sse_decode_command_outcome(SseDeserializer deserializer);
+
+  @protected
+  DeviceItem sse_decode_device_item(SseDeserializer deserializer);
 
   @protected
   DuplicateChoice sse_decode_duplicate_choice(SseDeserializer deserializer);
@@ -422,6 +470,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<BookItem> sse_decode_list_book_item(SseDeserializer deserializer);
 
   @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer);
+
+  @protected
+  List<DeviceItem> sse_decode_list_device_item(SseDeserializer deserializer);
+
+  @protected
   List<DuplicateChoice> sse_decode_list_duplicate_choice(
     SseDeserializer deserializer,
   );
@@ -436,6 +490,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ImportSong> sse_decode_list_import_song(SseDeserializer deserializer);
+
+  @protected
+  List<NetworkItem> sse_decode_list_network_item(SseDeserializer deserializer);
 
   @protected
   Int32List sse_decode_list_prim_i_32_strict(SseDeserializer deserializer);
@@ -464,10 +521,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveContent sse_decode_live_content(SseDeserializer deserializer);
 
   @protected
+  NetworkItem sse_decode_network_item(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   BibleItem? sse_decode_opt_box_autoadd_bible_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BlockedReason? sse_decode_opt_box_autoadd_blocked_reason(
     SseDeserializer deserializer,
   );
 
@@ -520,6 +585,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   (String, String) sse_decode_record_string_string(
     SseDeserializer deserializer,
   );
+
+  @protected
+  RemoteState sse_decode_remote_state(SseDeserializer deserializer);
 
   @protected
   ScreenItem sse_decode_screen_item(SseDeserializer deserializer);
@@ -612,10 +680,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_remote_state_Sse(
+    RustStreamSink<RemoteState> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
   void sse_encode_bible_item(BibleItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_blocked_reason(BlockedReason self, SseSerializer serializer);
 
   @protected
   void sse_encode_book_group_kind(BookGroupKind self, SseSerializer serializer);
@@ -629,6 +706,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_bible_item(
     BibleItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_blocked_reason(
+    BlockedReason self,
     SseSerializer serializer,
   );
 
@@ -690,6 +773,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_device_item(DeviceItem self, SseSerializer serializer);
+
+  @protected
   void sse_encode_duplicate_choice(
     DuplicateChoice self,
     SseSerializer serializer,
@@ -738,6 +824,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_book_item(List<BookItem> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_device_item(
+    List<DeviceItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_duplicate_choice(
     List<DuplicateChoice> self,
     SseSerializer serializer,
@@ -758,6 +853,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_import_song(
     List<ImportSong> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_network_item(
+    List<NetworkItem> self,
     SseSerializer serializer,
   );
 
@@ -804,11 +905,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_live_content(LiveContent self, SseSerializer serializer);
 
   @protected
+  void sse_encode_network_item(NetworkItem self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_bible_item(
     BibleItem? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_blocked_reason(
+    BlockedReason? self,
     SseSerializer serializer,
   );
 
@@ -880,6 +990,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     (String, String) self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_remote_state(RemoteState self, SseSerializer serializer);
 
   @protected
   void sse_encode_screen_item(ScreenItem self, SseSerializer serializer);

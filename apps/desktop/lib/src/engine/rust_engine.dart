@@ -89,6 +89,29 @@ class RustEngine implements Engine {
   void showScreenNumbers() => _presenter.showScreenNumbers();
 
   @override
+  Stream<RemoteState> remoteStates() => _presenter.remoteStates();
+
+  @override
+  Future<void> setRemote(bool enabled, String? networkId) =>
+      _presenter.setRemote(enabled: enabled, networkId: networkId);
+
+  @override
+  void newRemoteCode() => _presenter.newRemoteCode();
+
+  @override
+  void checkRemoteAgain() => _presenter.checkRemoteAgain();
+
+  @override
+  Future<void> setDevicePermission(String id, {required bool canCommand}) =>
+      _presenter.setDevicePermission(id: id, canCommand: canCommand);
+
+  @override
+  Future<void> removeDevice(String id) => _presenter.removeDevice(id: id);
+
+  @override
+  void setWindowTitle(String title) => rust.setWindowTitle(title: title);
+
+  @override
   Future<FileImport> newImport() async =>
       _RustImport(await _presenter.newImport());
 

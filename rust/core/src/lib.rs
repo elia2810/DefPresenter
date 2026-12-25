@@ -17,8 +17,8 @@ pub use books::{Book, BookGroup, CANON};
 pub use engine::{Action, CommandError, Engine, Item, Live, State};
 pub use error::{Error, Result};
 pub use library::{
-    Bible, BibleBook, Chapter, Library, NewBible, NewBook, NewVerse, Song, SongDraft, SongSummary,
-    Transaction, Verse,
+    Bible, BibleBook, Chapter, Device, Library, NewBible, NewBook, NewVerse, Song, SongDraft,
+    SongSummary, Transaction, Verse,
 };
 pub use slides::{Slide, split_slides};
 pub use text::{fold, normalize};

@@ -2,6 +2,7 @@
 
 mod backup;
 mod bibles;
+mod devices;
 mod migrations;
 mod settings;
 mod songs;
@@ -15,6 +16,7 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior};
 use crate::Result;
 
 pub use bibles::{Bible, BibleBook, Chapter, NewBible, NewBook, NewVerse, Verse};
+pub use devices::Device;
 pub use songs::{Song, SongDraft, SongSummary};
 
 /// Un collegamento alla libreria.

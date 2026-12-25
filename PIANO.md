@@ -328,6 +328,8 @@ Piccoli file scritti apposta in `fixtures/import/`, uno per formato, più casi d
 - I permessi si controllano sul server, a ogni comando. Nascondere un pulsante non basta.
 - Funziona anche con nessuno al PC: basta che l'app sia aperta e il telefono già autorizzato.
 
+All'inizio "Consenti il collegamento" è spento: accendendolo Windows fa la sua domanda sul firewall, e così si capisce a cosa serve.
+
 QR: `defpresenter://pair?h=<ip>&p=<porta>&id=<id server>`. Porta predefinita 47470, con passaggio alla successiva se occupata.
 
 ### Messaggi

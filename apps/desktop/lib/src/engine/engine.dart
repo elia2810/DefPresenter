@@ -51,6 +51,19 @@ abstract interface class Engine {
   /// Fa comparire per poco un numero su ogni schermo.
   void showScreenNumbers();
 
+  /// Il collegamento dei telefoni: lo stato attuale, poi ogni cambio.
+  Stream<RemoteState> remoteStates();
+
+  /// Accetta i telefoni sulla rete locale, oppure li scollega tutti.
+  Future<void> setRemote(bool enabled, String? networkId);
+  void newRemoteCode();
+
+  /// Ricontrolla subito rete e firewall.
+  void checkRemoteAgain();
+  Future<void> setDevicePermission(String id, {required bool canCommand});
+  Future<void> removeDevice(String id);
+  void setWindowTitle(String title);
+
   Future<FileImport> newImport();
   Future<void> exportLibrary(String path);
   Future<void> restoreLibrary(String path);

@@ -214,3 +214,77 @@ pub(crate) fn projector(state: presenter_projector::State) -> ProjectorState {
         problem,
     }
 }
+
+/// Una scheda di rete collegata.
+pub struct NetworkItem {
+    /// Resta lo stesso anche se l'indirizzo cambia.
+    pub id: String,
+    /// "Wi-Fi", "Cavo di rete" oppure il nome dato da Windows.
+    pub name: String,
+    pub address: String,
+}
+
+/// Un telefono collegato, o che può comandare quando si collega.
+pub struct DeviceItem {
+    pub id: String,
+    pub name: String,
+    pub tablet: bool,
+    pub can_command: bool,
+    pub connected: bool,
+}
+
+/// Perché Windows non lascia passare i telefoni.
+pub enum BlockedReason {
+    PublicNetwork,
+    Firewall,
+}
+
+/// Il collegamento dei telefoni.
+pub struct RemoteState {
+    pub enabled: bool,
+    /// Le sei cifre per comandare.
+    pub code: String,
+    /// La migliore per prima.
+    pub networks: Vec<NetworkItem>,
+    /// Quella nel QR.
+    pub network_id: Option<String>,
+    /// Il QR, una riga dopo l'altra: `true` dove è scuro. Vuoto se non c'è.
+    pub qr: Vec<bool>,
+    /// Perché il collegamento non parte.
+    pub problem: Option<String>,
+    pub blocked: Option<BlockedReason>,
+    /// Prima chi è collegato.
+    pub devices: Vec<DeviceItem>,
+}
+
+#[frb(ignore)]
+pub(crate) fn remote(state: presenter_server::RemoteState) -> RemoteState {
+    use presenter_server::Blocked;
+    RemoteState {
+        enabled: state.enabled,
+        code: state.code,
+        networks: state
+            .networks
+            .into_iter()
+            .map(|n| NetworkItem { id: n.id, name: n.name, address: n.address.to_string() })
+            .collect(),
+        network_id: state.network,
+        qr: state.qr.map(|qr| qr.dark).unwrap_or_default(),
+        problem: state.problem,
+        blocked: state.blocked.map(|b| match b {
+            Blocked::PublicNetwork => BlockedReason::PublicNetwork,
+            Blocked::Firewall => BlockedReason::Firewall,
+        }),
+        devices: state
+            .devices
+            .into_iter()
+            .map(|d| DeviceItem {
+                id: d.id,
+                name: d.name,
+                tablet: d.tablet,
+                can_command: d.can_command,
+                connected: d.connected,
+            })
+            .collect(),
+    }
+}
