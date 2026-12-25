@@ -375,7 +375,8 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
           hint: '192.168.1.20',
           controller: _address,
           large: true,
-          keyboardType: TextInputType.url,
+          // Cifre, punto e due punti: basta per un indirizzo con la porta.
+          keyboardType: TextInputType.datetime,
         ),
         AppField(
           label: 'Codice, solo se devi comandare',

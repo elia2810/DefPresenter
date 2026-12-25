@@ -63,9 +63,27 @@ socket UDP, senza mandare nulla) è quello giusto. Resta la scelta a mano, come 
 | Firewall chiuso, poi "Consenti" | L'avviso compare, poi sparisce da solo |
 | Codice, ricerca, "Avanti" da un client Dart | Meno di 5 ms, dallo stesso PC |
 
+## Com'è diventata nella fase 8
+
+- Il permesso si controlla prima di ogni collegamento. Una finestra nostra spiega a cosa serve, poi arriva quella di Android.
+- Senza permesso la ricerca in rete non parte da sola: la avvia chi preme "Cerca i PC in rete".
+- Se il PC cambia indirizzo, il telefono lo ritrova con mDNS dal suo `server_id`.
+- Chiudere un collegamento morto può restare in attesa per molti secondi: l'app non aspetta e ne apre un altro.
+
+Emulatore con Android 17, PC con la build release:
+
+| Prova | Risultato |
+|---|---|
+| Rete staccata a metà canto | Avviso dopo 3,0 s, le parole restano |
+| Rete riattaccata, con la strofa cambiata nel frattempo | Strofa giusta dopo 8,2 s, compreso il riavvio della rete di Android |
+| App del PC chiusa | Avviso dopo 2,3 s, i comandi si spengono |
+| App del PC riaperta | Ricollegato da solo, senza rifare il codice |
+| App del telefono riaperta | Parole a schermo dopo 2,8 s |
+| Permesso tolto dal PC | Il telefono lo dice e richiede il codice |
+
 ## Non provato
 
 - Reti con isolamento dei client e reti segnate come pubbliche.
 - PC con VPN attiva.
-- Più telefoni insieme e il ritorno dopo una caduta del Wi-Fi: sono criteri delle fasi 7 e 8.
-- Tablet e versioni di Android precedenti.
+- L'app della fase 8 su un telefono vero: QR, elenco in rete e Wi-Fi spento e riacceso.
+- Tablet vero e versioni di Android precedenti.

@@ -316,6 +316,7 @@ class _LibrarySamples extends StatefulWidget {
 
 class _LibrarySamplesState extends State<_LibrarySamples> {
   int _choice = 0;
+  int _page = 0;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -358,6 +359,20 @@ class _LibrarySamplesState extends State<_LibrarySamples> {
             ),
           ),
         ],
+      ),
+      SizedBox(
+        height: 60,
+        child: PageSlide(
+          index: _page,
+          pages: [
+            for (final (i, detail) in const ['Strofa 2', 'Ritornello'].indexed)
+              NextButton(
+                title: 'Avanti',
+                detail: detail,
+                onTap: () => setState(() => _page = 1 - i),
+              ),
+          ],
+        ),
       ),
       Notice(
         title: 'I telefoni non riescono a collegarsi',

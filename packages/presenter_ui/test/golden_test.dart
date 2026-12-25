@@ -259,6 +259,45 @@ void main() {
   );
 
   golden(
+    'next',
+    const Size(420, 260),
+    Column(
+      spacing: 12,
+      children: [
+        NextButton(title: 'Avanti', detail: 'Strofa 2', onTap: () {}),
+        NextButton(
+          title: 'Avanti',
+          detail: 'Una slide con un nome davvero molto lungo',
+          large: true,
+          height: 68,
+          onTap: () {},
+        ),
+        Row(
+          spacing: 12,
+          children: [
+            SizedBox(
+              width: 84,
+              child: NextButton(
+                title: 'Avanti',
+                detail: 'Strofa 2',
+                compact: true,
+                onTap: () {},
+              ),
+            ),
+            const Expanded(
+              child: NextButton(
+                title: 'Inizia',
+                detail: 'Scegli un canto',
+                onTap: null,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  golden(
     'options',
     const Size(560, 330),
     Row(

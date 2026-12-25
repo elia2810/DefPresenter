@@ -30,6 +30,25 @@ void main() {
     expect(opacityOf(tester, 'quinta'), 1);
   });
 
+  testWidgets('di due pagine si usa solo quella attiva', (tester) async {
+    Future<void> show(int index) => tester.pumpWidget(
+      themed(
+        PageSlide(index: index, pages: const [Text('elenco'), Text('canto')]),
+      ),
+    );
+    await show(0);
+    await tester.pumpAndSettle();
+    expect(find.text('elenco').hitTestable(), findsOneWidget);
+    expect(find.text('canto'), findsNothing);
+
+    await show(1);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('elenco'), findsOneWidget);
+    expect(find.text('elenco').hitTestable(), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('canto').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('la velocità cambia la durata', (tester) async {
     Future<int> frames(MotionSpeed speed) async {
       await tester.pumpWidget(
