@@ -27,6 +27,8 @@ Thumbs.db
 # Segreti: mai nel repo
 *.jks
 *.keystore
+*.p12
+*.pfx
 key.properties
 .env
 
