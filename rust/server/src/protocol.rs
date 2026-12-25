@@ -1,6 +1,8 @@
 //! I messaggi scambiati, uguali a quelli in `fixtures/protocol`.
 
-use presenter_core::{Action, Bible, BibleBook, Chapter, Item, Slide, Song, SongSummary, State};
+use presenter_core::{
+    Action, Bible, BibleBook, Chapter, Item, Live, Look, Slide, Song, SongSummary, State,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -241,6 +243,12 @@ pub struct StateMessage {
     pub rev: u64,
     pub black: bool,
     pub live: Option<LiveMessage>,
+    /// Lo stile di ciò che è in proiezione. Manca se è quello solito.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub style: Option<Box<Value>>,
+    /// Cosa mostrare quando non c'è niente in proiezione. Manca se è il solito.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub idle: Option<Box<Value>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -274,8 +282,28 @@ impl From<&State> for StateMessage {
                 slides: slides(&live.slides),
                 index: live.index,
             }),
+            style: state.live.as_ref().and_then(|live| style(&state.look, live)),
+            idle: state.look.idle.as_deref().and_then(object),
         }
     }
+}
+
+/// Lo stile che vale finché non se ne sceglie un altro: lo stesso id sta in
+/// `packages/presenter_ui`.
+const USUAL_STYLE: &str = "classico";
+
+/// Lo stile scelto per i canti o per la Bibbia. Si guarda la slide e non
+/// l'`item`, che manca se è stato eliminato dalla libreria.
+fn style(look: &Look, live: &Live) -> Option<Box<Value>> {
+    let bible = live.slide().reference.is_some();
+    let id = if bible { &look.bible } else { &look.songs }.as_deref().unwrap_or(USUAL_STYLE);
+    let styles: Vec<Value> = serde_json::from_str(look.styles.as_deref()?).ok()?;
+    styles.into_iter().find(|s| s.is_object() && s["id"] == id).map(Box::new)
+}
+
+/// Ciò che non è un oggetto JSON vale come se non ci fosse.
+fn object(text: &str) -> Option<Box<Value>> {
+    serde_json::from_str(text).ok().filter(Value::is_object).map(Box::new)
 }
 
 fn slides(slides: &[Slide]) -> Vec<SlideMessage> {

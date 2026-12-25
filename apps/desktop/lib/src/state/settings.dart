@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
@@ -23,6 +24,10 @@ class AppSettings {
     this.projectorOn = true,
     this.projectorScreen,
     this.projectorName = '',
+    this.slideStyles = SlideStyle.samples,
+    this.songStyle = _usualStyle,
+    this.bibleStyle = _usualStyle,
+    this.idle = const IdleScreen(),
     this.remoteOn = false,
     this.remoteNetwork,
   });
@@ -62,11 +67,34 @@ class AppSettings {
           ? null
           : map['projector_screen'],
       projectorName: map['projector_name'] ?? '',
+      slideStyles: _styles(map['slide_styles']) ?? usual.slideStyles,
+      songStyle: _id(map['slide_style_songs']),
+      bibleStyle: _id(map['slide_style_bible']),
+      idle: IdleScreen.parse(_json(map['idle_screen'])),
       remoteOn: map['remote_on'] == 'yes',
       remoteNetwork: (map['remote_network'] ?? '').isEmpty
           ? null
           : map['remote_network'],
     );
+  }
+
+  static const _usualStyle = 'classico';
+
+  static String _id(String? id) => (id ?? '').isEmpty ? _usualStyle : id!;
+
+  static Object? _json(String? text) {
+    try {
+      return jsonDecode(text ?? '');
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static List<SlideStyle>? _styles(String? text) {
+    final json = _json(text);
+    if (json is! List) return null;
+    final styles = [for (final style in json) ?SlideStyle.parse(style)];
+    return styles.isEmpty ? null : styles;
   }
 
   final Appearance appearance;
@@ -92,6 +120,21 @@ class AppSettings {
   final String? projectorScreen;
   final String projectorName;
 
+  /// Gli stili delle slide, e quale vale per i canti e per la Bibbia.
+  final List<SlideStyle> slideStyles;
+  final String songStyle;
+  final String bibleStyle;
+
+  /// Cosa si vede sul proiettore quando non si presenta nulla.
+  final IdleScreen idle;
+
+  /// Finché non si tocca nulla gli stili non si salvano. Appena se ne sceglie
+  /// uno servono anche al motore, che li manda al proiettore.
+  bool get _usualLook =>
+      identical(slideStyles, SlideStyle.samples) &&
+      songStyle == _usualStyle &&
+      bibleStyle == _usualStyle;
+
   /// Accetta i telefoni. All'inizio è spento: accendendolo Windows fa la sua
   /// domanda sul firewall, e così si capisce a cosa serve.
   final bool remoteOn;
@@ -114,6 +157,10 @@ class AppSettings {
     'projector_on': projectorOn ? 'yes' : 'no',
     'projector_screen': projectorScreen ?? '',
     'projector_name': projectorName,
+    'slide_styles': _usualLook ? '' : jsonEncode(slideStyles),
+    'slide_style_songs': songStyle,
+    'slide_style_bible': bibleStyle,
+    'idle_screen': jsonEncode(idle),
     'remote_on': remoteOn ? 'yes' : 'no',
     'remote_network': remoteNetwork ?? '',
   };
@@ -130,6 +177,10 @@ class AppSettings {
     bool? projectorOn,
     String? projectorScreen,
     String? projectorName,
+    List<SlideStyle>? slideStyles,
+    String? songStyle,
+    String? bibleStyle,
+    IdleScreen? idle,
     bool? remoteOn,
     String? remoteNetwork,
   }) => AppSettings(
@@ -144,6 +195,10 @@ class AppSettings {
     projectorOn: projectorOn ?? this.projectorOn,
     projectorScreen: projectorScreen ?? this.projectorScreen,
     projectorName: projectorName ?? this.projectorName,
+    slideStyles: slideStyles ?? this.slideStyles,
+    songStyle: songStyle ?? this.songStyle,
+    bibleStyle: bibleStyle ?? this.bibleStyle,
+    idle: idle ?? this.idle,
     remoteOn: remoteOn ?? this.remoteOn,
     remoteNetwork: remoteNetwork ?? this.remoteNetwork,
   );
@@ -162,6 +217,10 @@ class AppSettings {
     projectorOn: other.projectorOn,
     projectorScreen: other.projectorScreen,
     projectorName: other.projectorName,
+    slideStyles: slideStyles,
+    songStyle: songStyle,
+    bibleStyle: bibleStyle,
+    idle: idle,
     remoteOn: other.remoteOn,
     remoteNetwork: other.remoteNetwork,
   );

@@ -88,3 +88,53 @@ class SwitchSetting extends StatelessWidget {
     ],
   );
 }
+
+/// Una scelta: il nome a sinistra e il comando a destra.
+class Setting extends StatelessWidget {
+  const Setting(this.label, this.control, {super.key});
+
+  final String label;
+  final Widget control;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      Text(label, style: TextStyles.medium),
+      control,
+    ],
+  );
+}
+
+/// Colori tra cui scegliere, in fila.
+class Swatches extends StatelessWidget {
+  const Swatches(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: children);
+}
+
+/// Le tinte dei disegni, com'è sul proiettore: sempre quelle scure.
+class TintSwatches extends StatelessWidget {
+  const TintSwatches({super.key, required this.value, required this.onChanged});
+
+  final Tint value;
+  final ValueChanged<Tint> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Swatches([
+    for (final tint in Tint.values)
+      SwatchButton(
+        color: tint.sample(Brightness.dark),
+        semanticLabel: tint.label,
+        selected: tint == value,
+        onTap: () => onChanged(tint),
+      ),
+  ]);
+}

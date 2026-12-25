@@ -13,7 +13,7 @@ problem() {
   problems=$((problems + 1))
 }
 
-assets='(AssetManifest\.bin|FontManifest\.json|NOTICES\.Z|NativeAssetsManifest\.json|fonts/MaterialIcons-Regular\.otf|(packages/material_ui/)?shaders/[a-z_]+\.frag|packages/presenter_ui/fonts/Figtree(\.ttf|-OFL\.txt))'
+assets='(AssetManifest\.bin|FontManifest\.json|NOTICES\.Z|NativeAssetsManifest\.json|fonts/MaterialIcons-Regular\.otf|(packages/material_ui/)?shaders/[a-z_]+\.frag|packages/presenter_ui/fonts/(Figtree(\.ttf|-OFL\.txt)|NotoSerif-(Bold\.ttf|OFL\.txt)|RobotoCondensed-(Bold\.ttf|LICENSE\.txt)))'
 
 if [ -d "$target" ]; then
   folder=$target

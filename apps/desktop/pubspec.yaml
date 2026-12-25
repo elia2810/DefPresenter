@@ -21,6 +21,8 @@ dependencies:
   presenter_protocol: ^0.1.0
   presenter_ui: ^0.1.0
   presenter_update: ^0.1.0
+  # Il video su Windows, con ciò che c'è già nel sistema. Si registra da solo.
+  video_player_win: ^3.3.2
 
 dev_dependencies:
   flutter_test:

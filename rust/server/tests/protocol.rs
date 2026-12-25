@@ -7,7 +7,7 @@ use presenter_server::protocol::{
     SongMessage, StateMessage,
 };
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const TOKEN: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
@@ -101,7 +101,7 @@ fn messages_to_clients() {
         index: 0,
     };
     let deleted = LiveMessage { item: None, ..song.clone() };
-    let state = |rev, black, live| StateMessage { rev, black, live };
+    let state = |rev, black, live| StateMessage { rev, black, live, style: None, idle: None };
 
     let welcome = ServerMessage::Welcome {
         v: 1,
@@ -113,7 +113,13 @@ fn messages_to_clients() {
     check("welcome", &welcome);
     check("state_song", &ServerMessage::State(state(42, false, Some(song.clone()))));
     check("state_black", &ServerMessage::State(state(43, true, Some(song))));
-    check("state_chapter", &ServerMessage::State(state(44, false, Some(chapter))));
+    let mut styled = state(44, false, Some(chapter));
+    styled.style = Some(Box::new(json!({
+        "id": "carta", "name": "Carta", "background": "color", "color": "#f6f1e7",
+        "ink": "#1d2a30", "font": "serif", "size": 95,
+    })));
+    styled.idle = Some(Box::new(json!({ "kind": "stars", "tint": "night", "moving": true })));
+    check("state_chapter", &ServerMessage::State(styled));
     check("state_deleted", &ServerMessage::State(state(45, false, Some(deleted))));
     check("state_empty", &ServerMessage::State(state(46, false, None)));
     let token = Some(TOKEN.to_owned());
@@ -174,4 +180,46 @@ fn answers_with_data() {
     let chapter =
         ChapterMessage { book_id: 43, chapter: 3, title: "Giovanni 3".into(), slides: verse() };
     check("result_chapter", &ServerMessage::result(13, data(chapter)));
+}
+
+#[test]
+fn the_style_depends_on_what_is_live() {
+    use presenter_core::{Live, Look, Slide, State};
+    let state = |reference: Option<&str>, look: Look| {
+        let slide = Slide {
+            label: "Uno".into(),
+            text: "testo".into(),
+            reference: reference.map(str::to_owned),
+        };
+        let live = Live {
+            item: None,
+            title: String::new(),
+            subtitle: String::new(),
+            slides: vec![slide].into(),
+            index: 0,
+        };
+        StateMessage::from(&State { live: Some(live), look: look.into(), ..Default::default() })
+    };
+    let look = Look {
+        styles: Some(r#"[{"id":"a","size":90},7,{"id":"b"}]"#.into()),
+        songs: Some("a".into()),
+        bible: Some("b".into()),
+        idle: Some(r#"{"kind":"black"}"#.into()),
+    };
+    let song = state(None, look.clone());
+    assert_eq!(song.style.unwrap()["size"], 90);
+    assert_eq!(song.idle.unwrap()["kind"], "black");
+    assert_eq!(state(Some("Libro 1:1"), look.clone()).style.unwrap()["id"], "b");
+
+    // Senza una scelta vale lo stile classico, anche se è stato modificato.
+    let usual = Look { styles: Some(r#"[{"id":"classico","size":70}]"#.into()), ..Look::default() };
+    assert_eq!(state(None, usual).style.unwrap()["size"], 70);
+
+    // Ciò che non si capisce vale come l'aspetto solito.
+    for styles in [None, Some("rovinato"), Some("{}"), Some("[]")] {
+        let look = Look { styles: styles.map(str::to_owned), ..look.clone() };
+        assert!(state(None, look).style.is_none());
+    }
+    let look = Look { idle: Some("7".into()), ..look };
+    assert!(state(None, look).idle.is_none());
 }

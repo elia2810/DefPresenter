@@ -55,9 +55,12 @@ class OptionCard extends StatelessWidget {
               ),
             ),
             if (subtitle != null)
-              Text(
-                subtitle!,
-                style: TextStyles.small.copyWith(color: colors.muted),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 0),
+                child: Text(
+                  subtitle!,
+                  style: TextStyles.small.copyWith(color: colors.muted),
+                ),
               ),
           ],
         ),

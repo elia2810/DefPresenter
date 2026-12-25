@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include <video_player_win/video_player_win_plugin_c_api.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -24,8 +26,13 @@ bool FlutterWindow::OnCreate() {
   if (!flutter_controller_->engine() || !flutter_controller_->view()) {
     return false;
   }
-  // Il proiettore disegna e basta: scegliere e trascinare file non gli serve.
-  if (!projector()) {
+  if (projector()) {
+    // Il proiettore disegna e basta: scegliere e trascinare file non gli serve,
+    // i video degli sfondi sì.
+    VideoPlayerWinPluginCApiRegisterWithRegistrar(
+        flutter_controller_->engine()->GetRegistrarForPlugin(
+            "VideoPlayerWinPluginCApi"));
+  } else {
     RegisterPlugins(flutter_controller_->engine());
   }
   SetChildContent(flutter_controller_->view()->GetNativeWindow());

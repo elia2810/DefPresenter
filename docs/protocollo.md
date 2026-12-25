@@ -45,7 +45,7 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 | Messaggio | Campi | Note |
 |---|---|---|
 | `welcome` | `v`, `server_id`, `name`, `role`, `state` | Risposta a `hello`, con lo stato attuale |
-| `state` | `rev`, `black`, `live` | A ogni cambio. È sempre completo |
+| `state` | `rev`, `black`, `live`, `style`, `idle` | A ogni cambio. È sempre completo |
 | `role` | `role`, `token` | Il permesso è cambiato: `viewer` o `controller`. Il `token` arriva una volta sola e va conservato |
 | `result` | `id`, `ok`, `data`, `error` | Risposta a `claim_control`, `command` e `query`, con lo stesso `id` |
 | `library_changed` | | Sul PC sono cambiati canti o Bibbie: chi mostra degli elenchi li richieda. Solo a chi può cercare |
@@ -59,6 +59,24 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 | `title`, `subtitle` | Titolo e autore, oppure capitolo e nome della Bibbia |
 | `slides` | Tutte, con `label`, `text` e, per i versetti, `reference` |
 | `index` | Quella a schermo. "Dopo" è la successiva |
+
+`style` è lo stile di ciò che è in proiezione, `idle` cosa mostrare quando `live` è `null` e `black` è falso. Mancano se
+sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conosce li ignora.
+
+| Campo di `style` | Valori |
+|---|---|
+| `id`, `name` | Nome scelto dall'utente |
+| `background` | `color`, `drawing`, `image` o `video` |
+| `color`, `ink` | Fondo e testo, come `#0f3a4a` |
+| `drawing`, `tint` | `hills`, `arches`, `rays`, `stars`; `petrol`, `night`, `plum`, `graphite` |
+| `image`, `video` | Il nome di un file, mai un percorso |
+| `dim`, `size` | Quanto scurire lo sfondo (0-80) e grandezza massima del testo (60-120), in percento |
+| `font` | `figtree`, `serif` o `condensed` |
+| `left`, `bottom`, `shadow`, `uppercase` | Vero o falso |
+
+`idle` ha `kind` (un disegno, `image`, `video` o `black`), `tint`, `moving`, `image` e `video`.
+
+Un valore sconosciuto vale come quello solito: chi disegna non deve mai fermarsi per uno stile che non capisce.
 
 ## Errori
 

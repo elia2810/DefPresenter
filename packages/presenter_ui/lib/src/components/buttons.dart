@@ -264,7 +264,12 @@ class SwatchButton extends StatelessWidget {
       constraints: BoxConstraints.tight(const Size.square(48)),
       alignment: Alignment.center,
       child: DecoratedBox(
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        // Con un bordo si vede anche un colore uguale al fondo.
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: context.colors.ink.withValues(alpha: 0.3)),
+        ),
         child: const SizedBox.square(dimension: 30),
       ),
     ),

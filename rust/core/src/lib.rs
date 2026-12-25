@@ -10,6 +10,7 @@ mod books;
 mod engine;
 mod error;
 mod library;
+mod look;
 mod slides;
 mod text;
 
@@ -20,5 +21,6 @@ pub use library::{
     Bible, BibleBook, Chapter, Device, Library, NewBible, NewBook, NewVerse, Song, SongDraft,
     SongSummary, Transaction, Verse,
 };
+pub use look::Look;
 pub use slides::{Slide, split_slides};
 pub use text::{fold, normalize};

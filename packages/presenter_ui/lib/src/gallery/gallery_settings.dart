@@ -202,6 +202,9 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                     children: [
                       for (final slide in [
                         SlideView(text: _sample(4)),
+                        for (final style in SlideStyle.samples.skip(1))
+                          SlideView(text: _sample(3), style: style),
+                        const SlideView(text: '', idle: IdleScreen()),
                         const SlideView(
                           text:
                               'Qui comparirà il testo di un versetto lungo, '
@@ -315,6 +318,7 @@ class _LibrarySamples extends StatefulWidget {
 }
 
 class _LibrarySamplesState extends State<_LibrarySamples> {
+  int _slider = 40;
   int _choice = 0;
   int _page = 0;
 
@@ -373,6 +377,13 @@ class _LibrarySamplesState extends State<_LibrarySamples> {
               ),
           ],
         ),
+      ),
+      AppSlider(
+        value: _slider,
+        min: 0,
+        max: 100,
+        semanticLabel: 'Quantità',
+        onChanged: (v) => setState(() => _slider = v),
       ),
       Notice(
         title: 'I telefoni non riescono a collegarsi',

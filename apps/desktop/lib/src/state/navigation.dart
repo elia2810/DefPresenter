@@ -29,6 +29,8 @@ enum SettingsPage {
   reading('Canti e Bibbia', IconPaths.lines),
   library('Libreria', IconPaths.library),
   projector('Proiettore', IconPaths.projector),
+  styles('Stile delle slide', IconPaths.text),
+  idle('Schermo d’attesa', IconPaths.waiting),
   remote('Telefono e tablet', IconPaths.devices);
 
   const SettingsPage(this.label, this.icon);

@@ -232,3 +232,42 @@ fn restoring_does_not_interrupt_the_projection() {
 
     assert!(engine.restore_from(&folder.path().join("manca")).is_err());
 }
+
+#[test]
+fn the_look_travels_with_the_state() {
+    let (engine, item) = showing();
+    let updates = engine.subscribe();
+    let first = updates.recv().unwrap();
+    assert!(first.look.idle.is_none() && first.look.styles.is_none());
+
+    engine.set_setting("theme", "light").unwrap();
+    assert!(updates.try_recv().is_err(), "il tema della regia non riguarda lo schermo");
+
+    engine.set_setting("idle_screen", r#"{"kind":"stars"}"#).unwrap();
+    let state = updates.recv().unwrap();
+    assert_eq!(state.look.idle.as_deref(), Some(r#"{"kind":"stars"}"#));
+    assert_eq!(state.live, first.live, "ciò che è in proiezione resta");
+    assert!(state.rev > first.rev);
+
+    // Lo stesso valore non è un cambio, uno vuoto torna al solito.
+    engine.set_setting("idle_screen", r#"{"kind":"stars"}"#).unwrap();
+    assert!(updates.try_recv().is_err());
+    engine.set_setting("idle_screen", "").unwrap();
+    assert!(updates.recv().unwrap().look.idle.is_none());
+    engine.dispatch(Action::Show { item, index: 1 }, None).unwrap();
+}
+
+#[test]
+fn the_look_is_read_at_startup_and_after_a_restore() {
+    let folder = tempfile::tempdir().unwrap();
+    let copy = folder.path().join("copia.defpresenter");
+    let mut library = Library::open(folder.path().join("libreria.db")).unwrap();
+    library.set_setting("slide_style_songs", "carta").unwrap();
+    library.export_to(&copy).unwrap();
+    let engine = Engine::new(library);
+    assert_eq!(engine.state().look.songs.as_deref(), Some("carta"));
+
+    engine.set_setting("slide_style_songs", "colline").unwrap();
+    engine.restore_from(&copy).unwrap();
+    assert_eq!(engine.state().look.songs.as_deref(), Some("carta"));
+}

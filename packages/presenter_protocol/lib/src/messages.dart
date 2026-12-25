@@ -234,7 +234,13 @@ class Refused extends ServerMessage {
 /// Cosa è in proiezione.
 @immutable
 class LiveState {
-  const LiveState({required this.rev, required this.black, this.live});
+  const LiveState({
+    required this.rev,
+    required this.black,
+    this.live,
+    this.style,
+    this.idle,
+  });
 
   factory LiveState._(Json json) => LiveState(
     rev: json['rev'] as int,
@@ -243,12 +249,21 @@ class LiveState {
       final Json live => LiveItem._(live),
       _ => null,
     },
+    style: _object(json['style']),
+    idle: _object(json['idle']),
   );
+
+  static Json? _object(Object? json) => json is Json ? json : null;
 
   /// Cresce a ogni cambio.
   final int rev;
   final bool black;
   final LiveItem? live;
+
+  /// Lo stile di ciò che è in proiezione, e cosa mostrare quando non c'è niente.
+  /// Li legge chi disegna. `null` se sono quelli soliti.
+  final Json? style;
+  final Json? idle;
 
   /// La slide da mostrare: `null` se lo schermo deve restare nero.
   LiveSlide? get visible => black ? null : live?.slide;

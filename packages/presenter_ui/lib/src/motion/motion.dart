@@ -59,6 +59,9 @@ abstract final class Motion {
   /// Dissolvenza tra due slide sul proiettore: breve, non fa aspettare.
   static const slide = Duration(milliseconds: 180);
 
+  /// Dissolvenza tra due sfondi sul proiettore.
+  static const backdrop = Duration(milliseconds: 600);
+
   static const wallpaper = Duration(milliseconds: 700);
 
   /// Colori al passaggio e alla selezione.

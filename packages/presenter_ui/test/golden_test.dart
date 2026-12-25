@@ -486,6 +486,37 @@ void main() {
   );
 
   golden(
+    'slide_styles',
+    const Size(680, 420),
+    GridView.count(
+      crossAxisCount: 2,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 16 / 9,
+      children: [
+        for (final style in SlideStyle.samples)
+          SlideView(
+            text: 'Qui va la prima riga,\npoi una seconda più lunga',
+            reference: 'Prova 1:1',
+            style: style,
+          ),
+      ],
+    ),
+  );
+
+  golden(
+    'slider',
+    const Size(300, 80),
+    AppSlider(
+      value: 40,
+      min: 0,
+      max: 80,
+      semanticLabel: 'Prova',
+      onChanged: (_) {},
+    ),
+  );
+
+  golden(
     'bible_text',
     const Size(380, 330),
     Column(

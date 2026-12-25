@@ -59,6 +59,16 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 | `Ctrl + F` | Cerca |
 | `Esc` | Finisce la presentazione. Mentre cerchi, esce prima dalla ricerca |
 
+## Sfondi e stili
+
+- **Impostazioni**, **Schermo d'attesa:** cosa si vede quando non presenti nulla. Un disegno animato, una tua immagine, un
+  tuo video o il nero. `Esc` torna lì.
+- **Impostazioni**, **Stile delle slide:** sfondo, carattere, colori, grandezza e posizione del testo. Con **Nuovo stile** ne
+  crei uno, poi scegli se usarlo per i canti, per la Bibbia o per tutti e due.
+
+I video vanno in MP4 e si vedono senza audio. Meglio brevi e non più grandi di 1920 × 1080: ricominciano da soli.
+Le copie della libreria non contengono immagini e video.
+
 ## Collegare i telefoni
 
 PC e telefoni devono stare sulla stessa rete. Internet non serve.
