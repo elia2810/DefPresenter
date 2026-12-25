@@ -151,6 +151,51 @@ fn titles_come_first_and_lists_are_alphabetical() {
 }
 
 #[test]
+fn the_closest_title_comes_first() {
+    let mut library = Library::in_memory().unwrap();
+    // Il titolo identico ha il testo più lungo: per la sola ricerca nel testo
+    // finirebbe in fondo.
+    let long = "parole qualsiasi del testo ".repeat(60);
+    for (title, text) in [
+        ("936. Il tuo canto della sera", "canto sera canto sera"),
+        ("941. Quanto è bello il canto della sera", "canto sera"),
+        ("526. CANTO SERA", long.as_str()),
+        ("107. Canto serale in due parti", "canto sera"),
+        ("310. Un altro canto sera", "canto sera"),
+        ("280. Titolo diverso", "canto sera canto sera canto sera"),
+        ("12. Niente", "niente"),
+    ] {
+        library.add_song(&song(title, "", text)).unwrap();
+    }
+    let expected = [
+        "526. CANTO SERA",
+        "107. Canto serale in due parti",
+        "310. Un altro canto sera",
+        "936. Il tuo canto della sera",
+        "941. Quanto è bello il canto della sera",
+        "280. Titolo diverso",
+    ];
+    for query in ["canto sera", "Canto  Sèra", "canto, sera"] {
+        assert_eq!(titles(&library, query), expected, "{query}");
+    }
+    // Anche con le parole in un altro ordine il titolo batte il testo.
+    assert_eq!(titles(&library, "sera canto").last().unwrap(), "280. Titolo diverso");
+}
+
+#[test]
+fn songs_can_be_found_by_number() {
+    let mut library = Library::in_memory().unwrap();
+    library.add_song(&song("5260. Uno", "", "526 526 526")).unwrap();
+    library.add_song(&song("Due", "", "526 526 526")).unwrap();
+    library.add_song(&song("526. Tre", "", "x")).unwrap();
+    assert_eq!(titles(&library, "526"), ["526. Tre", "5260. Uno", "Due"]);
+    assert_eq!(titles(&library, "526 tre"), ["526. Tre"]);
+    // Un titolo fatto solo di un numero resta un titolo.
+    library.add_song(&song("7", "", "x")).unwrap();
+    assert_eq!(titles(&library, "7"), ["7"]);
+}
+
+#[test]
 fn bibles_books_and_chapters() {
     let mut library = Library::in_memory().unwrap();
     let first = library.add_bible(&bible("Prima")).unwrap();
