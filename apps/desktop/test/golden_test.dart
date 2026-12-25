@@ -82,6 +82,23 @@ void main() {
     await check(tester, 'settings_reading');
   });
 
+  testWidgets('stili e schermo d’attesa', (tester) async {
+    const size = Size(1440, 864);
+    await tester.openApp(size: size, still: true);
+    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.click(find.text('Stile delle slide'));
+    await tester.click(find.text('Stelle'));
+    await check(tester, 'settings_styles');
+    await tester.click(find.text('Schermo d’attesa'));
+    await check(tester, 'settings_idle');
+    tester.view.physicalSize = const Size(640, 600);
+    await tester.pumpAndSettle();
+    await tester.click(find.text('Stile delle slide'));
+    await tester.ensureVisible(find.text('Usalo per i canti'));
+    await tester.pumpAndSettle();
+    await check(tester, 'small_styles');
+  });
+
   testWidgets('proiettore', (tester) async {
     const settings = AppSettings(
       projectorScreen: 'sala',

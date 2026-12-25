@@ -3,6 +3,7 @@ library;
 
 export 'src/components/app_field.dart';
 export 'src/components/app_icon.dart';
+export 'src/components/app_slider.dart';
 export 'src/components/app_switch.dart';
 export 'src/components/book_cell.dart';
 export 'src/components/buttons.dart';
@@ -34,7 +35,10 @@ export 'src/motion/moving_panel.dart';
 export 'src/motion/page_slide.dart';
 export 'src/motion/section_slider.dart';
 export 'src/motion/verse_stage.dart';
+export 'src/slide/backdrop_view.dart';
 export 'src/slide/slide_layout.dart';
+export 'src/slide/slide_media.dart' show SlideMedia;
+export 'src/slide/slide_style.dart';
 export 'src/slide/slide_view.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/metrics.dart';

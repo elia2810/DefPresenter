@@ -16,5 +16,19 @@
       }
     ],
     "index": 0
+  },
+  "style": {
+    "id": "carta",
+    "name": "Carta",
+    "background": "color",
+    "color": "#f6f1e7",
+    "ink": "#1d2a30",
+    "font": "serif",
+    "size": 95
+  },
+  "idle": {
+    "kind": "stars",
+    "tint": "night",
+    "moving": true
   }
 }

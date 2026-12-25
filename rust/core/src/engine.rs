@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::{Error, Library, Slide};
+use crate::{Error, Library, Look, Slide};
 
 /// Qualcosa che si può proiettare.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +46,7 @@ pub struct State {
     pub rev: u64,
     pub black: bool,
     pub live: Option<Live>,
+    pub look: Arc<Look>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -90,7 +91,12 @@ pub struct Engine {
 
 impl Engine {
     pub fn new(library: Library) -> Self {
-        Self { library: Mutex::new(library), state: Mutex::default(), listeners: Mutex::default() }
+        let state = State { look: look(&library), ..State::default() };
+        Self {
+            library: Mutex::new(library),
+            state: Mutex::new(Arc::new(state)),
+            listeners: Mutex::default(),
+        }
     }
 
     pub fn library(&self) -> MutexGuard<'_, Library> {
@@ -167,6 +173,24 @@ impl Engine {
         Ok(state.clone())
     }
 
+    /// Salva un'impostazione. Se riguarda ciò che si vede sul proiettore cambia
+    /// subito anche lì.
+    pub fn set_setting(&self, key: &str, value: &str) -> crate::Result<()> {
+        let mut library = self.library();
+        library.set_setting(key, value)?;
+        if Look::has(key) {
+            self.change_look(&library);
+        }
+        Ok(())
+    }
+
+    fn change_look(&self, library: &Library) {
+        let look = look(library);
+        let mut state = lock(&self.state);
+        let next = State { look, ..State::clone(&state) };
+        self.publish(&mut state, next);
+    }
+
     /// Elimina un canto. Se è in proiezione resta a schermo.
     pub fn delete_song(&self, id: i64) -> crate::Result<()> {
         let mut library = self.library();
@@ -193,6 +217,7 @@ impl Engine {
         let mut library = self.library();
         library.restore_from(source)?;
         self.detach(|_| true);
+        self.change_look(&library);
         Ok(())
     }
 
@@ -238,6 +263,12 @@ impl Engine {
         }
         Ok(Live { item: Some(item), title, subtitle, slides: slides.into(), index })
     }
+}
+
+/// Se le impostazioni non si leggono si proietta con l'aspetto solito: meglio
+/// che non proiettare.
+fn look(library: &Library) -> Arc<Look> {
+    Arc::new(library.settings().map(|s| Look::from_settings(&s)).unwrap_or_default())
 }
 
 /// Un thread andato in errore non deve bloccare la proiezione: lo stato viene

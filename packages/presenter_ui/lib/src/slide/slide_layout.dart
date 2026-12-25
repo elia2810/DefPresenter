@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import '../theme/theme.dart';
+import 'slide_style.dart';
 
 /// Quanto è grande il testo di una slide sulla tela 1920×1080.
 ///
@@ -13,10 +14,17 @@ import '../theme/theme.dart';
 class SlideLayout {
   const SlideLayout._(this.fontSize);
 
-  factory SlideLayout.of(String text, {String? reference}) {
-    final key = (text, reference != null);
+  factory SlideLayout.of(
+    String text, {
+    String? reference,
+    SlideStyle style = SlideStyle.classic,
+  }) {
+    final shown = style.shown(text);
+    // Solo ciò che cambia lo spazio occupato: il colore no.
+    final key = (shown, reference != null, style.font, style.size);
     final known = _cache.remove(key);
-    final layout = known ?? SlideLayout._(_fit(text, reference != null));
+    final layout =
+        known ?? SlideLayout._(_fit(shown, reference != null, style));
     _cache[key] = layout;
     if (_cache.length > _cacheSize) _cache.remove(_cache.keys.first);
     return layout;
@@ -36,22 +44,34 @@ class SlideLayout {
   static const _lineHeight = 1.35;
 
   static const _cacheSize = 256;
-  static final _cache = <(String, bool), SlideLayout>{};
+  static final _cache = <(String, bool, SlideFont, int), SlideLayout>{};
 
-  static TextStyle style(double fontSize) => TextStyles.strong.copyWith(
-    fontSize: fontSize,
-    height: _lineHeight,
-    color: const Color(0xFFFFFFFF),
-  );
+  static TextStyle textStyle(double fontSize, SlideStyle style) =>
+      TextStyles.strong.copyWith(
+        fontFamily: style.font.family,
+        fontWeight: style.font.weight,
+        fontSize: fontSize,
+        height: _lineHeight,
+        color: style.ink,
+      );
 
-  static double _fit(String text, bool hasReference) {
+  /// Il riferimento di un versetto: piccolo e un poco più spento.
+  static TextStyle referenceStyle(SlideStyle style) =>
+      TextStyles.medium.copyWith(
+        fontFamily: style.font.family,
+        fontSize: 40,
+        height: 1.2,
+        color: style.ink.withValues(alpha: 0.74),
+      );
+
+  static double _fit(String text, bool hasReference, SlideStyle look) {
     final width = canvas.width - margin.horizontal;
     final height =
         canvas.height - margin.vertical - (hasReference ? referenceHeight : 0);
 
     bool fits(double size, {required bool wrap}) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: style(size)),
+        text: TextSpan(text: text, style: textStyle(size, look)),
         textAlign: TextAlign.center,
         textDirection: TextDirection.ltr,
         textScaler: TextScaler.noScaling,
@@ -65,7 +85,7 @@ class SlideLayout {
 
     double largest({required bool wrap}) {
       var low = _minSize;
-      var high = maxSize;
+      var high = maxSize * look.size / 100;
       if (fits(high, wrap: wrap)) return high;
       while (high - low > 1) {
         final middle = ((low + high) / 2).floorToDouble();

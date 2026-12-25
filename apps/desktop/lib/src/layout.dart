@@ -64,8 +64,8 @@ class DesktopLayout {
 
   Rect get settings {
     if (narrow) return full;
-    final width = math.min(900.0, size.width - 184);
-    final height = math.min(640.0, _bottom - _top);
+    final width = math.min(1160.0, size.width - 184);
+    final height = math.min(760.0, _bottom - _top);
     return Rect.fromCenter(
       center: Offset(size.width / 2, (_top + _bottom) / 2),
       width: width,

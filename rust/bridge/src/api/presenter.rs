@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -31,9 +31,9 @@ struct Projection {
 }
 
 impl Projection {
-    fn start(engine: &Arc<Engine>) -> Result<Self, String> {
+    fn start(engine: &Arc<Engine>, folder: PathBuf) -> Result<Self, String> {
         let server = Server::start(engine.clone(), Options::default()).map_err(capitalized)?;
-        let system = Windows::new(server.projector_port()).map_err(capitalized)?;
+        let system = Windows::new(server.projector_port(), folder).map_err(capitalized)?;
         let projector = Projector::new(system).map_err(capitalized)?;
         Ok(Self { projector, server })
     }
@@ -42,9 +42,10 @@ impl Projection {
 impl Presenter {
     /// Apre la libreria in `path`, creandola vuota se non c'è.
     pub fn open(path: String) -> Result<Presenter, String> {
+        let folder = Path::new(&path).parent().unwrap_or(Path::new("")).to_owned();
         let library = Library::open(path).map_err(message)?;
         let engine = Arc::new(Engine::new(library));
-        let projection = Projection::start(&engine);
+        let projection = Projection::start(&engine, folder);
         Ok(Presenter { engine, projection })
     }
 
@@ -267,7 +268,7 @@ impl Presenter {
     }
 
     pub fn set_setting(&self, key: String, value: String) -> Result<(), String> {
-        self.engine.library().set_setting(&key, &value).map_err(message)
+        self.engine.set_setting(&key, &value).map_err(message)
     }
 
     pub fn show_song(&self, song_id: i64, index: u32) -> Result<CommandOutcome, String> {

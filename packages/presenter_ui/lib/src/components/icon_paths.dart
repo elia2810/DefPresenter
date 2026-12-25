@@ -18,6 +18,10 @@ abstract final class IconPaths {
       'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z'
       'M3 17l5-5 4 4 3-3 6 5M14.3 8.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z';
   static const library = 'M5 4v16M10 4v16M14.5 4.5l5 15';
+  static const text = 'M5 7V5h14v2M12 5v14M9 19h6';
+  static const waiting =
+      'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z'
+      'M8 21h8M10.5 8v5l4-2.5Z';
   static const projector =
       'M5.5 6h13a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Z'
       'M13 11.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM6 10h4M6.5 17v2.5M17.5 17v2.5';

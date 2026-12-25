@@ -173,9 +173,16 @@ void _registerFontLicense() {
   if (_licenseRegistered) return;
   _licenseRegistered = true;
   LicenseRegistry.addLicense(() async* {
-    final text = await rootBundle.loadString(
-      'packages/presenter_ui/fonts/Figtree-OFL.txt',
-    );
-    yield LicenseEntryWithLineBreaks(['Figtree'], text);
+    const fonts = {
+      'Figtree': 'Figtree-OFL',
+      'Noto Serif': 'NotoSerif-OFL',
+      'Roboto Condensed': 'RobotoCondensed-LICENSE',
+    };
+    for (final MapEntry(key: name, value: file) in fonts.entries) {
+      final text = await rootBundle.loadString(
+        'packages/presenter_ui/fonts/$file.txt',
+      );
+      yield LicenseEntryWithLineBreaks([name], text);
+    }
   });
 }

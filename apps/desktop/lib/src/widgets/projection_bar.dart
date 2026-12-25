@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
+import '../state/look.dart';
 import '../state/projection.dart';
+import '../state/settings.dart';
 
 /// La barra in basso: cosa è a schermo e i comandi per cambiarlo.
 ///
@@ -116,7 +118,7 @@ class ProjectionBar extends ConsumerWidget {
 }
 
 /// Cosa si vede adesso sul proiettore.
-class _Now extends StatelessWidget {
+class _Now extends ConsumerWidget {
   const _Now({required this.live, required this.black, required this.narrow});
 
   final LiveContent? live;
@@ -124,10 +126,16 @@ class _Now extends StatelessWidget {
   final bool narrow;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final live = this.live;
+    final idle = ref.watch(settingsProvider.select((s) => s.idle));
+    final bible = live?.slide.reference != null;
     final (title, detail) = switch (live) {
-      null => ('Niente in presentazione', 'Lo schermo è nero'),
+      null when idle.isBlack => (
+        'Niente in presentazione',
+        'Lo schermo è nero',
+      ),
+      null => ('Niente in presentazione', 'Sul proiettore c’è lo sfondo'),
       _ when black => (BlockStatus.black.label, live.title),
       _ => (live.slide.label, live.title),
     };
@@ -145,6 +153,10 @@ class _Now extends StatelessWidget {
                   text: live?.slide.text ?? '',
                   reference: live?.slide.reference,
                   black: black,
+                  style: ref.watch(
+                    bible ? bibleStyleProvider : songStyleProvider,
+                  ),
+                  idle: idle,
                 ),
               ),
             ),

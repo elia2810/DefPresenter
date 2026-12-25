@@ -26,12 +26,20 @@ extension DesktopTester on WidgetTester {
     Future<void> Function(SystemPage page)? openSystemPage,
     Updates? updates,
     Future<void> Function(File file)? install,
+    bool still = false,
   }) async {
     engine ??= FakeEngine();
     view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(view.reset);
+    // Gli sfondi animati non finiscono mai: così si può aspettare che tutto sia
+    // fermo.
+    if (still) {
+      platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(platformDispatcher.clearAccessibilityFeaturesTestValue);
+    }
     await pumpWidget(
       ProviderScope(
         key: UniqueKey(),

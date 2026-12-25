@@ -8,11 +8,13 @@ import '../layout.dart';
 import '../state/navigation.dart';
 import '../state/settings.dart';
 import '../widgets/section_button.dart';
+import 'idle_page.dart';
 import 'library_page.dart';
 import 'page_body.dart';
 import 'previews.dart';
 import 'projector_page.dart';
 import 'remote_page.dart';
+import 'styles_page.dart';
 
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key, required this.layout});
@@ -39,6 +41,8 @@ class SettingsSection extends ConsumerWidget {
                     SettingsPage.reading => const _Reading(),
                     SettingsPage.library => const LibraryPage(),
                     SettingsPage.projector => const ProjectorPage(),
+                    SettingsPage.styles => const StylesPage(),
+                    SettingsPage.idle => const IdlePage(),
                     SettingsPage.remote => const RemotePage(),
                   },
                 );
@@ -133,7 +137,7 @@ class _Appearance extends ConsumerWidget {
     return PageBody(
       title: 'Aspetto',
       children: [
-        _Setting(
+        Setting(
           'Tema',
           SegmentedSelector(
             options: const {
@@ -144,7 +148,7 @@ class _Appearance extends ConsumerWidget {
             onChanged: (v) => change(appearance.copyWith(brightness: v)),
           ),
         ),
-        _Setting(
+        Setting(
           'Animazioni',
           SegmentedSelector(
             options: {for (final s in MotionSpeed.values) s: s.label},
@@ -152,9 +156,9 @@ class _Appearance extends ConsumerWidget {
             onChanged: (v) => change(appearance.copyWith(speed: v)),
           ),
         ),
-        _Setting(
+        Setting(
           'Colore in evidenza',
-          _Swatches([
+          Swatches([
             for (final accent in Accent.values)
               SwatchButton(
                 color: accent.of(appearance.brightness),
@@ -215,9 +219,9 @@ class _Wallpaper extends ConsumerWidget {
             ),
           ],
         ),
-        _Setting(
+        Setting(
           'Tinta',
-          _Swatches([
+          Swatches([
             for (final tint in Tint.values)
               SwatchButton(
                 color: tint.sample(appearance.brightness),
@@ -230,7 +234,7 @@ class _Wallpaper extends ConsumerWidget {
               ),
           ]),
         ),
-        _Setting(
+        Setting(
           'Pannelli',
           SegmentedSelector(
             options: const {false: 'Pieni', true: 'Trasparenti'},
@@ -242,7 +246,7 @@ class _Wallpaper extends ConsumerWidget {
             ),
           ),
         ),
-        _Setting(
+        Setting(
           'Lo sfondo segue lo scorrimento',
           SegmentedSelector(
             options: const {true: 'Sì', false: 'No'},
@@ -305,35 +309,6 @@ class _Reading extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _Setting extends StatelessWidget {
-  const _Setting(this.label, this.control);
-
-  final String label;
-  final Widget control;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 12,
-    runSpacing: 12,
-    children: [
-      Text(label, style: TextStyles.medium),
-      control,
-    ],
-  );
-}
-
-class _Swatches extends StatelessWidget {
-  const _Swatches(this.children);
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) =>
-      Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: children);
 }
 
 class _Choice extends StatelessWidget {

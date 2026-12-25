@@ -4,12 +4,19 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Carica Figtree: senza, i test disegnano riquadri al posto delle lettere.
+/// Carica i caratteri: senza, i test disegnano riquadri al posto delle lettere.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final font = File('fonts/Figtree.ttf').readAsBytesSync();
-  final loader = FontLoader('packages/presenter_ui/Figtree')
-    ..addFont(Future.value(ByteData.sublistView(font)));
-  await loader.load();
+  const fonts = {
+    'Figtree': 'Figtree',
+    'NotoSerif': 'NotoSerif-Bold',
+    'RobotoCondensed': 'RobotoCondensed-Bold',
+  };
+  for (final MapEntry(key: family, value: file) in fonts.entries) {
+    final font = File('fonts/$file.ttf').readAsBytesSync();
+    final loader = FontLoader('packages/presenter_ui/$family')
+      ..addFont(Future.value(ByteData.sublistView(font)));
+    await loader.load();
+  }
   await testMain();
 }

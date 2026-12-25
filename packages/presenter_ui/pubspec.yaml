@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.14.0
   path_parsing: ^1.1.0
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -20,7 +21,18 @@ dev_dependencies:
 flutter:
   assets:
     - fonts/Figtree-OFL.txt
+    - fonts/NotoSerif-OFL.txt
+    - fonts/RobotoCondensed-LICENSE.txt
   fonts:
     - family: Figtree
       fonts:
         - asset: fonts/Figtree.ttf
+    # Solo per le slide.
+    - family: NotoSerif
+      fonts:
+        - asset: fonts/NotoSerif-Bold.ttf
+          weight: 700
+    - family: RobotoCondensed
+      fonts:
+        - asset: fonts/RobotoCondensed-Bold.ttf
+          weight: 700

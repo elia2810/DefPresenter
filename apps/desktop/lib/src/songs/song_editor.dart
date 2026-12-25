@@ -5,6 +5,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 import '../engine/engine.dart';
 import '../layout.dart';
 import '../state/editor.dart';
+import '../state/look.dart';
 import '../text.dart';
 
 /// La scrittura di un canto: a sinistra il testo, a destra le slide che ne
@@ -210,13 +211,16 @@ class _Preview extends StatelessWidget {
   );
 }
 
-class _PreviewSlide extends StatelessWidget {
+class _PreviewSlide extends ConsumerWidget {
   const _PreviewSlide(this.slide);
 
   final SlideData slide;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) =>
+      _slide(context, ref.watch(songStyleProvider));
+
+  Widget _slide(BuildContext context, SlideStyle style) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 6,
     children: [
@@ -224,7 +228,7 @@ class _PreviewSlide extends StatelessWidget {
         borderRadius: BorderRadius.circular(Metrics.smallRadius),
         child: AspectRatio(
           aspectRatio: 16 / 9,
-          child: SlideView(text: slide.text),
+          child: SlideView(text: slide.text, style: style),
         ),
       ),
       Padding(
@@ -240,7 +244,7 @@ class _PreviewSlide extends StatelessWidget {
                 style: TextStyles.label,
               ),
             ),
-            if (SlideLayout.of(slide.text).isSmall)
+            if (SlideLayout.of(slide.text, style: style).isSmall)
               Text(
                 'Testo piccolo, meglio dividerla',
                 style: TextStyles.small.copyWith(color: context.colors.accent),

@@ -15,7 +15,10 @@ class DesktopApp extends ConsumerWidget {
     theme: presenterTheme(
       ref.watch(settingsProvider.select((s) => s.appearance)),
     ),
-    home: const Shell(),
+    home: SlideMedia(
+      folder: ref.watch(libraryFolderProvider),
+      child: const Shell(),
+    ),
   );
 }
 

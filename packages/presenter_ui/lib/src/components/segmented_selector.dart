@@ -13,6 +13,7 @@ class SegmentedSelector<T> extends StatelessWidget {
     required this.onChanged,
     this.expand = false,
     this.onCard = false,
+    this.compact = false,
   });
 
   final Map<T, String> options;
@@ -24,6 +25,9 @@ class SegmentedSelector<T> extends StatelessWidget {
 
   /// Sta sopra una scheda, invece che direttamente sul pannello.
   final bool onCard;
+
+  /// Più stretto, per quando le opzioni sono tante.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => expand
@@ -62,7 +66,13 @@ class SegmentedSelector<T> extends StatelessWidget {
       builder: (context, state) => Surface(
         color: selected ? colors.accent : colors.accent.withValues(alpha: 0),
         radius: Metrics.smallRadius,
-        padding: EdgeInsets.symmetric(horizontal: onCard ? 14 : 18),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact
+              ? 11
+              : onCard
+              ? 14
+              : 18,
+        ),
         constraints: const BoxConstraints(
           minHeight: Metrics.touch,
           maxHeight: Metrics.touch,

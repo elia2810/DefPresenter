@@ -1,5 +1,6 @@
 //! Il processo del proiettore e il PC tenuto sveglio.
 
+use std::ffi::OsString;
 use std::io;
 use std::mem::size_of;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
@@ -22,15 +23,17 @@ use crate::{Screen, System, screens};
 pub struct Windows {
     program: PathBuf,
     port: u16,
+    media: PathBuf,
     /// Quando si chiude, anche per un crash della regia, Windows termina i
     /// processi che contiene.
     job: OwnedHandle,
 }
 
 impl Windows {
-    /// `port` è quella del server a cui si collega la finestra.
-    pub fn new(port: u16) -> io::Result<Self> {
-        Ok(Self { program: std::env::current_exe()?, port, job: job()? })
+    /// `port` è quella del server a cui si collega la finestra, `media` la
+    /// cartella con le immagini e i video degli sfondi.
+    pub fn new(port: u16, media: PathBuf) -> io::Result<Self> {
+        Ok(Self { program: std::env::current_exe()?, port, media, job: job()? })
     }
 }
 
@@ -40,10 +43,13 @@ impl System for Windows {
     }
 
     fn open(&mut self, screen: &str) -> io::Result<Child> {
+        let mut media = OsString::from("--media=");
+        media.push(&self.media);
         let mut process = Command::new(&self.program)
             .arg("--projector")
             .arg(format!("--monitor={screen}"))
             .arg(format!("--port={}", self.port))
+            .arg(media)
             .spawn()?;
         // SAFETY: i due handle sono validi finché vivono `self` e `process`.
         let joined = unsafe {
