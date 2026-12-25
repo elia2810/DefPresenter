@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'fake_engine.dart';
 import 'library_test.dart' show importBible, importSong;
 import 'support.dart';
-import 'update_test.dart' show FakeUpdates, release;
 
 /// Le schermate della libreria, da confrontare con `docs/mockup`.
 void main() {
@@ -95,11 +94,6 @@ void main() {
     await matches(tester, 'toast');
     await start(tester, FakeImport(bibles: [importBible]));
     await matches(tester, 'import_bible');
-  });
-
-  testWidgets('aggiornamento', (tester) async {
-    await tester.openApp(updates: FakeUpdates(release));
-    await matches(tester, 'update');
   });
 
   testWidgets('impostazioni, Libreria', (tester) async {

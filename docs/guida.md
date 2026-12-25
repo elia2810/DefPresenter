@@ -21,7 +21,8 @@ Canti, Bibbie e impostazioni restano. Dalla 0.2.0 l'aggiornamento si fa ancora a
 2. Se Android lo chiede, permetti al browser di installare app.
 
 Anche qui l'app propone gli aggiornamenti all'avvio. La prima volta Android chiede di permettere a DefPresenter di
-installare app, poi premi **Aggiorna** e **Apri**.
+installare app, poi premi **Aggiorna** e **Apri**. Google Play Protect può proporre un controllo dell'app: è normale per
+le app che non vengono dal Play Store.
 
 ## Importare Bibbie e canti
 
