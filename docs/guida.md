@@ -1,0 +1,80 @@
+# Guida a DefPresenter
+
+DefPresenter proietta canti e Bibbia. Si usa dal PC e, se vuoi, anche da telefoni e tablet Android.
+L'app parte vuota: canti e Bibbie li metti tu.
+
+## Installare
+
+**Sul PC** (Windows 10 o 11, a 64 bit)
+
+1. Dalla [pagina delle versioni](https://github.com/elia2810/DefPresenter/releases) scarica il file `.exe` e aprilo.
+2. Se compare "PC protetto da Windows", premi **Ulteriori informazioni**, poi **Esegui comunque**. Succede con le app
+   poco diffuse.
+3. Conferma la richiesta di amministratore: serve per aprire il firewall ai telefoni, solo sulle reti private.
+
+Per aggiornare, installa la versione nuova sopra la vecchia. Canti, Bibbie e impostazioni restano, anche se disinstalli.
+
+**Su telefono e tablet** (Android 7 o successivo)
+
+1. Dalla stessa pagina scarica il file `.apk` e aprilo.
+2. Se Android lo chiede, permetti al browser di installare app.
+
+## Importare Bibbie e canti
+
+- **Bibbie:** **Impostazioni**, **Libreria**, **Importa una Bibbia**. Legge Zefania, OSIS, OpenSong, Beblia e USFX.
+- **Canti:** nello stesso posto, con **Importa file** o **Importa cartella**. Legge TXT, OpenLyrics, OpenSong e ChordPro.
+- Puoi anche trascinare i file sulla finestra.
+
+In un file TXT il titolo è il nome del file, oppure una prima riga come `Titolo: Canto di esempio`.
+
+Usa solo Bibbie e canti che hai il diritto di usare.
+
+## Scrivere un canto
+
+Nella schermata dei canti premi **+**, poi **Scrivi un canto**. Il testo va tutto in un solo campo:
+
+- una **riga vuota** crea una nuova slide;
+- una riga come `[Ritornello]` dà il nome alla slide e non si proietta.
+
+A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerla", aggiungi una riga vuota.
+
+## Collegare il proiettore
+
+1. Collega il proiettore al PC. In Windows premi `Win + P` e scegli **Estendi**.
+2. In **Impostazioni**, **Proiettore**, scegli lo schermo. **Mostra i numeri sugli schermi** ti dice qual è.
+3. Tocca una strofa o un versetto: va sul proiettore. Aprire un altro canto non toglie quello proiettato.
+
+| Tasto | Cosa fa |
+|---|---|
+| Freccia destra o giù, spazio | Avanti |
+| Freccia sinistra o su | Indietro |
+| `N` | Schermo nero |
+| `Ctrl + F` | Cerca |
+| `Esc` | Esce dalla ricerca |
+
+## Collegare i telefoni
+
+PC e telefoni devono stare sulla stessa rete. Internet non serve.
+
+1. Sul PC: **Impostazioni**, **Telefono e tablet**, accendi **Consenti il collegamento a questo PC**.
+2. Sul telefono apri l'app e inquadra il QR. In alternativa scegli il PC dall'elenco o scrivi il suo indirizzo.
+3. Scegli cosa fare:
+   - **Canto:** leggi le parole mentre canti. Non serve nessun codice.
+   - **Comando:** cambi le slide dal telefono. Serve il codice a 6 cifre che vedi sul PC, una volta sola.
+
+In Comando il tasto volume giù va avanti e volume su torna indietro. Si può spegnere dalle impostazioni del telefono.
+
+Dal PC puoi togliere il permesso a un telefono, o scollegarlo, in ogni momento.
+
+## Problemi comuni
+
+| Problema | Cosa fare |
+|---|---|
+| Il telefono non trova il PC | Controlla che siano sulla stessa rete e che il collegamento sia acceso sul PC. Le reti "ospiti" spesso separano i dispositivi: usa quella principale |
+| Il PC dice che i telefoni non riescono a collegarsi | Se Windows considera pubblica la rete della chiesa, impostala come **privata**. L'avviso ha un pulsante che apre la pagina giusta |
+| Il telefono chiede il permesso per i dispositivi vicini | Premi **Consenti**: serve solo a parlare con il PC |
+| Compare "Connessione persa" | Non toccare nulla: le parole restano e il telefono si ricollega da solo |
+| Sul proiettore non c'è niente | Guarda in **Impostazioni**, **Proiettore** se lo schermo è acceso e scelto. Premi `N` se è nero |
+| Devo cambiare PC | **Impostazioni**, **Libreria**, **Salva una copia**. Sul PC nuovo, **Ripristina** |
+
+Prima di un incontro importante salva una copia della libreria su una chiavetta.
