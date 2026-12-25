@@ -31,7 +31,7 @@ Usa solo Bibbie e canti che hai il diritto di usare.
 
 ## Scrivere un canto
 
-Nella schermata dei canti apri il menu per aggiungere e scegli **Scrivi un canto**. Scrivi tutto in un solo campo:
+Nella schermata dei canti premi **+**, poi **Scrivi un canto**. Il testo va tutto in un solo campo:
 
 - una **riga vuota** crea una nuova slide;
 - una riga come `[Ritornello]` dà il nome alla slide e non si proietta.
