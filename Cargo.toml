@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["rust/core", "rust/import", "rust/server", "rust/bridge"]
+members = ["rust/core", "rust/import", "rust/server", "rust/projector", "rust/bridge"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,12 +11,21 @@ publish = false
 [workspace.dependencies]
 presenter_core = { path = "rust/core" }
 presenter_import = { path = "rust/import" }
+presenter_projector = { path = "rust/projector" }
+presenter_server = { path = "rust/server" }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 encoding_rs = "0.8.44"
 quick-xml = "0.43.0"
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 tempfile = "3.27.0"
 thiserror = "2.0.24"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = "0.29.0"
 unicode-normalization = "0.1.26"
+windows = "0.101.0"
 
 [workspace.lints.rust]
 unsafe_code = "deny"

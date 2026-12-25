@@ -81,6 +81,39 @@ pub struct LiveContent {
     pub index: u32,
 }
 
+/// Uno schermo collegato al PC.
+pub struct ScreenItem {
+    /// Resta lo stesso dopo un riavvio.
+    pub id: String,
+    /// Quello del produttore. Può mancare.
+    pub name: String,
+    pub width: i32,
+    pub height: i32,
+    /// Qui c'è la finestra della regia.
+    pub control: bool,
+}
+
+/// Dove si trova la finestra del proiettore.
+pub enum ProjectorStatus {
+    /// Nessuno schermo scelto, o proiettore spento.
+    Off,
+    Opening,
+    Showing,
+    /// Lo schermo scelto non è collegato.
+    Disconnected,
+    /// Sullo schermo scelto c'è la regia.
+    OnControlScreen,
+    /// Il motivo è in `ProjectorState::problem`.
+    Failed,
+}
+
+pub struct ProjectorState {
+    /// Da sinistra a destra.
+    pub screens: Vec<ScreenItem>,
+    pub status: ProjectorStatus,
+    pub problem: Option<String>,
+}
+
 /// Com'è andato un comando. Solo `Done` cambia qualcosa.
 pub enum CommandOutcome {
     Done,
@@ -151,5 +184,33 @@ pub(crate) fn state(state: &core::State) -> ProjectionState {
                 index: live.index as u32,
             }
         }),
+    }
+}
+
+#[frb(ignore)]
+pub(crate) fn projector(state: presenter_projector::State) -> ProjectorState {
+    use presenter_projector::Status;
+    let (status, problem) = match state.status {
+        Status::Off => (ProjectorStatus::Off, None),
+        Status::Opening => (ProjectorStatus::Opening, None),
+        Status::Showing => (ProjectorStatus::Showing, None),
+        Status::Disconnected => (ProjectorStatus::Disconnected, None),
+        Status::OnControlScreen => (ProjectorStatus::OnControlScreen, None),
+        Status::Failed(problem) => (ProjectorStatus::Failed, Some(problem)),
+    };
+    ProjectorState {
+        screens: state
+            .screens
+            .into_iter()
+            .map(|s| ScreenItem {
+                id: s.id,
+                name: s.name,
+                width: s.width,
+                height: s.height,
+                control: s.control,
+            })
+            .collect(),
+        status,
+        problem,
     }
 }

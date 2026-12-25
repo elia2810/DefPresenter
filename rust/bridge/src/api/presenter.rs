@@ -1,27 +1,82 @@
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use flutter_rust_bridge::frb;
 use presenter_core::{Action, CommandError, Engine, Error, Item, Library, SongDraft};
+use presenter_projector::{Projector, Windows, show_numbers};
+use presenter_server::Server;
 
 use super::import::ImportJob;
 use super::models::{self, *};
 use crate::frb_generated::StreamSink;
 
-/// Il motore: libreria e stato della proiezione.
+/// Il motore: libreria, stato della proiezione e finestra del proiettore.
 ///
 /// Gli errori sono frasi in italiano, pronte da mostrare.
 #[frb(opaque)]
 pub struct Presenter {
     engine: Arc<Engine>,
+    /// Senza, la regia funziona lo stesso: si dice solo quando si vuole
+    /// proiettare.
+    projection: Result<Projection, String>,
+}
+
+/// La finestra del proiettore e il server da cui prende le slide.
+struct Projection {
+    // In quest'ordine: prima si chiude la finestra, poi il server.
+    projector: Projector,
+    _server: Server,
+}
+
+impl Projection {
+    fn start(engine: &Engine) -> Result<Self, String> {
+        let server = Server::start(engine).map_err(capitalized)?;
+        let system = Windows::new(server.port()).map_err(capitalized)?;
+        let projector = Projector::new(system).map_err(capitalized)?;
+        Ok(Self { projector, _server: server })
+    }
 }
 
 impl Presenter {
     /// Apre la libreria in `path`, creandola vuota se non c'è.
     pub fn open(path: String) -> Result<Presenter, String> {
         let library = Library::open(path).map_err(message)?;
-        Ok(Presenter { engine: Arc::new(Engine::new(library)) })
+        let engine = Arc::new(Engine::new(library));
+        let projection = Projection::start(&engine);
+        Ok(Presenter { engine, projection })
+    }
+
+    /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
+    /// cambio.
+    pub fn projector_states(&self, sink: StreamSink<ProjectorState>) {
+        let Ok(projection) = &self.projection else { return };
+        let updates = projection.projector.subscribe();
+        std::thread::spawn(move || {
+            for state in updates {
+                if sink.add(models::projector(state)).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
+    /// Mostra le slide su uno schermo, o su nessuno.
+    pub fn show_projector_on(&self, screen_id: Option<String>) -> Result<(), String> {
+        match &self.projection {
+            Ok(projection) => projection.projector.show_on(screen_id),
+            // Se non si vuole proiettare non è un problema.
+            Err(error) if screen_id.is_some() => return Err(error.clone()),
+            Err(_) => {}
+        }
+        Ok(())
+    }
+
+    /// Fa comparire per poco un numero su ogni schermo.
+    #[frb(sync)]
+    pub fn show_screen_numbers(&self) {
+        show_numbers(Duration::from_secs(4));
     }
 
     /// Lo stato della proiezione: quello attuale, poi ogni cambio.
@@ -230,6 +285,10 @@ fn optional<T>(result: presenter_core::Result<T>) -> Result<Option<T>, String> {
 }
 
 pub(super) fn message(error: Error) -> String {
+    capitalized(error)
+}
+
+fn capitalized(error: impl std::fmt::Display) -> String {
     let text = error.to_string();
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |c| c.to_uppercase().chain(letters).collect())

@@ -17,6 +17,7 @@ dependencies:
   flutter_rust_bridge: 2.13.0
   flutter_rust_bridge_hooks: 2.13.0
   material_ui: ^1.14.0
+  presenter_protocol: ^0.1.0
   presenter_ui: ^0.1.0
 
 dev_dependencies:

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `slides`, `state`
+// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `projector`, `slides`, `state`
 
 class BibleItem {
   final PlatformInt64 id;
@@ -205,6 +205,89 @@ class ProjectionState {
           rev == other.rev &&
           black == other.black &&
           live == other.live;
+}
+
+class ProjectorState {
+  /// Da sinistra a destra.
+  final List<ScreenItem> screens;
+  final ProjectorStatus status;
+  final String? problem;
+
+  const ProjectorState({
+    required this.screens,
+    required this.status,
+    this.problem,
+  });
+
+  @override
+  int get hashCode => screens.hashCode ^ status.hashCode ^ problem.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProjectorState &&
+          runtimeType == other.runtimeType &&
+          screens == other.screens &&
+          status == other.status &&
+          problem == other.problem;
+}
+
+/// Dove si trova la finestra del proiettore.
+enum ProjectorStatus {
+  /// Nessuno schermo scelto, o proiettore spento.
+  off,
+  opening,
+  showing,
+
+  /// Lo schermo scelto non è collegato.
+  disconnected,
+
+  /// Sullo schermo scelto c'è la regia.
+  onControlScreen,
+
+  /// Il motivo è in `ProjectorState::problem`.
+  failed,
+}
+
+/// Uno schermo collegato al PC.
+class ScreenItem {
+  /// Resta lo stesso dopo un riavvio.
+  final String id;
+
+  /// Quello del produttore. Può mancare.
+  final String name;
+  final int width;
+  final int height;
+
+  /// Qui c'è la finestra della regia.
+  final bool control;
+
+  const ScreenItem({
+    required this.id,
+    required this.name,
+    required this.width,
+    required this.height,
+    required this.control,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      width.hashCode ^
+      height.hashCode ^
+      control.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScreenItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          width == other.width &&
+          height == other.height &&
+          control == other.control;
 }
 
 class SlideData {

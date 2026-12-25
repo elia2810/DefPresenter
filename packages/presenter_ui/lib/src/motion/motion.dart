@@ -47,6 +47,9 @@ abstract final class Motion {
   /// Finestre al centro.
   static const dialog = Duration(milliseconds: 500);
 
+  /// Dissolvenza tra due slide sul proiettore: breve, non fa aspettare.
+  static const slide = Duration(milliseconds: 180);
+
   static const wallpaper = Duration(milliseconds: 700);
 
   /// Colori al passaggio e alla selezione.

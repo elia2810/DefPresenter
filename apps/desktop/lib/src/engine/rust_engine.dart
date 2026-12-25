@@ -79,6 +79,16 @@ class RustEngine implements Engine {
       _presenter.setSetting(key: key, value: value);
 
   @override
+  Stream<ProjectorState> projectorStates() => _presenter.projectorStates();
+
+  @override
+  Future<void> showProjectorOn(String? screenId) =>
+      _presenter.showProjectorOn(screenId: screenId);
+
+  @override
+  void showScreenNumbers() => _presenter.showScreenNumbers();
+
+  @override
   Future<FileImport> newImport() async =>
       _RustImport(await _presenter.newImport());
 

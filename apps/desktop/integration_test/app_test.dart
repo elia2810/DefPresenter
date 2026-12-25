@@ -17,7 +17,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('dal canto al versetto, con la tastiera', (tester) async {
-    await app.main();
+    await app.main([]);
     await tester.pumpAndSettle();
     final engine = ProviderScope.containerOf(
       tester.element(find.byType(Scaffold)),

@@ -41,6 +41,16 @@ abstract interface class Engine {
   Future<Map<String, String>> settings();
   Future<void> setSetting(String key, String value);
 
+  /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
+  /// cambio.
+  Stream<ProjectorState> projectorStates();
+
+  /// Mostra le slide su uno schermo, o su nessuno.
+  Future<void> showProjectorOn(String? screenId);
+
+  /// Fa comparire per poco un numero su ogni schermo.
+  void showScreenNumbers();
+
   Future<FileImport> newImport();
   Future<void> exportLibrary(String path);
   Future<void> restoreLibrary(String path);

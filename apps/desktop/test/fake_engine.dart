@@ -155,6 +155,60 @@ class FakeEngine implements Engine {
     _bibles.removeWhere((b) => b.id == id);
   }
 
+  /// Uno schermo per la regia e uno per il proiettore.
+  static const twoScreens = [
+    ScreenItem(
+      id: 'regia',
+      name: 'HP 24w',
+      width: 1920,
+      height: 1080,
+      control: true,
+    ),
+    ScreenItem(
+      id: 'sala',
+      name: 'EPSON PJ',
+      width: 1920,
+      height: 1080,
+      control: false,
+    ),
+  ];
+
+  ProjectorState projector = const ProjectorState(
+    screens: twoScreens,
+    status: ProjectorStatus.showing,
+  );
+  final _projectorChanges = StreamController<ProjectorState>.broadcast();
+
+  /// Dove si è chiesto di proiettare, in ordine.
+  final projectorTargets = <String?>[];
+  int numbersShown = 0;
+
+  void setProjector(
+    ProjectorStatus status, {
+    List<ScreenItem>? screens,
+    String? problem,
+  }) {
+    projector = ProjectorState(
+      screens: screens ?? projector.screens,
+      status: status,
+      problem: problem,
+    );
+    _projectorChanges.add(projector);
+  }
+
+  @override
+  Stream<ProjectorState> projectorStates() async* {
+    yield projector;
+    yield* _projectorChanges.stream;
+  }
+
+  @override
+  Future<void> showProjectorOn(String? screenId) async =>
+      projectorTargets.add(screenId);
+
+  @override
+  void showScreenNumbers() => numbersShown++;
+
   @override
   Future<FileImport> newImport() async {
     _check();

@@ -57,6 +57,36 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
   FreeLibrary(user32_module);
 }
 
+/// Lo schermo cercato, con il nome che dà Rust in `presenter_projector`.
+struct MonitorSearch {
+  const std::wstring* id;
+  RECT area;
+  bool found;
+};
+
+BOOL CALLBACK FindMonitor(HMONITOR monitor, HDC, LPRECT, LPARAM data) {
+  auto* search = reinterpret_cast<MonitorSearch*>(data);
+  MONITORINFOEXW info{};
+  info.cbSize = sizeof(info);
+  if (!GetMonitorInfoW(monitor, &info)) {
+    return TRUE;
+  }
+  DISPLAY_DEVICEW device{};
+  device.cb = sizeof(device);
+  EnumDisplayDevicesW(info.szDevice, 0, &device, EDD_GET_DEVICE_INTERFACE_NAME);
+  if (*search->id != device.DeviceID) {
+    return TRUE;
+  }
+  search->area = info.rcMonitor;
+  search->found = true;
+  return FALSE;
+}
+
+/// Dopo un cambio di schermi Windows sposta le finestre per conto suo: si
+/// ricontrolla quando ha finito.
+constexpr UINT_PTR kPlaceTimer = 1;
+constexpr UINT kPlaceDelay = 500;
+
 }  // namespace
 
 // Manages the Win32Window's window class registration.
@@ -138,11 +168,25 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
-  HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
-      Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
-      Scale(size.width, scale_factor), Scale(size.height, scale_factor),
-      nullptr, nullptr, GetModuleHandle(nullptr), this);
+  HWND window;
+  if (projector_) {
+    // Se lo schermo non c'è la finestra nasce nascosta e lo aspetta.
+    MonitorSearch search{&monitor_id_, {0, 0, 1920, 1080}, false};
+    EnumDisplayMonitors(nullptr, nullptr, FindMonitor,
+                        reinterpret_cast<LPARAM>(&search));
+    window = CreateWindowEx(
+        WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, window_class,
+        title.c_str(), WS_POPUP, search.area.left, search.area.top,
+        search.area.right - search.area.left,
+        search.area.bottom - search.area.top, nullptr, nullptr,
+        GetModuleHandle(nullptr), this);
+  } else {
+    window = CreateWindow(
+        window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
+        Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
+        Scale(size.width, scale_factor), Scale(size.height, scale_factor),
+        nullptr, nullptr, GetModuleHandle(nullptr), this);
+  }
 
   if (!window) {
     return false;
@@ -153,7 +197,34 @@ bool Win32Window::Create(const std::wstring& title,
   return OnCreate();
 }
 
+void Win32Window::SetProjector(const std::wstring& monitor_id) {
+  projector_ = true;
+  monitor_id_ = monitor_id;
+}
+
+void Win32Window::PlaceOnMonitor() {
+  if (!ready_ || !window_handle_) {
+    return;
+  }
+  MonitorSearch search{&monitor_id_, {}, false};
+  EnumDisplayMonitors(nullptr, nullptr, FindMonitor,
+                      reinterpret_cast<LPARAM>(&search));
+  if (!search.found) {
+    ShowWindow(window_handle_, SW_HIDE);
+    return;
+  }
+  SetWindowPos(window_handle_, HWND_TOPMOST, search.area.left, search.area.top,
+               search.area.right - search.area.left,
+               search.area.bottom - search.area.top,
+               SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
 bool Win32Window::Show() {
+  if (projector_) {
+    ready_ = true;
+    PlaceOnMonitor();
+    return true;
+  }
   return ShowWindow(window_handle_, SW_SHOWNORMAL);
 }
 
@@ -182,8 +253,32 @@ Win32Window::MessageHandler(HWND hwnd,
                             UINT const message,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept {
+  if (projector_) {
+    switch (message) {
+      case WM_DISPLAYCHANGE:
+        PlaceOnMonitor();
+        SetTimer(hwnd, kPlaceTimer, kPlaceDelay, nullptr);
+        return 0;
+      case WM_TIMER:
+        if (wparam == kPlaceTimer) {
+          KillTimer(hwnd, kPlaceTimer);
+          PlaceOnMonitor();
+          return 0;
+        }
+        break;
+      case WM_DPICHANGED:
+        PlaceOnMonitor();
+        return 0;
+      case WM_MOUSEACTIVATE:
+        return MA_NOACTIVATE;
+    }
+  }
+
   switch (message) {
     case WM_GETMINMAXINFO: {
+      if (projector_) {
+        break;
+      }
       // Sotto questa misura i pannelli non ci stanno più.
       const double scale = GetDpiForWindow(hwnd) / 96.0;
       auto* info = reinterpret_cast<MINMAXINFO*>(lparam);

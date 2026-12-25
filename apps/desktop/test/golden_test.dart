@@ -1,11 +1,13 @@
 @Tags(['golden'])
 library;
 
+import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_engine.dart';
 import 'support.dart';
 
 /// Per aggiornare le immagini, su Windows:
@@ -71,6 +73,27 @@ void main() {
     await check(tester, 'settings_wallpaper');
     await tester.click(find.text('Canti e Bibbia'));
     await check(tester, 'settings_reading');
+  });
+
+  testWidgets('proiettore', (tester) async {
+    const settings = AppSettings(
+      projectorScreen: 'sala',
+      projectorName: 'EPSON PJ',
+    );
+    final engine = await tester.openApp(settings: settings);
+    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.click(find.text('Proiettore'));
+    await check(tester, 'settings_projector');
+    await tester.click(tester.button('Torna ai canti'));
+    await showSong(tester);
+    engine.setProjector(
+      ProjectorStatus.disconnected,
+      screens: FakeEngine.twoScreens.sublist(0, 1),
+    );
+    await tester.pumpAndSettle();
+    await check(tester, 'projector_unplugged');
+    await tester.click(find.text('Scegli lo schermo'));
+    await check(tester, 'settings_projector_unplugged');
   });
 
   testWidgets('finestra piccola', (tester) async {
