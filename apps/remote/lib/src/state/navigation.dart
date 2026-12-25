@@ -11,6 +11,9 @@ enum Mode {
 
   /// Sceglie canti e versetti e cambia le slide.
   drive,
+
+  /// Mostra lo stesso schermo del proiettore.
+  mirror,
 }
 
 /// Le schermate principali, nell'ordine in cui stanno affiancate.
@@ -40,6 +43,11 @@ class ModeController extends Notifier<Mode?> {
   }
 
   void sing() => _set(Mode.sing);
+
+  void mirror() => _set(Mode.mirror);
+
+  /// Torna alla scelta della modalità.
+  void choose() => _set(null);
 
   /// Per comandare serve il permesso: se manca si chiede il codice.
   void drive() {

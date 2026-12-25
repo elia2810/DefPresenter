@@ -4,7 +4,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::{ConnectInfo, State, WebSocketUpgrade};
+use axum::extract::{ConnectInfo, Path, State, WebSocketUpgrade};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -12,6 +12,7 @@ use axum::routing::get;
 use crate::Latest;
 use crate::client::{self, From};
 use crate::hub::Hub;
+use crate::media;
 
 type Shared = (Arc<Hub>, Latest);
 
@@ -29,7 +30,25 @@ pub fn network(hub: Arc<Hub>, latest: Latest) -> Router {
                         up: WebSocketUpgrade| {
         upgrade(shared, &headers, up, From::Network(address.ip()))
     };
-    Router::new().route("/ws", get(accept)).with_state((hub, latest))
+    // Guardare è libero per chi è sulla rete, come per le parole: qui passano
+    // solo gli sfondi che si stanno usando.
+    let media = async |State((hub, latest)): State<Shared>,
+                       Path(name): Path<String>,
+                       headers: HeaderMap| {
+        if headers.contains_key(header::ORIGIN) {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+        let folder = hub.engine.library().folder().map(std::path::Path::to_owned);
+        let in_use = latest.borrow().media.clone();
+        match folder {
+            Some(folder) => media::send(&folder, &name, &in_use).await,
+            None => StatusCode::NOT_FOUND.into_response(),
+        }
+    };
+    Router::new()
+        .route("/ws", get(accept))
+        .route("/media/{name}", get(media))
+        .with_state((hub, latest))
 }
 
 fn upgrade(

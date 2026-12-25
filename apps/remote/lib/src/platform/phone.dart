@@ -33,6 +33,10 @@ class Phone {
   Future<Directory> updateFolder() async =>
       Directory((await _channel.invokeMethod<String>('updateFolder'))!);
 
+  /// Dove tenere gli sfondi che arrivano dal PC.
+  Future<Directory> mediaFolder() async =>
+      Directory((await _channel.invokeMethod<String>('mediaFolder'))!);
+
   /// Apre l'installazione di Android, che chiede conferma.
   Future<void> installUpdate(File file) =>
       _channel.invokeMethod('installUpdate', file.path);

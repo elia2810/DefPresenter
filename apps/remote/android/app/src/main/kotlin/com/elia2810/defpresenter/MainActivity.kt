@@ -32,6 +32,7 @@ class MainActivity : FlutterActivity() {
                     openAppSettings()
                     result.success(null)
                 }
+                "mediaFolder" -> result.success(File(cacheDir, "sfondi").path)
                 "updateFolder" -> result.success(File(cacheDir, "aggiornamenti").path)
                 "installUpdate" -> {
                     installUpdate(File(call.arguments as String))

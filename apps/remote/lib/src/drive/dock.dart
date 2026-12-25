@@ -34,6 +34,8 @@ class Dock extends ConsumerWidget {
                 text: live?.slide.text ?? '',
                 reference: live?.slide.reference,
                 black: black,
+                style: SlideStyle.parse(state?.style) ?? SlideStyle.classic,
+                idle: IdleScreen.parse(state?.idle),
               ),
             ),
           ),

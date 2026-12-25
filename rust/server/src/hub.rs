@@ -53,7 +53,7 @@ pub struct RemoteDevice {
 
 /// Cosa mandare a un client oltre allo stato.
 pub enum Outgoing {
-    Message(ServerMessage),
+    Message(Box<ServerMessage>),
     /// Spiega perché, poi chiude.
     Refuse(ErrorCode),
     /// Chiude e basta: il telefono riproverà da solo.
@@ -237,12 +237,12 @@ impl Hub {
             let token = self.authorize(device)?;
             self.tell(id, true, || {
                 let token = Some(token.clone());
-                Outgoing::Message(ServerMessage::Role { role: Role::Controller, token })
+                Outgoing::Message(Box::new(ServerMessage::Role { role: Role::Controller, token }))
             });
         } else {
             self.forget(id)?;
             self.tell(id, false, || {
-                Outgoing::Message(ServerMessage::Role { role: Role::Viewer, token: None })
+                Outgoing::Message(Box::new(ServerMessage::Role { role: Role::Viewer, token: None }))
             });
         }
         Ok(())
@@ -262,7 +262,8 @@ impl Hub {
 
     pub fn library_changed(&self) {
         for client in self.lock().clients.values().filter(|c| c.controller) {
-            let _ = client.outgoing.send(Outgoing::Message(ServerMessage::LibraryChanged));
+            let _ =
+                client.outgoing.send(Outgoing::Message(Box::new(ServerMessage::LibraryChanged)));
         }
     }
 

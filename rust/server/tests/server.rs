@@ -9,6 +9,7 @@ use futures_util::{SinkExt, StreamExt};
 use presenter_core::{Action, Engine, Item, Library, NewBible, NewBook, NewVerse, SongDraft};
 use presenter_server::{Options, RemoteState, Server};
 use serde_json::{Value, json};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::task::block_in_place;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -477,4 +478,50 @@ async fn a_busy_port_is_skipped() {
     server.as_ref().unwrap().set_remote(true, None);
     let pc = Pc { engine, server, port: 0 };
     assert!(pc.wait(|r| r.port.is_some()).port.unwrap() > first_port);
+}
+
+/// Una richiesta HTTP semplice: lo stato e il corpo della risposta.
+async fn download(port: u16, path: &str, extra: &str) -> (u16, Vec<u8>) {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    let request = format!("GET {path} HTTP/1.1\r\nHost: pc\r\nConnection: close\r\n{extra}\r\n");
+    stream.write_all(request.as_bytes()).await.unwrap();
+    let mut answer = Vec::new();
+    stream.read_to_end(&mut answer).await.unwrap();
+    let head = answer.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+    let status = String::from_utf8_lossy(&answer[9..12]).parse().unwrap();
+    (status, answer[head + 4..].to_vec())
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn only_the_backgrounds_in_use_can_be_downloaded() {
+    let folder = tempfile::tempdir().unwrap();
+    let video: Vec<u8> = (0..300_000u32).map(|i| (i % 251) as u8).collect();
+    std::fs::write(folder.path().join("slide-1.mp4"), &video).unwrap();
+    std::fs::write(folder.path().join("slide-2.jpg"), b"non in uso").unwrap();
+    let pc = Pc::new(Library::open(folder.path().join("libreria.db")).unwrap());
+    assert_eq!(download(pc.port, "/media/slide-1.mp4", "").await.0, 404, "non ancora in uso");
+
+    let mut phone = pc.join("specchio", None).await;
+    let idle = r#"{"kind":"video","video":"slide-1.mp4"}"#;
+    pc.engine.set_setting("idle_screen", idle).unwrap();
+    let state = phone.receive_type("state").await;
+    assert_eq!(state["media"], json!(["slide-1.mp4"]));
+
+    let (status, body) = download(pc.port, "/media/slide-1.mp4", "").await;
+    assert_eq!(status, 200);
+    assert!(body == video, "arriva identico");
+    for path in [
+        "/media/slide-2.jpg",
+        "/media/libreria.db",
+        "/media/..%2Flibreria.db",
+        "/media/..%5Clibreria.db",
+        "/media/",
+        "/media/slide-1.mp4/",
+        "/",
+    ] {
+        assert_eq!(download(pc.port, path, "").await.0, 404, "{path}");
+    }
+    // Una pagina web non deve poterlo leggere.
+    let browser = "Origin: http://sito.example\r\n";
+    assert_eq!(download(pc.port, "/media/slide-1.mp4", browser).await.0, 403);
 }

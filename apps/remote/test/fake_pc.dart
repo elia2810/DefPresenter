@@ -373,6 +373,10 @@ class FakePhone implements Phone {
   @override
   Future<void> openAppSettings() async => settingsOpened++;
 
+  /// Una cartella che non c'è: gli sfondi non sono mai già arrivati.
+  @override
+  Future<Directory> mediaFolder() async => Directory('sfondi-di-prova');
+
   /// Gli aggiornamenti consegnati ad Android.
   final installed = <String>[];
 

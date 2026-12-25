@@ -1,26 +1,36 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
 /// Dice dove stanno le immagini e i video delle slide. Senza, quegli sfondi
 /// restano neri.
 class SlideMedia extends InheritedWidget {
-  const SlideMedia({super.key, required this.folder, required super.child});
+  const SlideMedia({
+    super.key,
+    required this.folder,
+    this.ready,
+    required super.child,
+  });
 
   final String folder;
 
+  /// I file già arrivati, se vengono da un altro dispositivo. `null` se ci sono
+  /// tutti.
+  final Set<String>? ready;
+
   static File? file(BuildContext context, String? name) {
-    final folder = context
-        .dependOnInheritedWidgetOfExactType<SlideMedia>()
-        ?.folder;
-    if (folder == null || name == null) return null;
-    return File('$folder${Platform.pathSeparator}$name');
+    final media = context.dependOnInheritedWidgetOfExactType<SlideMedia>();
+    if (media == null || name == null) return null;
+    if (!(media.ready?.contains(name) ?? true)) return null;
+    return File('${media.folder}${Platform.pathSeparator}$name');
   }
 
   @override
-  bool updateShouldNotify(SlideMedia old) => old.folder != folder;
+  bool updateShouldNotify(SlideMedia old) =>
+      old.folder != folder || !setEquals(old.ready, ready);
 }
 
 /// Un video che riempie lo spazio, senza audio, e ricomincia da solo.

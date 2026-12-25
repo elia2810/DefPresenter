@@ -3,6 +3,7 @@ import 'package:defpresenter_remote/src/link/qr_box.dart';
 import 'package:defpresenter_remote/src/platform/finder.dart';
 import 'package:defpresenter_remote/src/platform/phone.dart';
 import 'package:defpresenter_remote/src/state/link.dart';
+import 'package:defpresenter_remote/src/state/media.dart';
 import 'package:defpresenter_remote/src/state/store.dart';
 import 'package:defpresenter_remote/src/state/update.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +46,7 @@ extension RemoteTester on WidgetTester {
     Map<String, String> memory = const {},
     Size size = phoneSize,
     Updates? updates,
+    Fetch? fetch,
   }) async {
     final app = App(
       pc ?? FakePc(),
@@ -65,6 +67,8 @@ extension RemoteTester on WidgetTester {
           phoneProvider.overrideWithValue(app.phone),
           finderProvider.overrideWithValue(app.finder),
           updatesProvider.overrideWithValue(updates),
+          // Gli sfondi arrivano subito, senza rete.
+          fetchProvider.overrideWithValue(fetch ?? (_, _) async {}),
           clientFactoryProvider.overrideWithValue(app.pc.connect),
           cameraProvider.overrideWithValue((onText) {
             app.camera = onText;

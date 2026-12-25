@@ -240,6 +240,7 @@ class LiveState {
     this.live,
     this.style,
     this.idle,
+    this.media = const [],
   });
 
   factory LiveState._(Json json) => LiveState(
@@ -251,6 +252,13 @@ class LiveState {
     },
     style: _object(json['style']),
     idle: _object(json['idle']),
+    media: switch (json['media']) {
+      final List<dynamic> names => [
+        for (final name in names)
+          if (name is String) name,
+      ],
+      _ => const [],
+    },
   );
 
   static Json? _object(Object? json) => json is Json ? json : null;
@@ -264,6 +272,9 @@ class LiveState {
   /// Li legge chi disegna. `null` se sono quelli soliti.
   final Json? style;
   final Json? idle;
+
+  /// I file degli sfondi in uso sul PC. Si prendono da `/media/<nome>`.
+  final List<String> media;
 
   /// La slide da mostrare: `null` se lo schermo deve restare nero.
   LiveSlide? get visible => black ? null : live?.slide;
