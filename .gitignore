@@ -35,3 +35,6 @@ key.properties
 # Dati personali: mai nel repo
 *.db
 *.sqlite
+
+# Differenze tra le immagini di riferimento, create dai test.
+**/test/failures/
