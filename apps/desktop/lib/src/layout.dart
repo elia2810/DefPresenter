@@ -2,22 +2,24 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Dove stanno i pannelli, secondo la finestra e la barra "In proiezione".
+/// Dove stanno i pannelli, secondo la finestra.
+///
+/// La barra in basso c'è sempre: se comparisse solo mentre si proietta, tutto si
+/// sposterebbe sotto al mouse.
 ///
 /// Sotto i 900 pixel i pannelli riempiono la finestra uno alla volta e i
 /// pulsanti laterali scendono in basso, ai lati della barra.
 @immutable
 class DesktopLayout {
-  const DesktopLayout(this.size, {required this.live});
+  const DesktopLayout(this.size);
 
   final Size size;
-  final bool live;
 
   bool get narrow => size.width < 900;
 
   double get _side => narrow ? 14 : 92;
   double get _top => narrow ? 14 : 28;
-  double get _bottom => size.height - (narrow ? 92 : (live ? 120 : 28));
+  double get _bottom => size.height - (narrow ? 92 : 114);
 
   /// Un pannello a tutta finestra.
   Rect get full => _rect(_side, _top, size.width - _side, _bottom);
@@ -27,8 +29,7 @@ class DesktopLayout {
     if (narrow) return full;
     if (open) return _rect(92, _top, 92 + 320, _bottom);
     final left = math.max(92.0, size.width / 2 - 280);
-    final bottom = live ? _bottom : size.height - 56;
-    return _rect(left, 56, size.width - left, bottom);
+    return _rect(left, 56, size.width - left, _bottom);
   }
 
   /// Il pannello grande accanto all'elenco.
@@ -45,18 +46,21 @@ class DesktopLayout {
 
   static const _previewWidth = 350.0;
 
-  /// Un avviso, sopra la barra "In proiezione" se c'è.
-  double get toastBottom => narrow ? 92 : (live ? 128 : 24);
+  /// Un avviso, sopra la barra.
+  double get toastBottom => narrow ? 92 : 122;
 
-  /// I capitoli e i versetti di un libro aperto dalla tavola: affiancati, o uno
-  /// sopra l'altro se non c'è spazio.
-  Rect get chapters => narrow
-      ? _rect(14, 14, size.width - 14, 14 + size.height * 0.4)
-      : _rect(92, _top, 92 + 320, _bottom);
+  double get _textWidth => (size.width * 0.26).clamp(290, 370);
 
-  Rect get verses => narrow
-      ? _rect(14, 26 + size.height * 0.4, size.width - 14, _bottom)
-      : detail;
+  /// La tavola della Bibbia, che usa tutto il posto a sinistra: lì non ci sono
+  /// pulsanti laterali.
+  Rect get table => narrow
+      ? _rect(14, 14, size.width - 14, 14 + (_bottom - 14) * 0.73)
+      : _rect(28, 20, size.width - 92 - _textWidth - 14, _bottom);
+
+  /// Il testo del capitolo, a destra della tavola o sotto se non c'è spazio.
+  Rect get text => narrow
+      ? _rect(14, table.bottom + 12, size.width - 14, _bottom)
+      : _rect(size.width - 92 - _textWidth, 20, size.width - 92, _bottom);
 
   Rect get settings {
     if (narrow) return full;
@@ -71,7 +75,7 @@ class DesktopLayout {
 
   Rect get projectionBar => narrow
       ? _rect(88, size.height - 80, size.width - 88, size.height - 12)
-      : _rect(92, size.height - 104, size.width - 92, size.height - 20);
+      : _rect(28, size.height - 100, size.width - 28, size.height - 16);
 
   static Rect _rect(double left, double top, double right, double bottom) =>
       Rect.fromLTRB(left, top, math.max(left, right), math.max(top, bottom));

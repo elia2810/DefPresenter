@@ -59,6 +59,9 @@ enum BookGroup {
   final double hue;
 }
 
+/// Le caselle della tavola sul PC. Capitoli e versetti hanno la tinta del libro.
+enum CellShade { book, chapter, verse, selected }
+
 /// Tutti i colori dell'interfaccia per una combinazione di tema, tinta e accento.
 @immutable
 class PresenterColors {
@@ -153,6 +156,27 @@ class PresenterColors {
 
   Color book(BookGroup group) =>
       oklch(brightness == Brightness.dark ? 0.41 : 0.88, 0.055, group.hue);
+
+  /// Una casella della tavola sul PC. Senza [group] è neutra.
+  Color cell(BookGroup? group, CellShade shade, {bool hovered = false}) {
+    final dark = brightness == Brightness.dark;
+    final (lightness, chroma) = switch (shade) {
+      CellShade.book => dark ? (0.45, 0.085) : (0.85, 0.075),
+      CellShade.chapter => dark ? (0.37, 0.085) : (0.79, 0.085),
+      CellShade.verse => dark ? (0.52, 0.085) : (0.91, 0.055),
+      CellShade.selected => dark ? (0.20, 0.040) : (0.99, 0.010),
+    };
+    final shift = !hovered
+        ? 0.0
+        : dark
+        ? 0.07
+        : -0.05;
+    return oklch(
+      lightness + shift,
+      group == null ? 0.012 : chroma,
+      group?.hue ?? 218,
+    );
+  }
 
   static PresenterColors lerp(PresenterColors a, PresenterColors b, double t) {
     Color mix(Color Function(PresenterColors) of) =>

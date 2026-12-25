@@ -15,6 +15,16 @@ final liveProvider = Provider<LiveContent?>(
   (ref) => ref.watch(projectionProvider).value?.live,
 );
 
+extension MaybeLive on LiveContent? {
+  /// Vero se a schermo c'è un versetto di questo capitolo.
+  bool isIn(ChapterDetails chapter) {
+    final live = this;
+    return live != null &&
+        live.bookId == chapter.bookId &&
+        live.chapter == chapter.number;
+  }
+}
+
 extension LiveContentParts on LiveContent {
   SlideData get slide => slides[index];
   SlideData? get next => index + 1 < slides.length ? slides[index + 1] : null;
@@ -28,6 +38,35 @@ extension LiveContentParts on LiveContent {
       ? index
       : null;
 }
+
+/// Da dove si comincia quando non c'è niente a schermo.
+typedef Start = ({String label, Future<void> Function() show});
+
+/// Ciò che è aperto: il versetto scelto, o la prima slide. `null` se non c'è
+/// niente da proiettare.
+final startProvider = Provider<Start?>((ref) {
+  final engine = ref.watch(engineProvider);
+  switch (ref.watch(sectionProvider)) {
+    case Section.songs:
+      final id = ref.watch(openSongProvider);
+      // Mentre si scrive, il canto aperto non si vede.
+      if (id == null || ref.watch(editorProvider) != null) return null;
+      final slides = ref.watch(songProvider(id)).value?.slides;
+      if (slides == null || slides.isEmpty) return null;
+      return (label: slides.first.label, show: () => engine.showSong(id, 0));
+    case Section.bible:
+      final chapter = ref.watch(shownDetailsProvider);
+      final index = ref.watch(selectedVerseProvider) ?? 0;
+      if (chapter == null || index >= chapter.slides.length) return null;
+      final verse = chapter.slides[index];
+      return (
+        label: verse.reference ?? verse.label,
+        show: () => engine.showChapter(chapter.bookId, chapter.number, index),
+      );
+    case Section.settings:
+      return null;
+  }
+});
 
 final projectionCommandsProvider = Provider(ProjectionCommands.new);
 
@@ -60,27 +99,17 @@ class ProjectionCommands {
     }
   }
 
+  Future<void> showVerse(ChapterDetails chapter, int index) =>
+      _engine.showChapter(chapter.bookId, chapter.number, index);
+
   /// Avanti. Se non c'è niente a schermo, comincia da ciò che è aperto.
   Future<void> next() async {
     final state = _state;
     if (state == null) return;
     if (state.live != null) {
       await _engine.next(state.rev);
-      return;
-    }
-    switch (_ref.read(sectionProvider)) {
-      case Section.songs:
-        // Mentre si scrive, il canto aperto non si vede.
-        if (_ref.read(editorProvider) != null) return;
-        final id = _ref.read(openSongProvider);
-        if (id != null) await _engine.showSong(id, 0);
-      case Section.bible:
-        final open = _ref.read(openChapterProvider);
-        if (open != null) {
-          await _engine.showChapter(open.bookId, open.number, 0);
-        }
-      case Section.settings:
-        break;
+    } else {
+      await _ref.read(startProvider)?.show();
     }
   }
 
@@ -94,7 +123,10 @@ class ProjectionCommands {
     if (state?.live != null) await _engine.setBlack(!state!.black);
   }
 
-  Future<void> clear() => _engine.clear();
+  /// Finisce la presentazione.
+  Future<void> clear() async {
+    if (_state?.live != null) await _engine.clear();
+  }
 
   /// Riapre nella sua sezione ciò che è in proiezione.
   Future<void> openLive() async {

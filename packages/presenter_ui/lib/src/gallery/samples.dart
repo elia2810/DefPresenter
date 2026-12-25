@@ -78,16 +78,11 @@ const _songs = [
 /// Colonne della tavola: gruppo e sigle, allineate in basso.
 const _table = [
   (BookGroup.pentateuch, 'Gen Es Lev Num Dt'),
-  (BookGroup.history, 'Gs Gdc Rt 1Sam 2Sam 1Re'),
-  (BookGroup.history, '2Re 1Cr 2Cr Esd Ne Est'),
+  (BookGroup.history, 'Gs Gdc Rt 1Sam 2Sam 1Re 2Re 1Cr 2Cr Esd Ne Est'),
   (BookGroup.poetry, 'Gb Sal Pr Ec Ct'),
   (BookGroup.majorProphets, 'Is Ger Lam Ez Dan'),
-  (BookGroup.minorProphets, 'Os Gl Am Abd Gio Mi'),
-  (BookGroup.minorProphets, 'Na Ab Sof Ag Zc Mal'),
+  (BookGroup.minorProphets, 'Os Gl Am Abd Gio Mi Na Ab Sof Ag Zc Mal'),
   (BookGroup.gospelsAndActs, 'Mt Mc Lc Gv At'),
-  (BookGroup.paul, 'Rm 1Cor 2Cor Gal Ef'),
-  (BookGroup.paul, 'Fil Col 1Ts 2Ts'),
-  (BookGroup.paul, '1Tm 2Tm Tt Fm'),
-  (BookGroup.otherLetters, 'Eb Gc 1Pt 2Pt 1Gv'),
-  (BookGroup.otherLetters, '2Gv 3Gv Gd Ap'),
+  (BookGroup.paul, 'Rm 1Cor 2Cor Gal Ef Fil Col 1Ts 2Ts 1Tm 2Tm Tt Fm'),
+  (BookGroup.otherLetters, 'Eb Gc 1Pt 2Pt 1Gv 2Gv 3Gv Gd Ap'),
 ];

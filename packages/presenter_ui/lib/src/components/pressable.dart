@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
@@ -17,23 +19,26 @@ class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
     required this.onTap,
+    this.onDoubleTap,
     required this.radius,
     this.semanticLabel,
     this.selected,
     this.toggled,
-    this.onHover,
     required this.builder,
   });
 
   /// Con `null` è disattivato.
   final VoidCallback? onTap;
 
+  /// Arriva dopo [onTap], che risponde già al primo clic senza aspettare di
+  /// sapere se ne arriva un altro.
+  final VoidCallback? onDoubleTap;
+
   /// Raggio del contorno di focus.
   final double radius;
   final String? semanticLabel;
   final bool? selected;
   final bool? toggled;
-  final ValueChanged<bool>? onHover;
   final Widget Function(BuildContext context, PressState state) builder;
 
   @override
@@ -44,6 +49,25 @@ class _PressableState extends State<Pressable> {
   bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
+
+  /// Attivo per poco dopo un clic: il prossimo vale come doppio.
+  Timer? _secondTap;
+
+  @override
+  void dispose() {
+    _secondTap?.cancel();
+    super.dispose();
+  }
+
+  void _onTap() {
+    widget.onTap?.call();
+    if (widget.onDoubleTap == null) return;
+    final second = _secondTap?.isActive ?? false;
+    _secondTap?.cancel();
+    // Dopo un doppio clic si ricomincia da capo.
+    _secondTap = second ? null : Timer(Motion.doubleClick, () {});
+    if (second) widget.onDoubleTap!();
+  }
 
   void _setPressed(bool value) {
     if (_pressed != value) setState(() => _pressed = value);
@@ -67,10 +91,7 @@ class _PressableState extends State<Pressable> {
         mouseCursor: enabled
             ? SystemMouseCursors.click
             : SystemMouseCursors.basic,
-        onShowHoverHighlight: (value) {
-          setState(() => _hovered = value);
-          widget.onHover?.call(value);
-        },
+        onShowHoverHighlight: (value) => setState(() => _hovered = value),
         onShowFocusHighlight: (value) => setState(() => _focused = value),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
@@ -79,7 +100,7 @@ class _PressableState extends State<Pressable> {
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
+          onTap: enabled ? _onTap : null,
           onTapDown: enabled ? (_) => _setPressed(true) : null,
           onTapUp: enabled ? (_) => _setPressed(false) : null,
           onTapCancel: enabled ? () => _setPressed(false) : null,

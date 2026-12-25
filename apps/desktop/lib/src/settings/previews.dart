@@ -50,31 +50,27 @@ class _LayoutPainter extends CustomPainter {
           box(50, 28 + i * 18, 120, 14, 5, colors.cardHover);
         }
       case LayoutPreviewKind.table:
-        const cell = 18.0;
-        const gap = 2.6;
-        // Colonne alte come nella tavola vera, da sinistra a destra.
-        const columns = [
-          (BookGroup.pentateuch, 3),
-          (BookGroup.history, 4),
-          (BookGroup.history, 4),
-          (BookGroup.poetry, 3),
-          (BookGroup.majorProphets, 3),
-          (BookGroup.minorProphets, 4),
-          (BookGroup.minorProphets, 4),
-          (BookGroup.gospelsAndActs, 3),
-          (BookGroup.paul, 3),
-          (BookGroup.otherLetters, 2),
+        // I 66 libri in fila, come nella tavola vera.
+        const groups = [
+          (BookGroup.pentateuch, 5),
+          (BookGroup.history, 12),
+          (BookGroup.poetry, 5),
+          (BookGroup.majorProphets, 5),
+          (BookGroup.minorProphets, 12),
+          (BookGroup.gospelsAndActs, 5),
+          (BookGroup.paul, 13),
+          (BookGroup.otherLetters, 9),
         ];
-        final left = (220 - columns.length * (cell + gap) + gap) / 2;
-        for (final (c, (group, count)) in columns.indexed) {
-          for (var r = 4 - count; r < 4; r++) {
+        var i = 0;
+        for (final (group, count) in groups) {
+          for (var n = 0; n < count; n++, i++) {
             box(
-              left + c * (cell + gap),
-              7 + r * (cell + gap),
-              cell,
-              cell,
-              4,
-              colors.book(group),
+              12 + i % 11 * 18,
+              4 + i ~/ 11 * 15,
+              16,
+              13,
+              3,
+              colors.cell(group, CellShade.book),
             );
           }
         }

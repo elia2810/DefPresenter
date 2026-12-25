@@ -21,7 +21,7 @@ void main() {
 
   Future<void> project(WidgetTester tester) async {
     await tester.click(find.text('Canto di esempio').first);
-    await tester.click(find.text('Strofa 1'));
+    await tester.click(tester.block('Strofa 1'));
   }
 
   testWidgets('si sceglie lo schermo e la scelta resta', (tester) async {
@@ -96,7 +96,7 @@ void main() {
     await tester.click(tester.button('Chiudi l’avviso'));
     // Una volta sola.
     await tester.click(find.text('Togli'));
-    await tester.click(find.text('Strofa 1'));
+    await tester.click(tester.block('Strofa 1'));
     expect(find.byType(Toast), findsNothing);
   });
 

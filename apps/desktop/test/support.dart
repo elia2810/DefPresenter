@@ -62,6 +62,10 @@ extension DesktopTester on WidgetTester {
   );
 
   Finder button(String label) => find.bySemanticsLabel(label);
+
+  /// Una strofa o un versetto da proiettare, non il suo nome nella barra.
+  Finder block(String label) =>
+      find.descendant(of: find.byType(TextBlock), matching: find.text(label));
 }
 
 /// Sceglie sempre gli stessi file, senza aprire le finestre di Windows.

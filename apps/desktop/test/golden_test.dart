@@ -26,13 +26,15 @@ void main() {
 
   Future<void> showSong(WidgetTester tester) async {
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Ritornello').first);
+    await tester.click(tester.block('Ritornello').first);
   }
 
   Future<void> openJohn(WidgetTester tester) async {
     await tester.click(tester.button('Apri la Bibbia'));
     await tester.click(tester.button('Giovanni'));
-    await tester.click(find.text('Versetto 2'));
+    await tester.tap(tester.button('Versetto 2').first);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.click(tester.button('Versetto 2').first);
   }
 
   testWidgets('canti', (tester) async {
@@ -59,7 +61,11 @@ void main() {
     await check(tester, 'bible_table');
     await tester.openApp(settings: light());
     await openJohn(tester);
-    await check(tester, 'bible_book_light');
+    await check(tester, 'bible_table_light');
+    await tester.openApp(size: const Size(900, 560));
+    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.click(tester.button('Salmi'));
+    await check(tester, 'bible_table_arrows');
     await tester.openApp(settings: const AppSettings(bibleAsList: true));
     await tester.click(tester.button('Apri la Bibbia'));
     await tester.click(find.text('Genesi'));

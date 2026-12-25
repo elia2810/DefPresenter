@@ -64,6 +64,10 @@ abstract final class Motion {
   /// Colori al passaggio e alla selezione.
   static const color = Duration(milliseconds: 300);
   static const hover = Duration(milliseconds: 350);
+
+  /// Quanto possono distare due clic perché valgano come uno doppio: lo stesso
+  /// tempo che usa Windows.
+  static const doubleClick = Duration(milliseconds: 500);
 }
 
 /// Applica la velocità scelta. Con fattore 0 si va subito allo stato finale.

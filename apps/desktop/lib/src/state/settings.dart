@@ -19,6 +19,7 @@ class AppSettings {
     this.wallpaperMoves = true,
     this.blocksInGrid = false,
     this.bibleAsList = false,
+    this.versionTabs = const [],
     this.projectorOn = true,
     this.projectorScreen,
     this.projectorName = '',
@@ -52,6 +53,10 @@ class AppSettings {
       wallpaperMoves: map['wallpaper_moves'] != 'no',
       blocksInGrid: map['blocks'] == 'grid',
       bibleAsList: map['bible_view'] == 'list',
+      versionTabs: [
+        for (final id in (map['version_tabs'] ?? '').split(','))
+          ?int.tryParse(id),
+      ],
       projectorOn: map['projector_on'] != 'no',
       projectorScreen: (map['projector_screen'] ?? '').isEmpty
           ? null
@@ -75,6 +80,9 @@ class AppSettings {
   final bool wallpaperMoves;
   final bool blocksInGrid;
   final bool bibleAsList;
+
+  /// Le Bibbie nelle schede sopra al testo, da sinistra.
+  final List<int> versionTabs;
 
   /// Mostra le slide sullo schermo scelto.
   final bool projectorOn;
@@ -102,6 +110,7 @@ class AppSettings {
     'wallpaper_moves': wallpaperMoves ? 'yes' : 'no',
     'blocks': blocksInGrid ? 'grid' : 'vertical',
     'bible_view': bibleAsList ? 'list' : 'table',
+    'version_tabs': versionTabs.join(','),
     'projector_on': projectorOn ? 'yes' : 'no',
     'projector_screen': projectorScreen ?? '',
     'projector_name': projectorName,
@@ -117,6 +126,7 @@ class AppSettings {
     bool? wallpaperMoves,
     bool? blocksInGrid,
     bool? bibleAsList,
+    List<int>? versionTabs,
     bool? projectorOn,
     String? projectorScreen,
     String? projectorName,
@@ -130,6 +140,7 @@ class AppSettings {
     wallpaperMoves: wallpaperMoves ?? this.wallpaperMoves,
     blocksInGrid: blocksInGrid ?? this.blocksInGrid,
     bibleAsList: bibleAsList ?? this.bibleAsList,
+    versionTabs: versionTabs ?? this.versionTabs,
     projectorOn: projectorOn ?? this.projectorOn,
     projectorScreen: projectorScreen ?? this.projectorScreen,
     projectorName: projectorName ?? this.projectorName,
@@ -147,6 +158,7 @@ class AppSettings {
     wallpaperMoves: wallpaperMoves,
     blocksInGrid: blocksInGrid,
     bibleAsList: bibleAsList,
+    versionTabs: versionTabs,
     projectorOn: other.projectorOn,
     projectorScreen: other.projectorScreen,
     projectorName: other.projectorName,

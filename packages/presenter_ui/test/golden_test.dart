@@ -123,7 +123,7 @@ void main() {
           children: [
             AppButton(label: 'Importa', primary: true, onTap: () {}),
             AppButton(label: 'Annulla', onTap: () {}),
-            AppButton(label: 'Nero', active: true, onTap: () {}),
+            AppButton(label: 'Nero', shortcut: 'N', active: true, onTap: () {}),
             const AppButton(label: 'Spento', onTap: null),
           ],
         ),
@@ -406,7 +406,6 @@ void main() {
       children: [
         for (final (i, group) in BookGroup.values.indexed)
           BookCell(
-            number: i + 1,
             abbreviation: '1Sam',
             name: group.label,
             group: group,
@@ -421,6 +420,78 @@ void main() {
             group: group,
             onTap: () {},
           ),
+      ],
+    ),
+  );
+
+  golden(
+    'bible_cells',
+    const Size(640, 250),
+    GridView.count(
+      crossAxisCount: 9,
+      mainAxisSpacing: 4,
+      crossAxisSpacing: 4,
+      childAspectRatio: 1.3,
+      children: [
+        for (final shade in [
+          CellShade.book,
+          CellShade.chapter,
+          CellShade.verse,
+        ])
+          for (final group in [...BookGroup.values, null])
+            GridCell(
+              label: shade == CellShade.book ? '1Sam' : '16',
+              name: shade == CellShade.book ? '1 Samuele' : null,
+              semanticLabel: '',
+              group: group,
+              shade: shade,
+              fontSize: 18,
+              dimmed: shade == CellShade.book && group == BookGroup.paul,
+              selected: group == BookGroup.poetry,
+              live:
+                  shade == CellShade.verse && group == BookGroup.majorProphets,
+              onTap: () {},
+            ),
+        ArrowCell(forward: false, semanticLabel: 'Prima', onTap: () {}),
+        const ArrowCell(forward: true, semanticLabel: 'Dopo', onTap: null),
+      ],
+    ),
+  );
+
+  golden(
+    'bible_text',
+    const Size(380, 330),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        SourceTabs(
+          tabs: const [(1, 'UNO'), (2, 'DUE')],
+          value: 1,
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 6),
+        SourceTabs(
+          tabs: const [(1, 'UNO'), (2, 'DUE'), (3, 'TRE')],
+          value: 2,
+          options: const [MenuOption(value: 1, label: 'Uno')],
+          onChanged: (_) {},
+        ),
+        const SizedBox(height: 6),
+        VerseRow(number: '1-2', text: 'Un versetto di esempio.', onTap: () {}),
+        VerseRow(
+          number: '3',
+          text: 'Un versetto scelto, abbastanza lungo da andare a capo.',
+          selected: true,
+          onTap: () {},
+        ),
+        VerseRow(
+          number: '176',
+          text: 'Un versetto in proiezione.',
+          selected: true,
+          live: true,
+          onTap: () {},
+        ),
       ],
     ),
   );
