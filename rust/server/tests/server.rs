@@ -319,6 +319,26 @@ async fn the_permission_survives_a_restart_until_removed() {
     assert_eq!(pc.join("regia", Some(&token)).await.role, "viewer");
 }
 
+/// Se il PC chiude con dei messaggi ancora da leggere, Windows butta anche
+/// quelli già spediti.
+#[tokio::test(flavor = "multi_thread")]
+async fn who_is_sent_away_knows_why() {
+    let pc = Pc::start();
+    // Più di quanto il PC legge in una volta sola.
+    let long = json!({ "type": "altro", "text": "x".repeat(60_000) }).to_string();
+    for _ in 0..5 {
+        let mut phone = pc.open().await;
+        let old = json!({ "type": "hello", "v": 99, "device_id": "vecchio" });
+        phone.socket.feed(Message::Text(old.to_string().into())).await.unwrap();
+        for _ in 0..10 {
+            phone.socket.feed(Message::Text(long.clone().into())).await.unwrap();
+        }
+        phone.socket.flush().await.unwrap();
+        assert_eq!(phone.receive_type("error").await["error"], "version");
+        assert!(phone.receive().await.is_none());
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_same_phone_has_one_place() {
     let pc = Pc::start();
