@@ -56,10 +56,6 @@ pub enum ReadError {
     NoLyrics,
     #[error("Non contiene versetti")]
     NoVerses,
-    #[error("È una Bibbia, non un canto")]
-    IsBible,
-    #[error("È un canto, non una Bibbia")]
-    IsSong,
 }
 
 #[derive(Debug)]

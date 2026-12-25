@@ -4,11 +4,16 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'import.dart';
 import 'models.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `message`, `optional`, `run`
+// These functions are ignored because they are not marked as `pub`: `message`, `optional`, `reopen`, `run`
+
+/// Le slide che si ricavano da un testo, per l'anteprima mentre si scrive.
+List<SlideData> splitText({required String text}) =>
+    RustLib.instance.api.crateApiPresenterSplitText(text: text);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Presenter>>
 abstract class Presenter implements RustOpaqueInterface {
@@ -26,11 +31,26 @@ abstract class Presenter implements RustOpaqueInterface {
 
   Future<CommandOutcome> clear();
 
+  /// Se è in proiezione resta a schermo.
+  Future<void> deleteBible({required PlatformInt64 id});
+
+  /// Se è in proiezione resta a schermo.
+  Future<void> deleteSong({required PlatformInt64 id});
+
+  Future<PlatformInt64> duplicateSong({required PlatformInt64 id});
+
+  /// Salva canti, Bibbie e impostazioni in un file.
+  Future<void> exportLibrary({required String path});
+
   /// Gli id dei libri che corrispondono alla ricerca.
   Future<Int64List> matchingBooks({
     required PlatformInt64 bibleId,
     required String query,
   });
+
+  /// Una nuova importazione, con un collegamento suo alla libreria: ricerca
+  /// e proiezione non si fermano.
+  Future<ImportJob> newImport();
 
   /// `rev` è lo stato che si vedeva quando si è premuto.
   Future<CommandOutcome> next({required PlatformInt64 rev});
@@ -40,6 +60,18 @@ abstract class Presenter implements RustOpaqueInterface {
       RustLib.instance.api.crateApiPresenterPresenterOpen(path: path);
 
   Future<CommandOutcome> previous({required PlatformInt64 rev});
+
+  /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
+  Future<void> restoreLibrary({required String path});
+
+  /// Salva un canto nuovo, o le modifiche a quello con questo `id`.
+  /// Restituisce il suo id.
+  Future<PlatformInt64> saveSong({
+    PlatformInt64? id,
+    required String title,
+    required String author,
+    required String text,
+  });
 
   Future<List<SongItem>> searchSongs({required String query});
 
@@ -64,6 +96,8 @@ abstract class Presenter implements RustOpaqueInterface {
 
   /// `None` se il canto non c'è più.
   Future<SongDetails?> song({required PlatformInt64 id});
+
+  Future<int> songCount();
 
   /// Lo stato della proiezione: quello attuale, poi ogni cambio.
   Stream<ProjectionState> states();

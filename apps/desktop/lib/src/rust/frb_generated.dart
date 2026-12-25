@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/import.dart';
 import 'api/models.dart';
 import 'api/presenter.dart';
 
@@ -68,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1912067768;
+  int get rustContentHash => 1687690756;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -80,6 +81,27 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  void crateApiImportImportJobCancel({required ImportJob that});
+
+  ImportProgress crateApiImportImportJobProgress({required ImportJob that});
+
+  Future<ImportPreview?> crateApiImportImportJobRead({
+    required ImportJob that,
+    required List<String> paths,
+  });
+
+  Future<PlatformInt64?> crateApiImportImportJobSaveBible({
+    required ImportJob that,
+    required int index,
+    required String name,
+    required String abbreviation,
+  });
+
+  Future<ImportResult?> crateApiImportImportJobSaveSongs({
+    required ImportJob that,
+    required List<DuplicateChoice> choices,
+  });
+
   Future<BibleItem?> crateApiPresenterPresenterActiveBible({
     required Presenter that,
   });
@@ -103,10 +125,34 @@ abstract class RustLibApi extends BaseApi {
     required Presenter that,
   });
 
+  Future<void> crateApiPresenterPresenterDeleteBible({
+    required Presenter that,
+    required PlatformInt64 id,
+  });
+
+  Future<void> crateApiPresenterPresenterDeleteSong({
+    required Presenter that,
+    required PlatformInt64 id,
+  });
+
+  Future<PlatformInt64> crateApiPresenterPresenterDuplicateSong({
+    required Presenter that,
+    required PlatformInt64 id,
+  });
+
+  Future<void> crateApiPresenterPresenterExportLibrary({
+    required Presenter that,
+    required String path,
+  });
+
   Future<Int64List> crateApiPresenterPresenterMatchingBooks({
     required Presenter that,
     required PlatformInt64 bibleId,
     required String query,
+  });
+
+  Future<ImportJob> crateApiPresenterPresenterNewImport({
+    required Presenter that,
   });
 
   Future<CommandOutcome> crateApiPresenterPresenterNext({
@@ -119,6 +165,19 @@ abstract class RustLibApi extends BaseApi {
   Future<CommandOutcome> crateApiPresenterPresenterPrevious({
     required Presenter that,
     required PlatformInt64 rev,
+  });
+
+  Future<void> crateApiPresenterPresenterRestoreLibrary({
+    required Presenter that,
+    required String path,
+  });
+
+  Future<PlatformInt64> crateApiPresenterPresenterSaveSong({
+    required Presenter that,
+    PlatformInt64? id,
+    required String title,
+    required String author,
+    required String text,
   });
 
   Future<List<SongItem>> crateApiPresenterPresenterSearchSongs({
@@ -164,9 +223,21 @@ abstract class RustLibApi extends BaseApi {
     required PlatformInt64 id,
   });
 
+  Future<int> crateApiPresenterPresenterSongCount({required Presenter that});
+
   Stream<ProjectionState> crateApiPresenterPresenterStates({
     required Presenter that,
   });
+
+  List<SlideData> crateApiPresenterSplitText({required String text});
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_ImportJob;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_ImportJob;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ImportJobPtr;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Presenter;
@@ -186,6 +257,176 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  void crateApiImportImportJobCancel({required ImportJob that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiImportImportJobCancelConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportImportJobCancelConstMeta =>
+      const TaskConstMeta(debugName: "ImportJob_cancel", argNames: ["that"]);
+
+  @override
+  ImportProgress crateApiImportImportJobProgress({required ImportJob that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_import_progress,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiImportImportJobProgressConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportImportJobProgressConstMeta =>
+      const TaskConstMeta(debugName: "ImportJob_progress", argNames: ["that"]);
+
+  @override
+  Future<ImportPreview?> crateApiImportImportJobRead({
+    required ImportJob that,
+    required List<String> paths,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(paths, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_import_preview,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiImportImportJobReadConstMeta,
+        argValues: [that, paths],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportImportJobReadConstMeta =>
+      const TaskConstMeta(
+        debugName: "ImportJob_read",
+        argNames: ["that", "paths"],
+      );
+
+  @override
+  Future<PlatformInt64?> crateApiImportImportJobSaveBible({
+    required ImportJob that,
+    required int index,
+    required String name,
+    required String abbreviation,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+            that,
+            serializer,
+          );
+          sse_encode_u_32(index, serializer);
+          sse_encode_String(name, serializer);
+          sse_encode_String(abbreviation, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_i_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiImportImportJobSaveBibleConstMeta,
+        argValues: [that, index, name, abbreviation],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportImportJobSaveBibleConstMeta =>
+      const TaskConstMeta(
+        debugName: "ImportJob_save_bible",
+        argNames: ["that", "index", "name", "abbreviation"],
+      );
+
+  @override
+  Future<ImportResult?> crateApiImportImportJobSaveSongs({
+    required ImportJob that,
+    required List<DuplicateChoice> choices,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+            that,
+            serializer,
+          );
+          sse_encode_list_duplicate_choice(choices, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_import_result,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiImportImportJobSaveSongsConstMeta,
+        argValues: [that, choices],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportImportJobSaveSongsConstMeta =>
+      const TaskConstMeta(
+        debugName: "ImportJob_save_songs",
+        argNames: ["that", "choices"],
+      );
+
+  @override
   Future<BibleItem?> crateApiPresenterPresenterActiveBible({
     required Presenter that,
   }) {
@@ -200,7 +441,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 6,
             port: port_,
           );
         },
@@ -236,7 +477,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 7,
             port: port_,
           );
         },
@@ -271,7 +512,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 8,
             port: port_,
           );
         },
@@ -311,7 +552,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 9,
             port: port_,
           );
         },
@@ -347,7 +588,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 10,
             port: port_,
           );
         },
@@ -364,6 +605,158 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiPresenterPresenterClearConstMeta =>
       const TaskConstMeta(debugName: "Presenter_clear", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiPresenterPresenterDeleteBible({
+    required Presenter that,
+    required PlatformInt64 id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterDeleteBibleConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterDeleteBibleConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_delete_bible",
+        argNames: ["that", "id"],
+      );
+
+  @override
+  Future<void> crateApiPresenterPresenterDeleteSong({
+    required Presenter that,
+    required PlatformInt64 id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterDeleteSongConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterDeleteSongConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_delete_song",
+        argNames: ["that", "id"],
+      );
+
+  @override
+  Future<PlatformInt64> crateApiPresenterPresenterDuplicateSong({
+    required Presenter that,
+    required PlatformInt64 id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_i_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterDuplicateSongConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterDuplicateSongConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_duplicate_song",
+        argNames: ["that", "id"],
+      );
+
+  @override
+  Future<void> crateApiPresenterPresenterExportLibrary({
+    required Presenter that,
+    required String path,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterExportLibraryConstMeta,
+        argValues: [that, path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterExportLibraryConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_export_library",
+        argNames: ["that", "path"],
+      );
 
   @override
   Future<Int64List> crateApiPresenterPresenterMatchingBooks({
@@ -384,7 +777,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 15,
             port: port_,
           );
         },
@@ -406,6 +799,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<ImportJob> crateApiPresenterPresenterNewImport({
+    required Presenter that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterNewImportConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterNewImportConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_new_import",
+        argNames: ["that"],
+      );
+
+  @override
   Future<CommandOutcome> crateApiPresenterPresenterNext({
     required Presenter that,
     required PlatformInt64 rev,
@@ -422,7 +852,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 17,
             port: port_,
           );
         },
@@ -453,7 +883,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 18,
             port: port_,
           );
         },
@@ -489,7 +919,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 19,
             port: port_,
           );
         },
@@ -511,6 +941,88 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterRestoreLibrary({
+    required Presenter that,
+    required String path,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterRestoreLibraryConstMeta,
+        argValues: [that, path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterRestoreLibraryConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_restore_library",
+        argNames: ["that", "path"],
+      );
+
+  @override
+  Future<PlatformInt64> crateApiPresenterPresenterSaveSong({
+    required Presenter that,
+    PlatformInt64? id,
+    required String title,
+    required String author,
+    required String text,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_i_64(id, serializer);
+          sse_encode_String(title, serializer);
+          sse_encode_String(author, serializer);
+          sse_encode_String(text, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 21,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_i_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterSaveSongConstMeta,
+        argValues: [that, id, title, author, text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterSaveSongConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_save_song",
+        argNames: ["that", "id", "title", "author", "text"],
+      );
+
+  @override
   Future<List<SongItem>> crateApiPresenterPresenterSearchSongs({
     required Presenter that,
     required String query,
@@ -527,7 +1039,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 22,
             port: port_,
           );
         },
@@ -565,7 +1077,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 23,
             port: port_,
           );
         },
@@ -603,7 +1115,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 24,
             port: port_,
           );
         },
@@ -643,7 +1155,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 25,
             port: port_,
           );
         },
@@ -679,7 +1191,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 26,
             port: port_,
           );
         },
@@ -718,7 +1230,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 27,
             port: port_,
           );
         },
@@ -758,7 +1270,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 28,
             port: port_,
           );
         },
@@ -796,7 +1308,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 29,
             port: port_,
           );
         },
@@ -818,6 +1330,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<int> crateApiPresenterPresenterSongCount({required Presenter that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterSongCountConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterSongCountConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_song_count",
+        argNames: ["that"],
+      );
+
+  @override
   Stream<ProjectionState> crateApiPresenterPresenterStates({
     required Presenter that,
   }) {
@@ -835,7 +1381,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 18,
+              funcId: 31,
               port: port_,
             );
           },
@@ -858,6 +1404,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         argNames: ["that", "sink"],
       );
 
+  @override
+  List<SlideData> crateApiPresenterSplitText({required String text}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(text, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_slide_data,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPresenterSplitTextConstMeta,
+        argValues: [text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterSplitTextConstMeta =>
+      const TaskConstMeta(debugName: "split_text", argNames: ["text"]);
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_ImportJob => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_ImportJob => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob;
+
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Presenter => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter;
@@ -873,12 +1450,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportJob
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ImportJobImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   Presenter
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PresenterImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  ImportJob
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ImportJobImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -897,6 +1492,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dco_decode_list_record_string_string(raw)
           .map((e) => MapEntry(e.$1, e.$2)),
     );
+  }
+
+  @protected
+  ImportJob
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ImportJobImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -990,6 +1594,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportPreview dco_decode_box_autoadd_import_preview(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_import_preview(raw);
+  }
+
+  @protected
+  ImportResult dco_decode_box_autoadd_import_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_import_result(raw);
+  }
+
+  @protected
   LiveContent dco_decode_box_autoadd_live_content(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_live_content(raw);
@@ -1028,6 +1644,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DuplicateChoice dco_decode_duplicate_choice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return DuplicateChoice.values[raw as int];
+  }
+
+  @protected
   int dco_decode_i_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -1040,6 +1662,101 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportBible dco_decode_import_bible(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return ImportBible(
+      file: dco_decode_String(arr[0]),
+      format: dco_decode_String(arr[1]),
+      name: dco_decode_String(arr[2]),
+      abbreviation: dco_decode_String(arr[3]),
+      books: dco_decode_u_32(arr[4]),
+      chapters: dco_decode_u_32(arr[5]),
+      verses: dco_decode_u_32(arr[6]),
+      problems: dco_decode_list_import_problem(arr[7]),
+    );
+  }
+
+  @protected
+  ImportPreview dco_decode_import_preview(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImportPreview(
+      songs: dco_decode_list_import_song(arr[0]),
+      bibles: dco_decode_list_import_bible(arr[1]),
+    );
+  }
+
+  @protected
+  ImportProblem dco_decode_import_problem(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImportProblem(
+      title: dco_decode_String(arr[0]),
+      consequence: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  ImportProgress dco_decode_import_progress(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ImportProgress(
+      done: dco_decode_u_32(arr[0]),
+      total: dco_decode_u_32(arr[1]),
+    );
+  }
+
+  @protected
+  ImportResult dco_decode_import_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ImportResult(
+      added: dco_decode_u_32(arr[0]),
+      replaced: dco_decode_u_32(arr[1]),
+      skipped: dco_decode_u_32(arr[2]),
+    );
+  }
+
+  @protected
+  ImportSong dco_decode_import_song(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ImportSong(
+      file: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      format: dco_decode_String(arr[2]),
+      slides: dco_decode_u_32(arr[3]),
+      status: dco_decode_import_status(arr[4]),
+      notes: dco_decode_list_String(arr[5]),
+    );
+  }
+
+  @protected
+  ImportStatus dco_decode_import_status(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ImportStatus.values[raw as int];
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
   List<BibleItem> dco_decode_list_bible_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_bible_item).toList();
@@ -1049,6 +1766,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<BookItem> dco_decode_list_book_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_book_item).toList();
+  }
+
+  @protected
+  List<DuplicateChoice> dco_decode_list_duplicate_choice(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_duplicate_choice).toList();
+  }
+
+  @protected
+  List<ImportBible> dco_decode_list_import_bible(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_import_bible).toList();
+  }
+
+  @protected
+  List<ImportProblem> dco_decode_list_import_problem(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_import_problem).toList();
+  }
+
+  @protected
+  List<ImportSong> dco_decode_list_import_song(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_import_song).toList();
   }
 
   @protected
@@ -1135,6 +1876,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportPreview? dco_decode_opt_box_autoadd_import_preview(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_import_preview(raw);
+  }
+
+  @protected
+  ImportResult? dco_decode_opt_box_autoadd_import_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_import_result(raw);
+  }
+
+  @protected
   LiveContent? dco_decode_opt_box_autoadd_live_content(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_live_content(raw);
@@ -1192,13 +1945,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SongDetails dco_decode_song_details(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return SongDetails(
       id: dco_decode_i_64(arr[0]),
       title: dco_decode_String(arr[1]),
       author: dco_decode_String(arr[2]),
-      slides: dco_decode_list_slide_data(arr[3]),
+      text: dco_decode_String(arr[3]),
+      slides: dco_decode_list_slide_data(arr[4]),
     );
   }
 
@@ -1247,12 +2001,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportJob
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return ImportJobImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   Presenter
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return PresenterImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  ImportJob
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return ImportJobImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1277,6 +2055,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_record_string_string(deserializer);
     return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2)));
+  }
+
+  @protected
+  ImportJob
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return ImportJobImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
   }
 
   @protected
@@ -1384,6 +2174,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportPreview sse_decode_box_autoadd_import_preview(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_import_preview(deserializer));
+  }
+
+  @protected
+  ImportResult sse_decode_box_autoadd_import_result(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_import_result(deserializer));
+  }
+
+  @protected
   LiveContent sse_decode_box_autoadd_live_content(
     SseDeserializer deserializer,
   ) {
@@ -1428,6 +2234,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DuplicateChoice sse_decode_duplicate_choice(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return DuplicateChoice.values[inner];
+  }
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -1437,6 +2250,104 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  ImportBible sse_decode_import_bible(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_file = sse_decode_String(deserializer);
+    var var_format = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_abbreviation = sse_decode_String(deserializer);
+    var var_books = sse_decode_u_32(deserializer);
+    var var_chapters = sse_decode_u_32(deserializer);
+    var var_verses = sse_decode_u_32(deserializer);
+    var var_problems = sse_decode_list_import_problem(deserializer);
+    return ImportBible(
+      file: var_file,
+      format: var_format,
+      name: var_name,
+      abbreviation: var_abbreviation,
+      books: var_books,
+      chapters: var_chapters,
+      verses: var_verses,
+      problems: var_problems,
+    );
+  }
+
+  @protected
+  ImportPreview sse_decode_import_preview(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_songs = sse_decode_list_import_song(deserializer);
+    var var_bibles = sse_decode_list_import_bible(deserializer);
+    return ImportPreview(songs: var_songs, bibles: var_bibles);
+  }
+
+  @protected
+  ImportProblem sse_decode_import_problem(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_title = sse_decode_String(deserializer);
+    var var_consequence = sse_decode_String(deserializer);
+    return ImportProblem(title: var_title, consequence: var_consequence);
+  }
+
+  @protected
+  ImportProgress sse_decode_import_progress(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_done = sse_decode_u_32(deserializer);
+    var var_total = sse_decode_u_32(deserializer);
+    return ImportProgress(done: var_done, total: var_total);
+  }
+
+  @protected
+  ImportResult sse_decode_import_result(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_added = sse_decode_u_32(deserializer);
+    var var_replaced = sse_decode_u_32(deserializer);
+    var var_skipped = sse_decode_u_32(deserializer);
+    return ImportResult(
+      added: var_added,
+      replaced: var_replaced,
+      skipped: var_skipped,
+    );
+  }
+
+  @protected
+  ImportSong sse_decode_import_song(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_file = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_format = sse_decode_String(deserializer);
+    var var_slides = sse_decode_u_32(deserializer);
+    var var_status = sse_decode_import_status(deserializer);
+    var var_notes = sse_decode_list_String(deserializer);
+    return ImportSong(
+      file: var_file,
+      title: var_title,
+      format: var_format,
+      slides: var_slides,
+      status: var_status,
+      notes: var_notes,
+    );
+  }
+
+  @protected
+  ImportStatus sse_decode_import_status(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ImportStatus.values[inner];
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -1459,6 +2370,58 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <BookItem>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_book_item(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DuplicateChoice> sse_decode_list_duplicate_choice(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DuplicateChoice>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_duplicate_choice(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImportBible> sse_decode_list_import_bible(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImportBible>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_import_bible(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImportProblem> sse_decode_list_import_problem(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImportProblem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_import_problem(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ImportSong> sse_decode_list_import_song(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ImportSong>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_import_song(deserializer));
     }
     return ans_;
   }
@@ -1605,6 +2568,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ImportPreview? sse_decode_opt_box_autoadd_import_preview(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_import_preview(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ImportResult? sse_decode_opt_box_autoadd_import_result(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_import_result(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   LiveContent? sse_decode_opt_box_autoadd_live_content(
     SseDeserializer deserializer,
   ) {
@@ -1679,11 +2668,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_i_64(deserializer);
     var var_title = sse_decode_String(deserializer);
     var var_author = sse_decode_String(deserializer);
+    var var_text = sse_decode_String(deserializer);
     var var_slides = sse_decode_list_slide_data(deserializer);
     return SongDetails(
       id: var_id,
       title: var_title,
       author: var_author,
+      text: var_text,
       slides: var_slides,
     );
   }
@@ -1731,6 +2722,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ImportJob self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as ImportJobImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
     Presenter self,
     SseSerializer serializer,
@@ -1738,6 +2742,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as PresenterImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ImportJob self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as ImportJobImpl).frbInternalSseEncode(move: false),
       serializer,
     );
   }
@@ -1763,6 +2780,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_record_string_string(
       self.entries.map((e) => (e.key, e.value)).toList(),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerImportJob(
+    ImportJob self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as ImportJobImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -1876,6 +2906,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_import_preview(
+    ImportPreview self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_import_preview(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_import_result(
+    ImportResult self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_import_result(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_live_content(
     LiveContent self,
     SseSerializer serializer,
@@ -1921,6 +2969,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_duplicate_choice(
+    DuplicateChoice self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
@@ -1930,6 +2987,77 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_import_bible(ImportBible self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.file, serializer);
+    sse_encode_String(self.format, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.abbreviation, serializer);
+    sse_encode_u_32(self.books, serializer);
+    sse_encode_u_32(self.chapters, serializer);
+    sse_encode_u_32(self.verses, serializer);
+    sse_encode_list_import_problem(self.problems, serializer);
+  }
+
+  @protected
+  void sse_encode_import_preview(ImportPreview self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_import_song(self.songs, serializer);
+    sse_encode_list_import_bible(self.bibles, serializer);
+  }
+
+  @protected
+  void sse_encode_import_problem(ImportProblem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.consequence, serializer);
+  }
+
+  @protected
+  void sse_encode_import_progress(
+    ImportProgress self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.done, serializer);
+    sse_encode_u_32(self.total, serializer);
+  }
+
+  @protected
+  void sse_encode_import_result(ImportResult self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.added, serializer);
+    sse_encode_u_32(self.replaced, serializer);
+    sse_encode_u_32(self.skipped, serializer);
+  }
+
+  @protected
+  void sse_encode_import_song(ImportSong self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.file, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.format, serializer);
+    sse_encode_u_32(self.slides, serializer);
+    sse_encode_import_status(self.status, serializer);
+    sse_encode_list_String(self.notes, serializer);
+  }
+
+  @protected
+  void sse_encode_import_status(ImportStatus self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
   }
 
   @protected
@@ -1953,6 +3081,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_book_item(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_duplicate_choice(
+    List<DuplicateChoice> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_duplicate_choice(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_import_bible(
+    List<ImportBible> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_import_bible(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_import_problem(
+    List<ImportProblem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_import_problem(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_import_song(
+    List<ImportSong> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_import_song(item, serializer);
     }
   }
 
@@ -2097,6 +3273,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_import_preview(
+    ImportPreview? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_import_preview(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_import_result(
+    ImportResult? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_import_result(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_live_content(
     LiveContent? self,
     SseSerializer serializer,
@@ -2167,6 +3369,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.id, serializer);
     sse_encode_String(self.title, serializer);
     sse_encode_String(self.author, serializer);
+    sse_encode_String(self.text, serializer);
     sse_encode_list_slide_data(self.slides, serializer);
   }
 
@@ -2200,6 +3403,61 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
   }
+}
+
+@sealed
+class ImportJobImpl extends RustOpaque implements ImportJob {
+  // Not to be used by end users
+  ImportJobImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  ImportJobImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_ImportJob,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_ImportJob,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_ImportJobPtr,
+  );
+
+  /// Ferma il lavoro in corso. Non resta nulla a metà.
+  void cancel() =>
+      RustLib.instance.api.crateApiImportImportJobCancel(that: this);
+
+  /// A che punto è il lavoro in corso.
+  ImportProgress progress() =>
+      RustLib.instance.api.crateApiImportImportJobProgress(that: this);
+
+  /// Legge file e cartelle. `None` se si annulla.
+  Future<ImportPreview?> read({required List<String> paths}) => RustLib
+      .instance
+      .api
+      .crateApiImportImportJobRead(that: this, paths: paths);
+
+  /// Salva una Bibbia letta, dato il suo posto nell'anteprima. Restituisce
+  /// il suo id, o `None` se si annulla.
+  Future<PlatformInt64?> saveBible({
+    required int index,
+    required String name,
+    required String abbreviation,
+  }) => RustLib.instance.api.crateApiImportImportJobSaveBible(
+    that: this,
+    index: index,
+    name: name,
+    abbreviation: abbreviation,
+  );
+
+  /// Salva i canti letti. `choices` ha una scelta per ogni canto
+  /// dell'anteprima; conta solo per i doppioni. `None` se si annulla.
+  Future<ImportResult?> saveSongs({required List<DuplicateChoice> choices}) =>
+      RustLib.instance.api.crateApiImportImportJobSaveSongs(
+        that: this,
+        choices: choices,
+      );
 }
 
 @sealed
@@ -2245,6 +3503,23 @@ class PresenterImpl extends RustOpaque implements Presenter {
   Future<CommandOutcome> clear() =>
       RustLib.instance.api.crateApiPresenterPresenterClear(that: this);
 
+  /// Se è in proiezione resta a schermo.
+  Future<void> deleteBible({required PlatformInt64 id}) => RustLib.instance.api
+      .crateApiPresenterPresenterDeleteBible(that: this, id: id);
+
+  /// Se è in proiezione resta a schermo.
+  Future<void> deleteSong({required PlatformInt64 id}) => RustLib.instance.api
+      .crateApiPresenterPresenterDeleteSong(that: this, id: id);
+
+  Future<PlatformInt64> duplicateSong({required PlatformInt64 id}) => RustLib
+      .instance
+      .api
+      .crateApiPresenterPresenterDuplicateSong(that: this, id: id);
+
+  /// Salva canti, Bibbie e impostazioni in un file.
+  Future<void> exportLibrary({required String path}) => RustLib.instance.api
+      .crateApiPresenterPresenterExportLibrary(that: this, path: path);
+
   /// Gli id dei libri che corrispondono alla ricerca.
   Future<Int64List> matchingBooks({
     required PlatformInt64 bibleId,
@@ -2255,6 +3530,11 @@ class PresenterImpl extends RustOpaque implements Presenter {
     query: query,
   );
 
+  /// Una nuova importazione, con un collegamento suo alla libreria: ricerca
+  /// e proiezione non si fermano.
+  Future<ImportJob> newImport() =>
+      RustLib.instance.api.crateApiPresenterPresenterNewImport(that: this);
+
   /// `rev` è lo stato che si vedeva quando si è premuto.
   Future<CommandOutcome> next({required PlatformInt64 rev}) =>
       RustLib.instance.api.crateApiPresenterPresenterNext(that: this, rev: rev);
@@ -2263,6 +3543,25 @@ class PresenterImpl extends RustOpaque implements Presenter {
       .instance
       .api
       .crateApiPresenterPresenterPrevious(that: this, rev: rev);
+
+  /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
+  Future<void> restoreLibrary({required String path}) => RustLib.instance.api
+      .crateApiPresenterPresenterRestoreLibrary(that: this, path: path);
+
+  /// Salva un canto nuovo, o le modifiche a quello con questo `id`.
+  /// Restituisce il suo id.
+  Future<PlatformInt64> saveSong({
+    PlatformInt64? id,
+    required String title,
+    required String author,
+    required String text,
+  }) => RustLib.instance.api.crateApiPresenterPresenterSaveSong(
+    that: this,
+    id: id,
+    title: title,
+    author: author,
+    text: text,
+  );
 
   Future<List<SongItem>> searchSongs({required String query}) => RustLib
       .instance
@@ -2310,6 +3609,9 @@ class PresenterImpl extends RustOpaque implements Presenter {
   /// `None` se il canto non c'è più.
   Future<SongDetails?> song({required PlatformInt64 id}) =>
       RustLib.instance.api.crateApiPresenterPresenterSong(that: this, id: id);
+
+  Future<int> songCount() =>
+      RustLib.instance.api.crateApiPresenterPresenterSongCount(that: this);
 
   /// Lo stato della proiezione: quello attuale, poi ogni cambio.
   Stream<ProjectionState> states() =>

@@ -17,6 +17,10 @@ abstract final class IconPaths {
   static const picture =
       'M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z'
       'M3 17l5-5 4 4 3-3 6 5M14.3 8.5a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z';
+  static const library = 'M5 4v16M10 4v16M14.5 4.5l5 15';
+
+  /// Tre puntini: si disegna con un tratto di 3.8.
+  static const more = 'M5 12h.01M12 12h.01M19 12h.01';
   static const lines = 'M4 6h16M4 12h16M4 18h10';
   static const next = 'm9 5 7 7-7 7';
 }

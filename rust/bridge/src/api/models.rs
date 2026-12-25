@@ -12,6 +12,8 @@ pub struct SongDetails {
     pub id: i64,
     pub title: String,
     pub author: String,
+    /// Il testo intero, com'è scritto.
+    pub text: String,
     pub slides: Vec<SlideData>,
 }
 
@@ -68,7 +70,8 @@ pub struct ProjectionState {
 }
 
 pub struct LiveContent {
-    /// C'è `song_id`, oppure `book_id` con `chapter`.
+    /// C'è `song_id`, oppure `book_id` con `chapter`. Nessuno dei due se
+    /// intanto è stato eliminato dalla libreria.
     pub song_id: Option<i64>,
     pub book_id: Option<i64>,
     pub chapter: Option<u32>,
@@ -134,8 +137,9 @@ pub(crate) fn state(state: &core::State) -> ProjectionState {
         black: state.black,
         live: state.live.as_ref().map(|live| {
             let (song_id, book_id, chapter) = match live.item {
-                Item::Song { song_id } => (Some(song_id), None, None),
-                Item::Chapter { book_id, chapter } => (None, Some(book_id), Some(chapter)),
+                Some(Item::Song { song_id }) => (Some(song_id), None, None),
+                Some(Item::Chapter { book_id, chapter }) => (None, Some(book_id), Some(chapter)),
+                None => (None, None, None),
             };
             LiveContent {
                 song_id,

@@ -124,7 +124,7 @@ fn an_empty_song_cannot_be_shown() {
     let song_id = engine.library().add_song(&draft("[Strofa 1]")).unwrap();
     let empty = Action::Show { item: Item::Song { song_id }, index: 0 };
     assert!(matches!(engine.dispatch(empty, None), Err(CommandError::NoSuchSlide)));
-    assert_eq!(engine.state().live.as_ref().unwrap().item, item, "resta ciò che c'era");
+    assert_eq!(engine.state().live.as_ref().unwrap().item, Some(item), "resta ciò che c'era");
 }
 
 #[test]
@@ -164,4 +164,71 @@ fn listeners_receive_every_change_in_order() {
     engine.dispatch(Action::Clear, None).unwrap();
     let revs: Vec<u64> = updates.try_iter().map(|s| s.rev).collect();
     assert_eq!(revs, [1, 2, 3, 4]);
+}
+
+#[test]
+fn a_deleted_song_stays_on_screen_but_loses_its_id() {
+    let (engine, item) = showing();
+    let Item::Song { song_id } = item else { unreachable!() };
+    let updates = engine.subscribe();
+    engine.delete_song(song_id).unwrap();
+
+    let state = engine.state();
+    let live = state.live.as_ref().unwrap();
+    assert_eq!((live.item, live.slide().text.as_str()), (None, "uno"));
+    assert_eq!(updates.iter().nth(1).unwrap().rev, state.rev);
+    engine.dispatch(Action::Next, Some(state.rev)).unwrap();
+    assert_eq!(index(&engine), 1);
+    assert!(matches!(engine.delete_song(song_id), Err(Error::NotFound)));
+
+    // SQLite riusa l'id: il canto nuovo non deve sembrare in proiezione.
+    assert_eq!(engine.library().add_song(&draft("altro")).unwrap(), song_id);
+    assert_eq!(engine.state().live.as_ref().unwrap().item, None);
+}
+
+#[test]
+fn deleting_something_else_changes_nothing() {
+    let (engine, item) = showing();
+    let other = engine.library().add_song(&draft("altro")).unwrap();
+    let before = engine.state();
+    engine.delete_song(other).unwrap();
+    assert_eq!(engine.state(), before);
+    assert_eq!(before.live.as_ref().unwrap().item, Some(item));
+}
+
+#[test]
+fn a_deleted_bible_stays_on_screen() {
+    let verse = NewVerse { chapter: 1, number: 1, last: 1, text: "Testo".into() };
+    let book = NewBook { name: "Libro".into(), verses: vec![verse], ..Default::default() };
+    let bible = NewBible { name: "Prova".into(), books: vec![book], ..Default::default() };
+    let mut library = Library::in_memory().unwrap();
+    let first = library.add_bible(&bible).unwrap();
+    let second = library.add_bible(&bible).unwrap();
+    let book_id = library.books(first).unwrap()[0].id;
+    let engine = Engine::new(library);
+    let item = Item::Chapter { book_id, chapter: 1 };
+    engine.dispatch(Action::Show { item, index: 0 }, None).unwrap();
+
+    engine.delete_bible(second).unwrap();
+    assert_eq!(engine.state().live.as_ref().unwrap().item, Some(item));
+    engine.delete_bible(first).unwrap();
+    let state = engine.state();
+    assert_eq!(state.live.as_ref().unwrap().item, None);
+    assert_eq!(state.live.as_ref().unwrap().slide().text, "Testo");
+}
+
+#[test]
+fn restoring_does_not_interrupt_the_projection() {
+    let folder = tempfile::tempdir().unwrap();
+    let copy = folder.path().join("copia");
+    let (engine, _) = showing();
+    Library::in_memory().unwrap().export_to(&copy).unwrap();
+    engine.restore_from(&copy).unwrap();
+    assert_eq!(engine.library().song_count().unwrap(), 0);
+    let state = engine.state();
+    assert_eq!(state.live.as_ref().unwrap().item, None);
+    engine.dispatch(Action::Next, Some(state.rev)).unwrap();
+    assert_eq!(index(&engine), 1);
+
+    assert!(engine.restore_from(&folder.path().join("manca")).is_err());
 }

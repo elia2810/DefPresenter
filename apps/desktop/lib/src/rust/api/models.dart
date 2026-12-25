@@ -142,7 +142,8 @@ enum CommandOutcome {
 }
 
 class LiveContent {
-  /// C'è `song_id`, oppure `book_id` con `chapter`.
+  /// C'è `song_id`, oppure `book_id` con `chapter`. Nessuno dei due se
+  /// intanto è stato eliminato dalla libreria.
   final PlatformInt64? songId;
   final PlatformInt64? bookId;
   final int? chapter;
@@ -232,18 +233,26 @@ class SongDetails {
   final PlatformInt64 id;
   final String title;
   final String author;
+
+  /// Il testo intero, com'è scritto.
+  final String text;
   final List<SlideData> slides;
 
   const SongDetails({
     required this.id,
     required this.title,
     required this.author,
+    required this.text,
     required this.slides,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ title.hashCode ^ author.hashCode ^ slides.hashCode;
+      id.hashCode ^
+      title.hashCode ^
+      author.hashCode ^
+      text.hashCode ^
+      slides.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -253,6 +262,7 @@ class SongDetails {
           id == other.id &&
           title == other.title &&
           author == other.author &&
+          text == other.text &&
           slides == other.slides;
 }
 

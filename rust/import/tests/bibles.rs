@@ -2,7 +2,8 @@ use std::path::{Path, PathBuf};
 
 use presenter_core::{Action, BookGroup, Engine, Item, Library};
 use presenter_import::{
-    BibleFile, BibleImport, BibleProblem, Format, ReadError, SongImport, SongOutcome,
+    BibleFile, BibleImport, BibleProblem, Document, Format, Import, ReadError, SongOutcome,
+    read_file,
 };
 
 fn path(name: &str) -> PathBuf {
@@ -10,7 +11,14 @@ fn path(name: &str) -> PathBuf {
 }
 
 fn read(name: &str) -> Result<BibleFile, ReadError> {
-    BibleImport::read(&path(name)).map(|b| b.file)
+    match read_file(&path(name))? {
+        Document::Bible(file) => Ok(file),
+        Document::Song(_) => panic!("{name} non è una Bibbia"),
+    }
+}
+
+fn import(name: &str) -> BibleImport {
+    BibleImport { path: path(name), file: read(name).unwrap() }
 }
 
 #[test]
@@ -142,18 +150,27 @@ fn split_verses_marked_only_at_the_start_and_end() {
 fn wrong_files_say_why() {
     assert!(matches!(read("rovinata.xml"), Err(ReadError::BrokenXml { line: 5 })));
     assert!(matches!(read("senza versetti.xml"), Err(ReadError::NoVerses)));
-    assert!(matches!(read("../canti/openlyrics.xml"), Err(ReadError::IsSong)));
+}
 
+#[test]
+fn songs_and_bibles_together() {
     let library = Library::in_memory().unwrap();
-    let import =
-        SongImport::read(&[path("zefania.xml")], &library, &mut |_| true).unwrap().unwrap();
-    assert!(matches!(import.entries[0].outcome, SongOutcome::Failed(ReadError::IsBible)));
+    let names =
+        ["zefania.xml", "../canti/openlyrics.xml", "rovinata.xml", "osis che racchiude.xml"];
+    let files = names.map(path);
+    let import = Import::read(&files, &library, &mut |_| true).unwrap().unwrap();
+    let bibles: Vec<Format> = import.bibles.iter().map(|b| b.file.format).collect();
+    assert_eq!(bibles, [Format::Zefania, Format::Osis]);
+    let songs = &import.songs.entries;
+    assert_eq!((songs[0].path.as_path(), songs.len()), (files[1].as_path(), 2));
+    assert!(matches!(songs[0].outcome, SongOutcome::New(_)));
+    assert!(matches!(songs[1].outcome, SongOutcome::Failed(ReadError::BrokenXml { .. })));
 }
 
 #[test]
 fn from_the_file_to_the_screen() {
     let mut library = Library::in_memory().unwrap();
-    let import = BibleImport::read(&path("beblia.xml")).unwrap();
+    let import = import("beblia.xml");
     let id = import.apply(&mut library, &mut |_| true).unwrap().unwrap();
     let john = &library.search_books(id, "gv").unwrap()[0];
     assert_eq!(john.chapters, [3]);
@@ -169,7 +186,7 @@ fn from_the_file_to_the_screen() {
 #[test]
 fn cancelling_leaves_nothing_behind() {
     let mut library = Library::in_memory().unwrap();
-    let import = BibleImport::read(&path("beblia.xml")).unwrap();
+    let import = import("beblia.xml");
     assert_eq!(import.apply(&mut library, &mut |books| books < 1).unwrap(), None);
     assert!(library.bibles().unwrap().is_empty());
 }

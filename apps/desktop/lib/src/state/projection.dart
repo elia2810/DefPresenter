@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
 import 'bible.dart';
+import 'editor.dart';
 import 'navigation.dart';
 import 'songs.dart';
 
@@ -17,6 +18,15 @@ final liveProvider = Provider<LiveContent?>(
 extension LiveContentParts on LiveContent {
   SlideData get slide => slides[index];
   SlideData? get next => index + 1 < slides.length ? slides[index + 1] : null;
+
+  /// Dove si trova la slide a schermo dentro [song], se è uno di quei blocchi.
+  /// Dopo una modifica a schermo può esserci ancora la versione di prima.
+  int? indexIn(SongDetails song) =>
+      songId == song.id &&
+          index < song.slides.length &&
+          song.slides[index] == slide
+      ? index
+      : null;
 }
 
 final projectionCommandsProvider = Provider(ProjectionCommands.new);
@@ -31,12 +41,11 @@ class ProjectionCommands {
   ProjectionState? get _state => _ref.read(projectionProvider).value;
 
   /// Proietta una slide del canto. Se è già a schermo, la toglie.
-  Future<void> toggleSong(int songId, int index) async {
-    final live = _state?.live;
-    if (live?.songId == songId && live?.index == index) {
+  Future<void> toggleSong(SongDetails song, int index) async {
+    if (_state?.live?.indexIn(song) == index) {
       await _engine.clear();
     } else {
-      await _engine.showSong(songId, index);
+      await _engine.showSong(song.id, index);
     }
   }
 
@@ -61,6 +70,8 @@ class ProjectionCommands {
     }
     switch (_ref.read(sectionProvider)) {
       case Section.songs:
+        // Mentre si scrive, il canto aperto non si vede.
+        if (_ref.read(editorProvider) != null) return;
         final id = _ref.read(openSongProvider);
         if (id != null) await _engine.showSong(id, 0);
       case Section.bible:
@@ -91,6 +102,7 @@ class ProjectionCommands {
     if (live == null) return;
     final section = _ref.read(sectionProvider.notifier);
     if (live.songId case final id?) {
+      if (_ref.read(editorProvider) != null) return section.goTo(Section.songs);
       _ref.read(openSongProvider.notifier).open(id);
       section.goTo(Section.songs);
     } else if ((live.bookId, live.chapter) case (final book?, final chapter?)) {

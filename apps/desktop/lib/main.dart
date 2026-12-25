@@ -12,11 +12,15 @@ import 'src/state/settings.dart';
 /// Si sceglie quando si compila, quindi nella versione distribuita non c'è.
 const _developmentLibrary = String.fromEnvironment('LIBRARY');
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final path = _developmentLibrary.isNotEmpty
+Future<void> main() => openLibrary(
+  _developmentLibrary.isNotEmpty
       ? _developmentLibrary
-      : '${Platform.environment['APPDATA']}\\DefPresenter\\libreria.db';
+      : '${Platform.environment['APPDATA']}\\DefPresenter\\libreria.db',
+);
+
+/// Apre l'app con la libreria in [path], creandola vuota se non c'è.
+Future<void> openLibrary(String path) async {
+  WidgetsFlutterBinding.ensureInitialized();
   try {
     final engine = await RustEngine.open(path);
     final settings = AppSettings.fromMap(await engine.settings());

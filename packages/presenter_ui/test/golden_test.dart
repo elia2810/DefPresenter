@@ -160,6 +160,73 @@ void main() {
   );
 
   golden(
+    'library',
+    const Size(720, 620),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        const Row(
+          spacing: 12,
+          children: [
+            Expanded(flex: 3, child: AppField(label: 'Titolo')),
+            Expanded(
+              flex: 2,
+              child: AppField(label: 'Autore', hint: 'Facoltativo'),
+            ),
+          ],
+        ),
+        InfoRow(
+          title: 'Bibbia di esempio',
+          detail: 'ESE, italiano, 66 libri',
+          trailing: [
+            NumberButton(label: 'Usa', raised: true, onTap: () {}),
+            NumberButton(
+              icon: IconPaths.close,
+              semanticLabel: 'Rimuovi',
+              onTap: () {},
+            ),
+            NumberButton(
+              icon: IconPaths.more,
+              semanticLabel: 'Altro',
+              onTap: () {},
+            ),
+          ],
+        ),
+        InfoRow(
+          title: 'Canto di lode',
+          detail: 'lode.txt, stesso titolo ma testo diverso',
+          trailing: [
+            SegmentedSelector(
+              onCard: true,
+              options: const {1: 'Tieni entrambi', 2: 'Sostituisci'},
+              value: 1,
+              onChanged: (_) {},
+            ),
+          ],
+        ),
+        Center(
+          child: Toast(
+            title: 'Importazione finita',
+            detail: 'Tutto è già cercabile e pronto da proiettare.',
+            action: 'Apri',
+            onAction: () {},
+            onClose: () {},
+          ),
+        ),
+        Expanded(
+          child: EmptyState(
+            icon: IconPaths.music,
+            title: 'Ancora nessun canto',
+            text: 'Importa quelli che hai già.',
+            actions: [AppButton(label: 'Importa', primary: true, onTap: () {})],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  golden(
     'options',
     const Size(560, 330),
     Row(

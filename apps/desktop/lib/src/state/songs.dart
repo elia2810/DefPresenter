@@ -17,6 +17,11 @@ final songsProvider = FutureProvider<List<SongItem>>(
   (ref) => ref.watch(engineProvider).searchSongs(ref.watch(songQueryProvider)),
 );
 
+/// Quanti canti ci sono in tutto, anche mentre si cerca.
+final songCountProvider = FutureProvider<int>(
+  (ref) => ref.watch(engineProvider).songCount(),
+);
+
 final openSongProvider = NotifierProvider<OpenSong, int?>(OpenSong.new);
 
 class OpenSong extends Notifier<int?> {

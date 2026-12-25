@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../rust/api/import.dart' hide ImportJob;
 import '../rust/api/models.dart';
 
+export '../rust/api/import.dart' hide ImportJob;
 export '../rust/api/models.dart';
 
 /// Il motore visto dalle schermate. Quello vero è in Rust; i test ne usano uno
@@ -12,10 +14,26 @@ abstract interface class Engine {
 
   Future<List<SongItem>> searchSongs(String query);
   Future<SongDetails?> song(int id);
+  Future<int> songCount();
+
+  /// Salva un canto nuovo, o le modifiche a quello con questo [id].
+  Future<int> saveSong({
+    int? id,
+    required String title,
+    required String author,
+    required String text,
+  });
+  Future<int> duplicateSong(int id);
+  Future<void> deleteSong(int id);
+
+  /// Le slide che si ricavano da un testo. Risponde subito, per l'anteprima
+  /// mentre si scrive.
+  List<SlideData> splitText(String text);
 
   Future<List<BibleItem>> bibles();
   Future<BibleItem?> activeBible();
   Future<void> setActiveBible(int id);
+  Future<void> deleteBible(int id);
   Future<List<BookItem>> books(int bibleId);
   Future<Set<int>> matchingBooks(int bibleId, String query);
   Future<ChapterDetails?> chapter(int bookId, int number);
@@ -23,12 +41,29 @@ abstract interface class Engine {
   Future<Map<String, String>> settings();
   Future<void> setSetting(String key, String value);
 
+  Future<FileImport> newImport();
+  Future<void> exportLibrary(String path);
+  Future<void> restoreLibrary(String path);
+
   Future<CommandOutcome> showSong(int songId, int index);
   Future<CommandOutcome> showChapter(int bookId, int chapter, int index);
   Future<CommandOutcome> next(int rev);
   Future<CommandOutcome> previous(int rev);
   Future<CommandOutcome> setBlack(bool black);
   Future<CommandOutcome> clear();
+}
+
+/// Un'importazione: si leggono i file, si mostra cosa c'è dentro e poi si
+/// salva. Dove c'è `null`, l'utente ha annullato e non è cambiato nulla.
+abstract interface class FileImport {
+  Future<ImportPreview?> read(List<String> paths);
+
+  /// Una scelta per ogni canto dell'anteprima.
+  Future<ImportResult?> saveSongs(List<DuplicateChoice> choices);
+  Future<int?> saveBible(int index, String name, String abbreviation);
+
+  ImportProgress get progress;
+  void cancel();
 }
 
 /// Si imposta in `main`, prima di aprire l'app.

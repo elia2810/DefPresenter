@@ -124,6 +124,9 @@ class PresenterColors {
     );
   }
 
+  /// Copre l'app dietro a una finestra, uguale con ogni tema.
+  static const veil = Color(0x8C030A0E);
+
   final Brightness brightness;
 
   /// Il fondo, dietro alle forme dello sfondo.

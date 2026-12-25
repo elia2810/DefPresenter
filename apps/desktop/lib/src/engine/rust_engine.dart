@@ -1,4 +1,5 @@
-import '../rust/api/presenter.dart';
+import '../rust/api/import.dart' as rust;
+import '../rust/api/presenter.dart' as rust;
 import '../rust/frb_generated.dart';
 import 'engine.dart';
 
@@ -6,11 +7,11 @@ import 'engine.dart';
 class RustEngine implements Engine {
   RustEngine._(this._presenter);
 
-  final Presenter _presenter;
+  final rust.Presenter _presenter;
 
   static Future<RustEngine> open(String path) async {
     await RustLib.init();
-    return RustEngine._(await Presenter.open(path: path));
+    return RustEngine._(await rust.Presenter.open(path: path));
   }
 
   @override
@@ -24,6 +25,26 @@ class RustEngine implements Engine {
   Future<SongDetails?> song(int id) => _presenter.song(id: id);
 
   @override
+  Future<int> songCount() => _presenter.songCount();
+
+  @override
+  Future<int> saveSong({
+    int? id,
+    required String title,
+    required String author,
+    required String text,
+  }) => _presenter.saveSong(id: id, title: title, author: author, text: text);
+
+  @override
+  Future<int> duplicateSong(int id) => _presenter.duplicateSong(id: id);
+
+  @override
+  Future<void> deleteSong(int id) => _presenter.deleteSong(id: id);
+
+  @override
+  List<SlideData> splitText(String text) => rust.splitText(text: text);
+
+  @override
   Future<List<BibleItem>> bibles() => _presenter.bibles();
 
   @override
@@ -31,6 +52,9 @@ class RustEngine implements Engine {
 
   @override
   Future<void> setActiveBible(int id) => _presenter.setActiveBible(id: id);
+
+  @override
+  Future<void> deleteBible(int id) => _presenter.deleteBible(id: id);
 
   @override
   Future<List<BookItem>> books(int bibleId) =>
@@ -55,6 +79,18 @@ class RustEngine implements Engine {
       _presenter.setSetting(key: key, value: value);
 
   @override
+  Future<FileImport> newImport() async =>
+      _RustImport(await _presenter.newImport());
+
+  @override
+  Future<void> exportLibrary(String path) =>
+      _presenter.exportLibrary(path: path);
+
+  @override
+  Future<void> restoreLibrary(String path) =>
+      _presenter.restoreLibrary(path: path);
+
+  @override
   Future<CommandOutcome> showSong(int songId, int index) =>
       _presenter.showSong(songId: songId, index: index);
 
@@ -74,4 +110,27 @@ class RustEngine implements Engine {
 
   @override
   Future<CommandOutcome> clear() => _presenter.clear();
+}
+
+class _RustImport implements FileImport {
+  _RustImport(this._job);
+
+  final rust.ImportJob _job;
+
+  @override
+  Future<ImportPreview?> read(List<String> paths) => _job.read(paths: paths);
+
+  @override
+  Future<ImportResult?> saveSongs(List<DuplicateChoice> choices) =>
+      _job.saveSongs(choices: choices);
+
+  @override
+  Future<int?> saveBible(int index, String name, String abbreviation) =>
+      _job.saveBible(index: index, name: name, abbreviation: abbreviation);
+
+  @override
+  ImportProgress get progress => _job.progress();
+
+  @override
+  void cancel() => _job.cancel();
 }

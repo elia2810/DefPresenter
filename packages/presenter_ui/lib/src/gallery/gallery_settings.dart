@@ -225,6 +225,8 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                         ),
                     ],
                   ),
+                  Text('Libreria', style: TextStyles.heading),
+                  const _LibrarySamples(),
                   _Setting(
                     'Cambio strofa',
                     Wrap(
@@ -300,6 +302,108 @@ class _Setting extends StatelessWidget {
     children: [
       Text(label, style: TextStyles.medium),
       control,
+    ],
+  );
+}
+
+/// Righe, campi, menu con azioni, conferme e avvisi.
+class _LibrarySamples extends StatefulWidget {
+  const _LibrarySamples();
+
+  @override
+  State<_LibrarySamples> createState() => _LibrarySamplesState();
+}
+
+class _LibrarySamplesState extends State<_LibrarySamples> {
+  int _choice = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      const Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            flex: 3,
+            child: AppField(label: 'Titolo', hint: 'Canto nuovo'),
+          ),
+          Expanded(
+            flex: 2,
+            child: AppField(label: 'Autore', hint: 'Facoltativo'),
+          ),
+        ],
+      ),
+      InfoRow(
+        title: 'Bibbia di esempio',
+        detail: 'ESE, italiano, 66 libri',
+        trailing: [
+          NumberButton(
+            label: 'In uso',
+            raised: true,
+            selected: true,
+            onTap: () {},
+          ),
+          ConfirmButton(
+            confirmation: const Confirmation(
+              title: 'Rimuovere questa Bibbia?',
+              action: 'Rimuovi',
+            ),
+            onConfirmed: () {},
+            anchor: (context, open) => NumberButton(
+              icon: IconPaths.close,
+              semanticLabel: 'Rimuovi',
+              onTap: open,
+            ),
+          ),
+        ],
+      ),
+      InfoRow(
+        title: 'Canto di lode',
+        detail: 'lode.txt, stesso titolo ma testo diverso',
+        stackBelow: 520,
+        trailing: [
+          SegmentedSelector(
+            onCard: true,
+            options: const {0: 'Tieni entrambi', 1: 'Sostituisci', 2: 'Salta'},
+            value: _choice,
+            onChanged: (v) => setState(() => _choice = v),
+          ),
+        ],
+      ),
+      Row(
+        spacing: 12,
+        children: [
+          ActionMenu(
+            alignEnd: false,
+            anchor: (context, open) =>
+                AppButton(label: 'Altre azioni', onTap: open),
+            actions: [
+              MenuAction(
+                label: 'Importa file',
+                detail: 'Anche molti insieme',
+                onSelected: () {},
+              ),
+              MenuAction(
+                label: 'Elimina…',
+                confirmation: const Confirmation(
+                  title: 'Eliminare questo canto?',
+                  action: 'Elimina',
+                ),
+                onSelected: () {},
+              ),
+            ],
+          ),
+          Flexible(
+            child: Toast(
+              title: 'Importazione finita',
+              detail: 'Tutto è già cercabile e pronto da proiettare.',
+              onClose: () {},
+            ),
+          ),
+        ],
+      ),
     ],
   );
 }

@@ -66,6 +66,21 @@ impl Library {
         })
     }
 
+    /// Una copia del canto, con un titolo che non c'è ancora.
+    pub fn duplicate_song(&mut self, id: i64) -> Result<i64> {
+        self.write(|t| {
+            let original = song(t, id)?;
+            let mut title = format!("{} (copia)", original.title);
+            for number in 2.. {
+                if t.songs_titled(&title)?.is_empty() {
+                    break;
+                }
+                title = format!("{} (copia {number})", original.title);
+            }
+            t.add_song(&SongDraft { title, author: original.author, text: original.text })
+        })
+    }
+
     pub fn song(&self, id: i64) -> Result<Song> {
         song(&self.connection, id)
     }

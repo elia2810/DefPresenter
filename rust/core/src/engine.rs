@@ -1,6 +1,7 @@
 //! Cosa è in proiezione. Lo stato vive solo qui: PC, proiettore e telefoni
 //! mandano comandi e ricevono lo stato aggiornato.
 
+use std::path::Path;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -17,7 +18,9 @@ pub enum Item {
 /// modificato, a schermo resta la versione di prima.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Live {
-    pub item: Item,
+    /// `None` se intanto è stato eliminato dalla libreria: resta a schermo, ma
+    /// il suo id potrebbe passare a un altro canto.
+    pub item: Option<Item>,
     /// "Canto di esempio" oppure "Giovanni 3".
     pub title: String,
     /// L'autore, o il nome della Bibbia.
@@ -160,14 +163,60 @@ impl Engine {
                 next.black = false;
             }
         }
+        self.publish(&mut state, next);
+        Ok(state.clone())
+    }
+
+    /// Elimina un canto. Se è in proiezione resta a schermo.
+    pub fn delete_song(&self, id: i64) -> crate::Result<()> {
+        let mut library = self.library();
+        library.delete_song(id)?;
+        self.detach(|item| item == Item::Song { song_id: id });
+        Ok(())
+    }
+
+    /// Elimina una Bibbia. Il capitolo in proiezione resta a schermo.
+    pub fn delete_bible(&self, id: i64) -> crate::Result<()> {
+        let mut library = self.library();
+        let books = library.books(id)?;
+        library.delete_bible(id)?;
+        self.detach(|item| match item {
+            Item::Chapter { book_id, .. } => books.iter().any(|b| b.id == book_id),
+            Item::Song { .. } => false,
+        });
+        Ok(())
+    }
+
+    /// Sostituisce la libreria con una copia di sicurezza. Ciò che è in
+    /// proiezione resta a schermo.
+    pub fn restore_from(&self, source: &Path) -> crate::Result<()> {
+        let mut library = self.library();
+        library.restore_from(source)?;
+        self.detach(|_| true);
+        Ok(())
+    }
+
+    /// Scollega dalla libreria ciò che è in proiezione, se non c'è più.
+    fn detach(&self, gone: impl Fn(Item) -> bool) {
+        let mut state = lock(&self.state);
+        let mut next = State::clone(&state);
+        if let Some(live) = &mut next.live
+            && live.item.is_some_and(gone)
+        {
+            live.item = None;
+            self.publish(&mut state, next);
+        }
+    }
+
+    /// Fa diventare `next` lo stato attuale e avvisa chi ascolta.
+    fn publish(&self, state: &mut Arc<State>, mut next: State) {
         if next == **state {
-            return Ok(state.clone());
+            return;
         }
         next.rev += 1;
         *state = Arc::new(next);
         // Chi non ascolta più viene tolto dall'elenco.
         lock(&self.listeners).retain(|l| l.send(state.clone()).is_ok());
-        Ok(state.clone())
     }
 
     fn load(&self, item: Item, index: usize) -> Result<Live, CommandError> {
@@ -187,7 +236,7 @@ impl Engine {
         if index >= slides.len() {
             return Err(CommandError::NoSuchSlide);
         }
-        Ok(Live { item, title, subtitle, slides: slides.into(), index })
+        Ok(Live { item: Some(item), title, subtitle, slides: slides.into(), index })
     }
 }
 

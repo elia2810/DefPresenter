@@ -121,6 +121,11 @@ class SettingsController extends Notifier<AppSettings> {
   @override
   AppSettings build() => ref.watch(initialSettingsProvider);
 
+  /// Rilegge le scelte salvate, dopo il ripristino di una copia.
+  Future<void> reload() async {
+    state = AppSettings.fromMap(await ref.read(engineProvider).settings());
+  }
+
   /// Applica subito le scelte e salva solo ciò che è cambiato.
   void change(AppSettings Function(AppSettings current) edit) {
     final before = state.toMap();
@@ -159,10 +164,12 @@ class SettingsController extends Notifier<AppSettings> {
   }
 }
 
-/// Il file dell'immagine scelta, se c'è.
+/// Il file dell'immagine scelta. `null` anche se il file non c'è più, per
+/// esempio con una copia che viene da un altro PC.
 final wallpaperImageProvider = Provider<File?>((ref) {
   final name = ref.watch(settingsProvider.select((s) => s.imageName));
   if (name == null) return null;
   final folder = ref.watch(libraryFolderProvider);
-  return File('$folder${Platform.pathSeparator}$name');
+  final file = File('$folder${Platform.pathSeparator}$name');
+  return file.existsSync() ? file : null;
 });

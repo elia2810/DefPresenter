@@ -1,7 +1,7 @@
 //! Riepilogo prima di salvare, doppioni e salvataggio in un colpo solo.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use presenter_core::{Library, Result, SongDraft, fold};
 
@@ -33,7 +33,7 @@ pub struct SongEntry {
 
 /// Canti letti e pronti da salvare. Finché non si chiama
 /// [`apply`](Self::apply) la libreria non cambia.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct SongImport {
     pub entries: Vec<SongEntry>,
 }
@@ -46,7 +46,15 @@ pub struct SongResult {
     pub failed: usize,
 }
 
-impl SongImport {
+/// Tutto ciò che c'era nei file scelti, riconosciuto dal contenuto.
+#[derive(Debug, Default)]
+pub struct Import {
+    /// Contiene anche i file che non si riescono a leggere.
+    pub songs: SongImport,
+    pub bibles: Vec<BibleImport>,
+}
+
+impl Import {
     /// Legge tutti i file. Uno rovinato non ferma gli altri.
     ///
     /// `progress` riceve quanti file sono già letti: se risponde `false` ci si
@@ -57,21 +65,26 @@ impl SongImport {
         progress: &mut dyn FnMut(usize) -> bool,
     ) -> Result<Option<Self>> {
         let mut seen: HashMap<String, Vec<SongDraft>> = HashMap::new();
-        let mut entries = Vec::with_capacity(files.len());
+        let mut import = Self::default();
         for (index, path) in files.iter().enumerate() {
             if !progress(index) {
                 return Ok(None);
             }
             let outcome = match read_file(path) {
                 Ok(Document::Song(song)) => compare(song, library, &mut seen)?,
-                Ok(Document::Bible(_)) => SongOutcome::Failed(ReadError::IsBible),
+                Ok(Document::Bible(file)) => {
+                    import.bibles.push(BibleImport { path: path.clone(), file });
+                    continue;
+                }
                 Err(error) => SongOutcome::Failed(error),
             };
-            entries.push(SongEntry { path: path.clone(), outcome });
+            import.songs.entries.push(SongEntry { path: path.clone(), outcome });
         }
-        Ok(progress(files.len()).then_some(Self { entries }))
+        Ok(progress(files.len()).then_some(import))
     }
+}
 
+impl SongImport {
     /// Salva tutto insieme. `choice` dice cosa fare con ogni doppione, dato il
     /// suo posto in [`entries`](Self::entries).
     ///
@@ -156,17 +169,11 @@ fn compare(
 /// Una Bibbia letta e pronta da salvare. Nome e sigla si possono cambiare.
 #[derive(Debug)]
 pub struct BibleImport {
+    pub path: PathBuf,
     pub file: BibleFile,
 }
 
 impl BibleImport {
-    pub fn read(path: &Path) -> Result<Self, ReadError> {
-        match read_file(path)? {
-            Document::Bible(file) => Ok(Self { file }),
-            Document::Song(_) => Err(ReadError::IsSong),
-        }
-    }
-
     /// Salva la Bibbia e restituisce il suo id. Se `progress` risponde `false`
     /// non resta nulla e il risultato è `None`.
     pub fn apply(

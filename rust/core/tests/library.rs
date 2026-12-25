@@ -102,6 +102,19 @@ fn songs_are_cleaned_edited_and_deleted() {
 }
 
 #[test]
+fn a_duplicate_gets_its_own_title() {
+    let mut library = Library::in_memory().unwrap();
+    let id = library.add_song(&song("Uno", "Autore", "[A]\ntesto")).unwrap();
+    let copy = library.duplicate_song(id).unwrap();
+    library.duplicate_song(id).unwrap();
+    library.duplicate_song(id).unwrap();
+    assert_eq!(titles(&library, ""), ["Uno", "Uno (copia 2)", "Uno (copia 3)", "Uno (copia)"]);
+    let copy = library.song(copy).unwrap();
+    assert_eq!((copy.author.as_str(), copy.text.as_str()), ("Autore", "[A]\ntesto"));
+    assert!(matches!(library.duplicate_song(99), Err(Error::NotFound)));
+}
+
+#[test]
 fn search_ignores_accents_and_case() {
     let mut library = Library::in_memory().unwrap();
     library.add_song(&song("Perché così", "Niccolò", "Città e virtù")).unwrap();
