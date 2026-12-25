@@ -1,4 +1,4 @@
-# Prova l'installer come farebbe un utente: installa, apre l'app, installa di
+﻿# Prova l'installer come farebbe un utente: installa, apre l'app, installa di
 # nuovo sopra e disinstalla. Cambia programmi e firewall: è fatto per la CI.
 param([Parameter(Mandatory)][string]$Installer)
 $ErrorActionPreference = 'Stop'

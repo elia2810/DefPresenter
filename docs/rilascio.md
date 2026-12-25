@@ -7,25 +7,14 @@ Un tag come `v0.2.0` fa tutto da solo: ripete i controlli, prova l'installer, fi
 Android accetta un aggiornamento solo se è firmato con la stessa chiave. **Se la perdi, chi ha l'app deve
 disinstallarla e rimetterla.** La chiave la crei e la conservi tu: non va nel repo e nessun altro deve avere la password.
 
-1. Crea la chiave. Ti chiede una password e il tuo nome, che finisce dentro ogni APK: puoi scrivere solo "DefPresenter".
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tool\create_key.ps1
+```
 
-   ```powershell
-   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore "$HOME\Documents\defpresenter.p12" -storetype PKCS12 -alias defpresenter -keyalg RSA -keysize 4096 -validity 10000
-   ```
+Chiede una password e fa il resto: crea `defpresenter.p12` nella cartella Documenti e consegna chiave e password a GitHub,
+come segreti. GitHub li usa per firmare, ma non li mostra più a nessuno.
 
-2. Salva `defpresenter.p12` e la password in due posti sicuri, per esempio un gestore di password e una chiavetta.
-
-3. Dai a GitHub ciò che serve per firmare. I segreti si possono usare ma non rileggere, nemmeno dal proprietario.
-
-   ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Documents\defpresenter.p12")) | gh secret set ANDROID_KEYSTORE --repo elia2810/DefPresenter
-   ```
-
-   Il secondo comando chiede la password senza mostrarla:
-
-   ```powershell
-   gh secret set ANDROID_KEYSTORE_PASSWORD --repo elia2810/DefPresenter
-   ```
+Poi copia `defpresenter.p12` su una chiavetta e segnati la password in un posto sicuro.
 
 Chi ha già un APK di prova deve disinstallarlo prima di mettere quello firmato.
 
@@ -58,3 +47,10 @@ Su questo PC serve Inno Setup 6.7:
 ```
 
 `tool/test_installer.ps1` installa e disinstalla davvero: è fatto per la CI.
+
+## Registrazione come sviluppatore Android
+
+Per ora non si fa. In Italia l'APK si installa senza. Google estende l'obbligo a tutto il mondo nel 2027, senza ancora una
+data per l'Italia: da allora, senza registrazione, chi installa l'app per la prima volta dovrà seguire una procedura lunga.
+L'account gratuito vale per pochi telefoni, quello da 25 dollari non ha limiti.
+[Regole di Google](https://developer.android.com/developer-verification/guides/faq).

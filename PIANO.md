@@ -50,7 +50,7 @@ Documento per Claude Code. Leggilo tutto prima di scrivere codice.
 - **"Consenti il collegamento" spento** chiude tutto, anche la sola lettura.
 - **Mockup nel repo con testi segnaposto:** il repo è pubblico e non contiene canti né versetti.
 - **Versione Windows:** si distribuisce solo come `.exe` che installa l'app, mai portabile.
-- **APK fuori dal Play Store:** la registrazione come sviluppatore si decide più avanti, prima della fase 9.
+- **APK fuori dal Play Store:** per ora niente registrazione come sviluppatore. Se ne riparla quando Google la chiederà anche in Italia, dal 2027.
 
 ---
 
