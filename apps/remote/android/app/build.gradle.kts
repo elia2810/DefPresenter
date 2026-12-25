@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// La chiave vera la conserva l'utente, fuori dal repo: vedi docs/rilascio.md.
+// Senza, l'APK si firma con la chiave di prova e non va distribuito.
+val keystore: String? = System.getenv("ANDROID_KEYSTORE_FILE")
+
 android {
     namespace = "com.elia2810.defpresenter"
     compileSdk = flutter.compileSdkVersion
@@ -28,10 +32,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storeType = "PKCS12"
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = "defpresenter"
+                // In un file PKCS12 la password è una sola.
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Firma di debug: quella vera arriva nella fase 9.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }
 }

@@ -30,7 +30,9 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Se cambi il protocollo: aggiorna fixtures/protocol, test Rust, test Dart e docs/protocollo.md.
 - Testi dell'app in italiano, nomi nel codice in inglese.
 - Niente funzioni fuori piano: scrivile in docs/idee.md.
-- Mai segreti o keystore nel repo.
+- Mai segreti o keystore nel repo. La chiave dell'APK la crea e la conserva l'utente (docs/rilascio.md): non crearla per lui.
+- Si distribuiscono solo l'installer `.exe` e l'APK firmato, mai la cartella dell'app. Se la build produce un file nuovo,
+  `tool/check_contents.sh` si ferma: controlla cos'è prima di aggiungerlo all'elenco.
 - Non modificare il canvas originale del mockup.
 - Le scelte tecniche già misurate stanno in docs/decisioni/. Leggile prima di toccare finestra
   del proiettore, ponte Rust o rete.
@@ -66,6 +68,8 @@ Dalla radice del repo, dove non è scritto altro:
 | Avvio Windows | `flutter run -d windows` dentro `apps/desktop` |
 | Avvio Android | `flutter run -d <dispositivo>` dentro `apps/remote` |
 | Build Windows | `flutter build windows --release` dentro `apps/desktop` |
+| Installer, dopo la build Windows | `& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\defpresenter.iss` |
+| Controllo che non ci siano Bibbie o canti | `tool/check_contents.sh <cartella Release o .apk>` in Git Bash |
 | Build APK | `flutter build apk --release` dentro `apps/remote` |
 
 Sul PC di sviluppo principale:
@@ -86,4 +90,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 8 finita. La prossima è la fase 9.
+Fase 9 in corso, ultima del piano: rilascio della v0.2.

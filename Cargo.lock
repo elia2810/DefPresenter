@@ -923,7 +923,7 @@ dependencies = [
 
 [[package]]
 name = "presenter_bridge"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flutter_rust_bridge",
  "presenter_core",
@@ -934,7 +934,7 @@ dependencies = [
 
 [[package]]
 name = "presenter_core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rusqlite",
  "tempfile",
@@ -944,7 +944,7 @@ dependencies = [
 
 [[package]]
 name = "presenter_import"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "encoding_rs",
  "presenter_core",
@@ -955,14 +955,14 @@ dependencies = [
 
 [[package]]
 name = "presenter_projector"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "windows",
 ]
 
 [[package]]
 name = "presenter_server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "futures-util",

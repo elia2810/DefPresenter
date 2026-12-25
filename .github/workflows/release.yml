@@ -1,0 +1,66 @@
+name: Release
+
+# Un tag come v0.2.0 pubblica installer e APK. Come si fa: docs/rilascio.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Versione
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Il tag e le app hanno la stessa versione
+        run: |
+          for app in desktop remote; do
+            version=$(sed -nE 's/^version: ([^+]+).*/\1/p' "apps/$app/pubspec.yaml")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::Il tag è $GITHUB_REF_NAME ma apps/$app è alla $version"
+              exit 1
+            fi
+          done
+
+  build:
+    name: Controlli e build
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  publish:
+    name: Pubblicazione
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          mkdir release
+          cp files/defpresenter-windows/*.exe "release/DefPresenter-$version.exe"
+          cp files/defpresenter-android/*.apk "release/DefPresenter-$version.apk"
+          (cd release && sha256sum -- *) | tee SHA256.txt
+          {
+            echo "- **Windows:** scarica \`DefPresenter-$version.exe\` e aprilo."
+            echo "- **Android:** scarica \`DefPresenter-$version.apk\` sul telefono o sul tablet e aprilo."
+            echo
+            echo "L'app parte vuota: canti e Bibbie si importano. Tutto il resto è nella [guida]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/guida.md)."
+            echo
+            echo '<details><summary>Impronte SHA-256</summary>'
+            echo
+            echo '```'
+            cat SHA256.txt
+            echo '```'
+            echo '</details>'
+          } >notes.md
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "DefPresenter $version" --notes-file notes.md
