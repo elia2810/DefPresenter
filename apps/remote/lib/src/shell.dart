@@ -16,6 +16,8 @@ import 'state/drive.dart';
 import 'state/link.dart';
 import 'state/navigation.dart';
 import 'state/settings.dart';
+import 'state/update.dart';
+import 'update/update_dialog.dart';
 
 /// Le schermate principali affiancate, e il tasto Indietro di Android.
 class Shell extends ConsumerStatefulWidget {
@@ -82,6 +84,9 @@ class _ShellState extends ConsumerState<Shell> {
 
   /// Cosa chiude il tasto Indietro. `null` se deve uscire dall'app.
   VoidCallback? _back(BuildContext context) {
+    if (ref.watch(updateProvider) != null) {
+      return ref.read(updateProvider.notifier).later;
+    }
     if (ref.watch(codeRequestProvider) != CodeRequest.closed) {
       return ref.read(codeRequestProvider.notifier).close;
     }
@@ -133,6 +138,7 @@ class _ShellState extends ConsumerState<Shell> {
               ],
             ),
             const CodeDialog(),
+            const UpdateDialog(),
           ],
         ),
       ),

@@ -6,9 +6,11 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 /** Le poche cose che servono da Android e che non hanno già un pacchetto. */
 class MainActivity : FlutterActivity() {
@@ -28,6 +30,11 @@ class MainActivity : FlutterActivity() {
                 "askLocalNetwork" -> askLocalNetwork(result)
                 "openAppSettings" -> {
                     openAppSettings()
+                    result.success(null)
+                }
+                "updateFolder" -> result.success(File(cacheDir, "aggiornamenti").path)
+                "installUpdate" -> {
+                    installUpdate(File(call.arguments as String))
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -73,6 +80,19 @@ class MainActivity : FlutterActivity() {
     private fun openAppSettings() {
         val page = Uri.fromParts("package", packageName, null)
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page))
+    }
+
+    /**
+     * Android mostra la sua conferma, installa e propone di riaprire l'app. Accetta
+     * solo un APK firmato con la stessa chiave di questo.
+     */
+    private fun installUpdate(apk: File) {
+        val uri = FileProvider.getUriForFile(this, "$packageName.aggiornamenti", apk)
+        startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 
     private companion object {

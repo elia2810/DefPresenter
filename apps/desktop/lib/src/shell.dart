@@ -19,9 +19,10 @@ import 'state/projector.dart';
 import 'state/remote.dart';
 import 'state/settings.dart';
 import 'state/toast.dart';
+import 'update/update_dialog.dart';
 import 'widgets/projection_bar.dart';
 
-/// Le tre sezioni affiancate, con la barra "In proiezione" sopra a tutte.
+/// Le tre sezioni affiancate, con la barra della proiezione sopra a tutte.
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
 
@@ -70,6 +71,7 @@ class _ShellState extends ConsumerState<Shell> {
       LogicalKeyboardKey.arrowLeft ||
       LogicalKeyboardKey.arrowUp => commands.previous,
       LogicalKeyboardKey.keyN => commands.toggleBlack,
+      LogicalKeyboardKey.escape => commands.clear,
       _ => null,
     };
     if (command == null) return KeyEventResult.ignored;
@@ -86,7 +88,6 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   Widget build(BuildContext context) {
     final section = ref.watch(sectionProvider);
-    final live = ref.watch(liveProvider) != null;
     final settings = ref.watch(settingsProvider);
     final image = ref.watch(wallpaperImageProvider);
     ref
@@ -100,60 +101,54 @@ class _ShellState extends ConsumerState<Shell> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            _sections(live, section, settings, image),
+            _sections(section, settings, image),
             // Fuori da chi ascolta i tasti della regia.
             const ImportDialog(),
+            const UpdateDialog(),
           ],
         ),
       ),
     );
   }
 
-  Widget _sections(
-    bool live,
-    Section section,
-    AppSettings settings,
-    File? image,
-  ) => FocusScope(
-    node: _scope,
-    autofocus: true,
-    onKeyEvent: _onKey,
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final layout = DesktopLayout(constraints.biggest, live: live);
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            SectionSlider(
-              index: section.index,
-              center: Section.songs.index,
-              parallax: settings.wallpaperMoves,
-              wallpaper: settings.useImage && image != null
-                  ? Wallpaper.image(FileImage(image))
-                  : Wallpaper(settings.wallpaper),
-              sections: [
-                BibleSection(layout: layout),
-                SongsSection(layout: layout),
-                SettingsSection(layout: layout),
-              ],
-            ),
-            Stack(
+  Widget _sections(Section section, AppSettings settings, File? image) =>
+      FocusScope(
+        node: _scope,
+        autofocus: true,
+        onKeyEvent: _onKey,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final layout = DesktopLayout(constraints.biggest);
+            return Stack(
+              fit: StackFit.expand,
               children: [
-                MovingPanel(
-                  rect: layout.projectionBar,
-                  visible: live,
-                  hiddenOffset: const Offset(0, 110),
-                  hiddenScale: 1,
-                  child: ProjectionBar(narrow: layout.narrow),
+                SectionSlider(
+                  index: section.index,
+                  center: Section.songs.index,
+                  parallax: settings.wallpaperMoves,
+                  wallpaper: settings.useImage && image != null
+                      ? Wallpaper.image(FileImage(image))
+                      : Wallpaper(settings.wallpaper),
+                  sections: [
+                    BibleSection(layout: layout),
+                    SongsSection(layout: layout),
+                    SettingsSection(layout: layout),
+                  ],
                 ),
-                _ToastArea(bottom: layout.toastBottom),
+                Stack(
+                  children: [
+                    MovingPanel(
+                      rect: layout.projectionBar,
+                      child: ProjectionBar(narrow: layout.narrow),
+                    ),
+                    _ToastArea(bottom: layout.toastBottom),
+                  ],
+                ),
               ],
-            ),
-          ],
-        );
-      },
-    ),
-  );
+            );
+          },
+        ),
+      );
 }
 
 /// L'ultimo avviso, in basso al centro.

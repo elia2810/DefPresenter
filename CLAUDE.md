@@ -33,6 +33,9 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Mai segreti o keystore nel repo. La chiave dell'APK la crea e la conserva l'utente (docs/rilascio.md): non crearla per lui.
 - Si distribuiscono solo l'installer `.exe` e l'APK firmato, mai la cartella dell'app. Se la build produce un file nuovo,
   `tool/check_contents.sh` si ferma: controlla cos'è prima di aggiungerlo all'elenco.
+- Una versione pubblicata viene proposta da tutte le app al prossimo avvio: non mettere mai un tag senza che lo chieda l'utente.
+- La versione sta in tre posti, uguali: i due `pubspec.yaml` e `packages/presenter_update/lib/src/app_version.dart`.
+- L'app non va su internet per nient'altro che cercare e scaricare aggiornamenti.
 - Non modificare il canvas originale del mockup.
 - Le scelte tecniche già misurate stanno in docs/decisioni/. Leggile prima di toccare finestra
   del proiettore, ponte Rust o rete.
@@ -66,6 +69,7 @@ Dalla radice del repo, dove non è scritto altro:
 | Prova dell'app con il motore vero | `flutter test integration_test -d windows --dart-define=LIBRARY=<file.db>` dentro `apps/desktop` |
 | Provare l'importazione | `cargo run -p presenter_import -- <file o cartelle>`, con `--libreria prova.db` per salvare |
 | Avvio Windows | `flutter run -d windows` dentro `apps/desktop` |
+| Provare l'aggiornamento | `--dart-define=UPDATES=<indirizzo>` alla build: vedi docs/rilascio.md |
 | Avvio Android | `flutter run -d <dispositivo>` dentro `apps/remote` |
 | Build Windows | `flutter build windows --release` dentro `apps/desktop` |
 | Installer, dopo la build Windows | `& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\defpresenter.iss` |
@@ -90,4 +94,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 9 in corso, ultima del piano: rilascio della v0.2.
+Fase 10 in corso: tavola, ricerca e aggiornamenti, per la v0.3.

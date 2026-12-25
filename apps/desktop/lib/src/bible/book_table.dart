@@ -7,197 +7,227 @@ import 'package:presenter_ui/presenter_ui.dart';
 import '../engine/engine.dart';
 import '../state/bible.dart';
 import '../state/navigation.dart';
-import '../widgets/panel_header.dart';
-import 'book_grid.dart';
-import 'version_menu.dart';
+import '../state/projection.dart';
+import 'book_group.dart';
+import 'cell_pages.dart';
+import 'number_grid.dart';
 
-/// La tavola dei libri, con i colori dei gruppi.
-class BookTable extends ConsumerStatefulWidget {
+/// La tavola: tutti i libri, sotto i capitoli del libro scelto e i versetti del
+/// capitolo scelto.
+///
+/// Un clic sceglie, un doppio clic su un versetto lo proietta.
+class BookTable extends ConsumerWidget {
   const BookTable({super.key, required this.visit});
 
   /// Cambia ogni volta che si torna alla Bibbia: le caselle rientrano.
   final int visit;
 
-  @override
-  ConsumerState<BookTable> createState() => _BookTableState();
-}
+  static const _columns = 11;
+  static const _space = 10.0;
 
-class _BookTableState extends ConsumerState<BookTable> {
-  BookItem? _hovered;
+  /// Libri, capitoli e versetti non diventano più bassi di così.
+  static const _leastBook = 28.0;
+  static const _leastNumbers = 2 * 34 + CellPages.gap;
+
+  /// Con pochi libri le caselle non diventano enormi.
+  static const _mostBook = 72.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final books = ref.watch(booksProvider).value ?? const <BookItem>[];
-    final colors = context.colors;
-    final hovered = _hovered;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final search = SearchField(
-          hint: 'Cerca un libro',
-          height: 48,
-          focusNode: ref.watch(searchFocusProvider(Section.bible)),
-          onChanged: ref.read(bookQueryProvider.notifier).set,
-        );
-        final heading = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              hovered?.name ?? 'Scegli un libro',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyles.strong.copyWith(fontSize: 26, height: 1.2),
-            ),
-            Text(
-              hovered != null
-                  ? chapterCount(hovered)
-                  : books.length == 1
-                  ? '1 libro'
-                  : '${books.length} libri',
-              style: TextStyles.small.copyWith(color: colors.muted),
-            ),
-          ],
-        );
-        final roomy = constraints.maxWidth >= 720;
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                spacing: 12,
-                children: [
-                  Expanded(child: heading),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 260),
-                    child: const VersionMenu(),
+    if (books.isEmpty) return const SizedBox();
+    final rows = (books.length / _columns).ceil();
+    double booksHeight(double cell) => rows * (cell + CellPages.gap);
+
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: _space,
+        children: [
+          const _Heading(),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final least = booksHeight(_leastBook) + _space + _leastNumbers;
+                final height = math.max(constraints.maxHeight, least);
+                final top = (height * 0.53).clamp(
+                  booksHeight(_leastBook),
+                  booksHeight(_mostBook),
+                );
+                final bookCell = Size(
+                  constraints.maxWidth / _columns - CellPages.gap,
+                  top / rows - CellPages.gap,
+                );
+                final table = SizedBox(
+                  height: height,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: _space,
+                    children: [
+                      SizedBox(
+                        height: top,
+                        child: CellGrid(
+                          columns: _columns,
+                          rows: rows,
+                          at: (i) => i < books.length
+                              ? _book(ref, books[i], i, bookCell)
+                              : const SizedBox(),
+                        ),
+                      ),
+                      const Expanded(child: _Numbers()),
+                    ],
                   ),
-                  if (roomy) SizedBox(width: 280, child: search),
-                ],
-              ),
-              if (!roomy)
-                Padding(padding: const EdgeInsets.only(top: 12), child: search),
-              const SizedBox(height: 4),
-              Expanded(
-                child: books.isEmpty
-                    ? const EmptyMessage('Ancora nessuna Bibbia.')
-                    : _grid(books),
-              ),
-            ],
+                );
+                // Se la finestra è bassa la tavola si scorre.
+                return height > constraints.maxHeight
+                    ? SingleChildScrollView(child: table)
+                    : table;
+              },
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
-  static const _gap = 6.0;
-  static const _titleHeight = 44.0;
-  static const _minCell = Size(60, 52);
-
-  /// Con pochi libri le caselle non diventano enormi.
-  static const _maxCell = Size(116, 116);
-
-  Widget _grid(List<BookItem> books) {
-    final grid = BookGrid.of(books);
-    final matching = ref.watch(matchingBooksProvider).value;
-    final open = ref.watch(openChapterProvider.select((c) => c?.bookId));
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        double fit(double space, int count, double least, double most) =>
-            ((space - _gap * (count - 1)) / count).clamp(least, most);
-        final width = fit(
-          constraints.maxWidth,
-          grid.columnCount,
-          _minCell.width,
-          _maxCell.width,
-        );
-        final height = fit(
-          constraints.maxHeight - _titleHeight - _gap,
-          grid.rowCount,
-          _minCell.height,
-          _maxCell.height,
-        );
-        final total = Size(
-          grid.columnCount * (width + _gap) - _gap,
-          _titleHeight + grid.rowCount * (height + _gap),
-        );
-        double left(int column) => column * (width + _gap);
-        double top(int row) => _titleHeight + _gap + row * (height + _gap);
-
-        final content = SizedBox.fromSize(
-          size: total,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final group in grid.groups)
-                Positioned(
-                  left: left(group.column) + 2,
-                  width: left(group.columns.length) - _gap - 4,
-                  bottom:
-                      total.height -
-                      top(grid.rowCount - group.height) +
-                      _gap +
-                      2,
-                  child: Text(
-                    group.label,
-                    style: TextStyles.body.copyWith(
-                      fontSize: 13,
-                      height: 1.2,
-                      color: context.colors.muted,
-                    ),
-                  ),
-                ),
-              for (final group in grid.groups)
-                for (final (c, column) in group.columns.indexed)
-                  for (final (r, (:number, :book)) in column.indexed)
-                    Positioned(
-                      key: ValueKey((widget.visit, book.id)),
-                      left: left(group.column + c),
-                      top: top(grid.rowCount - column.length + r),
-                      width: width,
-                      height: height,
-                      child: RiseIn(
-                        delay: Duration(
-                          milliseconds: 120 + (group.column + c) * 35 + r * 20,
-                        ),
-                        child: BookCell(
-                          number: number,
-                          abbreviation: book.abbreviation,
-                          name: book.name,
-                          group: group.group,
-                          selected: book.id == open,
-                          dimmed: !(matching?.contains(book.id) ?? true),
-                          onHover: (value) =>
-                              setState(() => _hovered = value ? book : null),
-                          onTap: () => ref
-                              .read(openChapterProvider.notifier)
-                              .openBook(book),
-                        ),
-                      ),
-                    ),
-            ],
+  Widget _book(WidgetRef ref, BookItem book, int index, Size cell) => RiseIn(
+    key: ValueKey((visit, book.id)),
+    delay: Duration(
+      milliseconds: 80 + index ~/ _columns * 40 + index % _columns * 15,
+    ),
+    child: Consumer(
+      builder: (context, ref, _) => GridCell(
+        label: book.abbreviation,
+        // Il nome intero solo dove si legge.
+        name: cell.width >= 62 && cell.height >= 38 ? book.name : null,
+        semanticLabel: book.name,
+        group: groupOf(book),
+        shade: CellShade.book,
+        fontSize: cell.width >= 62 ? 20 : 16,
+        selected: ref.watch(
+          shownChapterProvider.select((c) => c?.bookId == book.id),
+        ),
+        dimmed: ref.watch(
+          matchingBooksProvider.select(
+            (found) => !(found.value?.contains(book.id) ?? true),
           ),
-        );
-        // Se la finestra è piccola la tavola si scorre invece di stringersi.
-        return SingleChildScrollView(
-          clipBehavior: Clip.none,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: constraints.maxWidth,
-                minHeight: math.min(constraints.maxHeight, total.height),
-              ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                widthFactor: 1,
-                heightFactor: 1,
-                child: content,
+        ),
+        onTap: () => ref.read(openChapterProvider.notifier).openBook(book),
+      ),
+    ),
+  );
+}
+
+/// Cosa è scelto, e la ricerca di un libro.
+class _Heading extends ConsumerWidget {
+  const _Heading();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final slide = ref.watch(selectedSlideProvider);
+    final chapter = ref.watch(shownDetailsProvider);
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        spacing: 12,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  slide?.reference ?? chapter?.title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.strong.copyWith(fontSize: 24, height: 1.2),
+                ),
               ),
             ),
           ),
-        );
-      },
+          SizedBox(
+            width: math.min(270, constraints.maxWidth * 0.45),
+            child: SearchField(
+              hint: 'Cerca un libro',
+              height: 48,
+              focusNode: ref.watch(searchFocusProvider(Section.bible)),
+              onChanged: ref.read(bookQueryProvider.notifier).set,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// I capitoli a sinistra e i versetti a destra, con il colore del libro.
+class _Numbers extends ConsumerWidget {
+  const _Numbers();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(shownChapterProvider);
+    final books = ref.watch(booksProvider).value ?? const <BookItem>[];
+    final book = books.where((b) => b.id == shown?.bookId).firstOrNull;
+    final chapter = ref.watch(shownDetailsProvider);
+    if (shown == null || book == null) return const SizedBox();
+    final group = groupOf(book);
+    final slides = chapter?.slides ?? const <SlideData>[];
+    final selected = ref.watch(selectedVerseProvider);
+    final live = ref.watch(liveProvider);
+    final liveIndex = chapter != null && live.isIn(chapter)
+        ? live!.index
+        : null;
+    final commands = ref.watch(projectionCommandsProvider);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Expanded(
+          child: NumberGrid(
+            key: ValueKey(book.id),
+            name: 'Capitoli',
+            count: book.chapters.length,
+            focus: book.chapters.indexOf(shown.number),
+            cell: (i, fontSize) {
+              final number = book.chapters[i];
+              return GridCell(
+                key: ValueKey(number),
+                label: '$number',
+                semanticLabel: 'Capitolo $number',
+                group: group,
+                shade: CellShade.chapter,
+                fontSize: fontSize,
+                selected: number == shown.number,
+                onTap: () => ref
+                    .read(openChapterProvider.notifier)
+                    .openChapter(book.id, number),
+              );
+            },
+          ),
+        ),
+        Expanded(
+          child: NumberGrid(
+            key: ValueKey((chapter?.bookId, chapter?.number)),
+            name: 'Versetti',
+            count: slides.length,
+            focus: liveIndex ?? selected,
+            leastColumns: 6,
+            cell: (i, fontSize) => GridCell(
+              key: ValueKey(i),
+              label: verseNumber(slides[i]),
+              semanticLabel: slides[i].label,
+              group: group,
+              shade: CellShade.verse,
+              fontSize: fontSize,
+              selected: i == selected,
+              live: i == liveIndex,
+              onTap: () => ref.read(selectedVerseProvider.notifier).select(i),
+              onDoubleTap: () => commands.showVerse(chapter!, i),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

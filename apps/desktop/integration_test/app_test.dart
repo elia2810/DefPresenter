@@ -56,20 +56,25 @@ void main() {
 
     // Un versetto dalla tavola.
     await click(find.bySemanticsLabel('Apri la Bibbia'));
-    expect(find.text('66 libri'), findsOneWidget);
-    await click(
-      find.byWidgetPredicate((w) => w is BookCell && w.name == 'Giovanni'),
+    Finder cell(String label) => find.byWidgetPredicate(
+      (w) => w is GridCell && w.semanticLabel == label,
     );
-    await click(find.bySemanticsLabel('Capitolo 3'));
-    await click(find.text('Versetto 2'));
+    await click(cell('Giovanni'));
+    await click(cell('Capitolo 3'));
+    await click(cell('Versetto 2'));
+    expect((await state()).live!.songId, isNotNull, reason: 'solo scelto');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(cell('Versetto 2'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await click(cell('Versetto 2'));
     final verse = (await state()).live!;
     expect(verse.slides[verse.index].reference, 'Giovanni 3:2');
     expect((await state()).black, isFalse);
 
     // Cambio di Bibbia: il capitolo resta, lo schermo non cambia.
-    await click(find.text('Bibbia di esempio').hitTestable());
-    await click(find.text('Nuovo Testamento di prova'));
-    expect(find.text('Giovanni 3').hitTestable(), findsWidgets);
+    await click(find.text('NTP'));
+    expect(find.text('Giovanni 3:2').hitTestable(), findsWidgets);
+    expect(tester.widget<GridCell>(cell('Versetto 2')).live, isFalse);
     expect((await state()).live!.subtitle, 'Bibbia di esempio');
 
     // Le impostazioni finiscono nel database.
@@ -81,7 +86,7 @@ void main() {
     expect(settings['theme'], 'dark');
     expect(settings['active_bible'], '2');
 
-    await click(find.text('Togli'));
+    await key(LogicalKeyboardKey.escape);
     expect((await state()).live, isNull);
     expect(tester.takeException(), isNull);
   });

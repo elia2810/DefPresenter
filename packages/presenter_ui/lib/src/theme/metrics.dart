@@ -6,6 +6,7 @@ abstract final class Metrics {
   static const fieldRadius = 16.0;
   static const rowRadius = 14.0;
   static const smallRadius = 12.0;
+  static const cellRadius = 9.0;
 
   static const sideButton = 60.0;
 

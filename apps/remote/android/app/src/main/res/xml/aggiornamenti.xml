@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'unica cartella che l'app mostra ad altri: serve ad Android per leggere
+     l'APK scaricato. -->
+<paths>
+    <cache-path name="aggiornamenti" path="aggiornamenti/"/>
+</paths>

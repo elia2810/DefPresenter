@@ -60,8 +60,18 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 ; telefoni, UDP per farsi trovare.
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#App}"" dir=in action=allow profile=private protocol=TCP program=""{app}\{#Exe}"""; Flags: runhidden; StatusMsg: "Regola del firewall..."
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#App}"" dir=in action=allow profile=private protocol=UDP localport=5353 program=""{app}\{#Exe}"""; Flags: runhidden; StatusMsg: "Regola del firewall..."
+; Un aggiornamento chiesto dall'app: alla fine si riapre, senza i permessi di
+; amministratore dell'installer.
+Filename: "{app}\{#Exe}"; Flags: nowait runasoriginaluser; Check: IsUpdate
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#App}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; Canti e Bibbie restano: stanno nella cartella dell'utente, non qui.
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=all program=""{app}\{#Exe}"""; Flags: runhidden; RunOnceId: "Firewall"
+
+[Code]
+{ L'app avvia l'installer con /AGGIORNA=si: vedi lib/src/platform/installer.dart. }
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:AGGIORNA|no}') = 'si';
+end;

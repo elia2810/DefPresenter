@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>DefPresenter sul telefono</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+.te{--h:218;--tile:oklch(.245 .03 var(--h));--card:oklch(.31 .036 var(--h));--cardh:oklch(.375 .044 var(--h));--ink:oklch(.965 .006 var(--h));--mut:oklch(.78 .026 var(--h));--acc:#ffc9ad;--on:#16252b;--sh:0 24px 60px rgba(3,10,14,.45)}
+:where(.te) *{box-sizing:border-box;min-width:0}:where(.te) button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}.te button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.te .pan{border-radius:24px;background:var(--tile);box-shadow:var(--sh)}.te .mo{display:flex;align-items:center;gap:16px;width:100%;padding:14px;border-radius:18px;background:var(--card);transition:background .25s}.te .mo:hover{background:var(--cardh)}
+.te .btn{min-height:54px;padding:0 18px;border-radius:16px;background:var(--card);font-weight:600;text-align:center}.te .btn[data-main=true]{background:var(--acc);color:var(--on)}.te .mt{color:var(--mut)}
+@keyframes teSu{from{opacity:0;transform:translateY(20px)}}@media(prefers-reduced-motion:reduce){.te *{animation:none!important}}
+</style>
+</helmet>
+<div class="te" style="position: relative; width: 100%; height: 100vh; overflow: hidden; background: #000; color: var(--ink); font: 16px/1.45 Figtree, Roboto, sans-serif">
+  <sc-if value="{{ app }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0">
+    <div style="position: absolute; inset: 0"><dc-import name="Slide" idle="hills" move="{{ false }}" hint-size="100%,100%"></dc-import></div>
+    <div style="position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding: 16px">
+      <div class="pan" style="width: 100%; max-width: 460px; padding: 26px 20px 20px">
+        <h1 style="margin: 0; padding: 0 4px; font-size: 27px; line-height: 1.2; font-weight: 600">Cosa devi fare?</h1>
+        <p class="mt" style="margin: 4px 0 18px; padding: 0 4px">Collegato a PC sala. Puoi cambiare quando vuoi.</p>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <button class="mo" onClick="{{ sing }}"><svg width="104" height="78" viewBox="0 0 104 78" aria-hidden="true" style="flex: none"><rect width="104" height="44" rx="9" fill="var(--cardh)"></rect><path d="M12 13h48M12 23h70M12 33h40" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"></path><rect y="50" width="104" height="28" rx="9" fill="var(--cardh)"></rect><path d="M12 60h40M12 69h54" stroke="var(--mut)" stroke-width="4" stroke-linecap="round"></path></svg><span><span style="display: block; font-size: 20px; line-height: 1.25; font-weight: 600">Canto</span><span class="mt" style="font-size: 15px; line-height: 1.35">Leggi le parole mentre canti, con la strofa dopo già pronta.</span></span></button>
+          <button class="mo" onClick="{{ drive }}"><svg width="104" height="78" viewBox="0 0 104 78" aria-hidden="true" style="flex: none"><rect width="104" height="36" rx="9" fill="var(--cardh)"></rect><path d="M12 13h44M12 23h64" stroke="var(--mut)" stroke-width="4" stroke-linecap="round"></path><rect y="42" width="32" height="36" rx="9" fill="var(--cardh)"></rect><rect x="38" y="42" width="66" height="36" rx="9" fill="var(--acc)"></rect><path d="m19 53-7 7 7 7" fill="none" stroke="var(--ink)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"></path><path d="m68 53 7 7-7 7" fill="none" stroke="var(--on)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><span style="display: block; font-size: 20px; line-height: 1.25; font-weight: 600">Comando</span><span class="mt" style="font-size: 15px; line-height: 1.35">Scegli canti e versetti e cambi le slide da qui. Serve il codice.</span></span></button>
+          <button class="mo" onClick="{{ mirror }}"><span style="flex: none; display: block; width: 104px; height: 78px; padding: 5px; border-radius: 11px; background: #0b1215"><span style="position: relative; display: block; height: 100%; border-radius: 7px; overflow: hidden"><dc-import name="Slide" text="{{ text }}" reference="{{ reference }}" look="{{ look }}" still="{{ true }}" hint-size="100%,100%"></dc-import></span></span><span><span style="display: block; font-size: 20px; line-height: 1.25; font-weight: 600">Specchio</span><span class="mt" style="font-size: 15px; line-height: 1.35">Mostra a tutto schermo quello che c'è sul proiettore.</span></span></button>
+        </div>
+      </div>
+    </div>
+  </div></sc-if>
+  <sc-if value="{{ same }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: var(--tile)"><div>Questa modalità resta com'è oggi.</div><button class="btn" onClick="{{ back }}">Torna alla scelta</button></div></sc-if>
+  <sc-if value="{{ mir }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center">
+    <button aria-label="Mostra i comandi dello specchio" onClick="{{ tap }}" style="position: relative; width: {{ mw }}; aspect-ratio: 16 / 9"><dc-import name="Slide" text="{{ text }}" reference="{{ reference }}" look="{{ look }}" idle="{{ idle }}" hint-size="100%,100%"></dc-import></button>
+    <sc-if value="{{ bar }}" hint-placeholder-val="{{ false }}"><div class="pan" style="position: absolute; left: 16px; right: 16px; bottom: 16px; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 20px; animation: teSu .4s"><div style="flex: 1; line-height: 1.3"><div style="font-weight: 600">Specchio di PC sala</div><div class="mt" style="font-size: 14px">Lo schermo resta acceso</div></div><button class="btn" onClick="{{ back }}">Cambia modalità</button></div></sc-if>
+  </div></sc-if>
+  <sc-if value="{{ update }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; align-content: center; padding: 16px; background: rgba(3,10,14,.62)">
+    <sc-if value="{{ ask }}" hint-placeholder-val="{{ true }}"><div class="pan" role="dialog" aria-label="Aggiornamento" style="width: 100%; max-width: 420px; justify-self: center; padding: 26px 22px 22px; animation: teSu .5s"><h2 style="margin: 0; font-size: 25px; line-height: 1.2; font-weight: 600">C'è una versione nuova</h2><p class="mt" style="margin: 4px 0 16px">Hai la 0.3.0, è uscita la 0.3.1.</p><div style="padding: 14px 16px; border-radius: 16px; background: var(--card)"><div style="font-weight: 600; margin-bottom: 4px">Cosa cambia</div>Le novità scritte nella pagina della versione, in due o tre righe.</div><p style="margin: 16px 0 20px">Il PC collegato e le tue impostazioni restano come sono.</p><div style="display: flex; flex-direction: column; gap: 10px"><button class="btn" data-main="true" onClick="{{ doUpdate }}">Riavvia e aggiorna</button><button class="btn" onClick="{{ later }}">Più tardi</button></div></div></sc-if>
+    <sc-if value="{{ run }}" hint-placeholder-val="{{ false }}"><div class="pan" aria-live="polite" style="padding: 26px 22px"><h2 style="margin: 0; font-size: 23px; line-height: 1.2; font-weight: 600">Scarico la versione 0.3.1</h2><p class="mt" style="margin: 4px 0 18px">{{ pct }}</p><div style="height: 10px; border-radius: 5px; background: var(--card); overflow: hidden"><div style="height: 100%; width: {{ pct }}; border-radius: 5px; background: var(--acc)"></div></div></div></sc-if>
+    <sc-if value="{{ system }}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Conferma di Android" style="padding: 24px; border-radius: 28px; background: #2b2d31; color: #e8e9ec; font-family: Roboto, system-ui, sans-serif; animation: teSu .3s"><div style="font-size: 20px">DefPresenter</div><p style="margin: 12px 0 24px; color: #c6c8ce">Vuoi aggiornare questa app?</p><div style="display: flex; justify-content: flex-end; gap: 28px; color: #a8c7fa; font-weight: 500"><button onClick="{{ later }}" style="min-height: 44px">Annulla</button><button onClick="{{ finish }}" style="min-height: 44px">Aggiorna</button></div></div></sc-if>
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><div class="pan" role="status" style="padding: 26px 22px 22px"><h2 style="margin: 0; font-size: 23px; line-height: 1.2; font-weight: 600">Aggiornato alla 0.3.1</h2><p class="mt" style="margin: 4px 0 18px">Di nuovo collegato a PC sala.</p><button class="btn" data-main="true" onClick="{{ later }}" style="width: 100%">Continua</button></div></sc-if>
+  </div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["modo","specchio","comandi","attesa","aggiorna","conferma"],"default":"modo"},"wide":{"editor":null},"$preview":{"width":390,"height":844}}'>
+const LOOK = { bg: 'draw', draw: 'hills', tint: 'petrolio', ink: '#fff', font: 'figtree', size: 100, dim: 30, align: 'center', shadow: true };
+class Component extends DCLogic {
+  constructor(p) { super(p); const a = p.start; this.state = { mode: ['specchio', 'comandi', 'attesa'].includes(a) ? 'mir' : 'app', bar: a === 'comandi', up: a === 'aggiorna' ? 'ask' : a === 'conferma' ? 'system' : null, n: 0 }; }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const s = this.state, go = (x) => () => this.setState(x), idle = this.props.start === 'attesa';
+    return {
+      app: s.mode === 'app', same: s.mode === 'same', mir: s.mode === 'mir', bar: s.bar, tap: go({ bar: !s.bar }), back: go({ mode: 'app', bar: false }), sing: go({ mode: 'same' }), drive: go({ mode: 'same' }), mirror: go({ mode: 'mir', bar: false }),
+      mw: this.props.wide ? 'min(100vw, 177.7vh)' : '100%', look: LOOK, idle: 'stars', text: idle ? '' : 'Testo di esempio del versetto, su una riga un poco più lunga.', reference: idle ? '' : 'Giovanni 3:16',
+      update: !!s.up, ask: s.up === 'ask', run: s.up === 'run', system: s.up === 'system', ready: s.up === 'ready', later: go({ up: null }), finish: go({ up: 'ready' }), pct: s.n + '%',
+      doUpdate: () => { this.setState({ up: 'run', n: 0 }); clearInterval(this.t); this.t = setInterval(() => { const n = this.state.n + 4; if (n <= 100) return this.setState({ n }); clearInterval(this.t); this.setState({ up: 'system' }); }, 90); },
+    };
+  }
+}
+</script>
+</body>
+</html>

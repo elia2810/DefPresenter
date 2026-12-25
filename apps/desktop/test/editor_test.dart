@@ -26,7 +26,7 @@ void main() {
 
     await write(tester, 'Testo', '[Strofa 1]\nuna riga\n\nseconda slide');
     expect(find.text('2 slide'), findsOneWidget);
-    expect(find.byType(SlideView), findsNWidgets(2));
+    expect(find.byType(SlideView), findsNWidgets(3), reason: 'e la barra');
     expect(find.text('Testo piccolo, meglio dividerla'), findsNothing);
     await write(tester, 'Testo', List.filled(14, 'una riga').join('\n'));
     expect(find.text('Testo piccolo, meglio dividerla'), findsOneWidget);
@@ -88,7 +88,7 @@ void main() {
   ) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Strofa 1'));
+    await tester.click(tester.block('Strofa 1'));
     final shown = engine.state.live!.slides.first.text;
 
     await tester.click(tester.button('Altre azioni sul canto'));
@@ -124,7 +124,7 @@ void main() {
   testWidgets('duplica ed elimina, con conferma', (tester) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Strofa 1'));
+    await tester.click(tester.block('Strofa 1'));
     await tester.click(tester.button('Altre azioni sul canto'));
     await tester.click(find.text('Duplica'));
     expect(find.text('Canto di esempio (copia)'), findsNWidgets(2));
@@ -140,7 +140,7 @@ void main() {
     await tester.click(find.text('Elimina…'));
     await tester.click(find.text('Elimina'));
     expect(await engine.songCount(), 8);
-    expect(find.text('Strofa 2').hitTestable(), findsNothing);
+    expect(tester.block('Strofa 2').hitTestable(), findsNothing);
     expect(engine.state.live, isNotNull, reason: 'la proiezione continua');
   });
 

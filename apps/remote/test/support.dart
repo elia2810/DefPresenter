@@ -4,10 +4,12 @@ import 'package:defpresenter_remote/src/platform/finder.dart';
 import 'package:defpresenter_remote/src/platform/phone.dart';
 import 'package:defpresenter_remote/src/state/link.dart';
 import 'package:defpresenter_remote/src/state/store.dart';
+import 'package:defpresenter_remote/src/state/update.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:presenter_update/presenter_update.dart';
 
 import 'fake_pc.dart';
 
@@ -42,6 +44,7 @@ extension RemoteTester on WidgetTester {
     FakePhone? phone,
     Map<String, String> memory = const {},
     Size size = phoneSize,
+    Updates? updates,
   }) async {
     final app = App(
       pc ?? FakePc(),
@@ -61,6 +64,7 @@ extension RemoteTester on WidgetTester {
           storeProvider.overrideWithValue(app.store),
           phoneProvider.overrideWithValue(app.phone),
           finderProvider.overrideWithValue(app.finder),
+          updatesProvider.overrideWithValue(updates),
           clientFactoryProvider.overrideWithValue(app.pc.connect),
           cameraProvider.overrideWithValue((onText) {
             app.camera = onText;

@@ -15,6 +15,7 @@ class AppButton extends StatelessWidget {
     this.label,
     this.icon,
     this.semanticLabel,
+    this.shortcut,
     this.primary = false,
     this.active,
     this.height = 48,
@@ -27,6 +28,9 @@ class AppButton extends StatelessWidget {
 
   /// Obbligatorio se c'è solo l'icona.
   final String? semanticLabel;
+
+  /// Il tasto che fa la stessa cosa, scritto in piccolo.
+  final String? shortcut;
   final bool primary;
 
   /// Per i pulsanti che restano accesi, come "Nero".
@@ -75,6 +79,29 @@ class AppButton extends StatelessWidget {
                           label!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    if (shortcut != null)
+                      ExcludeSemantics(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: foreground.withValues(alpha: 0.13),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            child: Text(
+                              shortcut!,
+                              style: TextStyles.strong.copyWith(
+                                fontSize: 13,
+                                height: 1.2,
+                                color: foreground,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                   ],

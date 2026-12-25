@@ -379,6 +379,14 @@ class _LibrarySamplesState extends State<_LibrarySamples> {
         detail: 'Windows considera pubblica questa rete.',
         actions: [AppButton(label: 'Riprova', onTap: () {})],
       ),
+      const UpdatePanel(
+        title: 'Scarico la versione 0.3.1',
+        detail: '42%',
+        notes: '• Una novità\n• Un’altra novità',
+        progress: 0.42,
+        action: 'Riavvia e aggiorna',
+        dismiss: 'Più tardi',
+      ),
       Row(
         spacing: 12,
         children: [

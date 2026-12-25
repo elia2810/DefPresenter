@@ -14,13 +14,15 @@ void main() {
 
   testWidgets('dal canto allo schermo, e indietro', (tester) async {
     final engine = await tester.openApp();
-    expect(find.text('Togli'), findsNothing);
+    expect(find.text('Niente in presentazione'), findsOneWidget);
+    expect(tester.button('Proietta, Niente di aperto'), findsOneWidget);
 
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Ritornello').first);
+    expect(tester.button('Proietta, Strofa 1'), findsOneWidget);
+    await tester.click(tester.block('Ritornello').first);
     expect(engine.commands, ['song 5 1']);
     expect(find.text('In proiezione'), findsOneWidget);
-    expect(find.text('Togli'), findsOneWidget);
+    expect(find.text('Niente in presentazione'), findsNothing);
 
     await tester.click(tester.button('Avanti, Strofa 2'));
     expect(engine.state.live!.index, 2);
@@ -33,21 +35,21 @@ void main() {
 
     await tester.click(find.text('Togli'));
     expect(engine.state.live, isNull);
-    expect(find.text('Togli'), findsNothing);
+    expect(find.text('Niente in presentazione'), findsOneWidget);
   });
 
   testWidgets('un altro clic sul blocco a schermo lo toglie', (tester) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Strofa 1'));
-    await tester.click(find.text('Strofa 1').first);
+    await tester.click(tester.block('Strofa 1'));
+    await tester.click(tester.block('Strofa 1').first);
     expect(engine.commands, ['song 5 0', 'clear']);
   });
 
   testWidgets('guardare altro non cambia lo schermo', (tester) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Strofa 2'));
+    await tester.click(tester.block('Strofa 2'));
 
     await tester.click(find.text('Canto di lode'));
     await tester.click(tester.button('Chiudi il canto'));
@@ -70,7 +72,9 @@ void main() {
   testWidgets('la barra dice quando non c\'è altro', (tester) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
-    await tester.click(find.text('Strofa 3'));
+    await tester.ensureVisible(tester.block('Strofa 3'));
+    await tester.pumpAndSettle();
+    await tester.click(tester.block('Strofa 3'));
     expect(find.text('del canto'), findsOneWidget);
     await tester.tap(tester.button('Fine, del canto'), warnIfMissed: false);
     await tester.pumpAndSettle();
@@ -95,6 +99,26 @@ void main() {
       expect(engine.state.black, isTrue);
       await key(tester, LogicalKeyboardKey.keyN);
       expect(engine.state.black, isFalse);
+    });
+
+    testWidgets('Esc finisce la presentazione', (tester) async {
+      final engine = await tester.openApp();
+      await key(tester, LogicalKeyboardKey.escape);
+      expect(engine.commands, isEmpty, reason: 'non c\'è niente da togliere');
+      await tester.click(find.text('Canto di esempio'));
+      await key(tester, LogicalKeyboardKey.space);
+
+      // Mentre si cerca, il primo Esc esce solo dalla ricerca.
+      await tester.tap(find.byType(TextField).hitTestable());
+      await tester.pumpAndSettle();
+      await key(tester, LogicalKeyboardKey.escape);
+      expect(engine.state.live, isNotNull);
+      await key(tester, LogicalKeyboardKey.escape);
+      expect(engine.commands, ['song 5 0', 'clear']);
+
+      // Il canto resta aperto, pronto per ricominciare.
+      await key(tester, LogicalKeyboardKey.space);
+      expect(engine.state.live!.index, 0);
     });
 
     testWidgets('mentre si scrive i tasti restano al testo', (tester) async {
@@ -181,7 +205,7 @@ void main() {
       ),
     );
     expect(live.top, greaterThan(view.top));
-    expect(live.bottom, lessThan(600 - 120));
+    expect(live.bottom, lessThan(600 - 114));
   });
 
   testWidgets('un clic su un blocco in vista non sposta l\'elenco', (
@@ -189,9 +213,9 @@ void main() {
   ) async {
     await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
-    final before = tester.getTopLeft(find.text('Strofa 1'));
-    await tester.click(find.text('Ritornello').first);
-    expect(tester.getTopLeft(find.text('Strofa 1')), before);
+    final before = tester.getTopLeft(tester.block('Strofa 1'));
+    await tester.click(tester.block('Ritornello').first);
+    expect(tester.getTopLeft(tester.block('Strofa 1')), before);
   });
 
   testWidgets('senza canti né Bibbie lo dice', (tester) async {

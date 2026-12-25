@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Schermo del proiettore</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Oswald:wght@500&family=Source+Serif+4:wght@600&display=swap">
+<style>
+body{margin:0}
+.sl{--h:218;--m:1;position:absolute;inset:0;overflow:hidden;container-type:size;background:#000;color:#fff}
+.sl svg.w{position:absolute;inset:0;width:100%;height:100%;display:block;background:oklch(.40 calc(.06*var(--m)) var(--h))}
+.sl .a{fill:oklch(.36 calc(.052*var(--m)) var(--h))}.sl .b{fill:oklch(.315 calc(.043*var(--m)) var(--h))}.sl .c{fill:oklch(.265 calc(.036*var(--m)) var(--h))}.sl .l{fill:#f6dccb}
+.sl .in{animation:slin .45s ease-out}@keyframes slin{from{opacity:0}}
+.sl[data-move=true] .d1{animation:sld1 16s ease-in-out infinite alternate}.sl[data-move=true] .d2{animation:sld2 12s ease-in-out infinite alternate}.sl[data-move=true] .d3{animation:sld1 9s ease-in-out infinite alternate-reverse}
+@keyframes sld1{from{transform:translateX(-70px)}to{transform:translateX(70px)}}@keyframes sld2{from{transform:translateX(60px)}to{transform:translateX(-60px)}}
+.sl[data-move=true] .lu{animation:sllu 14s ease-in-out infinite alternate}@keyframes sllu{from{transform:translateY(30px)}to{transform:translateY(-30px)}}
+.sl[data-move=true] .ry{transform-origin:800px 860px;animation:slry 18s ease-in-out infinite alternate}@keyframes slry{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.sl[data-move=true] .st{animation:slst 3.4s ease-in-out infinite alternate}@keyframes slst{from{opacity:1}to{opacity:.2}}
+.sl .v1{animation:slv 14s linear infinite}.sl .v2{animation:slv 9s linear infinite reverse}.sl .v3{animation:slv 6s linear infinite}@keyframes slv{from{transform:translateX(0)}to{transform:translateX(-400px)}}
+.sl[data-still=true] *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.sl *{animation:none!important}}
+</style>
+</helmet>
+<div class="sl" data-move="{{ move }}" data-still="{{ still }}" style="--h: {{ h }}; --m: {{ m }}; background: {{ bg }}">
+  <sc-if value="{{ hills }}" hint-placeholder-val="{{ true }}"><svg class="w in" viewBox="100 0 1400 764" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle class="l lu" cx="1290" cy="180" r="38"></circle><path class="a d1" d="M-200 470L0 420C220 300 420 330 640 420S1120 500 1600 300L1800 260V764H-200Z"></path><path class="b d2" d="M-200 560L0 520C260 600 480 430 800 500S1320 640 1600 480L1800 430V764H-200Z"></path><path class="c d3" d="M-200 720L0 680C300 560 620 700 900 640S1400 580 1600 660L1800 690V764H-200Z"></path></svg></sc-if>
+  <sc-if value="{{ arches }}" hint-placeholder-val="{{ false }}"><svg class="w in" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="a" d="M0 764V310a200 200 0 0 1 400 0V764ZM400 764V310a200 200 0 0 1 400 0V764ZM800 764V310a200 200 0 0 1 400 0V764ZM1200 764V310a200 200 0 0 1 400 0V764Z"></path><path class="b" d="M50 764V310a150 150 0 0 1 300 0V764ZM450 764V310a150 150 0 0 1 300 0V764ZM850 764V310a150 150 0 0 1 300 0V764ZM1250 764V310a150 150 0 0 1 300 0V764Z"></path><path class="c" d="M100 764V310a100 100 0 0 1 200 0V764ZM500 764V310a100 100 0 0 1 200 0V764ZM900 764V310a100 100 0 0 1 200 0V764ZM1300 764V310a100 100 0 0 1 200 0V764Z"></path><circle class="l lu" cx="800" cy="330" r="34"></circle></svg></sc-if>
+  <sc-if value="{{ rays }}" hint-placeholder-val="{{ false }}"><svg class="w in" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="a ry" d="M800 860L-900 900V560ZM800 860L-900 260V-140ZM800 860L-420 -300H20ZM800 860L330 -300H600ZM800 860L1000 -300H1270ZM800 860L1580 -300H2020ZM800 860L2500 -140V260ZM800 860L2500 560V900Z"></path><circle class="b" cx="800" cy="860" r="430"></circle><circle class="c" cx="800" cy="860" r="250"></circle></svg></sc-if>
+  <sc-if value="{{ stars }}" hint-placeholder-val="{{ false }}"><svg class="w in" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="a" d="M0 0H1600V764H0Z"></path><sc-for list="{{ dots }}" as="s" hint-placeholder-count="20"><path class="l st" d="{{ s.d }}" style="animation-delay: {{ s.t }}"></path></sc-for><path class="c" d="M0 650C300 560 560 690 860 630S1360 570 1600 650V764H0Z"></path></svg></sc-if>
+  <sc-if value="{{ image }}" hint-placeholder-val="{{ false }}"><svg class="w in" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background: #e9b48c"><circle cx="1080" cy="430" r="90" fill="#fbe6cf"></circle><path d="M0 560L260 330L430 470L700 250L960 520L1190 380L1600 600V900H0Z" fill="#a4636b"></path><path d="M0 700L300 520L560 660L860 500L1180 690L1600 540V900H0Z" fill="#5f3d56"></path><path d="M0 800C400 720 700 830 1000 780S1400 740 1600 800V900H0Z" fill="#31253d"></path></svg></sc-if>
+  <sc-if value="{{ video }}" hint-placeholder-val="{{ false }}"><svg class="w in" viewBox="0 0 1600 764" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background: #16405c"><circle cx="1180" cy="230" r="60" fill="#f3d9b8"></circle><path class="v1" d="{{ w1 }}" fill="#1d587a"></path><path class="v2" d="{{ w2 }}" fill="#174766"></path><path class="v3" d="{{ w3 }}" fill="#0f3049"></path></svg></sc-if>
+  <sc-if value="{{ dim }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(0,0,0,{{ dim }})"></div></sc-if>
+  <sc-if value="{{ words }}" hint-placeholder-val="{{ false }}">
+    <div class="in" style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 6cqh 7cqw 5cqh; justify-content: {{ just }}; align-items: {{ items }}; color: {{ ink }}; font-family: {{ font }}; font-weight: {{ fw }}; text-align: {{ al }}; text-shadow: {{ shadow }}">
+      <div style="font-size: {{ fs }}; line-height: 1.32; white-space: pre-line; text-wrap: balance; text-transform: {{ tt }}">{{ words }}</div>
+      <sc-if value="{{ reference }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 3.4cqh; font-size: 2.3cqw; line-height: 1.2; font-weight: 500; opacity: .82">{{ reference }}</div></sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"text":{"editor":null},"reference":{"editor":null},"black":{"editor":null},"still":{"editor":null},"look":{"editor":null},"idle":{"editor":"enum","options":["hills","stars","rays","arches","image","video","black"],"default":"hills"},"move":{"editor":"boolean","default":true},"tint":{"editor":null},"$preview":{"width":960,"height":540}}'>
+const TINT = { petrolio: [218, 1], notte: [268, 1.25], prugna: [345, 1], grafite: [218, 0.12] };
+const FONT = { figtree: ["Figtree, 'Segoe UI', sans-serif", 600], serif: ["'Source Serif 4', Georgia, serif", 600], stretto: ["Oswald, 'Arial Narrow', sans-serif", 500] };
+const star = (x, y, r) => 'M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'Z';
+const DOTS = [[1295,281,13],[1539,387,13],[1434,49,13],[973,275,13],[341,135,26],[781,500,13],[524,409,13],[1133,124,28],[1195,275,13],[46,241,13],[855,306,13],[392,418,13],[304,475,13],[90,60,13],[448,240,13],[612,341,26],[64,389,13],[869,189,13],[637,53,13],[1240,366,13],[155,337,24],[1430,220,26],[847,68,13],[1144,448,13],[720,160,24]].map(([x, y, r], i) => ({ d: star(x, y, r), t: '-' + ((i * 1.37) % 6.8).toFixed(2) + 's' }));
+const wave = (y, a) => { let p = 'M0 ' + y; for (let x = 0; x < 2000; x += 200) p += 'Q' + (x + 100) + ' ' + (y + ((x / 200) % 2 ? a : -a)) + ' ' + (x + 200) + ' ' + y; return p + 'V764H0Z'; };
+const W = [wave(420, 60), wave(520, 46), wave(630, 54)];
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, st = p.look || {}, text = p.text || '', on = !!text && !p.black;
+    const kind = p.black ? 'black' : on ? (st.bg === 'draw' ? st.draw : st.bg || 'color') : p.idle || 'hills';
+    const [h, m] = TINT[(on ? st.tint : p.tint) || 'petrolio'], f = FONT[st.font || 'figtree'];
+    const rows = text.split('\n'), longest = Math.max(1, ...rows.map((r) => r.length)), k = st.font === 'stretto' ? 0.43 : 0.53, up = st.upper ? 1.2 : 1;
+    const fit = rows.length > 1 ? Math.min(82 / (longest * k * up), 38 / (rows.length * 1.32)) : Math.sqrt((80 * 34) / (text.length * k * up * 1.45 + 1));
+    return {
+      h, m, move: String(p.move !== false && p.move !== 'false'), still: String(!!p.still), bg: kind === 'color' ? st.color || '#000' : '#000',
+      hills: kind === 'hills', arches: kind === 'arches', rays: kind === 'rays', stars: kind === 'stars', image: kind === 'image', video: kind === 'video', dots: DOTS, w1: W[0], w2: W[1], w3: W[2],
+      dim: on && kind !== 'color' && st.dim ? st.dim / 100 : 0, words: on ? text : '', reference: on ? p.reference || '' : '',
+      ink: st.ink || '#fff', font: f[0], fw: f[1], al: st.align || 'center', items: st.align === 'left' ? 'flex-start' : 'center', just: st.pos === 'bottom' ? 'flex-end' : 'center',
+      fs: (Math.min(5.6, fit) * (st.size || 100) / 100).toFixed(2) + 'cqw', tt: st.upper ? 'uppercase' : 'none', shadow: st.shadow ? '0 .25cqw 1.1cqw rgba(0,0,0,.65)' : 'none',
+    };
+  }
+}
+</script>
+</body>
+</html>

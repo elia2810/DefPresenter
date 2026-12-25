@@ -12,12 +12,17 @@ L'app parte vuota: canti e Bibbie li metti tu.
    poco diffuse.
 3. Conferma la richiesta di amministratore: serve per aprire il firewall ai telefoni, solo sulle reti private.
 
-Per aggiornare, installa la versione nuova sopra la vecchia. Canti, Bibbie e impostazioni restano, anche se disinstalli.
+Quando esce una versione nuova l'app lo dice all'avvio: premi **Riavvia e aggiorna** e conferma la richiesta di Windows.
+Canti, Bibbie e impostazioni restano. Dalla 0.2.0 l'aggiornamento si fa ancora a mano, installando la nuova sopra la vecchia.
 
 **Su telefono e tablet** (Android 7 o successivo)
 
 1. Dalla stessa pagina scarica il file `.apk` e aprilo.
 2. Se Android lo chiede, permetti al browser di installare app.
+
+Anche qui l'app propone gli aggiornamenti all'avvio. La prima volta Android chiede di permettere a DefPresenter di
+installare app, poi premi **Aggiorna** e **Apri**. Google Play Protect può proporre un controllo dell'app: è normale per
+le app che non vengono dal Play Store.
 
 ## Importare Bibbie e canti
 
@@ -42,7 +47,9 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 
 1. Collega il proiettore al PC. In Windows premi `Win + P` e scegli **Estendi**.
 2. In **Impostazioni**, **Proiettore**, scegli lo schermo. **Mostra i numeri sugli schermi** ti dice qual è.
-3. Tocca una strofa o un versetto: va sul proiettore. Aprire un altro canto non toglie quello proiettato.
+3. Premi una strofa: va sul proiettore. Aprire un altro canto non toglie quello proiettato.
+4. Nella Bibbia premi libro, capitolo e versetto, poi fai **doppio clic** sul versetto per proiettarlo. Se i numeri non ci
+   stanno tutti, le frecce in fondo mostrano gli altri.
 
 | Tasto | Cosa fa |
 |---|---|
@@ -50,7 +57,7 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 | Freccia sinistra o su | Indietro |
 | `N` | Schermo nero |
 | `Ctrl + F` | Cerca |
-| `Esc` | Esce dalla ricerca |
+| `Esc` | Finisce la presentazione. Mentre cerchi, esce prima dalla ricerca |
 
 ## Collegare i telefoni
 

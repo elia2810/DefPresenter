@@ -12,7 +12,7 @@ import '../state/settings.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
 import '../widgets/section_button.dart';
-import 'book_grid.dart';
+import 'bible_text.dart';
 import 'book_table.dart';
 import 'version_menu.dart';
 
@@ -58,26 +58,23 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
         else ...[
           MovingPanel(
             key: const ValueKey('tavola'),
-            rect: layout.full,
-            visible: !open,
-            hiddenScale: 0.92,
+            rect: layout.table,
             child: Panel(child: BookTable(visit: _visit)),
           ),
           MovingPanel(
-            key: const ValueKey('capitoli'),
-            rect: layout.chapters,
-            visible: open,
-            hiddenOffset: const Offset(-50, 0),
-            child: Panel(child: _BookCard(compact: layout.narrow)),
+            key: const ValueKey('testo'),
+            rect: layout.text,
+            child: const Panel(child: BibleText()),
           ),
         ],
-        MovingPanel(
-          key: const ValueKey('versetti'),
-          rect: asList ? layout.detail : layout.verses,
-          visible: open,
-          hiddenOffset: const Offset(70, 0),
-          child: Panel(child: _OpenChapter(showChapters: asList)),
-        ),
+        if (asList)
+          MovingPanel(
+            key: const ValueKey('versetti'),
+            rect: layout.detail,
+            visible: open,
+            hiddenOffset: const Offset(70, 0),
+            child: const Panel(child: _OpenChapter()),
+          ),
         SectionButton(
           layout: layout,
           left: false,
@@ -157,114 +154,22 @@ class _BookList extends ConsumerWidget {
   }
 }
 
-/// Il libro aperto dalla tavola: una grande casella e i suoi capitoli.
-class _BookCard extends ConsumerStatefulWidget {
-  const _BookCard({required this.compact});
-
-  final bool compact;
-
-  @override
-  ConsumerState<_BookCard> createState() => _BookCardState();
-}
-
-class _BookCardState extends ConsumerState<_BookCard> {
-  NumberedBook? _last;
-
-  @override
-  Widget build(BuildContext context) {
-    final open = ref.watch(openChapterProvider);
-    final books = ref.watch(booksProvider).value ?? const <BookItem>[];
-    final index = books.indexWhere((b) => b.id == open?.bookId);
-    if (index >= 0) _last = (number: index + 1, book: books[index]);
-    final last = _last;
-    if (last == null) return const SizedBox();
-    final (:number, :book) = last;
-    final colors = context.colors;
-    final group = groupOf(book);
-    final ink = group == null ? colors.ink : colors.bookInk;
-    final small = TextStyles.small.copyWith(color: ink);
-
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          if (!widget.compact)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-              decoration: BoxDecoration(
-                color: group == null ? colors.cardHover : colors.book(group),
-                borderRadius: BorderRadius.circular(Metrics.blockRadius),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('$number', style: small),
-                      Text(chapterCount(book), style: small),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      book.abbreviation,
-                      style: TextStyles.strong.copyWith(
-                        fontSize: 56,
-                        height: 1,
-                        color: ink,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    book.name,
-                    style: TextStyles.body.copyWith(fontSize: 18, color: ink),
-                  ),
-                ],
-              ),
-            ),
-          Expanded(
-            child: SingleChildScrollView(
-              key: ValueKey(book.id),
-              padding: const EdgeInsets.all(3),
-              child: _Chapters(
-                book: book,
-                selected: open?.number,
-                columns: widget.compact ? null : 5,
-              ),
-            ),
-          ),
-          NumberButton(
-            label: 'Torna alla tavola',
-            height: 48,
-            onTap: ref.read(openChapterProvider.notifier).close,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// I pulsanti dei capitoli. Senza [columns] ce ne stanno quanti ce ne entrano.
+/// I pulsanti dei capitoli nella vista a elenco, quanti ce ne entrano.
 class _Chapters extends ConsumerWidget {
-  const _Chapters({required this.book, required this.selected, this.columns});
+  const _Chapters({required this.book, required this.selected});
 
   final BookItem book;
   final int? selected;
-  final int? columns;
 
   static const _gap = 8.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {
-      final count =
-          columns ??
-          ((constraints.maxWidth + _gap) / (48 + _gap)).floor().clamp(1, 40);
+      final count = ((constraints.maxWidth + _gap) / (48 + _gap)).floor().clamp(
+        1,
+        40,
+      );
       final width = (constraints.maxWidth - _gap * (count - 1)) / count;
       return Wrap(
         spacing: _gap,
@@ -278,8 +183,9 @@ class _Chapters extends ConsumerWidget {
                 label: '$chapter',
                 semanticLabel: 'Capitolo $chapter',
                 selected: chapter == selected,
-                onTap: () =>
-                    ref.read(openChapterProvider.notifier).openChapter(chapter),
+                onTap: () => ref
+                    .read(openChapterProvider.notifier)
+                    .openChapter(book.id, chapter),
               ),
             ),
         ],
@@ -288,11 +194,9 @@ class _Chapters extends ConsumerWidget {
   );
 }
 
+/// Il capitolo aperto dall'elenco, con i capitoli sopra ai versetti.
 class _OpenChapter extends ConsumerStatefulWidget {
-  const _OpenChapter({required this.showChapters});
-
-  /// Nella vista a elenco i capitoli stanno qui, sopra ai versetti.
-  final bool showChapters;
+  const _OpenChapter();
 
   @override
   ConsumerState<_OpenChapter> createState() => _OpenChapterState();
@@ -311,8 +215,6 @@ class _OpenChapterState extends ConsumerState<_OpenChapter> {
     final chapter = _chapter;
     if (chapter == null) return const SizedBox();
     final live = ref.watch(liveProvider);
-    final isLive =
-        live?.bookId == chapter.bookId && live?.chapter == chapter.number;
     final book = (ref.watch(booksProvider).value ?? const <BookItem>[])
         .where((b) => b.id == chapter.bookId)
         .firstOrNull;
@@ -321,11 +223,11 @@ class _OpenChapterState extends ConsumerState<_OpenChapter> {
       children: [
         PanelHeader(
           title: chapter.title,
-          subtitle: const VersionMenu(small: true),
+          subtitle: const VersionMenu(),
           closeLabel: 'Chiudi il libro',
           onClose: ref.read(openChapterProvider.notifier).close,
         ),
-        if (widget.showChapters && book != null)
+        if (book != null)
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 156),
             child: SingleChildScrollView(
@@ -338,7 +240,7 @@ class _OpenChapterState extends ConsumerState<_OpenChapter> {
           child: BlockList(
             key: ValueKey((chapter.bookId, chapter.number)),
             slides: chapter.slides,
-            liveIndex: isLive ? live?.index : null,
+            liveIndex: live.isIn(chapter) ? live?.index : null,
             black: ref.watch(
               projectionProvider.select((s) => s.value?.black ?? false),
             ),

@@ -39,6 +39,71 @@ void main() {
     expect(find.text('Schermo nero'), findsOneWidget);
   });
 
+  testWidgets('doppio clic: il primo risponde subito', (tester) async {
+    final log = <String>[];
+    await tester.pumpWidget(
+      themed(
+        Center(
+          child: VerseRow(
+            number: '16',
+            text: 'Testo',
+            onTap: () => log.add('uno'),
+            onDoubleTap: () => log.add('due'),
+          ),
+        ),
+      ),
+    );
+    final row = find.text('Testo');
+    await tester.tap(row);
+    expect(log, ['uno']);
+    // Un secondo clic lontano nel tempo ricomincia da capo.
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(row);
+    expect(log, ['uno', 'uno']);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(row);
+    expect(log, ['uno', 'uno', 'uno', 'due']);
+    // Tre clic di fila non proiettano due volte.
+    await tester.tap(row);
+    expect(log.where((l) => l == 'due'), hasLength(1));
+  });
+
+  testWidgets('le schede cambiano versione, il menu ne mette una nuova', (
+    tester,
+  ) async {
+    int? chosen;
+    (int, int)? replaced;
+    await tester.pumpWidget(
+      themed(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 330,
+            child: SourceTabs(
+              tabs: const [(1, 'UNO'), (2, 'DUE')],
+              value: 1,
+              options: const [
+                MenuOption(value: 1, label: 'Prima'),
+                MenuOption(value: 2, label: 'Seconda'),
+                MenuOption(value: 3, label: 'Terza'),
+              ],
+              onChanged: (v) => chosen = v,
+              onReplace: (tab, v) => replaced = (tab, v),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('DUE'));
+    expect(chosen, 2);
+    await tester.tap(find.bySemanticsLabel('Cambia DUE'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terza'));
+    await tester.pumpAndSettle();
+    expect(replaced, (1, 3));
+    expect(find.text('Terza'), findsNothing);
+  });
+
   testWidgets('i pulsanti funzionano da tastiera', (tester) async {
     var taps = 0;
     await tester.pumpWidget(

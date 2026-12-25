@@ -1,6 +1,6 @@
 part of '../../gallery.dart';
 
-/// La tavola dei libri con i colori dei gruppi.
+/// La tavola della Bibbia, con capitoli, versetti e la colonna del testo.
 class _BibleGallery extends StatefulWidget {
   const _BibleGallery({required this.onSongs});
 
@@ -12,83 +12,39 @@ class _BibleGallery extends StatefulWidget {
 
 class _BibleGalleryState extends State<_BibleGallery> {
   String _query = '';
-  String? _hovered;
-  String? _selected;
+  String _book = 'Gv';
+  int _chapter = 3;
+  int _verse = 5;
+  int _live = 7;
+  int _version = 1;
 
-  static const _gap = 6.0;
+  static const _gap = 4.0;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          _content(colors, _fullPanel(constraints.biggest)),
-    );
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) =>
+        _content(_fullPanel(constraints.biggest)),
+  );
 
-  Widget _content(PresenterColors colors, Rect panel) {
+  Widget _content(Rect panel) {
+    final roomy = panel.width >= 760;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fromRect(
           rect: panel,
-          child: Panel(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  spacing: 24,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _hovered ?? 'Scegli un libro',
-                            style: TextStyles.strong.copyWith(
-                              fontSize: 26,
-                              height: 1.2,
-                            ),
-                          ),
-                          Text(
-                            '66 libri',
-                            style: TextStyles.small.copyWith(
-                              color: colors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      width: panel.width < 600 ? 150 : 280,
-                      child: SearchField(
-                        hint: 'Cerca un libro',
-                        height: 48,
-                        onChanged: (value) =>
-                            setState(() => _query = value.trim().toLowerCase()),
-                      ),
-                    ),
-                  ],
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              Expanded(
+                child: Panel(
+                  padding: const EdgeInsets.all(14),
+                  child: _tablePanel(roomy),
                 ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
-                      child: SizedBox(
-                        width: constraints.maxWidth < 860
-                            ? 860
-                            : constraints.maxWidth,
-                        height: constraints.maxHeight,
-                        child: _grid(colors),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              if (roomy) SizedBox(width: 330, child: Panel(child: _text())),
+            ],
           ),
         ),
         _Side(
@@ -101,70 +57,160 @@ class _BibleGalleryState extends State<_BibleGallery> {
     );
   }
 
-  Widget _grid(PresenterColors colors) => LayoutBuilder(
-    builder: (context, constraints) {
-      final width = (constraints.maxWidth - 12 * _gap) / 13;
-      final height = (constraints.maxHeight - 44 - 6 * _gap) / 6;
-      double left(int column) => column * (width + _gap);
-      double top(int row) => 44 + _gap + row * (height + _gap);
-
-      final cells = <Widget>[];
-      final titles = <Widget>[];
-      var number = 0;
-      for (final (column, (group, books)) in _table.indexed) {
-        final names = books.split(' ');
-        final first = column == 0 || _table[column - 1].$1 != group;
-        if (first) {
-          final same = _table.where((c) => c.$1 == group);
-          final tallest = same
-              .map((c) => c.$2.split(' ').length)
-              .reduce((a, b) => a > b ? a : b);
-          titles.add(
-            Positioned(
-              left: left(column) + 2,
-              width: width * same.length + _gap * (same.length - 1) - 4,
-              bottom: constraints.maxHeight - top(6 - tallest) + _gap + 2,
+  Widget _tablePanel(bool roomy) {
+    final books = [
+      for (final (group, names) in _table)
+        for (final name in names.split(' ')) (group, name),
+    ];
+    final group = books.firstWhere((b) => b.$2 == _book).$1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
               child: Text(
-                group.label,
-                style: TextStyles.body.copyWith(
-                  fontSize: 13,
-                  height: 1.2,
-                  color: colors.muted,
-                ),
+                '$_book $_chapter:$_verse',
+                style: TextStyles.strong.copyWith(fontSize: 24, height: 1.2),
               ),
             ),
-          );
-        }
-        for (final (i, name) in names.indexed) {
-          number++;
-          final row = 6 - names.length + i;
-          cells.add(
-            Positioned(
-              left: left(column),
-              top: top(row),
-              width: width,
-              height: height,
-              child: RiseIn(
-                delay: Duration(milliseconds: 120 + column * 35 + row * 20),
-                child: BookCell(
-                  number: number,
-                  abbreviation: name,
-                  name: name,
+            SizedBox(
+              width: roomy ? 240 : 150,
+              child: SearchField(
+                hint: 'Cerca un libro',
+                height: 48,
+                onChanged: (value) =>
+                    setState(() => _query = value.trim().toLowerCase()),
+              ),
+            ),
+          ],
+        ),
+        Expanded(
+          flex: 6,
+          child: _grid(11, [
+            for (final (i, (group, name)) in books.indexed)
+              RiseIn(
+                delay: Duration(milliseconds: 80 + i ~/ 11 * 40 + i % 11 * 15),
+                child: GridCell(
+                  label: name,
+                  name: roomy ? 'Libro $name' : null,
+                  semanticLabel: name,
                   group: group,
-                  selected: name == _selected,
+                  shade: CellShade.book,
+                  fontSize: roomy ? 20 : 15,
+                  selected: name == _book,
                   dimmed: !name.toLowerCase().startsWith(_query),
-                  onHover: (value) =>
-                      setState(() => _hovered = value ? name : null),
-                  onTap: () => setState(
-                    () => _selected = name == _selected ? null : name,
-                  ),
+                  onTap: () => setState(() => _book = name),
                 ),
               ),
-            ),
-          );
-        }
-      }
-      return Stack(clipBehavior: Clip.none, children: [...titles, ...cells]);
-    },
+          ]),
+        ),
+        Expanded(
+          flex: 5,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              Expanded(
+                child: _grid(6, [
+                  for (var c = 1; c <= 21; c++)
+                    GridCell(
+                      label: '$c',
+                      semanticLabel: 'Capitolo $c',
+                      group: group,
+                      shade: CellShade.chapter,
+                      fontSize: 18,
+                      selected: c == _chapter,
+                      onTap: () => setState(() => _chapter = c),
+                    ),
+                ]),
+              ),
+              Expanded(
+                child: _grid(6, [
+                  for (var v = 1; v <= 22; v++)
+                    GridCell(
+                      label: '$v',
+                      semanticLabel: 'Versetto $v',
+                      group: group,
+                      shade: CellShade.verse,
+                      fontSize: 18,
+                      selected: v == _verse,
+                      live: v == _live,
+                      onTap: () => setState(() => _verse = v),
+                      onDoubleTap: () => setState(() => _live = v),
+                    ),
+                  const ArrowCell(
+                    forward: false,
+                    semanticLabel: 'Versetti precedenti',
+                    onTap: null,
+                  ),
+                  ArrowCell(
+                    forward: true,
+                    semanticLabel: 'Versetti successivi',
+                    onTap: () {},
+                  ),
+                ]),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Le caselle in [columns] colonne, a riempire lo spazio.
+  Widget _grid(int columns, List<Widget> cells) => Column(
+    spacing: _gap,
+    children: [
+      for (var start = 0; start < cells.length; start += columns)
+        Expanded(
+          child: Row(
+            spacing: _gap,
+            children: [
+              for (var i = start; i < start + columns; i++)
+                Expanded(child: i < cells.length ? cells[i] : const SizedBox()),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  Widget _text() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+        child: SourceTabs(
+          tabs: const [(1, 'UNO'), (2, 'DUE'), (3, 'TRE')],
+          value: _version,
+          options: const [
+            MenuOption(value: 1, label: 'Prima Bibbia', detail: 'UNO'),
+            MenuOption(value: 2, label: 'Seconda Bibbia', detail: 'DUE'),
+            MenuOption(value: 3, label: 'Terza Bibbia', detail: 'TRE'),
+            MenuOption(value: 4, label: 'Quarta Bibbia', detail: 'QUA'),
+          ],
+          onChanged: (v) => setState(() => _version = v),
+          onReplace: (_, _) {},
+        ),
+      ),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 14),
+          children: [
+            for (var v = 1; v <= 22; v++)
+              VerseRow(
+                number: '$v',
+                text: _sample(1 + v % 2, v).replaceAll('\n', ' '),
+                selected: v == _verse,
+                live: v == _live,
+                onTap: () => setState(() => _verse = v),
+                onDoubleTap: () => setState(() => _live = v),
+              ),
+          ],
+        ),
+      ),
+    ],
   );
 }

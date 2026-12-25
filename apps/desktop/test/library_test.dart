@@ -174,7 +174,7 @@ void main() {
     expect(find.text('Hai già una Bibbia con questo nome'), findsOneWidget);
     await tester.click(find.text('Annulla'));
 
-    expect(find.text('66 libri'), findsOneWidget);
+    expect(tester.button('Genesi'), findsOneWidget);
     expect([for (final b in await engine.bibles()) b.name], ['La mia Bibbia']);
     expect(find.textContaining('La mia Bibbia. Tutto è già'), findsOneWidget);
   });

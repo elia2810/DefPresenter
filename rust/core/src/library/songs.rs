@@ -97,6 +97,10 @@ impl Library {
     /// Canti che contengono tutte le parole cercate, nel titolo, nell'autore o
     /// nel testo. Le parole possono essere incomplete e senza accenti.
     ///
+    /// Prima viene il titolo identico a ciò che si cerca, poi quelli che iniziano
+    /// così, quelli che lo contengono e quelli con le stesse parole sparse. In
+    /// fondo i canti che hanno le parole solo nell'autore o nel testo.
+    ///
     /// Con una ricerca vuota restituisce tutti i canti in ordine alfabetico.
     pub fn search_songs(&self, query: &str) -> Result<Vec<SongSummary>> {
         let summary =
@@ -109,17 +113,20 @@ impl Library {
                 .collect(),
             // Solo punteggiatura: niente da cercare.
             None => Ok(Vec::new()),
-            // Il titolo pesa più dell'autore, e l'autore più del testo.
+            // Il titolo pesa più dell'autore, e l'autore più del testo. Da solo
+            // non basta: conta anche la lunghezza del testo, e un titolo
+            // identico può finire dietro a uno che somiglia.
             Some(fts) => self
                 .connection
                 .prepare_cached(
-                    "SELECT s.id, s.title, s.author
+                    "SELECT s.id, s.title, s.author, s.title_key
                      FROM songs_fts JOIN songs s ON s.id = songs_fts.rowid
                      WHERE songs_fts MATCH ?1
                      ORDER BY bm25(songs_fts, 20.0, 5.0, 1.0), s.title_key, s.id",
                 )?
-                .query_map([fts], summary)?
-                .collect(),
+                .query_map([fts], |r| Ok((summary(r)?, r.get::<_, String>(3)?)))?
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .map(|found| closest_title_first(query, found)),
         };
         Ok(rows?)
     }
@@ -201,6 +208,47 @@ fn fts_query(query: &str) -> Option<String> {
         })
         .collect();
     (!words.is_empty()).then(|| words.join(" "))
+}
+
+/// Riordina i canti trovati secondo quanto il titolo somiglia alla ricerca. A
+/// parità resta l'ordine di prima.
+fn closest_title_first(query: &str, found: Vec<(SongSummary, String)>) -> Vec<SongSummary> {
+    let query = words(&fold(query)).join(" ");
+    let mut ranked: Vec<_> =
+        found.into_iter().map(|(song, key)| (title_rank(&query, &key), song)).collect();
+    ranked.sort_by_key(|(rank, _)| *rank);
+    ranked.into_iter().map(|(_, song)| song).collect()
+}
+
+/// Quanto un titolo è lontano dalla ricerca, e quante parole ha: tra due titoli
+/// simili è più probabile il più corto.
+///
+/// Il numero davanti al titolo, come in "526. Titolo", non fa differenza, ma si
+/// può cercare anche quello.
+fn title_rank(query: &str, title_key: &str) -> (u8, usize) {
+    let full = words(title_key);
+    let numbered = full.len() > 1 && full[0].bytes().all(|b| b.is_ascii_digit());
+    let title = if numbered { &full[1..] } else { &full[..] };
+    let (plain, whole) = (title.join(" "), full.join(" "));
+    let has_word = |start: &str| full.iter().any(|w| w.starts_with(start));
+
+    let rank = if plain == query || whole == query || (numbered && full[0] == query) {
+        0
+    } else if plain.starts_with(query) || whole.starts_with(query) {
+        1
+    } else if format!(" {plain}").contains(&format!(" {query}")) {
+        2
+    } else if query.split(' ').all(has_word) {
+        3
+    } else {
+        return (4, 0);
+    };
+    (rank, title.len())
+}
+
+/// Le parole di un testo, senza punteggiatura.
+fn words(text: &str) -> Vec<&str> {
+    text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect()
 }
 
 fn now() -> i64 {

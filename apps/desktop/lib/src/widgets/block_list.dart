@@ -1,8 +1,8 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
+import 'follow.dart';
 
 /// Le strofe o i versetti da proiettare, uno sotto l'altro o in griglia.
 ///
@@ -50,41 +50,12 @@ class _BlockListState extends State<BlockList> {
       _keys.add(GlobalKey());
     }
     if (widget.liveIndex != null && widget.liveIndex != old.liveIndex) {
-      _follow(const Duration(milliseconds: 400));
+      _follow(Motion.follow);
     }
   }
 
-  void _follow(Duration duration) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final index = widget.liveIndex;
-      if (!mounted || index == null || index >= _keys.length) return;
-      final target = _keys[index].currentContext;
-      if (target == null || _inView(index)) return;
-      Scrollable.ensureVisible(
-        target,
-        // Resta in vista anche ciò che viene prima.
-        alignment: 0.25,
-        duration: context.motion.fixed(duration),
-        curve: Curves.easeOutCubic,
-      );
-    });
-  }
-
-  /// Vero se il blocco e quello dopo si vedono già per intero: spostarli
-  /// sotto al mouse darebbe solo fastidio.
-  bool _inView(int index) {
-    final position = Scrollable.of(_keys[index].currentContext!).position;
-    double reveal(int i, double alignment) {
-      final box = _keys[i].currentContext!.findRenderObject()!;
-      return RenderAbstractViewport.of(box)
-          .getOffsetToReveal(box, alignment)
-          .offset;
-    }
-
-    final last = index + 1 < widget.slides.length ? index + 1 : index;
-    return position.pixels <= reveal(index, 0) &&
-        position.pixels >= reveal(last, 1);
-  }
+  void _follow(Duration duration) =>
+      followBlock(this, _keys, () => widget.liveIndex, duration: duration);
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
