@@ -202,25 +202,27 @@ impl Hub {
         self.lock().clients.get(&seat).is_some_and(|c| c.controller)
     }
 
-    /// Dà il permesso a chi scrive il codice giusto. Restituisce il token.
-    pub fn claim(&self, seat: u64, code: &str) -> Result<String, ErrorCode> {
+    /// Dà il permesso a chi scrive il codice giusto. Restituisce il token, o
+    /// perché no e quanti tentativi restano.
+    pub fn claim(&self, seat: u64, code: &str) -> Result<String, (ErrorCode, usize)> {
         let device = {
             let mut inner = self.lock();
-            let client = inner.clients.get(&seat).ok_or(ErrorCode::Forbidden)?;
+            let client = inner.clients.get(&seat).ok_or((ErrorCode::Forbidden, 0))?;
             let names = [format!("d {}", client.device_id), format!("i {}", client.address)];
             let device = client.device();
-            if !inner.attempts.left(&names, Instant::now()) {
-                return Err(ErrorCode::TooManyAttempts);
+            if inner.attempts.left(&names, Instant::now()) == 0 {
+                return Err((ErrorCode::TooManyAttempts, 0));
             }
             // Il codice si legge a gruppi di tre: "482 913".
             let digits: String = code.chars().filter(|c| !c.is_whitespace()).collect();
             if !pairing::same(&digits, &inner.remote.code) {
-                inner.attempts.wrong(&names, Instant::now());
-                return Err(ErrorCode::WrongCode);
+                let now = Instant::now();
+                inner.attempts.wrong(&names, now);
+                return Err((ErrorCode::WrongCode, inner.attempts.left(&names, now)));
             }
             device
         };
-        self.authorize(device).map_err(|_| ErrorCode::Internal)
+        self.authorize(device).map_err(|_| (ErrorCode::Internal, Attempts::MOST))
     }
 
     /// Dà o toglie il permesso dal PC.
@@ -251,6 +253,17 @@ impl Hub {
         self.forget(id)?;
         self.tell(id, false, || Outgoing::Refuse(ErrorCode::Removed));
         Ok(())
+    }
+
+    /// Vero se c'è qualcuno a cui interessa se la libreria cambia.
+    pub fn has_controllers(&self) -> bool {
+        self.lock().clients.values().any(|c| c.controller)
+    }
+
+    pub fn library_changed(&self) {
+        for client in self.lock().clients.values().filter(|c| c.controller) {
+            let _ = client.outgoing.send(Outgoing::Message(ServerMessage::LibraryChanged));
+        }
     }
 
     pub fn close_all(&self) {

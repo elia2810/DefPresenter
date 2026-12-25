@@ -121,6 +121,8 @@ fn messages_to_clients() {
     check("role_viewer", &ServerMessage::Role { role: Role::Viewer, token: None });
     check("result_done", &ServerMessage::result(2, Ok(None)));
     check("result_stale", &ServerMessage::result(2, Err(ErrorCode::Stale)));
+    check("result_wrong_code", &ServerMessage::wrong_code(1, ErrorCode::WrongCode, 4));
+    check("library_changed", &ServerMessage::LibraryChanged);
     check("error_version", &ServerMessage::refusal(ErrorCode::Version));
     check("error_hello_expected", &ServerMessage::refusal(ErrorCode::HelloExpected));
     check("error_removed", &ServerMessage::refusal(ErrorCode::Removed));

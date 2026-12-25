@@ -26,7 +26,12 @@ class SegmentedSelector<T> extends StatelessWidget {
   final bool onCard;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => expand
+      ? _bar(context)
+      // Con le scritte grandi, su un telefono piccolo, si stringe un poco.
+      : FittedBox(fit: BoxFit.scaleDown, child: _bar(context));
+
+  Widget _bar(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: onCard ? context.colors.panel : context.colors.card,
       borderRadius: BorderRadius.circular(Metrics.fieldRadius),

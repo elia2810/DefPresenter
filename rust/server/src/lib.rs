@@ -18,11 +18,13 @@ mod router;
 use std::net::Ipv4Addr;
 use std::sync::Arc;
 use std::sync::mpsc::Receiver;
+use std::time::Duration;
 
 use presenter_core::Engine;
 use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
 use tokio::sync::watch;
+use tokio::task::spawn_blocking;
 
 pub use hub::{RemoteDevice, RemoteState};
 pub use network::{Blocked, Network, networks};
@@ -34,6 +36,8 @@ use remote::Wanted;
 
 /// La prima porta da provare. Se è occupata si passa alle successive.
 pub const DEFAULT_PORT: u16 = 47470;
+/// Ogni quanto si guarda se la libreria è cambiata.
+const LIBRARY_EVERY: Duration = Duration::from_millis(700);
 
 /// L'ultimo stato. Chi è lento salta quelli vecchi: ogni messaggio è completo.
 type Latest = watch::Receiver<Arc<StateMessage>>;
@@ -66,6 +70,27 @@ impl Default for Options {
             announce: true,
             name: std::env::var("COMPUTERNAME").unwrap_or_else(|_| "PC".into()),
         }
+    }
+}
+
+/// Dice ai telefoni che cercano nella libreria quando è cambiata. Chi scrive
+/// può essere anche un'importazione, che usa un collegamento suo: guardare il
+/// segno lasciato da SQLite vale per tutti.
+async fn watch_library(hub: Arc<Hub>) {
+    let mut last = None;
+    loop {
+        tokio::time::sleep(LIBRARY_EVERY).await;
+        if !hub.has_controllers() {
+            last = None;
+            continue;
+        }
+        let engine = hub.engine.clone();
+        let mark = spawn_blocking(move || engine.library().change_mark().ok()).await;
+        let mark = mark.unwrap_or_default();
+        if last.is_some() && mark != last {
+            hub.library_changed();
+        }
+        last = mark;
     }
 }
 
@@ -104,6 +129,7 @@ impl Server {
         let projector = router::projector(hub.clone(), latest.clone());
         runtime.spawn(async move { axum::serve(listener, projector).await });
 
+        runtime.spawn(watch_library(hub.clone()));
         let (wanted, wishes) = watch::channel(Wanted::default());
         runtime.spawn(remote::run(hub.clone(), latest, wishes, options));
         Ok(Self { hub, projector_port, wanted, _runtime: runtime })

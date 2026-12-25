@@ -24,6 +24,9 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
   Se ne aggiungi uno, mettilo anche lì e tra le immagini di riferimento.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - La misura del testo di una slide la decide solo `SlideLayout`. `isSmall` è l'avviso "testo piccolo".
+- L'app Android non calcola nulla: mostra lo stato che arriva dal PC e manda comandi. Senza rete
+  tiene le ultime parole e spegne i pulsanti.
+- I test di `apps/remote` parlano con `FakePc` (`test/fake_pc.dart`), mai con la rete o con i plugin.
 - Se cambi il protocollo: aggiorna fixtures/protocol, test Rust, test Dart e docs/protocollo.md.
 - Testi dell'app in italiano, nomi nel codice in inglese.
 - Niente funzioni fuori piano: scrivile in docs/idee.md.
@@ -51,7 +54,7 @@ Dalla radice del repo, dove non è scritto altro:
 | Reti di questo PC, la migliore per prima | `cargo run -p presenter_server --example rete` |
 | Cercare in rete i PC con DefPresenter | `cargo run -p presenter_server --example trova` |
 | Pagina di prova dei componenti | `flutter run -d windows -t lib/main_gallery.dart` dentro `apps/desktop` |
-| Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui` o `apps/desktop` |
+| Aggiornare le immagini di riferimento, solo su Windows | `flutter test --update-goldens --tags golden` dentro `packages/presenter_ui`, `apps/desktop` o `apps/remote` |
 | Formattazione Rust | `cargo fmt --all` |
 | Analisi Rust | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Test Rust | `cargo test --workspace` |
@@ -68,6 +71,8 @@ Dalla radice del repo, dove non è scritto altro:
 Sul PC di sviluppo principale:
 - Nel PATH c'è una virgoletta fuori posto dopo la voce di Tailscale: alcuni programmi, come
   `flutter_rust_bridge_codegen`, non trovano `cargo`. Metti `~/.cargo/bin` all'inizio del PATH.
+- Dall'emulatore il PC si raggiunge scrivendo l'indirizzo `10.0.2.2`. QR ed elenco in rete si provano
+  solo con un telefono vero. L'emulatore `Pixel_10_Pro` è dell'utente: usa `Medium_Phone_API_37.0`.
 - I test non devono aprirsi alla rete: `Options` con `address` su `127.0.0.1` e `announce` falso.
   Altrimenti Windows chiede il permesso del firewall per ogni eseguibile di prova.
 - `flutter_rust_bridge_codegen` 2.13.0 e `cargo-expand` non sono installati: si aggiungono con
@@ -81,4 +86,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 7 finita. La prossima è la fase 8.
+Fase 8 finita. La prossima è la fase 9.

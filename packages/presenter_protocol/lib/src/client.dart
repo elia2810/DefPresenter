@@ -152,12 +152,21 @@ class PresenterClient {
           case RoleChanged(:final role, :final token):
             _hello = _hello.withToken(token);
             _events.add(RoleReceived(role, token));
-          case Result(:final id, :final data, :final error):
+          case LibraryChanged():
+            _events.add(const LibraryRefreshed());
+          case Result(
+            :final id,
+            :final data,
+            :final error,
+            :final attemptsLeft,
+          ):
             final answer = _waiting.remove(id);
             if (error == null) {
               answer?.complete(data);
             } else {
-              answer?.completeError(RequestFailed(error));
+              answer?.completeError(
+                RequestFailed(error, attemptsLeft: attemptsLeft),
+              );
             }
           case Refused(:final reason):
             throw ConnectionRefused(reason);
@@ -210,6 +219,11 @@ class RoleReceived extends ClientEvent {
   final String? token;
 }
 
+/// Sul PC sono cambiati canti o Bibbie: gli elenchi vanno richiesti.
+class LibraryRefreshed extends ClientEvent {
+  const LibraryRefreshed();
+}
+
 /// Il collegamento è caduto. Si sta già riprovando.
 class Disconnected extends ClientEvent {
   const Disconnected();
@@ -224,9 +238,12 @@ class ClientRefused extends ClientEvent {
 
 /// Una richiesta non ha avuto effetto.
 class RequestFailed implements Exception {
-  const RequestFailed(this.reason);
+  const RequestFailed(this.reason, {this.attemptsLeft});
 
   final ErrorCode reason;
+
+  /// Dopo un codice sbagliato, quanti se ne possono ancora provare.
+  final int? attemptsLeft;
 
   @override
   String toString() => 'Richiesta senza effetto: ${reason.name}';

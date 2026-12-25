@@ -217,6 +217,22 @@ fn reading_works_while_another_connection_writes() {
 }
 
 #[test]
+fn every_change_leaves_a_mark() {
+    let folder = tempdir().unwrap();
+    let mut library = Library::open(folder.path().join("libreria.db")).unwrap();
+    let start = library.change_mark().unwrap();
+    titles(&library, "");
+    assert_eq!(library.change_mark().unwrap(), start, "leggere non è cambiare");
+    let id = library.add_song(&song("Uno", "", "x")).unwrap();
+    let added = library.change_mark().unwrap();
+    assert_ne!(added, start);
+    // Un'importazione usa un collegamento suo.
+    let mut other = library.reopen().unwrap().unwrap();
+    other.delete_song(id).unwrap();
+    assert_ne!(library.change_mark().unwrap(), added);
+}
+
+#[test]
 fn backup_and_restore() {
     let folder = tempdir().unwrap();
     let copy = folder.path().join("copia.defpresenter");

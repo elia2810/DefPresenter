@@ -48,6 +48,7 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 | `state` | `rev`, `black`, `live` | A ogni cambio. È sempre completo |
 | `role` | `role`, `token` | Il permesso è cambiato: `viewer` o `controller`. Il `token` arriva una volta sola e va conservato |
 | `result` | `id`, `ok`, `data`, `error` | Risposta a `claim_control`, `command` e `query`, con lo stesso `id` |
+| `library_changed` | | Sul PC sono cambiati canti o Bibbie: chi mostra degli elenchi li richieda. Solo a chi può cercare |
 | `error` | `error`, `v` | Il collegamento non può continuare, subito dopo si chiude |
 
 `live` è `null` se non c'è niente in proiezione. Altrimenti:
@@ -68,7 +69,7 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 | `removed` | Scollegato da chi sta al PC. Chiude |
 | `full` | Troppi dispositivi collegati. Chiude |
 | `forbidden` | Manca il permesso |
-| `wrong_code` | Codice sbagliato |
+| `wrong_code` | Codice sbagliato. `attempts_left` dice quanti se ne possono ancora provare |
 | `too_many_attempts` | Cinque codici sbagliati in un minuto, dallo stesso telefono o dallo stesso indirizzo |
 | `stale` | Qualcun altro è arrivato prima |
 | `nothing_live`, `at_start`, `at_end` | Non c'è dove andare |

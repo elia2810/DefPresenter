@@ -1,0 +1,7 @@
+{
+  "type": "result",
+  "id": 1,
+  "ok": false,
+  "error": "wrong_code",
+  "attempts_left": 4
+}

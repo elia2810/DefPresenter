@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::extract::ws::{Message, WebSocket};
-use futures_util::stream::SplitSink;
+use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::Value;
 use tokio::sync::mpsc;
@@ -25,6 +25,8 @@ const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
 const PING_EVERY: Duration = Duration::from_secs(10);
 /// Dopo quanto silenzio si considera andato via, per esempio senza Wi-Fi.
 const SILENCE: Duration = Duration::from_secs(25);
+/// Quanto si aspetta che il telefono risponda al saluto.
+const GOODBYE: Duration = Duration::from_secs(1);
 
 /// Da dove arriva un collegamento.
 #[derive(Debug, Clone, Copy)]
@@ -67,8 +69,8 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
         Ok(joined) => joined,
         Err(error) => {
             let _ = socket.send(text(&ServerMessage::refusal(error))).await;
-            let _ = socket.send(Message::Close(None)).await;
-            return;
+            let (output, input) = socket.split();
+            return close(output, input).await;
         }
     };
 
@@ -128,7 +130,18 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
     }
     // Il posto si libera prima di salutare: chi guarda l'elenco non aspetta.
     drop(seat);
-    let _ = timeout(Duration::from_secs(1), output.send(Message::Close(None))).await;
+    close(output, input).await;
+}
+
+/// Saluta e legge fino alla risposta. Chiudendo con dei messaggi ancora da
+/// leggere, Windows butterebbe anche quelli che il telefono sta per ricevere:
+/// non saprebbe perché è stato mandato via.
+async fn close(mut output: Output, mut input: SplitStream<WebSocket>) {
+    let goodbye = async {
+        let _ = output.send(Message::Close(None)).await;
+        while let Some(Ok(_)) = input.next().await {}
+    };
+    let _ = timeout(GOODBYE, goodbye).await;
 }
 
 fn text(message: &ServerMessage) -> Message {
@@ -160,20 +173,21 @@ async fn answer(
     let id = message["id"].as_u64();
     let (id, reply): (u64, Reply) = match (serde_json::from_value(message), id) {
         (Ok(ClientMessage::ClaimControl { id, code }), _) => {
-            let claimed = match seat {
-                Some(seat) => {
-                    let (hub, number) = (hub.clone(), seat.number);
-                    blocking(move || hub.claim(number, &code)).await
-                }
-                None => Err(ErrorCode::Forbidden),
+            let Some(seat) = seat else {
+                let refused = ServerMessage::result(id, Err(ErrorCode::Forbidden));
+                return output.send(text(&refused)).await;
             };
-            match claimed {
+            let (hub, number) = (hub.clone(), seat.number);
+            let claimed = spawn_blocking(move || hub.claim(number, &code)).await;
+            match claimed.unwrap_or(Err((ErrorCode::Internal, 0))) {
                 Ok(token) => {
                     let role = ServerMessage::Role { role: Role::Controller, token: Some(token) };
                     output.send(text(&role)).await?;
                     (id, Ok(None))
                 }
-                Err(error) => (id, Err(error)),
+                Err((error, left)) => {
+                    return output.send(text(&ServerMessage::wrong_code(id, error, left))).await;
+                }
             }
         }
         (Ok(ClientMessage::Command { id, rev, action }), _) => {
