@@ -25,7 +25,8 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - Stili e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
   solo `SlideStyle`/`IdleScreen` in presenter_ui. Un valore sconosciuto non deve mai fermare la proiezione.
-- Immagini e video si indicano con il solo nome del file, controllato da `mediaName`: mai un percorso.
+- Immagini e video si indicano con il solo nome del file, controllato da `mediaName` e in Rust da `media::is_name`: mai un
+  percorso. Alla rete si danno solo quelli in uso, elencati nello stato.
 - La misura del testo di una slide la decide solo `SlideLayout`. `isSmall` è l'avviso "testo piccolo".
 - L'app Android non calcola nulla: mostra lo stato che arriva dal PC e manda comandi. Senza rete
   tiene le ultime parole e spegne i pulsanti.
@@ -97,4 +98,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 11 in corso: sfondi e stili, per la v0.3.
+Fase 12 in corso, ultima per la v0.3: specchio.

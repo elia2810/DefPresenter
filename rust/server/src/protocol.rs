@@ -6,6 +6,8 @@ use presenter_core::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::media::is_name;
+
 /// Cresce quando un messaggio cambia in modo non compatibile.
 pub const VERSION: u32 = 1;
 
@@ -249,6 +251,10 @@ pub struct StateMessage {
     /// Cosa mostrare quando non c'è niente in proiezione. Manca se è il solito.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub idle: Option<Box<Value>>,
+    /// I file degli sfondi in uso, anche quelli che non si vedono ora: chi
+    /// rispecchia il proiettore li scarica prima che servano.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub media: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -284,6 +290,7 @@ impl From<&State> for StateMessage {
             }),
             style: state.live.as_ref().and_then(|live| style(&state.look, live)),
             idle: state.look.idle.as_deref().and_then(object),
+            media: media(&state.look),
         }
     }
 }
@@ -296,9 +303,32 @@ const USUAL_STYLE: &str = "classico";
 /// l'`item`, che manca se è stato eliminato dalla libreria.
 fn style(look: &Look, live: &Live) -> Option<Box<Value>> {
     let bible = live.slide().reference.is_some();
-    let id = if bible { &look.bible } else { &look.songs }.as_deref().unwrap_or(USUAL_STYLE);
+    chosen_style(look, if bible { &look.bible } else { &look.songs })
+}
+
+fn chosen_style(look: &Look, id: &Option<String>) -> Option<Box<Value>> {
+    let id = id.as_deref().unwrap_or(USUAL_STYLE);
     let styles: Vec<Value> = serde_json::from_str(look.styles.as_deref()?).ok()?;
     styles.into_iter().find(|s| s.is_object() && s["id"] == id).map(Box::new)
+}
+
+/// I file di cui ha bisogno chi disegna lo schermo.
+fn media(look: &Look) -> Vec<String> {
+    let looks = [
+        (look.idle.as_deref().and_then(object), "kind"),
+        (chosen_style(look, &look.songs), "background"),
+        (chosen_style(look, &look.bible), "background"),
+    ];
+    let mut names = Vec::new();
+    for (look, field) in looks {
+        let Some(look) = look else { continue };
+        let kind = look[field].as_str().filter(|kind| ["image", "video"].contains(kind));
+        let Some(name) = kind.and_then(|kind| look[kind].as_str()) else { continue };
+        if is_name(name) && !names.iter().any(|n| n == name) {
+            names.push(name.to_owned());
+        }
+    }
+    names
 }
 
 /// Ciò che non è un oggetto JSON vale come se non ci fosse.

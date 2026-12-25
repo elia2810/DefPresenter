@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
+import '../state/look.dart';
+import '../state/projection.dart';
 import '../state/remote.dart';
 import '../state/settings.dart';
 import '../state/toast.dart';
@@ -39,7 +41,27 @@ class RemotePage extends ConsumerWidget {
             )
           else ...[
             if (remote.blocked case final reason?) _Blocked(remote, reason),
-            _Pairing(remote),
+            LayoutBuilder(
+              builder: (context, constraints) => constraints.maxWidth < 780
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        _Pairing(remote),
+                        const _Mirror(beside: false),
+                      ],
+                    )
+                  : IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 12,
+                        children: [
+                          Expanded(flex: 8, child: _Pairing(remote)),
+                          const Expanded(flex: 5, child: _Mirror(beside: true)),
+                        ],
+                      ),
+                    ),
+            ),
           ],
           _Devices(remote.devices),
         ],
@@ -126,7 +148,7 @@ class _Pairing extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Inquadra il QR per seguire le parole',
+                    'Inquadra il QR per Canto e Specchio',
                     style: TextStyles.medium,
                   ),
                   if (network != null)
@@ -171,6 +193,75 @@ class _Pairing extends ConsumerWidget {
                     label: 'Nuovo codice',
                     raised: true,
                     onTap: ref.read(engineProvider).newRemoteCode,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lo stesso schermo del proiettore, su un tablet o un telefono.
+class _Mirror extends ConsumerWidget {
+  const _Mirror({required this.beside});
+
+  /// Accanto al QR c'è meno larghezza: l'anteprima sta sopra al testo.
+  final bool beside;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final live = ref.watch(liveProvider);
+    final bible = live?.slide.reference != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(Metrics.blockRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Flex(
+          direction: beside ? Axis.vertical : Axis.horizontal,
+          crossAxisAlignment: beside
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          spacing: beside ? 12 : 20,
+          children: [
+            ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Metrics.smallRadius),
+                child: SizedBox(
+                  width: 142,
+                  height: 80,
+                  child: SlideView(
+                    text: live?.slide.text ?? '',
+                    reference: live?.slide.reference,
+                    black: ref.watch(
+                      projectionProvider.select((s) => s.value?.black ?? false),
+                    ),
+                    style: ref.watch(
+                      bible ? bibleStyleProvider : songStyleProvider,
+                    ),
+                    idle: ref.watch(settingsProvider.select((s) => s.idle)),
+                  ),
+                ),
+              ),
+            ),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text('Specchio', style: TextStyles.medium),
+                  Text(
+                    'Un tablet o un telefono mostra a tutto schermo quello che '
+                    'c’è sul proiettore. Si sceglie dal dispositivo e non serve '
+                    'il codice.',
+                    style: TextStyles.small.copyWith(color: colors.muted),
                   ),
                 ],
               ),

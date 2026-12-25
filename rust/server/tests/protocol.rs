@@ -101,7 +101,14 @@ fn messages_to_clients() {
         index: 0,
     };
     let deleted = LiveMessage { item: None, ..song.clone() };
-    let state = |rev, black, live| StateMessage { rev, black, live, style: None, idle: None };
+    let state = |rev, black, live| StateMessage {
+        rev,
+        black,
+        live,
+        style: None,
+        idle: None,
+        media: vec![],
+    };
 
     let welcome = ServerMessage::Welcome {
         v: 1,
@@ -119,6 +126,7 @@ fn messages_to_clients() {
         "ink": "#1d2a30", "font": "serif", "size": 95,
     })));
     styled.idle = Some(Box::new(json!({ "kind": "stars", "tint": "night", "moving": true })));
+    styled.media = vec!["slide-12.mp4".into()];
     check("state_chapter", &ServerMessage::State(styled));
     check("state_deleted", &ServerMessage::State(state(45, false, Some(deleted))));
     check("state_empty", &ServerMessage::State(state(46, false, None)));
@@ -214,6 +222,19 @@ fn the_style_depends_on_what_is_live() {
     // Senza una scelta vale lo stile classico, anche se è stato modificato.
     let usual = Look { styles: Some(r#"[{"id":"classico","size":70}]"#.into()), ..Look::default() };
     assert_eq!(state(None, usual).style.unwrap()["size"], 70);
+
+    // I file da scaricare: solo quelli in uso, una volta sola e con nomi semplici.
+    let files = Look {
+        styles: Some(
+            r#"[{"id":"a","background":"video","video":"slide-1.mp4","image":"slide-9.jpg"},
+                {"id":"b","background":"image","image":"../segreto.db"},
+                {"id":"c","background":"image","image":"slide-3.jpg"}]"#
+                .into(),
+        ),
+        idle: Some(r#"{"kind":"video","video":"slide-1.mp4"}"#.into()),
+        ..look.clone()
+    };
+    assert_eq!(state(None, files).media, ["slide-1.mp4"]);
 
     // Ciò che non si capisce vale come l'aspetto solito.
     for styles in [None, Some("rovinato"), Some("{}"), Some("[]")] {

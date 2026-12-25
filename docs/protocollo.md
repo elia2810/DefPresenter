@@ -45,7 +45,7 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 | Messaggio | Campi | Note |
 |---|---|---|
 | `welcome` | `v`, `server_id`, `name`, `role`, `state` | Risposta a `hello`, con lo stato attuale |
-| `state` | `rev`, `black`, `live`, `style`, `idle` | A ogni cambio. È sempre completo |
+| `state` | `rev`, `black`, `live`, `style`, `idle`, `media` | A ogni cambio. È sempre completo |
 | `role` | `role`, `token` | Il permesso è cambiato: `viewer` o `controller`. Il `token` arriva una volta sola e va conservato |
 | `result` | `id`, `ok`, `data`, `error` | Risposta a `claim_control`, `command` e `query`, con lo stesso `id` |
 | `library_changed` | | Sul PC sono cambiati canti o Bibbie: chi mostra degli elenchi li richieda. Solo a chi può cercare |
@@ -77,6 +77,15 @@ sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conos
 `idle` ha `kind` (un disegno, `image`, `video` o `black`), `tint`, `moving`, `image` e `video`.
 
 Un valore sconosciuto vale come quello solito: chi disegna non deve mai fermarsi per uno stile che non capisce.
+
+### Immagini e video
+
+`media` elenca i file degli sfondi in uso, anche quelli che adesso non si vedono: chi rispecchia il proiettore li scarica
+prima che servano. Manca se non ce ne sono.
+
+Si prendono dalla stessa porta dei telefoni, con `GET /media/<nome>`. Come per le parole non serve il permesso di comandare,
+ma il PC dà **solo i file che sono in `media` in quel momento**: per tutto il resto, libreria compresa, risponde 404. La
+finestra del proiettore non li scarica, perché sta sullo stesso PC e legge la cartella.
 
 ## Errori
 

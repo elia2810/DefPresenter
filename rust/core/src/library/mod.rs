@@ -29,6 +29,12 @@ pub struct Library {
 }
 
 impl Library {
+    /// La cartella della libreria, dove stanno anche le immagini e i video degli
+    /// sfondi. `None` se è solo in memoria.
+    pub fn folder(&self) -> Option<&Path> {
+        self.path.as_deref().and_then(Path::parent)
+    }
+
     /// Apre la libreria, creandola vuota se non c'è.
     ///
     /// Se il file viene da una versione precedente, prima di aggiornarlo ne

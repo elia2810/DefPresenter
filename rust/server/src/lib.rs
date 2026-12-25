@@ -8,6 +8,7 @@
 
 mod client;
 mod hub;
+mod media;
 mod network;
 mod pairing;
 pub mod protocol;

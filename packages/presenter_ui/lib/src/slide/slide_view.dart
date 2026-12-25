@@ -127,7 +127,7 @@ class SlideWords extends StatelessWidget {
   }
 }
 
-/// Lo schermo intero: proiettore e, in futuro, chi lo rispecchia.
+/// Lo schermo intero: il proiettore, e i telefoni che lo rispecchiano.
 ///
 /// Sfondo e testo sfumano ognuno per conto suo: con lo stesso sfondo cambia solo
 /// il testo, e un video non riparte a ogni slide.

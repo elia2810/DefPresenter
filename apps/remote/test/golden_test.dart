@@ -4,6 +4,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, TextField;
+import 'package:presenter_protocol/presenter_protocol.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import 'fake_pc.dart';
@@ -36,6 +37,35 @@ void main() {
     await tester.settle();
     await tester.click(find.text('Sblocca il comando'));
     await check(tester, 'phone_code');
+  });
+
+  testWidgets('Specchio', (tester) async {
+    for (final (name, size) in [('phone', phoneSize), ('wide', wideTablet)]) {
+      final app = await tester.openApp(
+        memory: known(mode: 'mirror'),
+        size: size,
+      );
+      app.pc.setState(
+        LiveState(
+          rev: 1,
+          black: false,
+          live: LiveItem(
+            songId: 1,
+            title: 'Canto',
+            subtitle: '',
+            slides: app.pc.songs.first.slides,
+            index: 0,
+          ),
+          style: SlideStyle.samples[2].toJson(),
+        ),
+      );
+      await tester.settle();
+      await tester.click(find.byType(SlideStage));
+      await check(tester, '${name}_mirror');
+    }
+    await tester.openApp(size: wideTablet);
+    await tester.click(find.text('PC sala'));
+    await check(tester, 'wide_mode');
   });
 
   testWidgets('Canto', (tester) async {

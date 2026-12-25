@@ -4,11 +4,13 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import 'drive/drive_view.dart';
 import 'layout.dart';
+import 'mirror/mirror_view.dart';
 import 'sing/sing_view.dart';
 import 'state/link.dart';
 import 'state/navigation.dart';
 
-/// Canto e Comando, con la barra per passare dall'uno all'altro.
+/// Canto e Comando, con la barra per cambiare modalità. Lo Specchio invece
+/// prende tutto lo schermo.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -16,6 +18,7 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final form = FormFactor.of(context);
     final phase = ref.watch(linkProvider.select((l) => l.phase));
+    if (ref.watch(modeProvider) == Mode.mirror) return const MirrorView();
     return SafeArea(
       child: Padding(
         padding: form.padding.copyWith(
@@ -57,9 +60,18 @@ class _TopBar extends ConsumerWidget {
       child: SegmentedSelector(
         expand: true,
         onCard: true,
-        options: const {Mode.sing: 'Canto', Mode.drive: 'Comando'},
+        compact: true,
+        options: const {
+          Mode.sing: 'Canto',
+          Mode.drive: 'Comando',
+          Mode.mirror: 'Specchio',
+        },
         value: ref.watch(modeProvider) ?? Mode.sing,
-        onChanged: (to) => to == Mode.sing ? mode.sing() : mode.drive(),
+        onChanged: (to) => switch (to) {
+          Mode.sing => mode.sing(),
+          Mode.drive => mode.drive(),
+          Mode.mirror => mode.mirror(),
+        },
       ),
     );
     final gear = _Gear(

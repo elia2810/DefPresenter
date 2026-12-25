@@ -77,7 +77,12 @@ PC e telefoni devono stare sulla stessa rete. Internet non serve.
 2. Sul telefono apri l'app e inquadra il QR. In alternativa scegli il PC dall'elenco o scrivi il suo indirizzo.
 3. Scegli cosa fare:
    - **Canto:** leggi le parole mentre canti. Non serve nessun codice.
+   - **Specchio:** mostra a tutto schermo quello che c'è sul proiettore, per esempio su un tablet per chi sta sul palco. Non
+     serve il codice. Tocca lo schermo per uscire.
    - **Comando:** cambi le slide dal telefono. Serve il codice a 6 cifre che vedi sul PC, una volta sola.
+
+Con lo Specchio un video dietro alle slide può essere sfasato di qualche istante rispetto al proiettore, e la prima volta
+arriva dopo un momento: il telefono lo deve scaricare dal PC.
 
 In Comando il tasto volume giù va avanti e volume su torna indietro. Si può spegnere dalle impostazioni del telefono.
 

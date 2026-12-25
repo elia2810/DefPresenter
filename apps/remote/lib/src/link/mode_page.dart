@@ -14,42 +14,51 @@ class ModePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(linkProvider.select((l) => l.pc?.label ?? 'PC'));
     final mode = ref.read(modeProvider.notifier);
-    final cards = [
+    List<Widget> cards({required bool beside}) => [
       _ModeCard(
         title: 'Canto',
-        text:
-            'Leggi le parole mentre canti, con la strofa dopo già pronta. Le '
-            'slide le cambia chi sta al PC.',
+        text: 'Leggi le parole mentre canti, con la strofa dopo già pronta.',
         drawing: _Drawing.sing,
+        beside: beside,
         onTap: mode.sing,
       ),
       _ModeCard(
         title: 'Comando',
         text:
-            'Scegli canti e versetti e cambi le slide da qui. Al PC può non '
-            'esserci nessuno.',
+            'Scegli canti e versetti e cambi le slide da qui. Serve il codice.',
         drawing: _Drawing.drive,
+        beside: beside,
         onTap: mode.drive,
+      ),
+      _ModeCard(
+        title: 'Specchio',
+        text: 'Mostra a tutto schermo quello che c’è sul proiettore.',
+        drawing: _Drawing.mirror,
+        beside: beside,
+        onTap: mode.mirror,
       ),
     ];
     return CenterPanel(
       title: 'Cosa devi fare?',
       text: 'Collegato a $name. Puoi cambiare quando vuoi.',
-      maxWidth: 760,
+      maxWidth: 860,
       spacing: 18,
       children: [
         LayoutBuilder(
-          builder: (context, constraints) => constraints.maxWidth < 532
+          builder: (context, constraints) => constraints.maxWidth < 620
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 12,
-                  children: cards,
+                  children: cards(beside: true),
                 )
               : IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12,
-                    children: [for (final card in cards) Expanded(child: card)],
+                    children: [
+                      for (final card in cards(beside: false))
+                        Expanded(child: card),
+                    ],
                   ),
                 ),
         ),
@@ -63,17 +72,34 @@ class _ModeCard extends StatelessWidget {
     required this.title,
     required this.text,
     required this.drawing,
+    required this.beside,
     required this.onTap,
   });
 
   final String title;
   final String text;
   final _Drawing drawing;
+
+  /// Il disegno a sinistra del testo: sul telefono così ci stanno tutte.
+  final bool beside;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final picture = AspectRatio(
+      aspectRatio: 300 / 120,
+      child: CustomPaint(painter: _ModePainter(drawing, colors)),
+    );
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(title, style: TextStyles.heading),
+        Text(text, style: TextStyles.body.copyWith(color: colors.muted)),
+      ],
+    );
     return Pressable(
       onTap: onTap,
       radius: Metrics.blockRadius,
@@ -84,26 +110,26 @@ class _ModeCard extends StatelessWidget {
           color: colors.card,
           radius: Metrics.blockRadius,
           padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 300 / 120,
-                child: CustomPaint(painter: _ModePainter(drawing, colors)),
-              ),
-              const SizedBox(height: 16),
-              Text(title, style: TextStyles.heading),
-              const SizedBox(height: 4),
-              Text(text, style: TextStyles.body.copyWith(color: colors.muted)),
-            ],
-          ),
+          child: beside
+              ? Row(
+                  spacing: 16,
+                  children: [
+                    SizedBox(width: 112, child: picture),
+                    Expanded(child: words),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 16,
+                  children: [picture, words],
+                ),
         ),
       ),
     );
   }
 }
 
-enum _Drawing { sing, drive }
+enum _Drawing { sing, drive, mirror }
 
 /// I disegni del mockup, su una tela 300×120.
 class _ModePainter extends CustomPainter {
@@ -162,6 +188,21 @@ class _ModePainter extends CustomPainter {
         box(94, 62, 206, 58, colors.accent);
         arrow(48, 80, -1, colors.ink);
         arrow(192, 80, 1, colors.onAccent);
+      case _Drawing.mirror:
+        // Uno schermo grande e lo stesso, piccolo, in mano.
+        box(0, 0, 214, 120, colors.cardHover);
+        lines(colors.accent, 8, [(46, 130), (66, 170), (86, 100)]);
+        box(228, 34, 72, 86, colors.cardHover);
+        for (final (y, length) in [(66.0, 34.0), (77.0, 44.0), (88.0, 26.0)]) {
+          canvas.drawLine(
+            Offset(242, y),
+            Offset(242 + length, y),
+            Paint()
+              ..color = colors.accent
+              ..strokeWidth = 5
+              ..strokeCap = StrokeCap.round,
+          );
+        }
     }
   }
 

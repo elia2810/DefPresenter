@@ -53,12 +53,12 @@ class _ShellState extends ConsumerState<Shell> {
     super.dispose();
   }
 
-  /// Mentre si canta lo schermo non si spegne.
+  /// Mentre si canta, o si rispecchia il proiettore, lo schermo non si spegne.
   void _keepScreenOn() {
-    final singing =
+    final watched =
         ref.read(stageProvider) == Stage.app &&
-        ref.read(modeProvider) == Mode.sing;
-    unawaited(ref.read(phoneProvider).keepScreenOn(singing));
+        const {Mode.sing, Mode.mirror}.contains(ref.read(modeProvider));
+    unawaited(ref.read(phoneProvider).keepScreenOn(watched));
   }
 
   /// I tasti volume cambiano slide solo in modalità Comando, e solo se lo si è
@@ -99,6 +99,9 @@ class _ShellState extends ConsumerState<Shell> {
         }
         return null;
       case Stage.app:
+        if (ref.watch(modeProvider) == Mode.mirror) {
+          return ref.read(modeProvider.notifier).choose;
+        }
         // Sul tablet elenco e contenuto si vedono insieme.
         if (FormFactor.of(context).isPhone &&
             ref.watch(modeProvider) == Mode.drive &&

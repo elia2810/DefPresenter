@@ -70,6 +70,8 @@ void main() {
 
   test('un versetto ha il riferimento', () {
     expect(state('state_song').style, isNull);
+    expect(state('state_song').media, isEmpty);
+    expect(state('state_chapter').media, ['slide-12.mp4']);
     expect(state('state_chapter').style!['font'], 'serif');
     expect(state('state_chapter').idle!['kind'], 'stars');
     final live = state('state_chapter').live!;
