@@ -252,9 +252,13 @@ async fn wrong_codes_run_out() {
     let wrong = if code == "000000" { "111111" } else { "000000" };
     let claim = |code: &str| json!({ "type": "claim_control", "id": 1, "code": code });
     // Cambiare telefono non basta: l'indirizzo è lo stesso.
-    for id in ["a", "a", "b", "c", "d"] {
+    for (id, left) in [("a", 4), ("a", 3), ("b", 2), ("c", 1), ("d", 0)] {
         let mut phone = pc.join(id, None).await;
-        assert_eq!(phone.ask(claim(wrong)).await["error"], "wrong_code");
+        let result = phone.ask(claim(wrong)).await;
+        assert_eq!(
+            (&result["error"], &result["attempts_left"]),
+            (&json!("wrong_code"), &json!(left))
+        );
     }
     let mut phone = pc.join("e", None).await;
     let result = phone.ask(claim(&code)).await;
@@ -398,6 +402,23 @@ async fn names_come_out_clean() {
     let state = pc.wait(|r| r.devices.len() == 2);
     let tablet = state.devices.iter().find(|d| d.tablet).unwrap();
     assert_eq!(tablet.name, "Tablet");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn who_can_search_knows_when_the_library_changes() {
+    let pc = Pc::start();
+    let (mut phone, _) = pc.join_and_claim("regia").await;
+    let mut viewer = pc.join("curioso", None).await;
+    // Il primo controllo prende nota, i successivi confrontano.
+    tokio::time::sleep(Duration::from_millis(1600)).await;
+    let draft = SongDraft { title: "Terzo".into(), text: "x".into(), ..Default::default() };
+    pc.engine.library().add_song(&draft).unwrap();
+    phone.receive_type("library_changed").await;
+    let songs = phone.ask(json!({ "type": "query", "id": 2, "what": "songs" })).await;
+    assert_eq!(songs["data"].as_array().unwrap().len(), 3);
+    // A chi guarda soltanto non si dice.
+    pc.engine.dispatch(Action::Next, None).unwrap();
+    assert_eq!(viewer.receive().await.unwrap()["type"], "state");
 }
 
 /// Il criterio del piano: 50 telefoni vedono il cambio in meno di 200 ms.

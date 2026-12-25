@@ -153,7 +153,9 @@ sealed class ServerMessage {
           error: json['ok'] as bool
               ? null
               : ErrorCode._parse(json['error'] as String),
+          attemptsLeft: json['attempts_left'] as int?,
         ),
+        'library_changed' => const LibraryChanged(),
         'error' => Refused(ErrorCode._parse(json['error'] as String)),
         _ => null,
       };
@@ -204,13 +206,22 @@ class RoleChanged extends ServerMessage {
 
 /// La risposta a una richiesta.
 class Result extends ServerMessage {
-  const Result({required this.id, this.data, this.error});
+  const Result({required this.id, this.data, this.error, this.attemptsLeft});
 
   final int id;
   final Object? data;
 
   /// `null` se è andata bene.
   final ErrorCode? error;
+
+  /// Dopo un codice sbagliato, quanti se ne possono ancora provare in questo
+  /// minuto.
+  final int? attemptsLeft;
+}
+
+/// Sul PC sono cambiati canti o Bibbie. Arriva solo a chi può cercare.
+class LibraryChanged extends ServerMessage {
+  const LibraryChanged();
 }
 
 /// Il PC non accetta il collegamento e lo chiude.

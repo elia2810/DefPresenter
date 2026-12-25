@@ -159,7 +159,14 @@ pub enum ServerMessage {
         data: Option<Value>,
         #[serde(skip_serializing_if = "Option::is_none")]
         error: Option<ErrorCode>,
+        /// Dopo un codice sbagliato, quanti se ne possono ancora provare in
+        /// questo minuto.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attempts_left: Option<usize>,
     },
+    /// Sul PC sono cambiati canti o Bibbie: chi mostra degli elenchi li
+    /// richieda. Arriva solo a chi può cercare.
+    LibraryChanged,
     /// Il collegamento non può continuare. Subito dopo si chiude.
     Error { error: ErrorCode, v: u32 },
 }
@@ -171,9 +178,17 @@ impl ServerMessage {
 
     pub fn result(id: u64, result: Result<Option<Value>, ErrorCode>) -> Self {
         match result {
-            Ok(data) => Self::Result { id, ok: true, data, error: None },
-            Err(error) => Self::Result { id, ok: false, data: None, error: Some(error) },
+            Ok(data) => Self::Result { id, ok: true, data, error: None, attempts_left: None },
+            Err(error) => {
+                Self::Result { id, ok: false, data: None, error: Some(error), attempts_left: None }
+            }
         }
+    }
+
+    /// La risposta a un codice sbagliato, o di troppo.
+    pub fn wrong_code(id: u64, error: ErrorCode, left: usize) -> Self {
+        let (error, attempts_left) = (Some(error), Some(left));
+        Self::Result { id, ok: false, data: None, error, attempts_left }
     }
 
     pub fn refusal(error: ErrorCode) -> Self {

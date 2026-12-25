@@ -65,6 +65,13 @@ impl Library {
         })())
     }
 
+    /// Cambia ogni volta che qualcosa viene scritto, da questo collegamento o
+    /// da un altro. Serve a sapere quando rileggere, non cosa è cambiato.
+    pub fn change_mark(&self) -> Result<(i64, u64)> {
+        let others = self.connection.pragma_query_value(None, "data_version", |r| r.get(0))?;
+        Ok((others, self.connection.total_changes()))
+    }
+
     /// Raggruppa più modifiche: entrano tutte con [`Transaction::commit`],
     /// oppure nessuna.
     pub fn transaction(&mut self) -> Result<Transaction<'_>> {

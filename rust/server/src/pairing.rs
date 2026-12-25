@@ -58,13 +58,14 @@ impl Attempts {
     pub const MOST: usize = 5;
     pub const WINDOW: Duration = Duration::from_secs(60);
 
-    /// Vero se nessuno di questi nomi ha finito i tentativi.
-    pub fn left(&mut self, names: &[String], now: Instant) -> bool {
+    /// Quanti tentativi restano a chi ha tutti questi nomi.
+    pub fn left(&mut self, names: &[String], now: Instant) -> usize {
         self.0.retain(|_, times| {
             times.retain(|t| now.duration_since(*t) < Self::WINDOW);
             !times.is_empty()
         });
-        names.iter().all(|n| self.0.get(n).is_none_or(|times| times.len() < Self::MOST))
+        let used = names.iter().filter_map(|n| self.0.get(n)).map(Vec::len).max();
+        Self::MOST.saturating_sub(used.unwrap_or(0))
     }
 
     pub fn wrong(&mut self, names: &[String], now: Instant) {
@@ -121,14 +122,14 @@ mod tests {
         let start = Instant::now();
         let (phone, address) = ("telefono".to_owned(), "192.168.1.9".to_owned());
         for i in 0..5 {
-            assert!(attempts.left(&[phone.clone(), address.clone()], start));
+            assert_eq!(attempts.left(&[phone.clone(), address.clone()], start), 5 - i);
             // Ogni volta un telefono diverso, ma dallo stesso indirizzo.
             attempts.wrong(&[format!("{phone} {i}"), address.clone()], start);
         }
-        assert!(!attempts.left(&[phone.clone(), address.clone()], start));
-        assert!(attempts.left(&[phone.clone(), "altro".into()], start));
+        assert_eq!(attempts.left(&[phone.clone(), address.clone()], start), 0);
+        assert_eq!(attempts.left(&[phone.clone(), "altro".into()], start), 5);
         let later = start + Attempts::WINDOW;
-        assert!(attempts.left(&[phone, address], later));
+        assert_eq!(attempts.left(&[phone, address], later), 5);
         assert!(attempts.0.is_empty(), "non si accumulano");
     }
 

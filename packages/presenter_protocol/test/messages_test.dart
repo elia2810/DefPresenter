@@ -105,6 +105,12 @@ void main() {
   test('risposte con i dati', () {
     expect(result('result_done').error, isNull);
     expect(result('result_stale').error, ErrorCode.stale);
+    final wrong = result('result_wrong_code');
+    expect((wrong.error, wrong.attemptsLeft), (ErrorCode.wrongCode, 4));
+    expect(
+      ServerMessage.parse(fixture('library_changed')),
+      isA<LibraryChanged>(),
+    );
     final songs = SongInfo.list(result('result_songs').data);
     expect([for (final s in songs) s.id], [12, 7]);
     final song = SongText.parse(result('result_song').data);

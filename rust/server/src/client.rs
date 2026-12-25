@@ -160,20 +160,21 @@ async fn answer(
     let id = message["id"].as_u64();
     let (id, reply): (u64, Reply) = match (serde_json::from_value(message), id) {
         (Ok(ClientMessage::ClaimControl { id, code }), _) => {
-            let claimed = match seat {
-                Some(seat) => {
-                    let (hub, number) = (hub.clone(), seat.number);
-                    blocking(move || hub.claim(number, &code)).await
-                }
-                None => Err(ErrorCode::Forbidden),
+            let Some(seat) = seat else {
+                let refused = ServerMessage::result(id, Err(ErrorCode::Forbidden));
+                return output.send(text(&refused)).await;
             };
-            match claimed {
+            let (hub, number) = (hub.clone(), seat.number);
+            let claimed = spawn_blocking(move || hub.claim(number, &code)).await;
+            match claimed.unwrap_or(Err((ErrorCode::Internal, 0))) {
                 Ok(token) => {
                     let role = ServerMessage::Role { role: Role::Controller, token: Some(token) };
                     output.send(text(&role)).await?;
                     (id, Ok(None))
                 }
-                Err(error) => (id, Err(error)),
+                Err((error, left)) => {
+                    return output.send(text(&ServerMessage::wrong_code(id, error, left))).await;
+                }
             }
         }
         (Ok(ClientMessage::Command { id, rev, action }), _) => {
