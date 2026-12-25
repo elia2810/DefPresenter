@@ -508,6 +508,27 @@ Qui esce la **v0.1**: app Windows usabile da sola.
 
 Qui esce la **v0.2**: Windows e Android insieme.
 
+### Fase 10: tavola, ricerca e aggiornamenti
+
+Mockup: [versione 0.3](https://claude.ai/artifact/XnQexrS695Go7VQVdBXE9w), approvato il 25/12/2026.
+
+- Tavola della Bibbia con libri, capitoli e versetti insieme e, a destra, le versioni con il testo. Un clic sceglie, il
+  doppio clic proietta. Se i numeri non ci stanno, due caselle con la freccia mostrano gli altri.
+- `Esc` finisce la presentazione. La barra in basso resta sempre, così niente si sposta sotto al mouse.
+- La ricerca mette per primo il titolo identico.
+- Aggiornamento proposto all'avvio, su Windows e Android, senza perdere nulla.
+
+Qui esce la **v0.3**.
+
+### Fase 11: sfondi e stili
+
+- Schermo d'attesa quando non si presenta nulla: disegni animati, immagine o video.
+- Stili delle slide, da creare e modificare, uno per i canti e uno per la Bibbia.
+
+### Fase 12: specchio
+
+- Terza modalità dell'app Android: lo stesso schermo del proiettore, in sola lettura.
+
 ### Dopo, solo su richiesta
 
 - Modalità Canto come pagina web servita dal PC, per chi non installa nulla. Il protocollo è già adatto.

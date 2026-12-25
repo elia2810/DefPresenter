@@ -58,6 +58,17 @@ Invoke-Setup $Installer
 Assert-Rules
 Test-App
 
+# Come fa l'app quando si aggiorna: alla fine si riapre da sola. Non si aspettano
+# i processi figli, altrimenti si aspetterebbe anche l'app.
+$setup = Start-Process $Installer '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /AGGIORNA=si' -PassThru
+Assert-That ($setup.WaitForExit(120000)) "l'aggiornamento finisce"
+$end = (Get-Date).AddSeconds(30)
+do { Start-Sleep -Milliseconds 300; $app = Get-Process defpresenter -ErrorAction SilentlyContinue } until (@($app).MainWindowTitle -like 'DefPresenter*' -or (Get-Date) -gt $end)
+Assert-That (@($app).Count -eq 1 -and $app.MainWindowTitle -like 'DefPresenter*') "dopo l'aggiornamento l'app si riapre"
+Start-Sleep 2
+$app.CloseMainWindow() | Out-Null
+Assert-That ($app.WaitForExit(10000)) "l'app si chiude"
+
 Invoke-Setup "$folder\unins000.exe"
 Assert-That (-not (Test-Path $exe)) 'il programma è stato tolto'
 Assert-That ((Get-Rule).Count -eq 0) 'le regole del firewall sono state tolte'

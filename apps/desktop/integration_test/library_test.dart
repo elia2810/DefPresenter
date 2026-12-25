@@ -114,8 +114,13 @@ void main() {
     final john = (await engine.books((await engine.bibles()).single.id))
         .firstWhere((b) => b.code == 'JHN')
         .name;
-    await click(find.byWidgetPredicate((w) => w is BookCell && w.name == john));
-    await click(find.text('Versetto 2'));
+    Finder cell(String label) => find.byWidgetPredicate(
+      (w) => w is GridCell && w.semanticLabel == label,
+    );
+    await click(cell(john));
+    await tester.tap(cell('Versetto 2'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await click(cell('Versetto 2'));
     state = await engine.states().first;
     expect(state.live!.slides[1].reference, '$john 1:2');
 

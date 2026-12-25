@@ -65,7 +65,7 @@ void main() {
     await tester.click(find.text('Canti e Bibbia'));
     await tester.click(find.text('Griglia'));
     await tester.click(find.text('Elenco'));
-    expect(engine.saved, {
+    expect(engine.saved..remove('app_version'), {
       'theme': 'light',
       'motion': 'fast',
       'accent': 'mint',
@@ -106,7 +106,11 @@ void main() {
     }
 
     await pick();
-    expect(engine.saved, isEmpty, reason: 'scelta annullata');
+    expect(
+      engine.saved..remove('app_version'),
+      isEmpty,
+      reason: 'scelta annullata',
+    );
 
     answer = photo.path;
     await pick();

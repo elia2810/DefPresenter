@@ -19,6 +19,7 @@ import 'state/projector.dart';
 import 'state/remote.dart';
 import 'state/settings.dart';
 import 'state/toast.dart';
+import 'update/update_dialog.dart';
 import 'widgets/projection_bar.dart';
 
 /// Le tre sezioni affiancate, con la barra della proiezione sopra a tutte.
@@ -103,6 +104,7 @@ class _ShellState extends ConsumerState<Shell> {
             _sections(section, settings, image),
             // Fuori da chi ascolta i tasti della regia.
             const ImportDialog(),
+            const UpdateDialog(),
           ],
         ),
       ),

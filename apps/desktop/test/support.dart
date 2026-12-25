@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:defpresenter_desktop/src/app.dart';
 import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/file_picker.dart';
 import 'package:defpresenter_desktop/src/state/remote.dart';
 import 'package:defpresenter_desktop/src/state/settings.dart';
+import 'package:defpresenter_desktop/src/state/update.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter_ui/presenter_ui.dart';
+import 'package:presenter_update/presenter_update.dart';
 
 import 'fake_engine.dart';
 
@@ -20,6 +24,8 @@ extension DesktopTester on WidgetTester {
     Future<String?> Function()? pickImage,
     FakePicker? picker,
     Future<void> Function(SystemPage page)? openSystemPage,
+    Updates? updates,
+    Future<void> Function(File file)? install,
   }) async {
     engine ??= FakeEngine();
     view
@@ -40,6 +46,8 @@ extension DesktopTester on WidgetTester {
           openSystemPageProvider.overrideWithValue(
             openSystemPage ?? (_) async {},
           ),
+          updatesProvider.overrideWithValue(updates),
+          installProvider.overrideWithValue(install ?? (_) async {}),
         ],
         child: const DesktopApp(),
       ),

@@ -11,6 +11,7 @@ workspace:
   - apps/remote
   - packages/presenter_protocol
   - packages/presenter_ui
+  - packages/presenter_update
 
 dev_dependencies:
   flutter_lints: ^6.0.0

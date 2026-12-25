@@ -1,0 +1,15 @@
+name: presenter_update
+description: Cerca, scarica e controlla le versioni nuove di DefPresenter.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  crypto: ^3.0.8
+  meta: ^1.17.0
+
+dev_dependencies:
+  test: ^1.26.0

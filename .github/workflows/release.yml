@@ -23,6 +23,8 @@ jobs:
               exit 1
             fi
           done
+      - name: Le novità sono scritte
+        run: tool/release_notes.sh "${GITHUB_REF_NAME#v}"
 
   build:
     name: Controlli e build
@@ -51,6 +53,12 @@ jobs:
           cp files/defpresenter-android/*.apk "release/DefPresenter-$version.apk"
           (cd release && sha256sum -- *) | tee SHA256.txt
           {
+            # Il segno divide ciò che mostra l'app quando propone l'aggiornamento
+            # dal resto: vedi packages/presenter_update/lib/src/release.dart.
+            tool/release_notes.sh "$version"
+            echo
+            echo '<!-- fine novità -->'
+            echo
             echo "- **Windows:** scarica \`DefPresenter-$version.exe\` e aprilo."
             echo "- **Android:** scarica \`DefPresenter-$version.apk\` sul telefono o sul tablet e aprilo."
             echo

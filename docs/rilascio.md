@@ -20,10 +20,12 @@ Chi ha già un APK di prova deve disinstallarlo prima di mettere quello firmato.
 
 ## Ogni versione
 
-1. Alza la versione in `apps/desktop/pubspec.yaml` e `apps/remote/pubspec.yaml`, uguale nelle due app. Il numero dopo
-   il `+` deve crescere sempre: Android lo usa per capire qual è la più nuova.
-2. Unisci in `main` con la CI verde.
-3. Metti il tag:
+1. Alza la versione in `apps/desktop/pubspec.yaml`, `apps/remote/pubspec.yaml` e
+   `packages/presenter_update/lib/src/app_version.dart`, uguale dappertutto: un test lo controlla. Il numero dopo il `+`
+   deve crescere sempre: Android lo usa per capire qual è la più nuova.
+2. Scrivi le novità in [novita.md](novita.md): sono ciò che si legge nella finestra dell'aggiornamento.
+3. Unisci in `main` con la CI verde.
+4. Metti il tag:
 
    ```powershell
    git tag v0.2.0 main
@@ -34,6 +36,20 @@ Chi ha già un APK di prova deve disinstallarlo prima di mettere quello firmato.
    ```
 
 Se qualcosa non va la release non esce. I motivi sono nella pagina Actions di GitHub.
+
+**Appena esce, tutte le app la propongono al prossimo avvio.** Non pubblicare una versione poco prima di un incontro.
+Una release segnata come "pre-release" non viene proposta a nessuno.
+
+## Come si aggiornano le app
+
+- All'avvio, e solo lì, l'app chiede a GitHub qual è l'ultima release. Se sta già proiettando non dice nulla.
+- Scarica il suo file e ne confronta l'impronta SHA-256 con quella che dà GitHub. Se è diversa lo butta.
+- **Windows:** avvia l'installer con `/SILENT /AGGIORNA=si`. Windows chiede il permesso, poi l'app si riapre.
+- **Android:** apre la conferma di sistema. Funziona solo se l'APK è firmato con la stessa chiave.
+- La 0.2.0 non sa aggiornarsi: la 0.3.0 si installa a mano, sopra la vecchia.
+
+Per provarlo senza pubblicare, compila con `--dart-define=UPDATES=<indirizzo>`: a quell'indirizzo deve rispondere un JSON
+come quello di `releases/latest`.
 
 ## Provare l'installer senza pubblicare
 

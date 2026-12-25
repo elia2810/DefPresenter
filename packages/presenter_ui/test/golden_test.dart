@@ -459,6 +459,33 @@ void main() {
   );
 
   golden(
+    'update',
+    const Size(560, 620),
+    const Column(
+      spacing: 12,
+      children: [
+        Panel(
+          child: UpdatePanel(
+            title: 'C’è una versione nuova',
+            detail: 'Hai la 0.3.0, è uscita la 0.3.1.',
+            notes: '• Una novità\n• Un’altra novità',
+            keeps: 'Canti, Bibbie e impostazioni restano come sono.',
+            action: 'Riavvia e aggiorna',
+            dismiss: 'Più tardi',
+          ),
+        ),
+        Panel(
+          child: UpdatePanel(
+            title: 'Scarico la versione 0.3.1',
+            detail: '42%',
+            progress: 0.42,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  golden(
     'bible_text',
     const Size(380, 330),
     Column(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:defpresenter_remote/src/platform/finder.dart';
 import 'package:defpresenter_remote/src/platform/phone.dart';
@@ -371,6 +372,15 @@ class FakePhone implements Phone {
 
   @override
   Future<void> openAppSettings() async => settingsOpened++;
+
+  /// Gli aggiornamenti consegnati ad Android.
+  final installed = <String>[];
+
+  @override
+  Future<Directory> updateFolder() async => Directory('aggiornamenti');
+
+  @override
+  Future<void> installUpdate(File file) async => installed.add(file.path);
 }
 
 class FakeFinder implements PcFinder {

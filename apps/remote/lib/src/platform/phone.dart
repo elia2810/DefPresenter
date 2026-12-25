@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,4 +27,13 @@ class Phone {
       await _channel.invokeMethod<bool>('askLocalNetwork') ?? false;
 
   Future<void> openAppSettings() => _channel.invokeMethod('openAppSettings');
+
+  /// Dove scaricare un aggiornamento: è l'unica cartella che Android può
+  /// leggere per installarlo.
+  Future<Directory> updateFolder() async =>
+      Directory((await _channel.invokeMethod<String>('updateFolder'))!);
+
+  /// Apre l'installazione di Android, che chiede conferma.
+  Future<void> installUpdate(File file) =>
+      _channel.invokeMethod('installUpdate', file.path);
 }

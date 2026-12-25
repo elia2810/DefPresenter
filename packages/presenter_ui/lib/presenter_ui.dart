@@ -26,6 +26,7 @@ export 'src/components/segmented_selector.dart';
 export 'src/components/source_tabs.dart';
 export 'src/components/text_block.dart';
 export 'src/components/toast.dart';
+export 'src/components/update_panel.dart';
 export 'src/components/verse_row.dart';
 export 'src/motion/entrance.dart';
 export 'src/motion/motion.dart';
