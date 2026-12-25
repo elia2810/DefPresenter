@@ -466,6 +466,9 @@ class PairingLink {
     required this.serverId,
   });
 
+  /// La porta solita. Se è occupata il PC passa alle successive.
+  static const defaultPort = 47470;
+
   /// `null` se il QR non è di DefPresenter.
   static PairingLink? parse(String text) {
     final uri = Uri.tryParse(text.trim());

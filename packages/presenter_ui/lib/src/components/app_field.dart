@@ -13,6 +13,8 @@ class AppField extends StatelessWidget {
     this.focusNode,
     this.onChanged,
     this.expands = false,
+    this.large = false,
+    this.keyboardType,
   });
 
   final String label;
@@ -24,6 +26,10 @@ class AppField extends StatelessWidget {
   /// Più righe, fino a riempire l'altezza disponibile.
   final bool expands;
 
+  /// Alto e con il testo grande, per il telefono.
+  final bool large;
+  final TextInputType? keyboardType;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -31,6 +37,7 @@ class AppField extends StatelessWidget {
       borderRadius: BorderRadius.circular(Metrics.rowRadius),
       borderSide: BorderSide(color: color, width: 2),
     );
+    final size = large ? 20.0 : null;
     final none = border(colors.card.withValues(alpha: 0));
     final field = MergeSemantics(
       child: Semantics(
@@ -41,10 +48,11 @@ class AppField extends StatelessWidget {
           onChanged: onChanged,
           expands: expands,
           maxLines: expands ? null : 1,
-          keyboardType: expands ? TextInputType.multiline : null,
+          keyboardType: expands ? TextInputType.multiline : keyboardType,
           textAlignVertical: expands ? TextAlignVertical.top : null,
           style: TextStyles.body.copyWith(
             color: colors.ink,
+            fontSize: size,
             height: expands ? 1.6 : null,
           ),
           decoration: InputDecoration(
@@ -54,11 +62,12 @@ class AppField extends StatelessWidget {
             hoverColor: colors.card,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: expands ? 14 : 12,
+              vertical: expands || large ? 14 : 12,
             ),
             hintText: hint,
             hintStyle: TextStyles.body.copyWith(
               color: colors.muted,
+              fontSize: size,
               height: expands ? 1.6 : null,
             ),
             border: none,
@@ -73,7 +82,12 @@ class AppField extends StatelessWidget {
       mainAxisSize: expands ? MainAxisSize.max : MainAxisSize.min,
       spacing: 6,
       children: [
-        ExcludeSemantics(child: Text(label, style: TextStyles.label)),
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: large ? TextStyles.medium : TextStyles.label,
+          ),
+        ),
         if (expands) Expanded(child: field) else field,
       ],
     );

@@ -1,0 +1,103 @@
+import 'package:flutter/widgets.dart';
+
+import '../motion/motion.dart';
+import '../theme/metrics.dart';
+import '../theme/theme.dart';
+import 'app_icon.dart';
+import 'icon_paths.dart';
+import 'pressable.dart';
+
+/// Il pulsante per andare avanti: dice anche dove si arriva.
+class NextButton extends StatelessWidget {
+  const NextButton({
+    super.key,
+    required this.title,
+    required this.detail,
+    this.compact = false,
+    this.height = 60,
+    this.radius = Metrics.fieldRadius,
+    this.large = false,
+    required this.onTap,
+  });
+
+  /// "Avanti", o perché non si può.
+  final String title;
+
+  /// La slide che arriva, per esempio "Strofa 2".
+  final String detail;
+
+  /// Solo la freccia.
+  final bool compact;
+  final double height;
+  final double radius;
+
+  /// Scritte più grandi, per il telefono.
+  final bool large;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AnimatedOpacity(
+      duration: context.motion.fixed(Motion.color),
+      opacity: onTap == null ? 0.4 : 1,
+      child: Pressable(
+        onTap: onTap,
+        radius: radius,
+        semanticLabel: '$title, $detail',
+        builder: (context, state) => AnimatedScale(
+          duration: context.motion.fixed(Motion.color),
+          curve: Motion.pop,
+          scale: state.pressed ? 0.97 : 1,
+          child: Surface(
+            color: colors.accent,
+            radius: radius,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            constraints: BoxConstraints(minHeight: height),
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: colors.onAccent),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  if (!compact)
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyles.medium.copyWith(
+                              fontSize: large ? 14 : 13,
+                              height: 1.25,
+                            ),
+                          ),
+                          Text(
+                            detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyles.strong.copyWith(
+                              fontSize: large ? 18 : 16,
+                              height: 1.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  AppIcon(
+                    IconPaths.next,
+                    size: large ? 26 : 24,
+                    strokeWidth: 2.2,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

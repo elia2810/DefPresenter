@@ -47,6 +47,15 @@ abstract final class Motion {
   /// Finestre al centro.
   static const dialog = Duration(milliseconds: 500);
 
+  /// L'elenco che raggiunge ciò che è a schermo.
+  static const follow = Duration(milliseconds: 400);
+
+  /// La riga che scorre sul QR, avanti o indietro.
+  static const scan = Duration(milliseconds: 1400);
+
+  /// Il puntino mentre si cerca il PC.
+  static const pulse = Duration(milliseconds: 700);
+
   /// Dissolvenza tra due slide sul proiettore: breve, non fa aspettare.
   static const slide = Duration(milliseconds: 180);
 

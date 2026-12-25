@@ -53,6 +53,8 @@ class _PressableState extends State<Pressable> {
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
     return Semantics(
+      // Un nodo suo: altrimenti può fondersi con un testo che gli sta accanto.
+      container: true,
       button: widget.toggled == null,
       enabled: enabled,
       selected: widget.selected,
