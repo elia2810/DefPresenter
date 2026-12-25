@@ -7,6 +7,7 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 
 - Tavola della Bibbia nuova: libri, capitoli e versetti insieme, con il testo a fianco. Un clic sceglie, doppio clic proietta.
 - Fino a tre versioni della Bibbia a portata di mano, accanto alla tavola.
-- `Esc` finisce la presentazione.
+- `Esc` finisce la presentazione e torna allo sfondo: un disegno animato, una tua foto o un tuo video.
+- Stili per le slide: sfondo, carattere, colori e posizione, diversi per canti e Bibbia.
 - La ricerca mostra per primo il canto con il titolo che hai scritto. Si può cercare anche il numero.
 - L'app si aggiorna da sola, sul PC e sul telefono.
