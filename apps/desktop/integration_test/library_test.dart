@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:defpresenter_desktop/main.dart' as app;
 import 'package:defpresenter_desktop/src/engine/engine.dart';
+import 'package:defpresenter_desktop/src/state/categories.dart';
 import 'package:defpresenter_desktop/src/state/importer.dart';
 import 'package:defpresenter_desktop/src/state/library.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,7 +126,11 @@ void main() {
       (categories.single.name, categories.single.songCount),
       ('Natale', 300),
     );
-    await click(find.widgetWithText(NavItem, 'Natale'));
+    // In una finestra piccola la colonna delle categorie non c'è.
+    container
+        .read(songGroupProvider.notifier)
+        .show(SongGroup.category(categories.single.id));
+    await settle();
     await tester.enterText(find.byType(TextField).hitTestable(), 'prova 12');
     await settle();
     final hundreds = await engine.searchSongs(
