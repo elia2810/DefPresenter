@@ -112,4 +112,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 16 in corso: temi. Poi esce la v0.4.
+Beta della v0.4 su `release/dev`: si correggono solo i difetti trovati da chi prova. Poi si unisce in `main` ed esce la 0.4.0.

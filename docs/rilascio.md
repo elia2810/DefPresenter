@@ -40,6 +40,14 @@ Se qualcosa non va la release non esce. I motivi sono nella pagina Actions di Gi
 **Appena esce, tutte le app la propongono al prossimo avvio.** Non pubblicare una versione poco prima di un incontro.
 Una release segnata come "pre-release" non viene proposta a nessuno.
 
+## Una beta da far provare
+
+Si lavora sul branch `release/dev`. La versione si scrive come `0.4.0-beta.1` negli stessi tre posti, il tag è
+`v0.4.0-beta.1` e si mette su `release/dev` invece che su `main`. Esce come pre-release: il link si manda a chi deve provarla,
+e le app non la propongono da sole, nemmeno a chi ha già una beta. Chi la usa riceve poi la versione definitiva.
+
+Le novità sono quelle della versione definitiva, che in [novita.md](novita.md) c'è già.
+
 ## Come si aggiornano le app
 
 - All'avvio, e solo lì, l'app chiede a GitHub qual è l'ultima release. Se sta già proiettando non dice nulla.

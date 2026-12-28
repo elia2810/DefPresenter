@@ -56,7 +56,9 @@ class Updates {
       final json = jsonDecode(text);
       if (json is! Map<String, dynamic>) return null;
       final release = Release.parse(json, installer);
-      if (release == null || !isNewer(release.version, than: current)) {
+      if (release == null ||
+          isBeta(release.version) ||
+          !isNewer(release.version, than: current)) {
         return null;
       }
       return release;

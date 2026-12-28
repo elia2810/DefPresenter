@@ -1,7 +1,7 @@
 name: defpresenter_remote
 description: App Android di DefPresenter, canto e comando.
 publish_to: none
-version: 0.4.0+4
+version: 0.4.0-beta.1+5
 resolution: workspace
 
 environment:

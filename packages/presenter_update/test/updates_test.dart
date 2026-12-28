@@ -96,6 +96,12 @@ void main() {
     expect(isNewer('0.2.9', than: '0.3.0'), isFalse);
     expect(isNewer('0.4.0-prova', than: '0.3.0'), isFalse);
     expect(isNewer('', than: '0.3.0'), isFalse);
+    // Le beta vengono prima della definitiva.
+    expect(isNewer('0.4.0', than: '0.4.0-beta.1'), isTrue);
+    expect(isNewer('0.4.0-beta.10', than: '0.4.0-beta.9'), isTrue);
+    expect(isNewer('0.4.0-beta.1', than: '0.3.0'), isTrue);
+    expect(isNewer('0.4.0-beta.1', than: '0.4.0'), isFalse);
+    expect(isNewer('0.3.9', than: '0.4.0-beta.1'), isFalse);
   });
 
   test('trova la versione nuova e le sue novità', () async {
@@ -103,6 +109,14 @@ void main() {
     expect(release.version, '0.4.0');
     expect(release.file, 'DefPresenter-0.4.0.exe');
     expect(release.notes, '• Tavola nuova\n• Usa Esc');
+  });
+
+  test('chi prova una beta passa alla definitiva, mai il contrario', () async {
+    expect((await updates(current: '0.4.0-beta.1').find())!.version, '0.4.0');
+    site.version = '0.4.0-beta.2';
+    for (final current in ['0.3.0', '0.4.0-beta.1', '0.4.0']) {
+      expect(await updates(current: current).find(), isNull, reason: current);
+    }
   });
 
   test('niente se è la stessa o più vecchia', () async {

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Le novità di una versione, prese da docs/novita.md.
+# Le novità di una versione, prese da docs/novita.md. Una beta ha quelle della
+# versione che si sta provando.
 #
 #   tool/release_notes.sh 0.3.0
 set -euo pipefail
 
 version=${1:?serve una versione}
+version=${version%%-*}
 notes=$(awk -v title="## $version" '
   { sub(/\r$/, "") }
   $0 == title { found = 1; next }

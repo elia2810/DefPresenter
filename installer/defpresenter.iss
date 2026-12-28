@@ -7,6 +7,8 @@
 ; "0.2.0+2" diventa "0.2.0": la versione si scrive solo in pubspec.yaml.
 #define Full GetStringFileInfo(AddBackslash(SourcePath) + Source + "\" + Exe, "ProductVersion")
 #define Version Pos("+", Full) > 0 ? Copy(Full, 1, Pos("+", Full) - 1) : Full
+; Windows vuole solo numeri: "0.4.0-beta.1" diventa "0.4.0".
+#define Numbers Pos("-", Version) > 0 ? Copy(Version, 1, Pos("-", Version) - 1) : Version
 
 [Setup]
 ; Non cambia mai: è così che una versione nuova sostituisce la vecchia.
@@ -16,7 +18,9 @@ AppVersion={#Version}
 AppVerName={#App} {#Version}
 AppPublisher={#App}
 AppPublisherURL=https://github.com/elia2810/DefPresenter
-VersionInfoVersion={#Version}
+VersionInfoVersion={#Numbers}
+VersionInfoTextVersion={#Version}
+VersionInfoProductTextVersion={#Version}
 DefaultDirName={autopf}\{#App}
 DisableProgramGroupPage=yes
 ; La regola del firewall la può creare solo un amministratore.
