@@ -149,16 +149,28 @@ void main() {
     );
     await openPage(tester, 'Schermo d’attesa');
 
-    Future<String?> pick() async {
-      await tester.runAsync(() async {
-        await tester.tap(find.text('La tua immagine'));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-      });
-      await tester.pumpAndSettle();
+    String? current() {
       final saved = engine.saved['idle_screen'];
       return saved == null
           ? null
           : (jsonDecode(saved) as Map<String, dynamic>)['image'] as String?;
+    }
+
+    Future<String?> pick() async {
+      final before = current();
+      await tester.runAsync(() async {
+        await tester.tap(find.text('La tua immagine'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        // La copia dura quanto vuole il disco: si aspetta che sia finita e che
+        // quella di prima non ci sia più.
+        for (var i = 0; i < 100 && answer != null; i++) {
+          final old = before == null ? null : File('${folder.path}/$before');
+          if (current() != before && !(old?.existsSync() ?? false)) break;
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      });
+      await tester.pumpAndSettle();
+      return current();
     }
 
     List<String> copies() => [
