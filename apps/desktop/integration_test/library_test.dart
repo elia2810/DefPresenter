@@ -108,6 +108,53 @@ void main() {
     var state = await engine.states().first;
     expect(state.live!.slides[state.live!.index].text, 'seconda slide');
 
+    // Una categoria dalla cartella già importata, e la scaletta.
+    await click(find.bySemanticsLabel('Chiudi il canto'));
+    await tester.enterText(find.byType(TextField).hitTestable(), '');
+    await settle();
+    await importer.start([songs.path]);
+    await settle();
+    expect(find.text('Li hai già tutti'), findsOneWidget);
+    await tester.enterText(field('Nuova categoria'), 'Natale');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settle();
+    await click(find.text('Metti in categoria'));
+    await click(find.text('Chiudi'));
+    var categories = await engine.categories();
+    expect(
+      (categories.single.name, categories.single.songCount),
+      ('Natale', 300),
+    );
+    await click(find.widgetWithText(NavItem, 'Natale'));
+    await tester.enterText(find.byType(TextField).hitTestable(), 'prova 12');
+    await settle();
+    final hundreds = await engine.searchSongs(
+      'prova 12',
+      category: categories.single.id,
+    );
+    await click(
+      find.bySemanticsLabel('Aggiungi alla scaletta: ${hundreds.first.title}'),
+    );
+    await click(
+      find.bySemanticsLabel('Aggiungi alla scaletta: ${hundreds[1].title}'),
+    );
+    expect(
+      [for (final song in await engine.setlist()) song.id],
+      [hundreds.first.id, hundreds[1].id],
+    );
+    // Dall'ultima slide del primo, Avanti apre il secondo senza proiettarlo.
+    await engine.showSong(hundreds.first.id, 1);
+    await settle();
+    await click(find.byType(NextButton));
+    expect(find.text(hundreds[1].title).hitTestable(), findsWidgets);
+    state = await engine.states().first;
+    expect(state.live!.songId, hundreds.first.id);
+    await click(find.byType(NextButton));
+    state = await engine.states().first;
+    expect((state.live!.songId, state.live!.index), (hundreds[1].id, 0));
+    await engine.deleteSong(hundreds.first.id);
+    expect(await engine.setlist(), hasLength(1));
+
     // Una Bibbia, mentre il canto resta a schermo.
     await click(find.bySemanticsLabel('Apri la Bibbia'));
     expect(find.text('Ancora nessuna Bibbia').hitTestable(), findsOneWidget);
@@ -143,7 +190,10 @@ void main() {
     expect(state.live!.title, '$john 1');
     await engine.restoreLibrary(copy);
     expect(await engine.bibles(), hasLength(1));
-    expect(await engine.songCount(), 301);
+    expect(await engine.songCount(), 300);
+    categories = await engine.categories();
+    expect(categories.single.songCount, 299);
+    expect((await engine.setlist()).single.id, hundreds[1].id);
     expect((await engine.states().first).live!.title, '$john 1');
     expect(tester.takeException(), isNull);
   });

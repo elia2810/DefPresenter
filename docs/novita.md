@@ -9,6 +9,8 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 - L'anteprima di ciò che è sul proiettore è più grande, sempre in alto a destra, con i comandi sotto.
 - Il canto aperto si può vedere come testo o come slide vere.
 - Schermo libero: quando non presenti si vede Windows, e la slide compare solo mentre serve.
+- Categorie per i canti: si creano, si riempiono trascinando i canti, e si può importare direttamente lì.
+- Scaletta accanto ai canti: alla fine di uno, Avanti apre il successivo senza proiettarlo.
 - Strofe, ritornelli e bridge si scelgono da un'etichetta colorata, senza più parentesi quadre.
 
 ## 0.3.0

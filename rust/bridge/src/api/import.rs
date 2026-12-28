@@ -109,10 +109,12 @@ impl ImportJob {
     }
 
     /// Salva i canti letti. `choices` ha una scelta per ogni canto
-    /// dell'anteprima; conta solo per i doppioni. `None` se si annulla.
+    /// dell'anteprima; conta solo per i doppioni. `categories` sono i nomi di
+    /// quelle in cui metterli: se mancano si creano. `None` se si annulla.
     pub fn save_songs(
         &self,
         choices: Vec<DuplicateChoice>,
+        categories: Vec<String>,
     ) -> Result<Option<ImportResult>, String> {
         let mut library = self.library.lock().unwrap_or_else(PoisonError::into_inner);
         let content = self.content.lock().unwrap_or_else(PoisonError::into_inner);
@@ -124,7 +126,7 @@ impl ImportJob {
         };
         let result = content
             .songs
-            .apply(&mut library, &choice, &mut |done| self.step(done))
+            .apply(&mut library, &choice, &categories, &mut |done| self.step(done))
             .map_err(message)?;
         Ok(result.map(|r| ImportResult {
             added: r.added as u32,

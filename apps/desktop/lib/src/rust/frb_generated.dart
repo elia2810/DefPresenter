@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 910202678;
+  int get rustContentHash => 1830358373;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -100,10 +100,16 @@ abstract class RustLibApi extends BaseApi {
   Future<ImportResult?> crateApiImportImportJobSaveSongs({
     required ImportJob that,
     required List<DuplicateChoice> choices,
+    required List<String> categories,
   });
 
   Future<BibleItem?> crateApiPresenterPresenterActiveBible({
     required Presenter that,
+  });
+
+  Future<PlatformInt64> crateApiPresenterPresenterAddCategory({
+    required Presenter that,
+    required String name,
   });
 
   Future<List<BibleItem>> crateApiPresenterPresenterBibles({
@@ -113,6 +119,17 @@ abstract class RustLibApi extends BaseApi {
   Future<List<BookItem>> crateApiPresenterPresenterBooks({
     required Presenter that,
     required PlatformInt64 bibleId,
+  });
+
+  Future<List<CategoryItem>> crateApiPresenterPresenterCategories({
+    required Presenter that,
+  });
+
+  Future<void> crateApiPresenterPresenterCategorize({
+    required Presenter that,
+    required PlatformInt64 id,
+    required Int64List songs,
+    required bool inside,
   });
 
   Future<ChapterDetails?> crateApiPresenterPresenterChapter({
@@ -128,6 +145,11 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<void> crateApiPresenterPresenterDeleteBible({
+    required Presenter that,
+    required PlatformInt64 id,
+  });
+
+  Future<void> crateApiPresenterPresenterDeleteCategory({
     required Presenter that,
     required PlatformInt64 id,
   });
@@ -184,6 +206,12 @@ abstract class RustLibApi extends BaseApi {
     required String id,
   });
 
+  Future<void> crateApiPresenterPresenterRenameCategory({
+    required Presenter that,
+    required PlatformInt64 id,
+    required String name,
+  });
+
   Future<void> crateApiPresenterPresenterRestoreLibrary({
     required Presenter that,
     required String path,
@@ -200,6 +228,7 @@ abstract class RustLibApi extends BaseApi {
   Future<List<SongItem>> crateApiPresenterPresenterSearchSongs({
     required Presenter that,
     required String query,
+    PlatformInt64? category,
   });
 
   Future<void> crateApiPresenterPresenterSetActiveBible({
@@ -224,10 +253,19 @@ abstract class RustLibApi extends BaseApi {
     String? networkId,
   });
 
+  Future<void> crateApiPresenterPresenterSetSetlist({
+    required Presenter that,
+    required Int64List songs,
+  });
+
   Future<void> crateApiPresenterPresenterSetSetting({
     required Presenter that,
     required String key,
     required String value,
+  });
+
+  Future<List<SongItem>> crateApiPresenterPresenterSetlist({
+    required Presenter that,
   });
 
   Future<Map<String, String>> crateApiPresenterPresenterSettings({
@@ -430,6 +468,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<ImportResult?> crateApiImportImportJobSaveSongs({
     required ImportJob that,
     required List<DuplicateChoice> choices,
+    required List<String> categories,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -440,6 +479,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_list_duplicate_choice(choices, serializer);
+          sse_encode_list_String(categories, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -452,7 +492,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiImportImportJobSaveSongsConstMeta,
-        argValues: [that, choices],
+        argValues: [that, choices, categories],
         apiImpl: this,
       ),
     );
@@ -461,7 +501,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiImportImportJobSaveSongsConstMeta =>
       const TaskConstMeta(
         debugName: "ImportJob_save_songs",
-        argNames: ["that", "choices"],
+        argNames: ["that", "choices", "categories"],
       );
 
   @override
@@ -501,6 +541,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<PlatformInt64> crateApiPresenterPresenterAddCategory({
+    required Presenter that,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_i_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterAddCategoryConstMeta,
+        argValues: [that, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterAddCategoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_add_category",
+        argNames: ["that", "name"],
+      );
+
+  @override
   Future<List<BibleItem>> crateApiPresenterPresenterBibles({
     required Presenter that,
   }) {
@@ -515,7 +593,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -550,7 +628,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -572,6 +650,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<CategoryItem>> crateApiPresenterPresenterCategories({
+    required Presenter that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_category_item,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterCategoriesConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterCategoriesConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_categories",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<void> crateApiPresenterPresenterCategorize({
+    required Presenter that,
+    required PlatformInt64 id,
+    required Int64List songs,
+    required bool inside,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          sse_encode_list_prim_i_64_strict(songs, serializer);
+          sse_encode_bool(inside, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterCategorizeConstMeta,
+        argValues: [that, id, songs, inside],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterCategorizeConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_categorize",
+        argNames: ["that", "id", "songs", "inside"],
+      );
+
+  @override
   Future<ChapterDetails?> crateApiPresenterPresenterChapter({
     required Presenter that,
     required PlatformInt64 bookId,
@@ -590,7 +746,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 12,
             port: port_,
           );
         },
@@ -621,7 +777,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -655,7 +811,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 14,
             port: port_,
           );
         },
@@ -690,7 +846,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 15,
             port: port_,
           );
         },
@@ -712,6 +868,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterDeleteCategory({
+    required Presenter that,
+    required PlatformInt64 id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterDeleteCategoryConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterDeleteCategoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_delete_category",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<void> crateApiPresenterPresenterDeleteSong({
     required Presenter that,
     required PlatformInt64 id,
@@ -728,7 +922,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 17,
             port: port_,
           );
         },
@@ -766,7 +960,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 18,
             port: port_,
           );
         },
@@ -804,7 +998,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 19,
             port: port_,
           );
         },
@@ -844,7 +1038,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 20,
             port: port_,
           );
         },
@@ -880,7 +1074,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 21,
             port: port_,
           );
         },
@@ -912,7 +1106,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -948,7 +1142,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 23,
             port: port_,
           );
         },
@@ -979,7 +1173,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1015,7 +1209,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1054,7 +1248,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 22,
+              funcId: 26,
               port: port_,
             );
           },
@@ -1095,7 +1289,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 23,
+              funcId: 27,
               port: port_,
             );
           },
@@ -1135,7 +1329,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1157,6 +1351,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterRenameCategory({
+    required Presenter that,
+    required PlatformInt64 id,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterRenameCategoryConstMeta,
+        argValues: [that, id, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterRenameCategoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_rename_category",
+        argNames: ["that", "id", "name"],
+      );
+
+  @override
   Future<void> crateApiPresenterPresenterRestoreLibrary({
     required Presenter that,
     required String path,
@@ -1173,7 +1407,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1217,7 +1451,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1242,6 +1476,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<List<SongItem>> crateApiPresenterPresenterSearchSongs({
     required Presenter that,
     required String query,
+    PlatformInt64? category,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1252,10 +1487,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(query, serializer);
+          sse_encode_opt_box_autoadd_i_64(category, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1264,7 +1500,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiPresenterPresenterSearchSongsConstMeta,
-        argValues: [that, query],
+        argValues: [that, query, category],
         apiImpl: this,
       ),
     );
@@ -1273,7 +1509,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiPresenterPresenterSearchSongsConstMeta =>
       const TaskConstMeta(
         debugName: "Presenter_search_songs",
-        argNames: ["that", "query"],
+        argNames: ["that", "query", "category"],
       );
 
   @override
@@ -1293,7 +1529,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1331,7 +1567,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1371,7 +1607,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1411,7 +1647,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1433,6 +1669,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterSetSetlist({
+    required Presenter that,
+    required Int64List songs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_i_64_strict(songs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 37,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterSetSetlistConstMeta,
+        argValues: [that, songs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterSetSetlistConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_set_setlist",
+        argNames: ["that", "songs"],
+      );
+
+  @override
   Future<void> crateApiPresenterPresenterSetSetting({
     required Presenter that,
     required String key,
@@ -1451,7 +1725,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1473,6 +1747,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<SongItem>> crateApiPresenterPresenterSetlist({
+    required Presenter that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_song_item,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterSetlistConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterSetlistConstMeta =>
+      const TaskConstMeta(debugName: "Presenter_setlist", argNames: ["that"]);
+
+  @override
   Future<Map<String, String>> crateApiPresenterPresenterSettings({
     required Presenter that,
   }) {
@@ -1487,7 +1794,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1526,7 +1833,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1564,7 +1871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1595,7 +1902,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1633,7 +1940,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 44,
             port: port_,
           );
         },
@@ -1671,7 +1978,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 45,
             port: port_,
           );
         },
@@ -1705,7 +2012,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 46,
             port: port_,
           );
         },
@@ -1744,7 +2051,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 40,
+              funcId: 47,
               port: port_,
             );
           },
@@ -1774,7 +2081,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(title, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1797,7 +2104,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_slide_data,
@@ -2038,6 +2345,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CategoryItem dco_decode_category_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return CategoryItem(
+      id: dco_decode_i_64(arr[0]),
+      name: dco_decode_String(arr[1]),
+      color: dco_decode_u_32(arr[2]),
+      songCount: dco_decode_u_32(arr[3]),
+    );
+  }
+
+  @protected
   ChapterDetails dco_decode_chapter_details(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2201,6 +2522,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<bool> dco_decode_list_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_bool).toList();
+  }
+
+  @protected
+  List<CategoryItem> dco_decode_list_category_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_category_item).toList();
   }
 
   @protected
@@ -2469,14 +2796,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SongDetails dco_decode_song_details(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return SongDetails(
       id: dco_decode_i_64(arr[0]),
       title: dco_decode_String(arr[1]),
       author: dco_decode_String(arr[2]),
       text: dco_decode_String(arr[3]),
       slides: dco_decode_list_slide_data(arr[4]),
+      categories: dco_decode_list_prim_i_32_strict(arr[5]),
     );
   }
 
@@ -2484,12 +2812,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SongItem dco_decode_song_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SongItem(
       id: dco_decode_i_64(arr[0]),
       title: dco_decode_String(arr[1]),
       author: dco_decode_String(arr[2]),
+      categories: dco_decode_list_prim_i_32_strict(arr[3]),
     );
   }
 
@@ -2767,6 +3096,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CategoryItem sse_decode_category_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_i_64(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_color = sse_decode_u_32(deserializer);
+    var var_songCount = sse_decode_u_32(deserializer);
+    return CategoryItem(
+      id: var_id,
+      name: var_name,
+      color: var_color,
+      songCount: var_songCount,
+    );
+  }
+
+  @protected
   ChapterDetails sse_decode_chapter_details(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_bookId = sse_decode_i_64(deserializer);
@@ -2954,6 +3298,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <bool>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_bool(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<CategoryItem> sse_decode_list_category_item(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <CategoryItem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_category_item(deserializer));
     }
     return ans_;
   }
@@ -3372,12 +3730,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_author = sse_decode_String(deserializer);
     var var_text = sse_decode_String(deserializer);
     var var_slides = sse_decode_list_slide_data(deserializer);
+    var var_categories = sse_decode_list_prim_i_32_strict(deserializer);
     return SongDetails(
       id: var_id,
       title: var_title,
       author: var_author,
       text: var_text,
       slides: var_slides,
+      categories: var_categories,
     );
   }
 
@@ -3387,7 +3747,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_i_64(deserializer);
     var var_title = sse_decode_String(deserializer);
     var var_author = sse_decode_String(deserializer);
-    return SongItem(id: var_id, title: var_title, author: var_author);
+    var var_categories = sse_decode_list_prim_i_32_strict(deserializer);
+    return SongItem(
+      id: var_id,
+      title: var_title,
+      author: var_author,
+      categories: var_categories,
+    );
   }
 
   @protected
@@ -3699,6 +4065,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_category_item(CategoryItem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_u_32(self.color, serializer);
+    sse_encode_u_32(self.songCount, serializer);
+  }
+
+  @protected
   void sse_encode_chapter_details(
     ChapterDetails self,
     SseSerializer serializer,
@@ -3851,6 +4226,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_bool(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_category_item(
+    List<CategoryItem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_category_item(item, serializer);
     }
   }
 
@@ -4241,6 +4628,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.author, serializer);
     sse_encode_String(self.text, serializer);
     sse_encode_list_slide_data(self.slides, serializer);
+    sse_encode_list_prim_i_32_strict(self.categories, serializer);
   }
 
   @protected
@@ -4249,6 +4637,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.id, serializer);
     sse_encode_String(self.title, serializer);
     sse_encode_String(self.author, serializer);
+    sse_encode_list_prim_i_32_strict(self.categories, serializer);
   }
 
   @protected
@@ -4322,12 +4711,16 @@ class ImportJobImpl extends RustOpaque implements ImportJob {
   );
 
   /// Salva i canti letti. `choices` ha una scelta per ogni canto
-  /// dell'anteprima; conta solo per i doppioni. `None` se si annulla.
-  Future<ImportResult?> saveSongs({required List<DuplicateChoice> choices}) =>
-      RustLib.instance.api.crateApiImportImportJobSaveSongs(
-        that: this,
-        choices: choices,
-      );
+  /// dell'anteprima; conta solo per i doppioni. `categories` sono i nomi di
+  /// quelle in cui metterli: se mancano si creano. `None` se si annulla.
+  Future<ImportResult?> saveSongs({
+    required List<DuplicateChoice> choices,
+    required List<String> categories,
+  }) => RustLib.instance.api.crateApiImportImportJobSaveSongs(
+    that: this,
+    choices: choices,
+    categories: categories,
+  );
 }
 
 @sealed
@@ -4352,6 +4745,13 @@ class PresenterImpl extends RustOpaque implements Presenter {
   Future<BibleItem?> activeBible() =>
       RustLib.instance.api.crateApiPresenterPresenterActiveBible(that: this);
 
+  /// La categoria con questo nome, creandola se non c'è. Restituisce il suo
+  /// id.
+  Future<PlatformInt64> addCategory({required String name}) => RustLib
+      .instance
+      .api
+      .crateApiPresenterPresenterAddCategory(that: this, name: name);
+
   Future<List<BibleItem>> bibles() =>
       RustLib.instance.api.crateApiPresenterPresenterBibles(that: this);
 
@@ -4359,6 +4759,21 @@ class PresenterImpl extends RustOpaque implements Presenter {
       .instance
       .api
       .crateApiPresenterPresenterBooks(that: this, bibleId: bibleId);
+
+  Future<List<CategoryItem>> categories() =>
+      RustLib.instance.api.crateApiPresenterPresenterCategories(that: this);
+
+  /// Mette i canti in una categoria, o li toglie.
+  Future<void> categorize({
+    required PlatformInt64 id,
+    required Int64List songs,
+    required bool inside,
+  }) => RustLib.instance.api.crateApiPresenterPresenterCategorize(
+    that: this,
+    id: id,
+    songs: songs,
+    inside: inside,
+  );
 
   /// `None` se il capitolo non c'è.
   Future<ChapterDetails?> chapter({
@@ -4380,6 +4795,12 @@ class PresenterImpl extends RustOpaque implements Presenter {
   /// Se è in proiezione resta a schermo.
   Future<void> deleteBible({required PlatformInt64 id}) => RustLib.instance.api
       .crateApiPresenterPresenterDeleteBible(that: this, id: id);
+
+  /// I suoi canti restano in libreria.
+  Future<void> deleteCategory({required PlatformInt64 id}) => RustLib
+      .instance
+      .api
+      .crateApiPresenterPresenterDeleteCategory(that: this, id: id);
 
   /// Se è in proiezione resta a schermo.
   Future<void> deleteSong({required PlatformInt64 id}) => RustLib.instance.api
@@ -4435,6 +4856,15 @@ class PresenterImpl extends RustOpaque implements Presenter {
   Future<void> removeDevice({required String id}) => RustLib.instance.api
       .crateApiPresenterPresenterRemoveDevice(that: this, id: id);
 
+  Future<void> renameCategory({
+    required PlatformInt64 id,
+    required String name,
+  }) => RustLib.instance.api.crateApiPresenterPresenterRenameCategory(
+    that: this,
+    id: id,
+    name: name,
+  );
+
   /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
   Future<void> restoreLibrary({required String path}) => RustLib.instance.api
       .crateApiPresenterPresenterRestoreLibrary(that: this, path: path);
@@ -4454,10 +4884,15 @@ class PresenterImpl extends RustOpaque implements Presenter {
     text: text,
   );
 
-  Future<List<SongItem>> searchSongs({required String query}) => RustLib
-      .instance
-      .api
-      .crateApiPresenterPresenterSearchSongs(that: this, query: query);
+  /// I canti trovati, in tutta la libreria o in una categoria sola.
+  Future<List<SongItem>> searchSongs({
+    required String query,
+    PlatformInt64? category,
+  }) => RustLib.instance.api.crateApiPresenterPresenterSearchSongs(
+    that: this,
+    query: query,
+    category: category,
+  );
 
   Future<void> setActiveBible({required PlatformInt64 id}) => RustLib
       .instance
@@ -4486,12 +4921,20 @@ class PresenterImpl extends RustOpaque implements Presenter {
         networkId: networkId,
       );
 
+  /// Sostituisce tutta la scaletta.
+  Future<void> setSetlist({required Int64List songs}) => RustLib.instance.api
+      .crateApiPresenterPresenterSetSetlist(that: this, songs: songs);
+
   Future<void> setSetting({required String key, required String value}) =>
       RustLib.instance.api.crateApiPresenterPresenterSetSetting(
         that: this,
         key: key,
         value: value,
       );
+
+  /// I canti in scaletta, in ordine.
+  Future<List<SongItem>> setlist() =>
+      RustLib.instance.api.crateApiPresenterPresenterSetlist(that: this);
 
   Future<Map<String, String>> settings() =>
       RustLib.instance.api.crateApiPresenterPresenterSettings(that: this);

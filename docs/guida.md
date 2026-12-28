@@ -57,6 +57,21 @@ Con **Testo intero** vedi e correggi il canto in un campo solo.
 
 A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerla", aggiungi una riga vuota.
 
+## Categorie e scaletta
+
+Le **categorie** dividono i canti, per esempio Natale o Santa Cena. Un canto può stare in più categorie.
+
+- Per crearne una premi **Nuova categoria**. Con il clic destro sul nome la rinomini o la elimini: i canti restano.
+- Per riempirla premi **Aggiungi canti**, oppure trascina un canto sul suo nome.
+- Per importare direttamente lì, apri la categoria e premi **+**. Nella finestra d'importazione puoi sceglierne altre.
+- Per spostarne molti insieme: **Seleziona** nell'aspetto Classico, `Ctrl` e `Maiusc` con il clic in quello Da scrivania.
+
+La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una finestra piccola è nel menu delle categorie.
+
+- Premi **+** accanto a un canto, oppure trascinalo nella scaletta. Trascinando cambi anche l'ordine.
+- Alla fine di un canto **Avanti** apre il successivo, ma non lo proietta: lo schermo cambia quando premi di nuovo.
+- Resta anche se chiudi l'app. **Svuota** la libera per la prossima volta.
+
 ## Collegare il proiettore
 
 1. Collega il proiettore al PC. In Windows premi `Win + P` e scegli **Estendi**.
@@ -78,8 +93,9 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 | Freccia sinistra o su | Indietro |
 | `N` | Schermo nero |
 | `Ctrl + F` | Cerca |
-| `Esc` | Finisce la presentazione. Mentre cerchi, esce prima dalla ricerca |
+| `Esc` | Finisce la presentazione. Mentre cerchi o scegli più canti, esce prima da lì |
 | `F2` | Modifica il canto aperto |
+| `Alt + ↑`, `↓` | Sposta un canto in scaletta |
 | `Ctrl + 1`, `2`, `3` | Canti, Bibbia, Impostazioni |
 
 In alto a destra vedi sempre ciò che è sul proiettore, con i pulsanti per andare avanti, indietro e togliere. In una

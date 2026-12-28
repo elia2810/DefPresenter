@@ -104,7 +104,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
     }
     if let Some(library) = &mut library {
-        let result = import.apply(library, &|_| choice, &mut |_| true)?.unwrap_or_default();
+        let result = import.apply(library, &|_| choice, &[], &mut |_| true)?.unwrap_or_default();
         println!(
             "Canti: {} aggiunti, {} sostituiti, {} saltati, {} non entrati",
             result.added, result.replaced, result.skipped, result.failed

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `projector`, `remote`, `slides`, `state`
+// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `ids`, `projector`, `remote`, `slides`, `song`, `state`
 
 class BibleItem {
   final PlatformInt64 id;
@@ -98,6 +98,36 @@ class BookItem {
           abbreviation == other.abbreviation &&
           group == other.group &&
           chapters == other.chapters;
+}
+
+class CategoryItem {
+  final PlatformInt64 id;
+  final String name;
+
+  /// Un numero da 0 in su. La tinta la sceglie l'interfaccia.
+  final int color;
+  final int songCount;
+
+  const CategoryItem({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.songCount,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ name.hashCode ^ color.hashCode ^ songCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CategoryItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          color == other.color &&
+          songCount == other.songCount;
 }
 
 class ChapterDetails {
@@ -448,12 +478,16 @@ class SongDetails {
   final String text;
   final List<SlideData> slides;
 
+  /// Gli id delle sue categorie.
+  final Int32List categories;
+
   const SongDetails({
     required this.id,
     required this.title,
     required this.author,
     required this.text,
     required this.slides,
+    required this.categories,
   });
 
   @override
@@ -462,7 +496,8 @@ class SongDetails {
       title.hashCode ^
       author.hashCode ^
       text.hashCode ^
-      slides.hashCode;
+      slides.hashCode ^
+      categories.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -473,7 +508,8 @@ class SongDetails {
           title == other.title &&
           author == other.author &&
           text == other.text &&
-          slides == other.slides;
+          slides == other.slides &&
+          categories == other.categories;
 }
 
 /// Una riga dell'elenco dei canti.
@@ -482,10 +518,19 @@ class SongItem {
   final String title;
   final String author;
 
-  const SongItem({required this.id, required this.title, required this.author});
+  /// Gli id delle sue categorie.
+  final Int32List categories;
+
+  const SongItem({
+    required this.id,
+    required this.title,
+    required this.author,
+    required this.categories,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ title.hashCode ^ author.hashCode;
+  int get hashCode =>
+      id.hashCode ^ title.hashCode ^ author.hashCode ^ categories.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -494,5 +539,6 @@ class SongItem {
           runtimeType == other.runtimeType &&
           id == other.id &&
           title == other.title &&
-          author == other.author;
+          author == other.author &&
+          categories == other.categories;
 }

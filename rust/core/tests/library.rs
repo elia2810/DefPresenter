@@ -396,3 +396,106 @@ fn search_is_fast_with_five_thousand_songs() {
         assert!(elapsed.as_millis() < 50, "«{query}» ha impiegato {elapsed:?}");
     }
 }
+
+fn names(library: &Library) -> Vec<(String, u32)> {
+    library.categories().unwrap().into_iter().map(|c| (c.name, c.song_count)).collect()
+}
+
+fn listed(library: &Library, query: &str, category: Option<i64>) -> Vec<String> {
+    let songs = library.list_songs(query, category).unwrap();
+    songs.into_iter().map(|s| s.song.title).collect()
+}
+
+#[test]
+fn a_song_can_be_in_many_categories() {
+    let mut library = Library::in_memory().unwrap();
+    let [one, two, three] =
+        ["Uno", "Due", "Tre"].map(|t| library.add_song(&song(t, "", "parole")).unwrap());
+    let praise = library.add_category("  Lode  e adorazione ").unwrap();
+    let night = library.add_category("Natale").unwrap();
+    assert_eq!(library.add_category("NATÀLE").unwrap(), night, "stesso nome, stessa categoria");
+    assert!(matches!(library.add_category("  "), Err(Error::EmptyName)));
+
+    library.categorize(praise, &[one, two, one, 99], true).unwrap();
+    library.categorize(night, &[two], true).unwrap();
+    library.categorize(99, &[two], true).unwrap();
+    assert_eq!(names(&library), [("Lode e adorazione".into(), 2), ("Natale".into(), 1)]);
+    assert_eq!(library.categories_of(two).unwrap(), [praise, night]);
+    assert_eq!(listed(&library, "", Some(praise)), ["Due", "Uno"]);
+    assert_eq!(listed(&library, "parole", Some(night)), ["Due"]);
+    assert_eq!(listed(&library, "", None).len(), 3);
+    let all = library.list_songs("due", None).unwrap();
+    assert_eq!(all[0].categories, [praise, night]);
+
+    // La copia sta dove stava l'originale.
+    let copy = library.duplicate_song(two).unwrap();
+    assert_eq!(library.categories_of(copy).unwrap(), [praise, night]);
+    library.delete_song(copy).unwrap();
+
+    library.categorize(praise, &[one, three], false).unwrap();
+    assert_eq!(listed(&library, "", Some(praise)), ["Due"]);
+    library.delete_category(praise).unwrap();
+    assert_eq!(library.song_count().unwrap(), 3, "i canti restano");
+    assert_eq!(library.categories_of(two).unwrap(), [night]);
+    assert!(matches!(library.delete_category(praise), Err(Error::NotFound)));
+}
+
+#[test]
+fn categories_have_different_names_and_colors() {
+    let mut library = Library::in_memory().unwrap();
+    let ids: Vec<i64> =
+        (0..9).map(|i| library.add_category(&format!("Categoria {i}")).unwrap()).collect();
+    let colors: Vec<u32> = library.categories().unwrap().iter().map(|c| c.color).collect();
+    assert_eq!(colors, [0, 1, 2, 3, 4, 5, 6, 7, 0]);
+    // Il colore lasciato libero torna in uso.
+    library.delete_category(ids[3]).unwrap();
+    library.add_category("Nuova").unwrap();
+    assert_eq!(library.categories().unwrap().last().unwrap().color, 3);
+
+    library.rename_category(ids[0], "categoria 0").unwrap();
+    assert!(matches!(
+        library.rename_category(ids[0], "CATEGORIA 1"),
+        Err(Error::CategoryExists(name)) if name == "CATEGORIA 1"
+    ));
+    assert!(matches!(library.rename_category(ids[3], "Altra"), Err(Error::NotFound)));
+    assert_eq!(names(&library)[0].0, "categoria 0");
+}
+
+#[test]
+fn the_setlist_keeps_its_order() {
+    let mut library = Library::in_memory().unwrap();
+    let ids = ["Uno", "Due", "Tre"].map(|t| library.add_song(&song(t, "", "x")).unwrap());
+    let titles = |library: &Library| -> Vec<String> {
+        library.setlist().unwrap().into_iter().map(|s| s.title).collect()
+    };
+    library.set_setlist(&[ids[2], ids[0], ids[2], 99, ids[1]]).unwrap();
+    assert_eq!(titles(&library), ["Tre", "Uno", "Due"]);
+    library.set_setlist(&[ids[1], ids[2], ids[0]]).unwrap();
+    assert_eq!(titles(&library), ["Due", "Tre", "Uno"]);
+    library.delete_song(ids[2]).unwrap();
+    assert_eq!(titles(&library), ["Due", "Uno"]);
+    library.set_setlist(&[]).unwrap();
+    assert!(titles(&library).is_empty());
+}
+
+#[test]
+fn categories_and_setlist_are_in_the_backup() {
+    let folder = tempdir().unwrap();
+    let copy = folder.path().join("copia.defpresenter");
+    let mut library = Library::open(folder.path().join("a/libreria.db")).unwrap();
+    let ids = ["Uno", "Due"].map(|t| library.add_song(&song(t, "", "x")).unwrap());
+    let night = library.add_category("Natale").unwrap();
+    library.categorize(night, &[ids[1]], true).unwrap();
+    library.set_setlist(&[ids[1], ids[0]]).unwrap();
+    library.export_to(&copy).unwrap();
+
+    let mut other = Library::open(folder.path().join("b/libreria.db")).unwrap();
+    let old = other.add_song(&song("Vecchio", "", "x")).unwrap();
+    let gone = other.add_category("Da sostituire").unwrap();
+    other.categorize(gone, &[old], true).unwrap();
+    other.set_setlist(&[old]).unwrap();
+    other.restore_from(&copy).unwrap();
+    assert_eq!(names(&other), [("Natale".into(), 1)]);
+    assert_eq!(listed(&other, "", Some(night)), ["Due"]);
+    assert_eq!(other.setlist().unwrap()[0].title, "Due");
+}

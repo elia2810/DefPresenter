@@ -145,23 +145,72 @@ impl Presenter {
         });
     }
 
-    pub fn search_songs(&self, query: String) -> Result<Vec<SongItem>, String> {
-        let songs = self.engine.library().search_songs(&query).map_err(message)?;
-        Ok(songs
+    /// I canti trovati, in tutta la libreria o in una categoria sola.
+    pub fn search_songs(
+        &self,
+        query: String,
+        category: Option<i64>,
+    ) -> Result<Vec<SongItem>, String> {
+        let songs = self.engine.library().list_songs(&query, category).map_err(message)?;
+        Ok(songs.into_iter().map(|s| models::song(s.song, &s.categories)).collect())
+    }
+
+    pub fn categories(&self) -> Result<Vec<CategoryItem>, String> {
+        let categories = self.engine.library().categories().map_err(message)?;
+        Ok(categories
             .into_iter()
-            .map(|s| SongItem { id: s.id, title: s.title, author: s.author })
+            .map(|c| CategoryItem {
+                id: c.id,
+                name: c.name,
+                color: c.color,
+                song_count: c.song_count,
+            })
             .collect())
+    }
+
+    /// La categoria con questo nome, creandola se non c'è. Restituisce il suo
+    /// id.
+    pub fn add_category(&self, name: String) -> Result<i64, String> {
+        self.engine.library().add_category(&name).map_err(message)
+    }
+
+    pub fn rename_category(&self, id: i64, name: String) -> Result<(), String> {
+        self.engine.library().rename_category(id, &name).map_err(message)
+    }
+
+    /// I suoi canti restano in libreria.
+    pub fn delete_category(&self, id: i64) -> Result<(), String> {
+        self.engine.library().delete_category(id).map_err(message)
+    }
+
+    /// Mette i canti in una categoria, o li toglie.
+    pub fn categorize(&self, id: i64, songs: Vec<i64>, inside: bool) -> Result<(), String> {
+        self.engine.library().categorize(id, &songs, inside).map_err(message)
+    }
+
+    /// I canti in scaletta, in ordine.
+    pub fn setlist(&self) -> Result<Vec<SongItem>, String> {
+        let songs = self.engine.library().setlist().map_err(message)?;
+        Ok(songs.into_iter().map(|s| models::song(s, &[])).collect())
+    }
+
+    /// Sostituisce tutta la scaletta.
+    pub fn set_setlist(&self, songs: Vec<i64>) -> Result<(), String> {
+        self.engine.library().set_setlist(&songs).map_err(message)
     }
 
     /// `None` se il canto non c'è più.
     pub fn song(&self, id: i64) -> Result<Option<SongDetails>, String> {
-        let song = optional(self.engine.library().song(id))?;
+        let library = self.engine.library();
+        let song = optional(library.song(id))?;
+        let categories = library.categories_of(id).map_err(message)?;
         Ok(song.map(|s| SongDetails {
             id: s.id,
             slides: models::slides(&s.slides()),
             title: s.title,
             author: s.author,
             text: s.text,
+            categories: models::ids(&categories),
         }))
     }
 

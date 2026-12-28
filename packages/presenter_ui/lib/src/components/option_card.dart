@@ -87,20 +87,35 @@ class OptionCard extends StatelessWidget {
   }
 }
 
-/// Voce del menu laterale delle impostazioni.
+/// Voce di un menu laterale: una pagina delle impostazioni, una categoria.
 class NavItem extends StatelessWidget {
   const NavItem({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.label,
+    this.trailing,
     required this.selected,
+    this.receiving = false,
     required this.onTap,
+    this.onSecondaryTap,
   });
 
-  final String icon;
+  /// Da scrivania non c'è.
+  final String? icon;
+
+  /// Un segno che si vede sempre, al posto dell'icona.
+  final Widget? leading;
   final String label;
+
+  /// Testo secondario a destra, come un numero.
+  final String? trailing;
   final bool selected;
+
+  /// Ci si sta trascinando sopra qualcosa.
+  final bool receiving;
   final VoidCallback? onTap;
+  final VoidCallback? onSecondaryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -109,12 +124,14 @@ class NavItem extends StatelessWidget {
     final ink = selected ? colors.onAccent : colors.ink;
     return Pressable(
       onTap: onTap,
+      onSecondaryTap: onSecondaryTap,
       radius: shape.row,
       selected: selected,
       builder: (context, state) => Surface(
+        ring: receiving ? colors.highlight : null,
         color: selected
             ? colors.accent
-            : state.hovered
+            : state.hovered || receiving
             ? colors.card
             : colors.card.withValues(alpha: 0),
         radius: shape.row,
@@ -126,7 +143,10 @@ class NavItem extends StatelessWidget {
         child: Row(
           spacing: 12,
           children: [
-            if (!shape.isDesk) AppIcon(icon, strokeWidth: 1.8, color: ink),
+            if (leading case final leading?)
+              leading
+            else if (icon case final icon? when !shape.isDesk)
+              AppIcon(icon, strokeWidth: 1.8, color: ink),
             Expanded(
               child: Text(
                 label,
@@ -138,6 +158,13 @@ class NavItem extends StatelessWidget {
                 ).copyWith(color: ink),
               ),
             ),
+            if (trailing != null)
+              Text(
+                trailing!,
+                style: TextStyles.small.copyWith(
+                  color: selected ? ink : colors.muted,
+                ),
+              ),
           ],
         ),
       ),

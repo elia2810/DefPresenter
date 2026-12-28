@@ -10,7 +10,10 @@ use crate::{Error, Result};
 pub(super) const APPLICATION_ID: i32 = 0x4466_5072;
 
 /// In ordine. Una migrazione già uscita non si modifica: se ne aggiunge una.
-pub(super) const ALL: &[&str] = &[include_str!("../../migrations/001_library.sql")];
+pub(super) const ALL: &[&str] = &[
+    include_str!("../../migrations/001_library.sql"),
+    include_str!("../../migrations/002_categories.sql"),
+];
 
 pub(super) fn version(connection: &Connection) -> Result<usize> {
     let version: u32 = connection.pragma_query_value(None, "user_version", |r| r.get(0))?;
@@ -92,6 +95,23 @@ mod tests {
 
         assert_eq!(version(&connection).unwrap(), 1);
         assert!(connection.prepare("SELECT * FROM b").is_err());
+    }
+
+    #[test]
+    fn a_library_of_the_first_version_keeps_its_songs() {
+        let mut connection = Connection::open_in_memory().unwrap();
+        run(&mut connection, None, &ALL[..1]).unwrap();
+        let song = "INSERT INTO songs (title, title_key, text, created_at, updated_at)
+                    VALUES ('Uno', 'uno', 'x', 0, 0)";
+        connection.execute(song, []).unwrap();
+
+        run(&mut connection, None, ALL).unwrap();
+
+        let count = |table: &str| -> i64 {
+            let sql = format!("SELECT count(*) FROM {table}");
+            connection.query_row(&sql, [], |r| r.get(0)).unwrap()
+        };
+        assert_eq!((count("songs"), count("categories"), count("setlist")), (1, 0, 0));
     }
 
     #[test]

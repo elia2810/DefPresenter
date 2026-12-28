@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
+import '../songs/category_choices.dart';
 import '../state/bible.dart';
+import '../state/categories.dart';
 import '../state/importer.dart';
 import '../text.dart';
 
@@ -129,7 +131,14 @@ class _Songs extends ConsumerWidget {
     final importer = ref.read(importerProvider.notifier);
     final duplicates = step.count(ImportStatus.different);
     final nothing = step.entering == 0 && duplicates == 0;
+    // Quelli che ci sono già si possono ancora mettere in una categoria.
+    final known = step.count(ImportStatus.same) > 0;
     final saving = step.saving;
+    final names = {
+      for (final c
+          in ref.watch(categoriesProvider).value ?? const <CategoryItem>[])
+        c.name,
+    };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,7 +146,11 @@ class _Songs extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 14),
           child: _Heading(
-            nothing ? 'Niente da importare' : 'Controlla prima di importare',
+            !nothing
+                ? 'Controlla prima di importare'
+                : known
+                ? 'Li hai già tutti'
+                : 'Niente da importare',
             _summary(),
           ),
         ),
@@ -154,6 +167,38 @@ class _Songs extends ConsumerWidget {
             ),
           ),
         ),
+        if (!nothing || known)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                Text(
+                  known
+                      ? 'Metti nelle categorie anche quelli che hai già'
+                      : 'Metti nelle categorie',
+                  style: TextStyles.medium,
+                ),
+                // Con tante categorie si scorre: i canti devono restare in vista.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 156),
+                  child: SingleChildScrollView(
+                    child: CategoryChoices(
+                      enabled: saving == null,
+                      isOn: (c) => step.categories.contains(c.name),
+                      onToggle: (c) => importer.toggleCategory(c.name),
+                      pending: [
+                        for (final name in step.categories)
+                          if (!names.contains(name)) name,
+                      ],
+                      onCreate: importer.toggleCategory,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
           child: Wrap(
@@ -188,7 +233,7 @@ class _Songs extends ConsumerWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 10,
-                children: nothing
+                children: nothing && !known
                     ? [
                         AppButton(
                           label: 'Chiudi',
@@ -199,11 +244,12 @@ class _Songs extends ConsumerWidget {
                     : [
                         AppButton(label: 'Annulla', onTap: importer.cancel),
                         AppButton(
-                          label:
-                              'Importa '
-                              '${countOf(step.entering, 'canto', 'canti')}',
+                          label: nothing
+                              ? 'Metti in categoria'
+                              : 'Importa '
+                                    '${countOf(step.entering, 'canto', 'canti')}',
                           primary: true,
-                          onTap: saving != null || step.entering == 0
+                          onTap: saving != null || !step.canSave
                               ? null
                               : importer.saveSongs,
                         ),

@@ -12,7 +12,8 @@ abstract interface class Engine {
   /// Lo stato attuale della proiezione, poi ogni cambio.
   Stream<ProjectionState> states();
 
-  Future<List<SongItem>> searchSongs(String query);
+  /// I canti trovati, in tutta la libreria o in una categoria sola.
+  Future<List<SongItem>> searchSongs(String query, {int? category});
   Future<SongDetails?> song(int id);
   Future<int> songCount();
 
@@ -25,6 +26,23 @@ abstract interface class Engine {
   });
   Future<int> duplicateSong(int id);
   Future<void> deleteSong(int id);
+
+  /// Nell'ordine in cui sono nate.
+  Future<List<CategoryItem>> categories();
+
+  /// La categoria con questo nome, creandola se non c'è.
+  Future<int> addCategory(String name);
+  Future<void> renameCategory(int id, String name);
+
+  /// I suoi canti restano in libreria.
+  Future<void> deleteCategory(int id);
+
+  /// Mette i canti in una categoria, o li toglie.
+  Future<void> categorize(int id, List<int> songs, {required bool inside});
+
+  /// La scaletta, in ordine. Un canto ci sta una volta sola.
+  Future<List<SongItem>> setlist();
+  Future<void> setSetlist(List<int> songs);
 
   /// Le slide che si ricavano da un testo. Risponde subito, per l'anteprima
   /// mentre si scrive.
@@ -81,8 +99,12 @@ abstract interface class Engine {
 abstract interface class FileImport {
   Future<ImportPreview?> read(List<String> paths);
 
-  /// Una scelta per ogni canto dell'anteprima.
-  Future<ImportResult?> saveSongs(List<DuplicateChoice> choices);
+  /// Una scelta per ogni canto dell'anteprima, e i nomi delle categorie in cui
+  /// metterli: se mancano si creano.
+  Future<ImportResult?> saveSongs(
+    List<DuplicateChoice> choices,
+    List<String> categories,
+  );
   Future<int?> saveBible(int index, String name, String abbreviation);
 
   ImportProgress get progress;

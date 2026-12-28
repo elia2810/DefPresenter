@@ -166,7 +166,7 @@ fn plan(library: &Library, files: &[(&str, &str)]) -> SongImport {
 }
 
 fn apply(import: &SongImport, library: &mut Library, choice: Choice) -> SongResult {
-    import.apply(library, &|_| choice, &mut |_| true).unwrap().unwrap()
+    import.apply(library, &|_| choice, &[], &mut |_| true).unwrap().unwrap()
 }
 
 fn titles(library: &Library) -> Vec<String> {
@@ -242,7 +242,7 @@ fn a_choice_for_each_duplicate() {
     library.add_song(&two).unwrap();
     let import = plan(&library, &[("Due.txt", "nuovo"), ("Uno.txt", "nuovo")]);
     let choice = |i| if i == 0 { Choice::KeepBoth } else { Choice::Skip };
-    import.apply(&mut library, &choice, &mut |_| true).unwrap().unwrap();
+    import.apply(&mut library, &choice, &[], &mut |_| true).unwrap().unwrap();
     assert_eq!(titles(&library), ["Due", "Due", "Uno"]);
 }
 
@@ -251,7 +251,7 @@ fn cancelling_leaves_nothing_behind() {
     let mut library = library_with("Uno", "testo");
     let files = [("a.txt", "a"), ("b.txt", "b"), ("c.txt", "c")];
     let import = plan(&library, &files);
-    let stopped = import.apply(&mut library, &|_| Choice::Skip, &mut |done| done < 2).unwrap();
+    let stopped = import.apply(&mut library, &|_| Choice::Skip, &[], &mut |done| done < 2).unwrap();
     assert_eq!(stopped, None);
     assert_eq!(titles(&library), ["Uno"]);
 
@@ -272,4 +272,34 @@ fn folders_inside_folders_and_hidden_files() {
         .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
         .collect();
     assert_eq!(names, ["A.txt", "b.txt", "c.txt"]);
+}
+
+#[test]
+fn imported_songs_go_into_categories() {
+    let folder = tempfile::tempdir().unwrap();
+    for (name, text) in [("uno", "Prima riga"), ("due", "Altra riga"), ("tre", "Terza riga")] {
+        std::fs::write(folder.path().join(format!("{name}.txt")), text).unwrap();
+    }
+    let mut library = Library::in_memory().unwrap();
+    let files = collect(&[folder.path().to_owned()]).unwrap();
+    let read = |library: &Library| Import::read(&files, library, &mut |_| true);
+    let songs = |library: &Library, id| library.list_songs("", Some(id)).unwrap().len();
+
+    let first = read(&library).unwrap().unwrap().songs;
+    first.apply(&mut library, &|_| Choice::Skip, &["Natale".into()], &mut |_| true).unwrap();
+    let night = library.categories().unwrap()[0].id;
+    assert_eq!(songs(&library, night), 3);
+
+    // Gli stessi file in altre due: non entra nessun canto, ma ci vanno tutti.
+    let again = read(&library).unwrap().unwrap().songs;
+    let names = ["natale".to_owned(), "Lode".to_owned()];
+    // Se si annulla non restano nemmeno le categorie.
+    again.apply(&mut library, &|_| Choice::Skip, &names, &mut |done| done < 2).unwrap();
+    assert_eq!(library.categories().unwrap().len(), 1);
+    let result = again.apply(&mut library, &|_| Choice::Skip, &names, &mut |_| true);
+    assert_eq!(result.unwrap().unwrap().added, 0);
+    let categories = library.categories().unwrap();
+    assert_eq!(categories.len(), 2);
+    assert_eq!(songs(&library, categories[1].id), 3);
+    assert_eq!(library.song_count().unwrap(), 3);
 }

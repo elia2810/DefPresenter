@@ -88,45 +88,68 @@ impl SongImport {
     /// Salva tutto insieme. `choice` dice cosa fare con ogni doppione, dato il
     /// suo posto in [`entries`](Self::entries).
     ///
+    /// I canti entrano nelle categorie con i nomi in `categories`, che si creano
+    /// se mancano. Ci entrano anche quelli già in libreria e identici: chi
+    /// importa in una categoria si aspetta di trovarceli tutti.
+    ///
     /// Se `progress` risponde `false` la libreria resta com'era e il risultato
     /// è `None`.
     pub fn apply(
         &self,
         library: &mut Library,
         choice: &dyn Fn(usize) -> Choice,
+        categories: &[String],
         progress: &mut dyn FnMut(usize) -> bool,
     ) -> Result<Option<SongResult>> {
         let library = library.transaction()?;
+        let categories: Vec<i64> =
+            categories.iter().map(|name| library.add_category(name)).collect::<Result<_>>()?;
         let mut result = SongResult::default();
         for (index, entry) in self.entries.iter().enumerate() {
             if !progress(index) {
                 return Ok(None);
             }
-            match &entry.outcome {
+            let id = match &entry.outcome {
                 SongOutcome::New(song) => {
-                    library.add_song(&song.draft)?;
                     result.added += 1;
+                    Some(library.add_song(&song.draft)?)
                 }
-                SongOutcome::Same(_) => result.skipped += 1,
+                SongOutcome::Same(song) => {
+                    result.skipped += 1;
+                    let known = library.songs_titled(&song.draft.title)?;
+                    known.iter().find(|s| s.text == song.draft.text).map(|s| s.id)
+                }
                 SongOutcome::Different(song) => match choice(index) {
-                    Choice::Skip => result.skipped += 1,
+                    Choice::Skip => {
+                        result.skipped += 1;
+                        None
+                    }
                     Choice::KeepBoth => {
-                        library.add_song(&song.draft)?;
                         result.added += 1;
+                        Some(library.add_song(&song.draft)?)
                     }
                     Choice::Replace => match library.songs_titled(&song.draft.title)?.first() {
                         Some(old) => {
                             library.update_song(old.id, &song.draft)?;
                             result.replaced += 1;
+                            Some(old.id)
                         }
                         // L'altro era in questa importazione, ma è stato saltato.
                         None => {
-                            library.add_song(&song.draft)?;
                             result.added += 1;
+                            Some(library.add_song(&song.draft)?)
                         }
                     },
                 },
-                SongOutcome::Failed(_) => result.failed += 1,
+                SongOutcome::Failed(_) => {
+                    result.failed += 1;
+                    None
+                }
+            };
+            for category in &categories {
+                if let Some(id) = id {
+                    library.put_in_category(id, *category)?;
+                }
             }
         }
         if !progress(self.entries.len()) {

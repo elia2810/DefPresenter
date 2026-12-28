@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
+import 'categories.dart';
 import 'library.dart';
+import 'picks.dart';
 import 'projection.dart';
 import 'songs.dart';
 import 'toast.dart';
@@ -36,15 +38,21 @@ class SongEditor extends Notifier<SongDraft?> {
   @override
   SongDraft? build() => null;
 
-  void create() => state = SongDraft(session: ++_sessions);
+  void create() {
+    ref.read(songPicksProvider.notifier).stop();
+    state = SongDraft(session: ++_sessions);
+  }
 
-  void edit(SongDetails song) => state = SongDraft(
-    session: ++_sessions,
-    id: song.id,
-    title: song.title,
-    author: song.author,
-    text: song.text,
-  );
+  void edit(SongDetails song) {
+    ref.read(songPicksProvider.notifier).stop();
+    state = SongDraft(
+      session: ++_sessions,
+      id: song.id,
+      title: song.title,
+      author: song.author,
+      text: song.text,
+    );
+  }
 
   /// Apre un canto e lo modifica, anche dall'elenco.
   Future<void> editById(int id) async {
@@ -84,7 +92,14 @@ class SongEditor extends Notifier<SongDraft?> {
           .saveSong(id: draft.id, title: title, author: author, text: text),
     );
     if (id == null) return;
-    ref.read(libraryProvider).refreshSongs();
+    // Un canto nuovo entra nella categoria aperta.
+    final category = ref.read(songGroupProvider).category;
+    final library = ref.read(libraryProvider);
+    if (draft.id == null && category != null) {
+      await library.categorize(category, [id], inside: true);
+    } else {
+      library.refreshSongs();
+    }
     ref.read(openSongProvider.notifier).open(id);
     close();
     if (draft.id != null && ref.read(liveProvider)?.songId == id) {

@@ -41,6 +41,69 @@ void main() {
   }
 
   golden(
+    'categories',
+    const Size(420, 360),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            CategoryChip(
+              label: 'Natale',
+              color: 2,
+              selected: false,
+              onTap: () {},
+            ),
+            CategoryChip(label: 'Lode', color: 0, selected: true, onTap: () {}),
+            for (var i = 0; i < 8; i++) CategoryMark(i),
+            const CategoryMark(null),
+          ],
+        ),
+        ListRow(
+          leading: const CheckMark(true),
+          title: 'Canto scelto',
+          subtitle: 'Tradizionale',
+          marks: const [CategoryMark(0), CategoryMark(1)],
+          onTap: () {},
+        ),
+        ListRow(
+          leading: const CheckMark(false),
+          title: 'Canto di esempio',
+          action: RowAction(
+            icon: IconPaths.add,
+            semanticLabel: 'Aggiungi',
+            onTap: () {},
+          ),
+          onTap: () {},
+        ),
+        ListRow(
+          leading: const Text('1'),
+          title: 'Canto in scaletta',
+          selected: true,
+          live: true,
+          action: RowAction(
+            icon: IconPaths.close,
+            semanticLabel: 'Togli',
+            onTap: () {},
+          ),
+          onTap: () {},
+        ),
+        NavItem(
+          leading: const CategoryMark(3),
+          label: 'Santa Cena',
+          trailing: '12',
+          selected: false,
+          receiving: true,
+          onTap: () {},
+        ),
+      ],
+    ),
+  );
+
+  golden(
     'verse_tags',
     const Size(660, 150),
     Column(

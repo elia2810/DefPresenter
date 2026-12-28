@@ -39,8 +39,18 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
   /// Le larghezze mentre si trascina una fessura: si salvano solo alla fine.
   DeskColumns? _dragged;
 
-  void _drag(DeskLayout layout, {double list = 0, double side = 0}) =>
-      setState(() => _dragged = layout.columns.drag(list: list, side: side));
+  void _drag(
+    DeskLayout layout, {
+    double list = 0,
+    double side = 0,
+    double categories = 0,
+  }) => setState(
+    () => _dragged = layout.columns.drag(
+      list: list,
+      side: side,
+      categories: categories,
+    ),
+  );
 
   void _save() {
     final columns = _dragged;
@@ -66,8 +76,8 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
         ),
         Section.settings => false,
       };
-      final writing =
-          section == Section.songs && ref.watch(editorProvider) != null;
+      final songs = section == Section.songs;
+      final splitters = songs ? layout.forSongs : layout;
       final chapter =
           section == Section.bible &&
           !ref.watch(settingsProvider.select((s) => s.bibleAsList));
@@ -97,15 +107,26 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
             ),
             if (layout.projection case final rect?) ...[
               Positioned.fromRect(rect: rect, child: const ProjectionPanel()),
-              // Sotto c'è già il testo del capitolo, o le slide che si scrivono.
-              if (!writing && !chapter)
+              // Sotto c'è già il testo del capitolo, la scaletta o le slide che si
+              // scrivono.
+              if (!chapter &&
+                  (!songs || !list && ref.watch(editorProvider) == null))
                 Positioned.fromRect(
                   rect: layout.under!,
                   child: const Panel(child: _Keys()),
                 ),
+              if (splitters.categoriesSplitter case final rect? when list)
+                Positioned.fromRect(
+                  rect: rect,
+                  child: Splitter(
+                    semanticLabel: 'Larghezza delle categorie',
+                    onDrag: (dx) => _drag(layout, categories: dx),
+                    onEnd: _save,
+                  ),
+                ),
               if (list)
                 Positioned.fromRect(
-                  rect: layout.listSplitter,
+                  rect: splitters.listSplitter,
                   child: Splitter(
                     semanticLabel: 'Larghezza dell’elenco',
                     onDrag: (dx) => _drag(layout, list: dx),
@@ -145,6 +166,8 @@ class _Keys extends StatelessWidget {
     ('Togli dallo schermo', 'Esc'),
     ('Cerca', 'Ctrl+F'),
     ('Modifica il canto aperto', 'F2'),
+    ('Scegli più canti', 'Ctrl  Maiusc'),
+    ('Sposta in scaletta', 'Alt+↑  ↓'),
     ('Canti, Bibbia, Impostazioni', 'Ctrl+1  2  3'),
   ];
 

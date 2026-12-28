@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
 import '../text.dart';
+import 'categories.dart';
 import 'file_picker.dart';
 import 'library.dart';
 import 'toast.dart';
@@ -28,6 +29,7 @@ class ReviewingSongs extends ImportStep {
     required this.source,
     required this.songs,
     required this.choices,
+    this.categories = const [],
     this.sameForAll = false,
     this.saving,
   });
@@ -39,6 +41,9 @@ class ReviewingSongs extends ImportStep {
   /// Una per canto. Conta solo per i doppioni.
   final List<DuplicateChoice> choices;
   final bool sameForAll;
+
+  /// I nomi delle categorie in cui metterli, anche di quelle da creare.
+  final List<String> categories;
 
   /// C'è mentre si salva.
   final ImportProgress? saving;
@@ -59,14 +64,21 @@ class ReviewingSongs extends ImportStep {
     return total;
   }
 
+  /// C'è qualcosa da fare: anche solo mettere in una categoria canti che ci
+  /// sono già.
+  bool get canSave =>
+      entering > 0 || (categories.isNotEmpty && count(ImportStatus.same) > 0);
+
   ReviewingSongs copyWith({
     List<DuplicateChoice>? choices,
+    List<String>? categories,
     bool? sameForAll,
     ImportProgress? saving,
   }) => ReviewingSongs(
     source: source,
     songs: songs,
     choices: choices ?? this.choices,
+    categories: categories ?? this.categories,
     sameForAll: sameForAll ?? this.sameForAll,
     saving: saving,
   );
@@ -98,8 +110,9 @@ class Importer extends Notifier<ImportStep?> {
   ImportPreview? _preview;
   Timer? _ticker;
 
-  /// Cosa è entrato finora.
+  /// Cosa è entrato finora, e dove.
   ImportResult? _songs;
+  List<String> _categories = const [];
   final _bibles = <String>[];
 
   @override
@@ -142,6 +155,7 @@ class Importer extends Notifier<ImportStep?> {
         source: _source(paths),
         songs: preview.songs,
         choices: List.filled(preview.songs.length, DuplicateChoice.keepBoth),
+        categories: [?ref.read(openCategoryProvider)?.name],
       );
     } on Object catch (error) {
       _fail(error);
@@ -158,6 +172,20 @@ class Importer extends Notifier<ImportStep?> {
               for (final (i, old) in step.choices.indexed)
                 i == index ? choice : old,
             ],
+    );
+  }
+
+  /// Mette i canti anche in questa categoria, o ci ripensa.
+  void toggleCategory(String name) {
+    final step = state;
+    if (step is! ReviewingSongs) return;
+    state = step.copyWith(
+      categories: step.categories.contains(name)
+          ? [
+              for (final other in step.categories)
+                if (other != name) other,
+            ]
+          : [...step.categories, name],
     );
   }
 
@@ -180,15 +208,17 @@ class Importer extends Notifier<ImportStep?> {
     final step = state;
     final job = _job;
     if (step is! ReviewingSongs || step.saving != null || job == null) return;
+    if (!step.canSave) return;
     state = step.copyWith(
       saving: ImportProgress(done: 0, total: step.entering),
     );
     try {
       _watch(() => state = step.copyWith(saving: job.progress));
-      final result = await job.saveSongs(step.choices);
+      final result = await job.saveSongs(step.choices, step.categories);
       _ticker?.cancel();
       if (result == null) return _finish();
       _songs = result;
+      _categories = step.categories;
       ref.read(libraryProvider).refreshSongs();
       final failed = [
         for (final s in step.songs)
@@ -259,13 +289,23 @@ class Importer extends Notifier<ImportStep?> {
         countOf(songs.replaced, 'canto sostituito', 'canti sostituiti'),
       ..._bibles,
     ];
-    if (entered.isNotEmpty) {
+    final into = _categories.map((name) => '«$name»').join(' e ');
+    if (songs != null && into.isNotEmpty) {
+      _toast.show(
+        'Importazione finita',
+        [
+          ...entered.isEmpty ? ['Li avevi già tutti'] : entered,
+          'canti messi in $into',
+        ].join(', '),
+      );
+    } else if (entered.isNotEmpty) {
       _toast.show(
         'Importazione finita',
         '${entered.join(', ')}. Tutto è già cercabile e pronto da proiettare.',
       );
     }
     _songs = null;
+    _categories = const [];
     _bibles.clear();
   }
 

@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
-import '../engine/engine.dart';
 import '../state/projection.dart';
 import 'live_preview.dart';
 
@@ -33,6 +32,7 @@ class ProjectionBar extends ConsumerWidget {
       projectionProvider.select((s) => s.value?.black ?? false),
     );
     final commands = ref.watch(projectionCommandsProvider);
+    final next = ref.watch(nextStepProvider);
     final height = narrow ? 52.0 : 60.0;
 
     return Semantics(
@@ -72,46 +72,17 @@ class ProjectionBar extends ConsumerWidget {
             ),
             SizedBox(
               width: narrow ? 76 : 190,
-              child: live == null
-                  ? _start(ref, commands, height, narrow)
-                  : _next(live, commands, height, narrow),
+              child: NextButton(
+                title: next.title,
+                detail: next.detail,
+                compact: narrow,
+                height: height,
+                onTap: next.enabled ? commands.next : null,
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _start(
-    WidgetRef ref,
-    ProjectionCommands commands,
-    double height,
-    bool narrow,
-  ) {
-    final start = ref.watch(startProvider);
-    return NextButton(
-      title: 'Proietta',
-      detail: start?.label ?? 'Niente di aperto',
-      compact: narrow,
-      height: height,
-      onTap: start == null ? null : commands.next,
-    );
-  }
-
-  Widget _next(
-    LiveContent live,
-    ProjectionCommands commands,
-    double height,
-    bool narrow,
-  ) {
-    final next = live.next;
-    return NextButton(
-      title: next == null ? 'Fine' : 'Avanti',
-      detail:
-          next?.label ?? (live.songId != null ? 'del canto' : 'del capitolo'),
-      compact: narrow,
-      height: height,
-      onTap: next == null ? null : commands.next,
     );
   }
 }

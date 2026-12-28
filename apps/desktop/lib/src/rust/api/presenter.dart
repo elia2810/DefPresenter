@@ -24,9 +24,22 @@ List<SlideData> splitText({required String text}) =>
 abstract class Presenter implements RustOpaqueInterface {
   Future<BibleItem?> activeBible();
 
+  /// La categoria con questo nome, creandola se non c'è. Restituisce il suo
+  /// id.
+  Future<PlatformInt64> addCategory({required String name});
+
   Future<List<BibleItem>> bibles();
 
   Future<List<BookItem>> books({required PlatformInt64 bibleId});
+
+  Future<List<CategoryItem>> categories();
+
+  /// Mette i canti in una categoria, o li toglie.
+  Future<void> categorize({
+    required PlatformInt64 id,
+    required Int64List songs,
+    required bool inside,
+  });
 
   /// `None` se il capitolo non c'è.
   Future<ChapterDetails?> chapter({
@@ -41,6 +54,9 @@ abstract class Presenter implements RustOpaqueInterface {
 
   /// Se è in proiezione resta a schermo.
   Future<void> deleteBible({required PlatformInt64 id});
+
+  /// I suoi canti restano in libreria.
+  Future<void> deleteCategory({required PlatformInt64 id});
 
   /// Se è in proiezione resta a schermo.
   Future<void> deleteSong({required PlatformInt64 id});
@@ -82,6 +98,11 @@ abstract class Presenter implements RustOpaqueInterface {
   /// Scollega un telefono. Per comandare di nuovo gli servirà il codice.
   Future<void> removeDevice({required String id});
 
+  Future<void> renameCategory({
+    required PlatformInt64 id,
+    required String name,
+  });
+
   /// Sostituisce la libreria con una copia. La proiezione non si interrompe.
   Future<void> restoreLibrary({required String path});
 
@@ -94,7 +115,11 @@ abstract class Presenter implements RustOpaqueInterface {
     required String text,
   });
 
-  Future<List<SongItem>> searchSongs({required String query});
+  /// I canti trovati, in tutta la libreria o in una categoria sola.
+  Future<List<SongItem>> searchSongs({
+    required String query,
+    PlatformInt64? category,
+  });
 
   Future<void> setActiveBible({required PlatformInt64 id});
 
@@ -110,7 +135,13 @@ abstract class Presenter implements RustOpaqueInterface {
   /// `network_id` è la rete da mettere nel QR, se scelta a mano.
   Future<void> setRemote({required bool enabled, String? networkId});
 
+  /// Sostituisce tutta la scaletta.
+  Future<void> setSetlist({required Int64List songs});
+
   Future<void> setSetting({required String key, required String value});
+
+  /// I canti in scaletta, in ordine.
+  Future<List<SongItem>> setlist();
 
   Future<Map<String, String>> settings();
 

@@ -29,8 +29,12 @@ abstract class ImportJob implements RustOpaqueInterface {
   });
 
   /// Salva i canti letti. `choices` ha una scelta per ogni canto
-  /// dell'anteprima; conta solo per i doppioni. `None` se si annulla.
-  Future<ImportResult?> saveSongs({required List<DuplicateChoice> choices});
+  /// dell'anteprima; conta solo per i doppioni. `categories` sono i nomi di
+  /// quelle in cui metterli: se mancano si creano. `None` se si annulla.
+  Future<ImportResult?> saveSongs({
+    required List<DuplicateChoice> choices,
+    required List<String> categories,
+  });
 }
 
 enum DuplicateChoice { keepBoth, replace, skip }

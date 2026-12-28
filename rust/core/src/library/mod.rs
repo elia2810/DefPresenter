@@ -2,8 +2,10 @@
 
 mod backup;
 mod bibles;
+mod categories;
 mod devices;
 mod migrations;
+mod setlist;
 mod settings;
 mod songs;
 
@@ -16,6 +18,7 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior};
 use crate::Result;
 
 pub use bibles::{Bible, BibleBook, Chapter, NewBible, NewBook, NewVerse, Verse};
+pub use categories::{Category, ListedSong};
 pub use devices::Device;
 pub use songs::{Song, SongDraft, SongSummary};
 
