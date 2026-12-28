@@ -257,7 +257,7 @@ class _SongRow extends StatelessWidget {
       stackBelow: 520,
       trailing: [
         switch (song.status) {
-          ImportStatus.new_ => status('Nuovo', colors.accent),
+          ImportStatus.new_ => status('Nuovo', colors.highlight),
           ImportStatus.same => status('Si salta', colors.muted),
           ImportStatus.failed => status('Non entra', colors.muted),
           ImportStatus.different => SegmentedSelector(
@@ -472,7 +472,7 @@ class _Count extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: context.colors.card,
-        borderRadius: BorderRadius.circular(Metrics.blockRadius),
+        borderRadius: BorderRadius.circular(context.shape.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

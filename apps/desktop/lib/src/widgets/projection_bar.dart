@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
-import '../state/look.dart';
 import '../state/projection.dart';
-import '../state/settings.dart';
+import 'live_preview.dart';
 
-/// La barra in basso: cosa è a schermo e i comandi per cambiarlo.
+/// La barra in basso, nelle finestre dove non c'è posto per il
+/// `ProjectionPanel`: cosa è a schermo e i comandi per cambiarlo.
 ///
 /// Resta anche quando non c'è niente in proiezione, e allora dice da dove si
 /// comincia.
@@ -24,10 +24,10 @@ class ProjectionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) =>
-        _bar(ref, narrow || constraints.maxWidth < _roomy),
+        _bar(context, ref, narrow || constraints.maxWidth < _roomy),
   );
 
-  Widget _bar(WidgetRef ref, bool narrow) {
+  Widget _bar(BuildContext context, WidgetRef ref, bool narrow) {
     final live = ref.watch(liveProvider);
     final black = ref.watch(
       projectionProvider.select((s) => s.value?.black ?? false),
@@ -46,9 +46,8 @@ class ProjectionBar extends ConsumerWidget {
             Expanded(
               child: Pressable(
                 onTap: live == null ? null : commands.openLive,
-                radius: Metrics.smallRadius,
-                builder: (context, state) =>
-                    _Now(live: live, black: black, narrow: narrow),
+                radius: context.shape.small,
+                builder: (context, state) => _Now(narrow: narrow),
               ),
             ),
             AppButton(
@@ -119,47 +118,20 @@ class ProjectionBar extends ConsumerWidget {
 
 /// Cosa si vede adesso sul proiettore.
 class _Now extends ConsumerWidget {
-  const _Now({required this.live, required this.black, required this.narrow});
+  const _Now({required this.narrow});
 
-  final LiveContent? live;
-  final bool black;
   final bool narrow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final live = this.live;
-    final idle = ref.watch(settingsProvider.select((s) => s.idle));
-    final bible = live?.slide.reference != null;
-    final (title, detail) = switch (live) {
-      null when idle.isBlack => (
-        'Niente in presentazione',
-        'Lo schermo è nero',
-      ),
-      null => ('Niente in presentazione', 'Sul proiettore c’è lo sfondo'),
-      _ when black => (BlockStatus.black.label, live.title),
-      _ => (live.slide.label, live.title),
-    };
+    final (title, detail) = ref.watch(nowProvider);
     return Row(
       spacing: 14,
       children: [
         if (!narrow)
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: ExcludeSemantics(
-              child: SizedBox(
-                width: 106,
-                height: 60,
-                child: SlideView(
-                  text: live?.slide.text ?? '',
-                  reference: live?.slide.reference,
-                  black: black,
-                  style: ref.watch(
-                    bible ? bibleStyleProvider : songStyleProvider,
-                  ),
-                  idle: idle,
-                ),
-              ),
-            ),
+            borderRadius: BorderRadius.circular(context.shape(10, 0)),
+            child: const SizedBox(width: 106, height: 60, child: LivePreview()),
           ),
         Expanded(
           child: Column(

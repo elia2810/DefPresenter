@@ -40,7 +40,7 @@ class IdlePage extends ConsumerWidget {
         subtitle: detail,
         selected: idle.kind == kind,
         preview: ClipRRect(
-          borderRadius: BorderRadius.circular(Metrics.smallRadius),
+          borderRadius: BorderRadius.circular(context.shape.small),
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: needsFile

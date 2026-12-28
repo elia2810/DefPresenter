@@ -78,6 +78,8 @@ void main() {
     await tester.click(tester.button('Telefono regia: può comandare, cambia'));
     await tester.click(tester.button('Tablet palco: solo lettura, cambia'));
     await tester.click(tester.button('Scollega Tablet palco'));
+    await tester.ensureVisible(tester.button('Dimentica Telefono di riserva'));
+    await tester.pumpAndSettle();
     await tester.click(tester.button('Dimentica Telefono di riserva'));
     expect(engine.remoteCommands.skip(1), [
       'permission a false',

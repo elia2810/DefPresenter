@@ -1,5 +1,6 @@
 import 'package:defpresenter_desktop/main.dart' as app;
 import 'package:defpresenter_desktop/src/engine/engine.dart';
+import 'package:defpresenter_desktop/src/state/navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,15 @@ void main() {
     }
 
     Future<ProjectionState> state() => engine.states().first;
+
+    // Al primo avvio si sceglie l'aspetto. La scelta resta nel database.
+    if (find.text('Usa questo').evaluate().isNotEmpty) {
+      await click(find.text('Da scrivania'));
+      expect(find.byType(DeskTabs<Section>), findsOneWidget);
+      await click(find.text('Classico'));
+      await click(find.text('Usa questo'));
+    }
+    expect((await engine.settings())['look'], 'classic');
 
     // Cerca senza accento, apre e proietta con la barra spaziatrice.
     await tester.enterText(find.byType(TextField).hitTestable(), 'perche');
@@ -85,6 +95,16 @@ void main() {
     final settings = await engine.settings();
     expect(settings['theme'], 'dark');
     expect(settings['active_bible'], '2');
+
+    // Le stesse cose da scrivania, senza riaprire l'app.
+    await click(find.text('Da scrivania'));
+    expect((await engine.settings())['look'], 'desk');
+    expect((await state()).live, isNotNull, reason: 'resta a schermo');
+    await click(find.widgetWithText(Pressable, 'Canti').first);
+    await click(find.text('Slide'));
+    expect(find.byType(SlideCard), findsWidgets);
+    await click(find.byType(SlideCard).first);
+    expect((await state()).live!.songId, isNotNull);
 
     await key(LogicalKeyboardKey.escape);
     expect((await state()).live, isNull);

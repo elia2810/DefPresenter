@@ -128,7 +128,7 @@ class _Pairing extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: BorderRadius.circular(Metrics.blockRadius),
+        borderRadius: BorderRadius.circular(context.shape.card),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -219,7 +219,7 @@ class _Mirror extends ConsumerWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: BorderRadius.circular(Metrics.blockRadius),
+        borderRadius: BorderRadius.circular(context.shape.card),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -232,7 +232,7 @@ class _Mirror extends ConsumerWidget {
           children: [
             ExcludeSemantics(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(Metrics.smallRadius),
+                borderRadius: BorderRadius.circular(context.shape.small),
                 child: SizedBox(
                   width: 142,
                   height: 80,

@@ -11,6 +11,7 @@ void main() {
   test('le impostazioni tornano uguali dopo un riavvio', () {
     const settings = AppSettings(
       appearance: Appearance(
+        look: AppLook.desk,
         brightness: Brightness.light,
         tint: Tint.plum,
         accent: Accent.lilac,
@@ -20,7 +21,9 @@ void main() {
       wallpaper: WallpaperKind.stars,
       wallpaperMoves: false,
       blocksInGrid: true,
+      songsAsSlides: true,
       bibleAsList: true,
+      deskColumns: DeskColumns(280, 400),
     );
     final read = AppSettings.fromMap(settings.toMap());
     expect(read.toMap(), settings.toMap());
@@ -31,10 +34,13 @@ void main() {
   });
 
   test('valori mancanti o sconosciuti valgono come quelli iniziali', () {
-    final usual = const AppSettings().toMap();
+    // L'aspetto dell'app non si dà per scontato: lo si chiede.
+    final usual = const AppSettings(asksLook: true).toMap();
     expect(AppSettings.fromMap({}).toMap(), usual);
     expect(
       AppSettings.fromMap({
+        'look': 'futuro',
+        'desk_columns': 'larghe',
         'theme': 'viola',
         'tint': '',
         'wallpaper': 'mare',

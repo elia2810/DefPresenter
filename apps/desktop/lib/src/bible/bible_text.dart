@@ -18,9 +18,12 @@ class BibleText extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
-          child: _Versions(),
+        Padding(
+          padding: context.shape(
+            const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            const EdgeInsets.all(6),
+          ),
+          child: const _Versions(),
         ),
         if (chapter != null)
           Expanded(
@@ -104,10 +107,13 @@ class _VersesState extends ConsumerState<_Verses> {
       ..listen(selectedVerseProvider, (_, _) => follow())
       ..listen(liveProvider, (_, _) => follow());
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(10, 0, 10, 14),
+      padding: context.shape(
+        const EdgeInsets.fromLTRB(10, 0, 10, 14),
+        EdgeInsets.zero,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
+        spacing: context.shape(2, 0),
         children: [
           for (final (i, slide) in chapter.slides.indexed)
             VerseRow(

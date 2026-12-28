@@ -21,7 +21,28 @@ class PanelHeader extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) =>
+      context.shape.isDesk ? _bar() : _title();
+
+  Widget _close() => NumberButton(
+    icon: IconPaths.close,
+    semanticLabel: closeLabel,
+    onTap: onClose,
+  );
+
+  Widget _bar() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      DeskBar(title: title, actions: [...actions, _close()]),
+      if (subtitle != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+          child: Align(alignment: Alignment.centerLeft, child: subtitle),
+        ),
+    ],
+  );
+
+  Widget _title() => Padding(
     padding: const EdgeInsets.fromLTRB(24, 24, 24, 14),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,17 +60,7 @@ class PanelHeader extends StatelessWidget {
             ],
           ),
         ),
-        Row(
-          spacing: 8,
-          children: [
-            ...actions,
-            NumberButton(
-              icon: IconPaths.close,
-              semanticLabel: closeLabel,
-              onTap: onClose,
-            ),
-          ],
-        ),
+        Row(spacing: 8, children: [...actions, _close()]),
       ],
     ),
   );
@@ -64,7 +75,10 @@ class EmptyMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     // Allineata al testo delle righe di un elenco.
-    padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+    padding: context.shape(
+      const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    ),
     child: Text(
       text,
       style: TextStyles.body.copyWith(color: context.colors.muted),

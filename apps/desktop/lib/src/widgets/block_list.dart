@@ -14,6 +14,7 @@ class BlockList extends StatefulWidget {
     required this.liveIndex,
     required this.black,
     required this.grid,
+    this.slideStyle,
     required this.onTap,
   });
 
@@ -23,6 +24,9 @@ class BlockList extends StatefulWidget {
   final int? liveIndex;
   final bool black;
   final bool grid;
+
+  /// Se c'è, i blocchi si vedono come slide con questo stile.
+  final SlideStyle? slideStyle;
   final ValueChanged<int> onTap;
 
   @override
@@ -33,9 +37,6 @@ class _BlockListState extends State<BlockList> {
   late final List<GlobalKey> _keys = [
     for (final _ in widget.slides) GlobalKey(),
   ];
-
-  static const _gap = 12.0;
-  static const _minColumn = 260.0;
 
   @override
   void initState() {
@@ -58,60 +59,94 @@ class _BlockListState extends State<BlockList> {
       followBlock(this, _keys, () => widget.liveIndex, duration: duration);
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(24, 6, 24, 24),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = widget.grid
-            ? ((constraints.maxWidth + _gap) / (_minColumn + _gap))
-                  .floor()
-                  .clamp(1, 8)
-            : 1;
-        final count = widget.slides.length;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: _gap,
-          children: [
-            for (var start = 0; start < count; start += columns)
-              if (columns == 1)
-                _block(start)
-              else
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: _gap,
-                    children: [
-                      for (var i = start; i < start + columns; i++)
-                        Expanded(
-                          child: i < count ? _block(i) : const SizedBox(),
-                        ),
-                    ],
+  Widget build(BuildContext context) {
+    final shape = context.shape;
+    final slides = widget.slideStyle != null;
+    // Da scrivania i testi stanno a filo, con il fondo che fa da riga.
+    final flush = shape.isDesk && !slides;
+    final gap = flush ? 1.0 : shape(12.0, 10.0);
+    final minColumn = slides ? 200.0 : 260.0;
+    return SingleChildScrollView(
+      padding: flush
+          ? EdgeInsets.zero
+          : shape(
+              const EdgeInsets.fromLTRB(24, 6, 24, 24),
+              const EdgeInsets.all(10),
+            ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columns = widget.grid || slides
+              ? ((constraints.maxWidth + gap) / (minColumn + gap))
+                    .floor()
+                    .clamp(1, 8)
+              : 1;
+          final count = widget.slides.length;
+          final blocks = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [
+              for (var start = 0; start < count; start += columns)
+                if (columns == 1)
+                  _block(start)
+                else
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: gap,
+                      children: [
+                        for (var i = start; i < start + columns; i++)
+                          Expanded(
+                            child: i < count ? _block(i) : const SizedBox(),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-          ],
-        );
-      },
-    ),
-  );
+            ],
+          );
+          return flush
+              ? ColoredBox(
+                  color: context.colors.sky,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 1),
+                    child: blocks,
+                  ),
+                )
+              : blocks;
+        },
+      ),
+    );
+  }
 
   Widget _block(int index) {
     final slide = widget.slides[index];
     final live = widget.liveIndex == index;
+    final status = !live
+        ? BlockStatus.idle
+        : widget.black
+        ? BlockStatus.black
+        : BlockStatus.live;
     return RiseIn(
       key: _keys[index],
       index: index,
       delay: const Duration(milliseconds: 180),
-      child: TextBlock(
-        label: slide.label,
-        text: slide.text,
-        wide: !widget.grid,
-        status: !live
-            ? BlockStatus.idle
-            : widget.black
-            ? BlockStatus.black
-            : BlockStatus.live,
-        onTap: () => widget.onTap(index),
-      ),
+      child: widget.slideStyle == null
+          ? TextBlock(
+              label: slide.label,
+              text: slide.text,
+              wide: !widget.grid,
+              status: status,
+              onTap: () => widget.onTap(index),
+            )
+          : SlideCard(
+              label: slide.label,
+              status: status,
+              slide: SlideView(
+                text: slide.text,
+                reference: slide.reference,
+                style: widget.slideStyle!,
+              ),
+              onTap: () => widget.onTap(index),
+            ),
     );
   }
 }

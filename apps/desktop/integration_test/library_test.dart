@@ -60,6 +60,9 @@ void main() {
       await settle();
     }
 
+    // La libreria è nuova: prima si sceglie l'aspetto.
+    await click(find.text('Usa questo'));
+
     Finder field(String label) => find.descendant(
       of: find.byWidgetPredicate((w) => w is AppField && w.label == label),
       matching: find.byType(TextField),

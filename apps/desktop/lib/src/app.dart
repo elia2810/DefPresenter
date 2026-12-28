@@ -15,6 +15,7 @@ class DesktopApp extends ConsumerWidget {
     theme: presenterTheme(
       ref.watch(settingsProvider.select((s) => s.appearance)),
     ),
+    builder: (context, child) => LookScope(child: child!),
     home: SlideMedia(
       folder: ref.watch(libraryFolderProvider),
       child: const Shell(),
