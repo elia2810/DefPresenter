@@ -1,5 +1,6 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
 #include <video_player_win/video_player_win_plugin_c_api.h>
 
 #include <optional>
@@ -32,6 +33,21 @@ bool FlutterWindow::OnCreate() {
     VideoPlayerWinPluginCApiRegisterWithRegistrar(
         flutter_controller_->engine()->GetRegistrarForPlugin(
             "VideoPlayerWinPluginCApi"));
+    projector_channel_ =
+        std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+            flutter_controller_->engine()->messenger(),
+            "defpresenter/projector",
+            &flutter::StandardMethodCodec::GetInstance());
+    projector_channel_->SetMethodCallHandler(
+        [this](const auto& call, auto result) {
+          if (call.method_name() != "cover") {
+            result->NotImplemented();
+            return;
+          }
+          const bool* covering = std::get_if<bool>(call.arguments());
+          SetCovering(covering && *covering);
+          result->Success();
+        });
   } else {
     RegisterPlugins(flutter_controller_->engine());
   }
@@ -50,6 +66,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  projector_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

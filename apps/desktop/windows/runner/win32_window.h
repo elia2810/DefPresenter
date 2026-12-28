@@ -32,6 +32,11 @@ class Win32Window {
   /// schermo con questo nome di interfaccia. Va chiamata prima di Create.
   void SetProjector(const std::wstring& monitor_id);
 
+  /// Se la finestra del proiettore copre lo schermo o lascia vedere Windows.
+  /// Resta aperta e disegna lo stesso: quando torna ha già la slide giusta.
+  /// All'inizio non copre nulla, finché non sa cosa mostrare.
+  void SetCovering(bool covering);
+
   // Creates a win32 window with |title| that is positioned and sized using
   // |origin| and |size|. New windows are created on the default monitor. Window
   // sizes are specified to the OS in physical pixels, hence to ensure a
@@ -104,6 +109,8 @@ class Win32Window {
 
   /// Diventa vero quando c'è qualcosa da mostrare.
   bool ready_ = false;
+
+  bool covering_ = false;
 
   bool quit_on_close_ = false;
 

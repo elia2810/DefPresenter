@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
+import '../theme/verse_kind.dart';
 import 'pressable.dart';
 import 'text_block.dart';
+import 'verse_tag.dart';
 
 /// Una slide com'è sullo schermo, con il suo nome sotto. Un clic la proietta.
 class SlideCard extends StatelessWidget {
@@ -11,6 +13,7 @@ class SlideCard extends StatelessWidget {
     required this.label,
     required this.slide,
     this.status = BlockStatus.idle,
+    this.kind,
     required this.onTap,
   });
 
@@ -19,6 +22,7 @@ class SlideCard extends StatelessWidget {
   /// Di solito una `SlideView`.
   final Widget slide;
   final BlockStatus status;
+  final VerseKind? kind;
   final VoidCallback? onTap;
 
   @override
@@ -57,6 +61,7 @@ class SlideCard extends StatelessWidget {
               child: Row(
                 spacing: 8,
                 children: [
+                  if (kind != null && !live) VerseMark(kind),
                   Expanded(
                     child: Text(
                       label,

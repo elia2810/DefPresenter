@@ -89,17 +89,22 @@ void main() {
     await click(find.bySemanticsLabel('Aggiungi un canto'));
     await click(find.text('Scrivi un canto'));
     await tester.enterText(field('Titolo'), 'Città nuova');
+    // Come lo incolla Windows, nella prima strofa.
     await tester.enterText(
-      field('Testo'),
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is AppField && w.grows),
+        matching: find.byType(TextField),
+      ),
       '[Strofa 1]\r\nprima riga\r\n\r\n\r\nseconda slide',
     );
     await settle();
     expect(find.text('2 slide'), findsOneWidget);
+    expect(find.byType(VerseTag), findsNWidgets(2));
     await click(find.text('Salva'));
     await tester.enterText(find.byType(TextField).hitTestable(), 'citta');
     await settle();
     expect(find.byType(ListRow).hitTestable(), findsOneWidget);
-    await click(find.text('Slide 2'));
+    await click(find.text('Strofa 2'));
     var state = await engine.states().first;
     expect(state.live!.slides[state.live!.index].text, 'seconda slide');
 

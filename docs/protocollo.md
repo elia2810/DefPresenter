@@ -74,7 +74,8 @@ sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conos
 | `font` | `figtree`, `serif` o `condensed` |
 | `left`, `bottom`, `shadow`, `uppercase` | Vero o falso |
 
-`idle` ha `kind` (un disegno, `image`, `video` o `black`), `tint`, `moving`, `image` e `video`.
+`idle` ha `kind` (un disegno, `image`, `video` o `black`), `tint`, `moving`, `image` e `video`. Con `free` vero lo schermo del
+proiettore resta libero e si vede Windows: vale solo per lui, chi lo rispecchia mostra `kind`.
 
 Un valore sconosciuto vale come quello solito: chi disegna non deve mai fermarsi per uno stile che non capisce.
 

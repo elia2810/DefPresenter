@@ -227,6 +227,7 @@ enum IdleKind { hills, stars, rays, arches, image, video, black }
 @immutable
 class IdleScreen {
   const IdleScreen({
+    this.free = false,
     this.kind = IdleKind.hills,
     this.tint = Tint.petrol,
     this.moving = true,
@@ -239,6 +240,7 @@ class IdleScreen {
     const usual = IdleScreen();
     if (json is! Map<String, dynamic>) return usual;
     return IdleScreen(
+      free: json['free'] == true,
       kind: _choice(IdleKind.values, json['kind'], usual.kind),
       tint: _choice(Tint.values, json['tint'], usual.tint),
       moving: json['moving'] != false,
@@ -247,6 +249,10 @@ class IdleScreen {
     );
   }
 
+  /// Il proiettore resta libero: si vede Windows, e la slide compare solo
+  /// mentre si presenta. Chi lo rispecchia non ha un Windows da mostrare e usa
+  /// [backdrop].
+  final bool free;
   final IdleKind kind;
 
   /// Per i disegni.
@@ -278,12 +284,14 @@ class IdleScreen {
       Backdrop.drawing(kind, tint, moving: moving);
 
   IdleScreen copyWith({
+    bool? free,
     IdleKind? kind,
     Tint? tint,
     bool? moving,
     String? image,
     String? video,
   }) => IdleScreen(
+    free: free ?? this.free,
     kind: kind ?? this.kind,
     tint: tint ?? this.tint,
     moving: moving ?? this.moving,
@@ -292,6 +300,7 @@ class IdleScreen {
   );
 
   Map<String, Object> toJson() => {
+    if (free) 'free': true,
     'kind': kind.name,
     'tint': tint.name,
     'moving': moving,

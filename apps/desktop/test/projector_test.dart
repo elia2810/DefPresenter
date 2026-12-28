@@ -52,8 +52,30 @@ void main() {
     await tester.click(tester.button('Mostra le slide sul proiettore'));
     expect(engine.projectorTargets.last, 'sala');
 
+    await tester.ensureVisible(find.text('Mostra i numeri sugli schermi'));
+    await tester.pumpAndSettle();
     await tester.click(find.text('Mostra i numeri sugli schermi'));
     expect(engine.numbersShown, 1);
+  });
+
+  testWidgets('schermo libero quando non si presenta', (tester) async {
+    final engine = await tester.openApp(settings: chosen, still: true);
+    await openPage(tester);
+    await tester.click(find.text('Schermo libero'));
+    expect(
+      AppSettings.fromMap(engine.saved).idle,
+      isA<IdleScreen>()
+          .having((i) => i.free, 'libero', isTrue)
+          .having((i) => i.kind, 'sfondo', IdleKind.hills),
+    );
+    expect(find.text('Sul proiettore c’è Windows'), findsOneWidget);
+    expect(engine.projectorTargets, ['sala'], reason: 'resta acceso');
+
+    // Nella pagina degli sfondi lo dice, e si può tornare indietro.
+    await tester.click(find.widgetWithText(NavItem, 'Schermo d’attesa'));
+    await tester.click(find.text('Usa lo schermo d’attesa'));
+    expect(AppSettings.fromMap(engine.saved).idle.free, isFalse);
+    expect(find.text('Sul proiettore c’è lo sfondo'), findsOneWidget);
   });
 
   testWidgets('se si scollega avvisa, e smette quando torna', (tester) async {
@@ -143,9 +165,14 @@ void main() {
   });
 
   group('finestra del proiettore', () {
-    LiveState state({int index = 0, bool black = false}) => LiveState(
+    LiveState state({
+      int index = 0,
+      bool black = false,
+      Map<String, Object>? idle,
+    }) => LiveState(
       rev: 1,
       black: black,
+      idle: idle,
       live: LiveItem(
         title: 'Canto',
         subtitle: '',
@@ -157,10 +184,18 @@ void main() {
       ),
     );
 
-    Future<StreamController<LiveState>> open(WidgetTester tester) async {
+    Future<StreamController<LiveState>> open(
+      WidgetTester tester, {
+      void Function(bool covering)? cover,
+    }) async {
       final states = StreamController<LiveState>();
       addTearDown(states.close);
-      await tester.pumpWidget(ProjectorApp(states: states.stream));
+      await tester.pumpWidget(
+        ProjectorApp(
+          states: states.stream,
+          cover: (covering) async => cover?.call(covering),
+        ),
+      );
       return states;
     }
 
@@ -191,6 +226,66 @@ void main() {
         ..addError('collegamento caduto');
       await tester.pumpAndSettle();
       expect(find.text('prima'), findsOneWidget);
+    });
+
+    testWidgets('schermo libero: copre solo mentre si presenta', (
+      tester,
+    ) async {
+      const free = {'free': true, 'kind': 'hills', 'moving': false};
+      final covers = <bool>[];
+      final states = await open(
+        tester,
+        cover: (covering) {
+          covers.add(covering);
+          // La slide è già disegnata quando la finestra compare.
+          if (covering) expect(find.byType(SlideStage), findsOneWidget);
+        },
+      );
+      Future<void> send(LiveState state) async {
+        states.add(state);
+        await tester.pumpAndSettle();
+      }
+
+      const nothing = LiveState(rev: 1, black: false, idle: free);
+      await send(nothing);
+      expect(covers, isEmpty, reason: 'nasce invisibile');
+      expect(find.byType(SlideStage), findsNothing);
+
+      await send(state(idle: free));
+      expect(covers, [true]);
+      await send(state(index: 1, idle: free));
+      expect(covers, [true], reason: 'è già lì');
+      await send(nothing);
+      expect(covers, [true, false]);
+      await send(state(idle: free, black: true));
+      expect(covers.last, isTrue, reason: 'il nero copre');
+
+      // Tolto subito, prima di comparire: resta invisibile.
+      await send(nothing);
+      covers.clear();
+      states
+        ..add(state(idle: free))
+        ..add(nothing);
+      await tester.pumpAndSettle();
+      expect(covers, isNot(contains(true)));
+    });
+
+    testWidgets('con lo schermo d’attesa copre sempre', (tester) async {
+      final covers = <bool>[];
+      final states = await open(tester, cover: covers.add);
+      states.add(
+        const LiveState(
+          rev: 1,
+          black: false,
+          idle: {'kind': 'hills', 'moving': false},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(covers, [true]);
+      // Scelto lo schermo libero mentre non si presenta, se ne va subito.
+      states.add(const LiveState(rev: 2, black: false, idle: {'free': true}));
+      await tester.pumpAndSettle();
+      expect(covers, [true, false]);
     });
 
     testWidgets('niente cursore e niente dissolvenza se il sistema le evita', (

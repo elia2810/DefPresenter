@@ -14,6 +14,10 @@ class LivePreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final slide = ref.watch(liveProvider)?.slide;
+    final idle = ref.watch(settingsProvider.select((s) => s.idle));
+    if (slide == null && idle.free) {
+      return const ExcludeSemantics(child: FreeScreen());
+    }
     return ExcludeSemantics(
       child: SlideView(
         text: slide?.text ?? '',
@@ -24,7 +28,7 @@ class LivePreview extends ConsumerWidget {
         style: ref.watch(
           slide?.reference != null ? bibleStyleProvider : songStyleProvider,
         ),
-        idle: ref.watch(settingsProvider.select((s) => s.idle)),
+        idle: idle,
       ),
     );
   }
@@ -36,8 +40,11 @@ final nowProvider = Provider<(String, String)>((ref) {
   final black = ref.watch(
     projectionProvider.select((s) => s.value?.black ?? false),
   );
-  final idleBlack = ref.watch(settingsProvider.select((s) => s.idle.isBlack));
+  final (free, idleBlack) = ref.watch(
+    settingsProvider.select((s) => (s.idle.free, s.idle.isBlack)),
+  );
   return switch (live) {
+    null when free => ('Niente in presentazione', 'Sul proiettore c’è Windows'),
     null when idleBlack => ('Niente in presentazione', 'Lo schermo è nero'),
     null => ('Niente in presentazione', 'Sul proiettore c’è lo sfondo'),
     _ when black => (BlockStatus.black.label, live.title),

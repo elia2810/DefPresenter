@@ -76,6 +76,7 @@ void main() {
       await tester.click(row('Canto di esempio'));
       await tester.sendKeyEvent(LogicalKeyboardKey.f2);
       await tester.pumpAndSettle();
+      await tester.click(find.text('Testo intero'));
       await tester.enterText(tester.field('Testo'), 'appena scritto');
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       for (final other in ['Da scrivania', 'Classico']) {

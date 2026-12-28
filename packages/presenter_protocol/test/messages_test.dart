@@ -74,6 +74,7 @@ void main() {
     expect(state('state_chapter').media, ['slide-12.mp4']);
     expect(state('state_chapter').style!['font'], 'serif');
     expect(state('state_chapter').idle!['kind'], 'stars');
+    expect(state('state_chapter').idle!['free'], isTrue);
     final live = state('state_chapter').live!;
     expect((live.songId, live.bookId, live.chapter), (null, 43, 3));
     expect(live.slide.reference, 'Giovanni 3:1');

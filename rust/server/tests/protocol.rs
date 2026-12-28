@@ -125,7 +125,8 @@ fn messages_to_clients() {
         "id": "carta", "name": "Carta", "background": "color", "color": "#f6f1e7",
         "ink": "#1d2a30", "font": "serif", "size": 95,
     })));
-    styled.idle = Some(Box::new(json!({ "kind": "stars", "tint": "night", "moving": true })));
+    styled.idle =
+        Some(Box::new(json!({ "free": true, "kind": "stars", "tint": "night", "moving": true })));
     styled.media = vec!["slide-12.mp4".into()];
     check("state_chapter", &ServerMessage::State(styled));
     check("state_deleted", &ServerMessage::State(state(45, false, Some(deleted))));

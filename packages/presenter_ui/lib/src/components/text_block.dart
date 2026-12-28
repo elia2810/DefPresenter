@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import '../motion/motion.dart';
 import '../theme/metrics.dart';
 import '../theme/theme.dart';
+import '../theme/verse_kind.dart';
 import 'live_tag.dart';
 import 'pressable.dart';
+import 'verse_tag.dart';
 
 enum BlockStatus {
   idle(''),
@@ -23,6 +25,7 @@ class TextBlock extends StatelessWidget {
     required this.label,
     required this.text,
     this.status = BlockStatus.idle,
+    this.kind,
     this.wide = true,
     required this.onTap,
   });
@@ -30,6 +33,9 @@ class TextBlock extends StatelessWidget {
   final String label;
   final String text;
   final BlockStatus status;
+
+  /// Che parte del canto è: ne prende il colore.
+  final VerseKind? kind;
 
   /// Etichetta a sinistra del testo. Con `false` sta sopra, come nella griglia
   /// e sul telefono.
@@ -45,9 +51,18 @@ class TextBlock extends StatelessWidget {
   Widget _flat(BuildContext context) {
     final colors = context.colors;
     final live = status != BlockStatus.idle;
-    final name = Text(
-      label,
-      style: TextStyles.label.copyWith(color: colors.ink, height: 1.72),
+    final name = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 7,
+      children: [
+        if (kind != null) VerseMark(kind),
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyles.label.copyWith(color: colors.ink, height: 1.72),
+          ),
+        ),
+      ],
     );
     final tag = LiveTag(status.label);
     final body = Text(
@@ -105,7 +120,7 @@ class TextBlock extends StatelessWidget {
     final colors = context.colors;
     final live = status != BlockStatus.idle;
     final labelStyle = TextStyles.label.copyWith(
-      color: live ? colors.onLive : colors.muted,
+      color: live ? colors.onLive : colors.verseMark(kind),
       height: wide ? 1.72 : null,
     );
     final body = Text(

@@ -65,10 +65,26 @@ class IdlePage extends ConsumerWidget {
     return PageBody(
       title: 'Schermo d’attesa',
       children: [
-        Text(
-          'Si vede quando il proiettore è acceso e non stai presentando nulla.',
-          style: muted,
-        ),
+        if (idle.free)
+          InfoRow(
+            title: 'Adesso lo schermo resta libero',
+            detail:
+                'Quando non presenti si vede Windows. Questi sfondi compaiono '
+                'solo su telefoni e tablet in modalità Specchio.',
+            stackBelow: 560,
+            trailing: [
+              AppButton(
+                label: 'Usa lo schermo d’attesa',
+                onTap: () => change(idle.copyWith(free: false)),
+              ),
+            ],
+          )
+        else
+          Text(
+            'Si vede quando il proiettore è acceso e non stai presentando '
+            'nulla.',
+            style: muted,
+          ),
         CardGrid(
           minWidth: 170,
           children: [
@@ -97,7 +113,11 @@ class IdlePage extends ConsumerWidget {
           ),
         ],
         Text(
-          'Esc finisce la presentazione e torna qui. N lascia lo schermo nero.',
+          idle.free
+              ? 'Esc finisce la presentazione e si rivede Windows. N lascia lo '
+                    'schermo nero.'
+              : 'Esc finisce la presentazione e torna qui. N lascia lo schermo '
+                    'nero.',
           style: muted,
         ),
       ],

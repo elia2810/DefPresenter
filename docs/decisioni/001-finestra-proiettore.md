@@ -59,6 +59,22 @@ Build release, Flutter 3.50.4, Windows 11. Regia su 3840×2160 al 150%, proietto
 
 Queste prove sono fatte con un solo schermo collegato, con la regia spostata fuori dallo schermo.
 
+## Schermo libero, fase 14
+
+- Quando non si presenta la finestra può sparire e lasciare Windows. Il processo resta aperto, quindi non c'è attesa.
+- È invisibile con `DWMWA_CLOAK`. Con `SW_HIDE` Flutter passa allo stato nascosto e non disegna più: tornando si vedrebbe
+  per un attimo la slide di prima.
+- Lo decide `ProjectorApp` e lo dice al runner con il canale `defpresenter/projector`. Prima disegna, poi compare.
+- Nasce invisibile: finché non arriva lo stato non copre nulla.
+
+| Prova dal vero, due schermi, build release | Risultato |
+|---|---|
+| Niente in proiezione | Finestra invisibile, i clic arrivano a Windows |
+| Slide proiettata | Copre tutto lo schermo |
+| Dal clic sulla strofa alla finestra visibile | Meno di 0,2 s, compreso il tempo di misura |
+| Togli | Torna Windows |
+| Nero, senza sfondo | Copre lo schermo |
+
 ## Attenzione
 
 - Flutter dichiara al proiettore la scala del monitor principale (1,5) anche se il suo è al 100%. L'immagine è

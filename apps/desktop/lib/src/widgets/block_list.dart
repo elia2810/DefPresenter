@@ -133,12 +133,14 @@ class _BlockListState extends State<BlockList> {
           ? TextBlock(
               label: slide.label,
               text: slide.text,
+              kind: VerseKind.of(slide.label),
               wide: !widget.grid,
               status: status,
               onTap: () => widget.onTap(index),
             )
           : SlideCard(
               label: slide.label,
+              kind: VerseKind.of(slide.label),
               status: status,
               slide: SlideView(
                 text: slide.text,

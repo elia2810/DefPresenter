@@ -202,6 +202,11 @@ void Win32Window::SetProjector(const std::wstring& monitor_id) {
   monitor_id_ = monitor_id;
 }
 
+void Win32Window::SetCovering(bool covering) {
+  covering_ = covering;
+  PlaceOnMonitor();
+}
+
 void Win32Window::PlaceOnMonitor() {
   if (!ready_ || !window_handle_) {
     return;
@@ -213,6 +218,12 @@ void Win32Window::PlaceOnMonitor() {
     ShowWindow(window_handle_, SW_HIDE);
     return;
   }
+  // Non SW_HIDE: Flutter smetterebbe di disegnare e al ritorno si vedrebbe per
+  // un attimo la slide di prima. Così la finestra c'è, ma non si vede e i clic
+  // arrivano a ciò che sta sotto.
+  const BOOL cloaked = !covering_;
+  DwmSetWindowAttribute(window_handle_, DWMWA_CLOAK, &cloaked,
+                        sizeof(cloaked));
   SetWindowPos(window_handle_, HWND_TOPMOST, search.area.left, search.area.top,
                search.area.right - search.area.left,
                search.area.bottom - search.area.top,

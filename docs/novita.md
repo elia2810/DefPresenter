@@ -8,6 +8,8 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 - Due aspetti tra cui scegliere: Classico, oppure Da scrivania con riquadri a filo e righe compatte.
 - L'anteprima di ciò che è sul proiettore è più grande, sempre in alto a destra, con i comandi sotto.
 - Il canto aperto si può vedere come testo o come slide vere.
+- Schermo libero: quando non presenti si vede Windows, e la slide compare solo mentre serve.
+- Strofe, ritornelli e bridge si scelgono da un'etichetta colorata, senza più parentesi quadre.
 
 ## 0.3.0
 
