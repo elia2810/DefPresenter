@@ -41,6 +41,7 @@ class _GalleryAppState extends State<GalleryApp> {
     title: 'DefPresenter, pagina di prova',
     debugShowCheckedModeBanner: false,
     theme: presenterTheme(_appearance),
+    builder: (context, child) => LookScope(child: child!),
     home: Scaffold(
       body: SectionSlider(
         index: _section,

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 
 /// Una riga con un testo e ciò che si può farne, per elenchi di file, Bibbie
@@ -26,6 +25,7 @@ class InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
     final text = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,12 +42,16 @@ class InfoRow extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
-        borderRadius: BorderRadius.circular(Metrics.blockRadius),
+        borderRadius: BorderRadius.circular(shape.card),
+        border: shape.isDesk ? Border.all(color: colors.line) : null,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
+        constraints: BoxConstraints(minHeight: shape(64, 44)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          padding: shape(
+            const EdgeInsets.fromLTRB(16, 10, 12, 10),
+            const EdgeInsets.fromLTRB(12, 5, 8, 5),
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) =>
                 trailing.isNotEmpty && constraints.maxWidth < stackBelow

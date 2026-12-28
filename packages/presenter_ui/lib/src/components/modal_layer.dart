@@ -89,7 +89,7 @@ class _ModalLayerState extends State<ModalLayer> {
                   constraints: BoxConstraints(maxWidth: widget.maxWidth),
                   child: GrowIn(
                     duration: Motion.dialog,
-                    child: Panel(child: widget.child),
+                    child: Panel(floating: true, child: widget.child),
                   ),
                 ),
               ),

@@ -246,10 +246,12 @@ class HangingLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    final indent = scaler.scale(style.fontSize!) * 0.9;
+    final indent = scaler.scale(this.style.fontSize!) * 0.9;
+    // Si misura con lo stesso carattere con cui Text lo scrive.
+    final style = DefaultTextStyle.of(context).style.merge(this.style);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final rows = _balance(constraints.maxWidth, indent, scaler);
+        final rows = _balance(constraints.maxWidth, indent, scaler, style);
         return Semantics(
           label: text,
           excludeSemantics: true,
@@ -268,7 +270,12 @@ class HangingLine extends StatelessWidget {
     );
   }
 
-  List<String> _balance(double width, double indent, TextScaler scaler) {
+  List<String> _balance(
+    double width,
+    double indent,
+    TextScaler scaler,
+    TextStyle style,
+  ) {
     final words = text.split(' ');
     final painter = TextPainter(
       textDirection: TextDirection.ltr,

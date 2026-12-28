@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
 
@@ -38,13 +37,16 @@ class SegmentedSelector<T> extends StatelessWidget {
   Widget _bar(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: onCard ? context.colors.panel : context.colors.card,
-      borderRadius: BorderRadius.circular(Metrics.fieldRadius),
+      borderRadius: BorderRadius.circular(context.shape.field),
+      border: context.shape.isDesk
+          ? Border.all(color: context.colors.line)
+          : null,
     ),
     child: Padding(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(context.shape(4, 1)),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        spacing: 4,
+        spacing: context.shape(4, 0),
         children: [
           for (final MapEntry(key: option, value: label) in options.entries)
             if (expand)
@@ -58,24 +60,29 @@ class SegmentedSelector<T> extends StatelessWidget {
 
   Widget _segment(BuildContext context, T option, String label) {
     final colors = context.colors;
+    final shape = context.shape;
     final selected = option == value;
     return Pressable(
       onTap: () => onChanged(option),
-      radius: Metrics.smallRadius,
+      radius: shape.small,
       selected: selected,
       builder: (context, state) => Surface(
         color: selected ? colors.accent : colors.accent.withValues(alpha: 0),
-        radius: Metrics.smallRadius,
+        radius: shape.small,
         padding: EdgeInsets.symmetric(
-          horizontal: compact
-              ? 11
-              : onCard
-              ? 14
-              : 18,
+          horizontal: shape(
+            compact
+                ? 11
+                : onCard
+                ? 14
+                : 18,
+            compact ? 8 : 11,
+          ),
         ),
-        constraints: const BoxConstraints(
-          minHeight: Metrics.touch,
-          maxHeight: Metrics.touch,
+        constraints: BoxConstraints(
+          // Con il bordo resta alto come un pulsante.
+          minHeight: shape.control - shape(0, 2),
+          maxHeight: shape.control - shape(0, 2),
         ),
         child: Center(
           widthFactor: 1,
@@ -83,9 +90,10 @@ class SegmentedSelector<T> extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyles.medium.copyWith(
-              color: selected ? colors.onAccent : colors.ink,
-            ),
+            style: shape(
+              TextStyles.medium,
+              TextStyles.body,
+            ).copyWith(color: selected ? colors.onAccent : colors.ink),
           ),
         ),
       ),

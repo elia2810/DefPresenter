@@ -27,17 +27,24 @@ class Toast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final radius = context.shape.popover;
     return CustomPaint(
-      painter: PanelShadow(colors.shadow, 20),
+      painter: PanelShadow(colors.shadow, radius),
+      foregroundPainter: context.shape.isDesk
+          ? PanelBorder(colors.line, radius)
+          : null,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.cardHover,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: DefaultTextStyle.merge(
           style: TextStyles.body.copyWith(color: colors.ink),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+            padding: context.shape(
+              const EdgeInsets.fromLTRB(20, 12, 12, 12),
+              const EdgeInsets.fromLTRB(14, 8, 8, 8),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 14,

@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
 import 'oklch.dart';
+import 'shape.dart';
 
 /// Tinta da cui derivano tutti i colori neutri.
 enum Tint {
@@ -66,6 +67,7 @@ enum CellShade { book, chapter, verse, selected }
 @immutable
 class PresenterColors {
   const PresenterColors({
+    this.look = AppLook.classic,
     required this.brightness,
     required this.sky,
     required this.far,
@@ -75,14 +77,23 @@ class PresenterColors {
     required this.panel,
     required this.card,
     required this.cardHover,
+    Color? field,
     required this.ink,
     required this.muted,
     required this.line,
     required this.accent,
     required this.onAccent,
+    Color? highlight,
+    Color? live,
+    Color? onLive,
+    Color? liveCard,
     required this.bookInk,
     required this.shadow,
-  });
+  }) : field = field ?? card,
+       highlight = highlight ?? accent,
+       live = live ?? accent,
+       onLive = onLive ?? onAccent,
+       liveCard = liveCard ?? live ?? accent;
 
   factory PresenterColors.of(Brightness brightness, Tint tint, Accent accent) {
     final dark = brightness == Brightness.dark;
@@ -127,9 +138,42 @@ class PresenterColors {
     );
   }
 
+  /// Da scrivania: grigi neutri, la tinta per ciò che è scelto e la ruggine
+  /// dell'icona solo per ciò che è in proiezione.
+  factory PresenterColors.desk(Brightness brightness, Tint tint) {
+    final dark = brightness == Brightness.dark;
+    Color tone(double l, double c) => oklch(l, c * tint.saturation, tint.hue);
+    final background = Color(dark ? 0xFF0C0E0F : 0xFFC3CACE);
+    return PresenterColors(
+      look: AppLook.desk,
+      brightness: brightness,
+      sky: background,
+      far: Color(dark ? 0xFF15181A : 0xFFB6BEC3),
+      middle: Color(dark ? 0xFF121517 : 0xFFA9B2B8),
+      near: Color(dark ? 0xFF0F1113 : 0xFF9CA6AD),
+      moon: Color(dark ? 0xFF343B3F : 0xFFF0F3F4),
+      panel: Color(dark ? 0xFF1A1D1F : 0xFFFFFFFF),
+      card: Color(dark ? 0xFF22272A : 0xFFF0F3F4),
+      cardHover: Color(dark ? 0xFF2C3336 : 0xFFE4E9EB),
+      field: Color(dark ? 0xFF111314 : 0xFFFFFFFF),
+      ink: Color(dark ? 0xFFE8EBEC : 0xFF192024),
+      muted: Color(dark ? 0xFFA0AAAE : 0xFF55626A),
+      line: Color(dark ? 0xFF3A4246 : 0xFFC9D1D5),
+      accent: dark ? tone(0.40, 0.062) : tone(0.46, 0.070),
+      onAccent: Color(dark ? 0xFFF2F7F8 : 0xFFFFFFFF),
+      highlight: dark ? tone(0.72, 0.080) : tone(0.46, 0.070),
+      live: Color(dark ? 0xFFE2703A : 0xFFBD4A18),
+      onLive: Color(dark ? 0xFF1A0C05 : 0xFFFFFFFF),
+      liveCard: Color(dark ? 0xFF3A2219 : 0xFFFBE5DB),
+      bookInk: Color(dark ? 0xFFE8EBEC : 0xFF192024),
+      shadow: Color(dark ? 0x80000000 : 0x40102837),
+    );
+  }
+
   /// Copre l'app dietro a una finestra, uguale con ogni tema.
   static const veil = Color(0x8C030A0E);
 
+  final AppLook look;
   final Brightness brightness;
 
   /// Il fondo, dietro alle forme dello sfondo.
@@ -144,11 +188,24 @@ class PresenterColors {
   final Color panel;
   final Color card;
   final Color cardHover;
+
+  /// Il fondo dei campi da compilare.
+  final Color field;
   final Color ink;
   final Color muted;
   final Color line;
+
+  /// Ciò che è scelto, e il pulsante principale.
   final Color accent;
   final Color onAccent;
+
+  /// Come [accent], per contorni e scritte sopra a un pannello.
+  final Color highlight;
+
+  /// Ciò che è in proiezione, e il fondo del blocco a schermo.
+  final Color live;
+  final Color onLive;
+  final Color liveCard;
 
   /// Testo sopra il colore di un gruppo di libri.
   final Color bookInk;
@@ -160,6 +217,19 @@ class PresenterColors {
   /// Una casella della tavola sul PC. Senza [group] è neutra.
   Color cell(BookGroup? group, CellShade shade, {bool hovered = false}) {
     final dark = brightness == Brightness.dark;
+    if (look == AppLook.desk) {
+      if (shade == CellShade.selected) return accent;
+      // Solo i libri hanno la tinta del gruppo, appena accennata.
+      if (shade != CellShade.book || group == null) {
+        return hovered ? line : cardHover;
+      }
+      final shift = !hovered
+          ? 0.0
+          : dark
+          ? 0.07
+          : -0.05;
+      return oklch((dark ? 0.315 : 0.905) + shift, 0.04, group.hue);
+    }
     final (lightness, chroma) = switch (shade) {
       CellShade.book => dark ? (0.45, 0.085) : (0.85, 0.075),
       CellShade.chapter => dark ? (0.37, 0.085) : (0.79, 0.085),
@@ -182,6 +252,7 @@ class PresenterColors {
     Color mix(Color Function(PresenterColors) of) =>
         Color.lerp(of(a), of(b), t)!;
     return PresenterColors(
+      look: t < 0.5 ? a.look : b.look,
       brightness: t < 0.5 ? a.brightness : b.brightness,
       sky: mix((c) => c.sky),
       far: mix((c) => c.far),
@@ -191,11 +262,16 @@ class PresenterColors {
       panel: mix((c) => c.panel),
       card: mix((c) => c.card),
       cardHover: mix((c) => c.cardHover),
+      field: mix((c) => c.field),
       ink: mix((c) => c.ink),
       muted: mix((c) => c.muted),
       line: mix((c) => c.line),
       accent: mix((c) => c.accent),
       onAccent: mix((c) => c.onAccent),
+      highlight: mix((c) => c.highlight),
+      live: mix((c) => c.live),
+      onLive: mix((c) => c.onLive),
+      liveCard: mix((c) => c.liveCard),
       bookInk: mix((c) => c.bookInk),
       shadow: mix((c) => c.shadow),
     );

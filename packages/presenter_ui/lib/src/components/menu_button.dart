@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'icon_paths.dart';
@@ -66,16 +65,17 @@ class MenuButton<T> extends StatelessWidget {
 
   Widget _button(BuildContext context, VoidCallback open) {
     final colors = context.colors;
+    final shape = context.shape;
     return Pressable(
       onTap: open,
-      radius: Metrics.smallRadius,
+      radius: shape.small,
       builder: (context, state) => Surface(
         color: state.hovered ? colors.card : colors.card.withValues(alpha: 0),
-        radius: Metrics.smallRadius,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        constraints: const BoxConstraints(
-          minHeight: Metrics.touch,
-          maxHeight: Metrics.touch,
+        radius: shape.small,
+        padding: EdgeInsets.symmetric(horizontal: shape(12, 8)),
+        constraints: BoxConstraints(
+          minHeight: shape.control,
+          maxHeight: shape.control,
         ),
         child: DefaultTextStyle.merge(
           style: (small ? TextStyles.small : TextStyles.body).copyWith(

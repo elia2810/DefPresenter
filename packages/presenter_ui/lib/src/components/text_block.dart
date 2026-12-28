@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../motion/motion.dart';
 import '../theme/metrics.dart';
 import '../theme/theme.dart';
+import 'live_tag.dart';
 import 'pressable.dart';
 
 enum BlockStatus {
@@ -36,18 +37,80 @@ class TextBlock extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      context.shape.isDesk ? _flat(context) : _card(context);
+
+  /// Un riquadro a filo con gli altri. A schermo si tinge appena, con il bordo:
+  /// il testo resta leggibile come prima.
+  Widget _flat(BuildContext context) {
+    final colors = context.colors;
+    final live = status != BlockStatus.idle;
+    final name = Text(
+      label,
+      style: TextStyles.label.copyWith(color: colors.ink, height: 1.72),
+    );
+    final tag = LiveTag(status.label);
+    final body = Text(
+      text,
+      style: TextStyles.body.copyWith(fontSize: 18, color: colors.ink),
+    );
+    return Pressable(
+      onTap: onTap,
+      radius: context.shape.block,
+      selected: live,
+      builder: (context, state) => Surface(
+        color: live
+            ? colors.liveCard
+            : state.hovered
+            ? colors.cardHover
+            : colors.panel,
+        radius: context.shape.block,
+        ring: live ? colors.live : null,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 14,
+                children: [
+                  SizedBox(
+                    width: 116,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 3,
+                      children: [name, if (live) tag],
+                    ),
+                  ),
+                  Expanded(child: body),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 4,
+                children: [
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Flexible(child: name),
+                      if (live) tag,
+                    ],
+                  ),
+                  body,
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final colors = context.colors;
     final live = status != BlockStatus.idle;
     final labelStyle = TextStyles.label.copyWith(
-      color: live ? colors.onAccent : colors.muted,
+      color: live ? colors.onLive : colors.muted,
       height: wide ? 1.72 : null,
     );
     final body = Text(
       text,
-      style: TextStyles.body.copyWith(
-        color: live ? colors.onAccent : colors.ink,
-      ),
+      style: TextStyles.body.copyWith(color: live ? colors.onLive : colors.ink),
     );
     return Pressable(
       onTap: onTap,
@@ -65,7 +128,7 @@ class TextBlock extends StatelessWidget {
             scale: state.pressed ? 0.98 : 1,
             child: Surface(
               color: live
-                  ? colors.accent
+                  ? colors.live
                   : state.hovered
                   ? colors.cardHover
                   : colors.card,

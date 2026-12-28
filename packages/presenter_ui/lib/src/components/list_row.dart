@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../motion/motion.dart';
 import '../theme/metrics.dart';
 import '../theme/theme.dart';
+import 'live_tag.dart';
 import 'pressable.dart';
 
 /// Riga di un elenco: un canto, un libro, un PC trovato in rete.
@@ -15,6 +16,7 @@ class ListRow extends StatelessWidget {
     this.selected = false,
     this.live = false,
     required this.onTap,
+    this.onSecondaryTap,
   });
 
   final String title;
@@ -27,12 +29,71 @@ class ListRow extends StatelessWidget {
   /// Mostra il punto "In proiezione".
   final bool live;
   final VoidCallback? onTap;
+  final VoidCallback? onSecondaryTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      context.shape.isDesk ? _low(context) : _tall(context);
+
+  /// Una riga sola, per vederne tante insieme.
+  Widget _low(BuildContext context) {
+    final colors = context.colors;
+    final ink = selected ? colors.onAccent : colors.ink;
+    final muted = selected
+        ? colors.onAccent.withValues(alpha: 0.75)
+        : colors.muted;
+    return Pressable(
+      onTap: onTap,
+      onSecondaryTap: onSecondaryTap,
+      radius: context.shape.row,
+      selected: selected,
+      builder: (context, state) => ColoredBox(
+        color: selected
+            ? colors.accent
+            : colors.cardHover.withValues(alpha: state.hovered ? 1 : 0),
+        child: SizedBox(
+          height: 30,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: title,
+                      children: [
+                        if (subtitle != null)
+                          TextSpan(
+                            text: '   $subtitle',
+                            style: TextStyles.small.copyWith(color: muted),
+                          ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.body.copyWith(color: ink),
+                  ),
+                ),
+                if (trailing != null)
+                  Text(
+                    trailing!,
+                    style: TextStyles.small.copyWith(color: muted),
+                  ),
+                if (live) const LiveTag('In proiezione'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tall(BuildContext context) {
     final colors = context.colors;
     return Pressable(
       onTap: onTap,
+      onSecondaryTap: onSecondaryTap,
       radius: Metrics.rowRadius,
       selected: selected,
       builder: (context, state) => Surface(
@@ -76,7 +137,7 @@ class ListRow extends StatelessWidget {
                   label: 'In proiezione',
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.accent,
+                      color: colors.live,
                       shape: BoxShape.circle,
                     ),
                     child: const SizedBox.square(dimension: 10),

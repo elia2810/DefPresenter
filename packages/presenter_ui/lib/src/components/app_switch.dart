@@ -20,16 +20,19 @@ class AppSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final motion = context.motion;
+    final shape = context.shape;
     return Pressable(
       onTap: onChanged == null ? null : () => onChanged!(!value),
       radius: 16,
       semanticLabel: semanticLabel,
       toggled: value,
       builder: (context, state) => Surface(
-        color: value ? colors.accent : colors.line,
+        color: value ? shape(colors.accent, colors.highlight) : colors.line,
         radius: 16,
-        padding: const EdgeInsets.all(4),
-        constraints: BoxConstraints.tight(const Size(56, 32)),
+        padding: EdgeInsets.all(shape(4, 3)),
+        constraints: BoxConstraints.tight(
+          shape(const Size(56, 32), const Size(34, 20)),
+        ),
         child: AnimatedSlide(
           duration: motion.fixed(Motion.hover),
           curve: Motion.knob,
@@ -38,10 +41,12 @@ class AppSwitch extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AnimatedContainer(
               duration: motion.fixed(Motion.color),
-              width: 24,
-              height: 24,
+              width: shape(24, 14),
+              height: shape(24, 14),
               decoration: BoxDecoration(
-                color: value ? colors.onAccent : colors.ink,
+                color: value
+                    ? shape(colors.onAccent, colors.panel)
+                    : colors.ink,
                 shape: BoxShape.circle,
               ),
             ),

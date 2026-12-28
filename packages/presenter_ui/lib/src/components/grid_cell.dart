@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
 import '../theme/colors.dart';
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'icon_paths.dart';
@@ -50,11 +49,16 @@ class GridCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final name = this.name;
-    final ink = live ? colors.onAccent : colors.bookInk;
+    final shape = context.shape;
+    final ink = live
+        ? colors.onLive
+        : selected && shape.isDesk
+        ? colors.onAccent
+        : colors.bookInk;
     return Pressable(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
-      radius: Metrics.cellRadius,
+      radius: context.shape.cell,
       semanticLabel: semanticLabel,
       selected: selected,
       builder: (context, state) => AnimatedOpacity(
@@ -62,14 +66,14 @@ class GridCell extends StatelessWidget {
         opacity: dimmed ? 0.18 : 1,
         child: Surface(
           color: live
-              ? colors.accent
+              ? colors.live
               : colors.cell(
                   group,
                   selected ? CellShade.selected : shade,
                   hovered: state.hovered && !selected,
                 ),
-          radius: Metrics.cellRadius,
-          ring: selected ? colors.bookInk : null,
+          radius: context.shape.cell,
+          ring: selected && !shape.isDesk ? colors.bookInk : null,
           ringWidth: 2.5,
           constraints: const BoxConstraints.expand(),
           padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -129,14 +133,14 @@ class ArrowCell extends StatelessWidget {
     final colors = context.colors;
     return Pressable(
       onTap: onTap,
-      radius: Metrics.cellRadius,
+      radius: context.shape.cell,
       semanticLabel: semanticLabel,
       builder: (context, state) => AnimatedOpacity(
         duration: context.motion.fixed(Motion.color),
         opacity: onTap == null ? 0.3 : 1,
         child: Surface(
           color: state.hovered ? colors.accent : colors.cardHover,
-          radius: Metrics.cellRadius,
+          radius: context.shape.cell,
           constraints: const BoxConstraints.expand(),
           alignment: Alignment.center,
           child: AppIcon(

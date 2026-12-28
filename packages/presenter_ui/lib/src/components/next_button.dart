@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'icon_paths.dart';
@@ -15,7 +14,7 @@ class NextButton extends StatelessWidget {
     required this.detail,
     this.compact = false,
     this.height = 60,
-    this.radius = Metrics.fieldRadius,
+    this.radius,
     this.large = false,
     required this.onTap,
   });
@@ -29,7 +28,7 @@ class NextButton extends StatelessWidget {
   /// Solo la freccia.
   final bool compact;
   final double height;
-  final double radius;
+  final double? radius;
 
   /// Scritte più grandi, per il telefono.
   final bool large;
@@ -38,6 +37,8 @@ class NextButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
+    final radius = shape(this.radius ?? shape.field, shape.field);
     return AnimatedOpacity(
       duration: context.motion.fixed(Motion.color),
       opacity: onTap == null ? 0.4 : 1,
@@ -48,19 +49,31 @@ class NextButton extends StatelessWidget {
         builder: (context, state) => AnimatedScale(
           duration: context.motion.fixed(Motion.color),
           curve: Motion.pop,
-          scale: state.pressed ? 0.97 : 1,
+          scale: state.pressed && !shape.isDesk ? 0.97 : 1,
           child: Surface(
             color: colors.accent,
             radius: radius,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            constraints: BoxConstraints(minHeight: height),
+            padding: EdgeInsets.symmetric(
+              horizontal: shape(compact ? 10 : 18, 8),
+            ),
+            constraints: BoxConstraints(
+              minHeight: shape(height, shape.control),
+            ),
             child: DefaultTextStyle.merge(
               style: TextStyle(color: colors.onAccent),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  if (!compact)
+                  if (!compact && shape.isDesk)
+                    Flexible(
+                      child: Text(
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )
+                  else if (!compact)
                     Expanded(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

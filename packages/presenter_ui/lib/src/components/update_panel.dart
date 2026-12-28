@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'buttons.dart';
 
@@ -81,7 +80,7 @@ class UpdatePanel extends StatelessWidget {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: colors.card,
-                    borderRadius: BorderRadius.circular(Metrics.fieldRadius),
+                    borderRadius: BorderRadius.circular(context.shape.field),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -144,7 +143,7 @@ class _Bar extends StatelessWidget {
             widthFactor: value.clamp(0, 1),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.accent,
+                color: colors.highlight,
                 borderRadius: radius,
               ),
             ),
