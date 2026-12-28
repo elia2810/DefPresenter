@@ -13,12 +13,15 @@ import '../engine/engine.dart';
 @immutable
 class AppSettings {
   const AppSettings({
+    this.asksLook = false,
     this.appearance = const Appearance(),
+    this.deskColumns = DeskColumns.usual,
     this.wallpaper = WallpaperKind.hills,
     this.imageName,
     this.useImage = false,
     this.wallpaperMoves = true,
     this.blocksInGrid = false,
+    this.songsAsSlides = false,
     this.bibleAsList = false,
     this.versionTabs = const [],
     this.projectorOn = true,
@@ -39,7 +42,9 @@ class AppSettings {
     T choice<T extends Enum>(String key, List<T> values, T otherwise) =>
         values.asNameMap()[map[key]] ?? otherwise;
     return AppSettings(
+      asksLook: !AppLook.values.asNameMap().containsKey(map['look']),
       appearance: Appearance(
+        look: choice('look', AppLook.values, usual.appearance.look),
         brightness: choice(
           'theme',
           Brightness.values,
@@ -50,6 +55,7 @@ class AppSettings {
         speed: choice('motion', MotionSpeed.values, usual.appearance.speed),
         transparentPanels: map['panels'] == 'transparent',
       ),
+      deskColumns: DeskColumns.parse(map['desk_columns']),
       wallpaper: choice('wallpaper', WallpaperKind.values, usual.wallpaper),
       imageName: (map['wallpaper_image'] ?? '').isEmpty
           ? null
@@ -57,6 +63,7 @@ class AppSettings {
       useImage: map['wallpaper'] == 'image',
       wallpaperMoves: map['wallpaper_moves'] != 'no',
       blocksInGrid: map['blocks'] == 'grid',
+      songsAsSlides: map['song_view'] == 'slides',
       bibleAsList: map['bible_view'] == 'list',
       versionTabs: [
         for (final id in (map['version_tabs'] ?? '').split(','))
@@ -97,7 +104,13 @@ class AppSettings {
     return styles.isEmpty ? null : styles;
   }
 
+  /// Vero finché non si è mai scelto l'aspetto dell'app: lo si chiede
+  /// all'avvio.
+  final bool asksLook;
   final Appearance appearance;
+
+  /// Le larghezze dei riquadri nell'aspetto da scrivania.
+  final DeskColumns deskColumns;
   final WallpaperKind wallpaper;
 
   /// Il nome dell'immagine copiata nella cartella della libreria.
@@ -107,6 +120,9 @@ class AppSettings {
   /// Lo sfondo segue lo scorrimento.
   final bool wallpaperMoves;
   final bool blocksInGrid;
+
+  /// Il canto aperto si vede come slide, invece che come testo.
+  final bool songsAsSlides;
   final bool bibleAsList;
 
   /// Le Bibbie nelle schede sopra al testo, da sinistra.
@@ -143,6 +159,8 @@ class AppSettings {
   final String? remoteNetwork;
 
   Map<String, String> toMap() => {
+    'look': asksLook ? '' : appearance.look.name,
+    'desk_columns': '$deskColumns',
     'theme': appearance.brightness.name,
     'tint': appearance.tint.name,
     'accent': appearance.accent.name,
@@ -152,6 +170,7 @@ class AppSettings {
     'wallpaper_image': imageName ?? '',
     'wallpaper_moves': wallpaperMoves ? 'yes' : 'no',
     'blocks': blocksInGrid ? 'grid' : 'vertical',
+    'song_view': songsAsSlides ? 'slides' : 'text',
     'bible_view': bibleAsList ? 'list' : 'table',
     'version_tabs': versionTabs.join(','),
     'projector_on': projectorOn ? 'yes' : 'no',
@@ -166,12 +185,15 @@ class AppSettings {
   };
 
   AppSettings copyWith({
+    bool? asksLook,
     Appearance? appearance,
+    DeskColumns? deskColumns,
     WallpaperKind? wallpaper,
     String? imageName,
     bool? useImage,
     bool? wallpaperMoves,
     bool? blocksInGrid,
+    bool? songsAsSlides,
     bool? bibleAsList,
     List<int>? versionTabs,
     bool? projectorOn,
@@ -184,12 +206,15 @@ class AppSettings {
     bool? remoteOn,
     String? remoteNetwork,
   }) => AppSettings(
+    asksLook: asksLook ?? this.asksLook,
     appearance: appearance ?? this.appearance,
+    deskColumns: deskColumns ?? this.deskColumns,
     wallpaper: wallpaper ?? this.wallpaper,
     imageName: imageName ?? this.imageName,
     useImage: useImage ?? this.useImage,
     wallpaperMoves: wallpaperMoves ?? this.wallpaperMoves,
     blocksInGrid: blocksInGrid ?? this.blocksInGrid,
+    songsAsSlides: songsAsSlides ?? this.songsAsSlides,
     bibleAsList: bibleAsList ?? this.bibleAsList,
     versionTabs: versionTabs ?? this.versionTabs,
     projectorOn: projectorOn ?? this.projectorOn,
@@ -204,14 +229,19 @@ class AppSettings {
   );
 
   /// Le stesse scelte, ma con ciò che riguarda il PC, cioè schermo e rete,
-  /// preso da [other].
+  /// preso da [other]. Anche l'aspetto, se qui non era ancora stato scelto.
   AppSettings withHardwareOf(AppSettings other) => AppSettings(
-    appearance: appearance,
+    asksLook: asksLook && other.asksLook,
+    appearance: asksLook
+        ? appearance.copyWith(look: other.appearance.look)
+        : appearance,
+    deskColumns: other.deskColumns,
     wallpaper: wallpaper,
     imageName: imageName,
     useImage: useImage,
     wallpaperMoves: wallpaperMoves,
     blocksInGrid: blocksInGrid,
+    songsAsSlides: songsAsSlides,
     bibleAsList: bibleAsList,
     versionTabs: versionTabs,
     projectorOn: other.projectorOn,
@@ -224,6 +254,43 @@ class AppSettings {
     remoteOn: other.remoteOn,
     remoteNetwork: other.remoteNetwork,
   );
+}
+
+/// Le larghezze dell'elenco e della colonna con l'anteprima.
+@immutable
+class DeskColumns {
+  const DeskColumns(this.list, this.side);
+
+  /// Un valore che non si capisce vale come quello iniziale.
+  factory DeskColumns.parse(String? text) =>
+      switch ((text ?? '').split(',').map(int.tryParse).toList()) {
+        [final int list, final int side] => DeskColumns(
+          list.toDouble(),
+          side.toDouble(),
+        )._limited,
+        _ => usual,
+      };
+
+  static const usual = DeskColumns(300, 340);
+
+  final double list;
+  final double side;
+
+  DeskColumns drag({double list = 0, double side = 0}) =>
+      DeskColumns(this.list + list, this.side + side)._limited;
+
+  DeskColumns get _limited =>
+      DeskColumns(list.clamp(200, 520), side.clamp(270, 520));
+
+  @override
+  bool operator ==(Object other) =>
+      other is DeskColumns && other.list == list && other.side == side;
+
+  @override
+  int get hashCode => Object.hash(list, side);
+
+  @override
+  String toString() => '${list.round()},${side.round()}';
 }
 
 /// Le impostazioni lette all'avvio. Si impostano in `main`.

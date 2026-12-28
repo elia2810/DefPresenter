@@ -3,6 +3,12 @@
 Quello che si legge nella finestra "C'è una versione nuova" e nella pagina della versione. Poche righe semplici, per chi
 usa l'app. La release non parte se manca la sezione della sua versione.
 
+## 0.4.0
+
+- Due aspetti tra cui scegliere: Classico, oppure Da scrivania con riquadri a filo e righe compatte.
+- L'anteprima di ciò che è sul proiettore è più grande, sempre in alto a destra, con i comandi sotto.
+- Il canto aperto si può vedere come testo o come slide vere.
+
 ## 0.3.0
 
 - Tavola della Bibbia nuova: libri, capitoli e versetti insieme, con il testo a fianco. Un clic sceglie, doppio clic proietta.

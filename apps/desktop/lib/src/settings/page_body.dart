@@ -15,7 +15,9 @@ class PageBody extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 20,
     children: [
-      Semantics(header: true, child: Text(title, style: TextStyles.heading)),
+      // Da scrivania il titolo è già in cima al riquadro.
+      if (!context.shape.isDesk)
+        Semantics(header: true, child: Text(title, style: TextStyles.heading)),
       ...children,
     ],
   );

@@ -11,6 +11,7 @@ void main() {
   test('le impostazioni tornano uguali dopo un riavvio', () {
     const settings = AppSettings(
       appearance: Appearance(
+        look: AppLook.desk,
         brightness: Brightness.light,
         tint: Tint.plum,
         accent: Accent.lilac,
@@ -20,7 +21,9 @@ void main() {
       wallpaper: WallpaperKind.stars,
       wallpaperMoves: false,
       blocksInGrid: true,
+      songsAsSlides: true,
       bibleAsList: true,
+      deskColumns: DeskColumns(280, 400),
     );
     final read = AppSettings.fromMap(settings.toMap());
     expect(read.toMap(), settings.toMap());
@@ -31,10 +34,13 @@ void main() {
   });
 
   test('valori mancanti o sconosciuti valgono come quelli iniziali', () {
-    final usual = const AppSettings().toMap();
+    // L'aspetto dell'app non si dà per scontato: lo si chiede.
+    final usual = const AppSettings(asksLook: true).toMap();
     expect(AppSettings.fromMap({}).toMap(), usual);
     expect(
       AppSettings.fromMap({
+        'look': 'futuro',
+        'desk_columns': 'larghe',
         'theme': 'viola',
         'tint': '',
         'wallpaper': 'mare',
@@ -98,9 +104,20 @@ void main() {
     await tester.click(find.text('Sfondo'));
 
     Future<void> pick() async {
+      final before = engine.saved['wallpaper_image'];
       await tester.runAsync(() async {
         await tester.tap(find.text('La tua immagine'));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        // La copia dura quanto vuole il disco: si aspetta che sia finita e che
+        // quella di prima non ci sia più.
+        for (var i = 0; i < 100 && answer != null; i++) {
+          final old = before == null ? null : File('${folder.path}/$before');
+          if (engine.saved['wallpaper_image'] != before &&
+              !(old?.existsSync() ?? false)) {
+            break;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
       });
       await tester.pumpAndSettle();
     }

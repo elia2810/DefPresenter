@@ -12,6 +12,7 @@ Widget themed(
   key: key,
   debugShowCheckedModeBanner: false,
   theme: presenterTheme(appearance),
+  builder: (context, child) => LookScope(child: child!),
   home: Builder(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),

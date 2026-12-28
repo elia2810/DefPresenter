@@ -14,11 +14,14 @@ void main() {
   void golden(String name, Size size, Widget child) {
     testWidgets(name, (tester) async {
       tester.setWindow(size);
-      for (final brightness in Brightness.values) {
-        final appearance = Appearance(brightness: brightness);
+      for (final (suffix, appearance) in const [
+        ('dark', Appearance()),
+        ('light', Appearance(brightness: Brightness.light)),
+        ('desk', Appearance(look: AppLook.desk)),
+      ]) {
         await tester.pumpWidget(
           themed(
-            key: ValueKey(brightness),
+            key: ValueKey(suffix),
             appearance: appearance,
             Builder(
               builder: (context) => ColoredBox(
@@ -31,11 +34,59 @@ void main() {
         await tester.pumpAndSettle();
         await expectLater(
           find.byType(MaterialApp),
-          matchesGoldenFile('goldens/${name}_${brightness.name}.png'),
+          matchesGoldenFile('goldens/${name}_$suffix.png'),
         );
       }
     });
   }
+
+  golden(
+    'slide_cards',
+    const Size(560, 230),
+    Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        for (final status in [BlockStatus.idle, BlockStatus.live])
+          Expanded(
+            child: SlideCard(
+              label: 'Strofa 1',
+              status: status,
+              slide: const SlideView(text: 'Prima riga\nSeconda riga'),
+              onTap: () {},
+            ),
+          ),
+      ],
+    ),
+  );
+
+  golden(
+    'frame',
+    const Size(560, 190),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        DeskTabs(
+          tabs: const {1: 'Canti', 2: 'Bibbia', 3: 'Impostazioni'},
+          value: 1,
+          onChanged: (_) {},
+        ),
+        DeskBar(
+          title: 'Canto di esempio',
+          actions: [AppButton(label: 'Modifica', onTap: () {})],
+        ),
+        const DeskStatus(
+          main: 'In proiezione: Strofa 1',
+          details: ['Proiettore acceso'],
+        ),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: LiveTag('In proiezione'),
+        ),
+      ],
+    ),
+  );
 
   golden(
     'blocks',

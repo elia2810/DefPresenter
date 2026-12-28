@@ -18,5 +18,14 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       ..addFont(Future.value(ByteData.sublistView(font)));
     await loader.load();
   }
+  // Quello di Windows, per l'aspetto da scrivania. Altrove le immagini di
+  // riferimento non si controllano, quindi può mancare.
+  final windows = FontLoader('Segoe UI');
+  for (final name in const ['segoeui', 'seguisb', 'segoeuib']) {
+    final file = File('C:/Windows/Fonts/$name.ttf');
+    if (!file.existsSync()) continue;
+    windows.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  }
+  await windows.load();
   await testMain();
 }

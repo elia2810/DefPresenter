@@ -39,14 +39,21 @@ class BookTable extends ConsumerWidget {
     final rows = (books.length / _columns).ceil();
     double booksHeight(double cell) => rows * (cell + CellPages.gap);
 
-    return Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _space,
-        children: [
-          const _Heading(),
-          Expanded(
+    final desk = context.shape.isDesk;
+    final edge = context.shape(14.0, 4.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (desk)
+          const _Heading()
+        else
+          const Padding(
+            padding: EdgeInsets.fromLTRB(14, 14, 14, _space),
+            child: _Heading(),
+          ),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(edge, desk ? edge : 0, edge, edge),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final least = booksHeight(_leastBook) + _space + _leastNumbers;
@@ -86,8 +93,8 @@ class BookTable extends ConsumerWidget {
               },
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -127,6 +134,21 @@ class _Heading extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final slide = ref.watch(selectedSlideProvider);
     final chapter = ref.watch(shownDetailsProvider);
+    if (context.shape.isDesk) {
+      return DeskBar(
+        title: slide?.reference ?? chapter?.title ?? '',
+        actions: [
+          SizedBox(
+            width: 220,
+            child: SearchField(
+              hint: 'Cerca un libro',
+              focusNode: ref.watch(searchFocusProvider(Section.bible)),
+              onChanged: ref.read(bookQueryProvider.notifier).set,
+            ),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) => Row(
         spacing: 12,

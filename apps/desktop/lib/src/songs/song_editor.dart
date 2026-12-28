@@ -88,8 +88,9 @@ class _SongEditorPanelsState extends ConsumerState<SongEditorPanels> {
           child: Panel(child: _draft == null ? const SizedBox() : _form()),
         ),
         MovingPanel(
-          rect: layout.preview,
-          visible: editing && !layout.narrow,
+          // Senza posto resta nascosta, sopra a chi scrive.
+          rect: layout.preview ?? layout.editor,
+          visible: editing && layout.preview != null,
           hiddenScale: 0.86,
           child: Panel(child: _Preview(_slides)),
         ),
@@ -97,73 +98,93 @@ class _SongEditorPanelsState extends ConsumerState<SongEditorPanels> {
     );
   }
 
-  Widget _form() => Padding(
-    padding: const EdgeInsets.all(24),
-    child: Column(
+  Widget _form() {
+    final desk = context.shape.isDesk;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
       children: [
-        ListenableBuilder(
-          listenable: Listenable.merge([_title, _author, _text]),
-          builder: (context, _) => Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    _draft?.id == null ? 'Nuovo canto' : 'Modifica canto',
-                    style: TextStyles.title,
-                  ),
-                ),
-              ),
-              _cancelButton(),
-              AppButton(
-                label: 'Salva',
-                primary: true,
-                onTap: _saving || _title.text.trim().isEmpty ? null : _save,
-              ),
-            ],
-          ),
-        ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final title = AppField(
-              label: 'Titolo',
-              controller: _title,
-              focusNode: _titleFocus,
-            );
-            final author = AppField(
-              label: 'Autore',
-              hint: 'Facoltativo',
-              controller: _author,
-            );
-            return constraints.maxWidth < 392
-                ? Column(spacing: 12, children: [title, author])
-                : Row(
-                    spacing: 12,
-                    children: [
-                      Expanded(flex: 3, child: title),
-                      Expanded(flex: 2, child: author),
-                    ],
-                  );
-          },
-        ),
+        if (desk) _header(),
         Expanded(
-          child: AppField(
-            label: 'Testo',
-            hint: 'Scrivi o incolla qui tutto il canto',
-            controller: _text,
-            expands: true,
+          child: Padding(
+            padding: EdgeInsets.all(desk ? 12 : 24),
+            child: _fields(header: !desk),
           ),
-        ),
-        Text(
-          'Una riga vuota crea una nuova slide. Una riga come [Ritornello] le '
-          'dà il nome e non viene proiettata.',
-          style: TextStyles.small.copyWith(color: context.colors.muted),
         ),
       ],
-    ),
+    );
+  }
+
+  /// Il titolo, con i pulsanti per salvare o lasciar perdere.
+  Widget _header() => ListenableBuilder(
+    listenable: Listenable.merge([_title, _author, _text]),
+    builder: (context, _) {
+      final title = _draft?.id == null ? 'Nuovo canto' : 'Modifica canto';
+      final buttons = [
+        _cancelButton(),
+        AppButton(
+          label: 'Salva',
+          primary: true,
+          onTap: _saving || _title.text.trim().isEmpty ? null : _save,
+        ),
+      ];
+      if (context.shape.isDesk) return DeskBar(title: title, actions: buttons);
+      return Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title, style: TextStyles.title),
+            ),
+          ),
+          ...buttons,
+        ],
+      );
+    },
+  );
+
+  Widget _fields({required bool header}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.shape(14, 10),
+    children: [
+      if (header) _header(),
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final title = AppField(
+            label: 'Titolo',
+            controller: _title,
+            focusNode: _titleFocus,
+          );
+          final author = AppField(
+            label: 'Autore',
+            hint: 'Facoltativo',
+            controller: _author,
+          );
+          return constraints.maxWidth < 392
+              ? Column(spacing: 12, children: [title, author])
+              : Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(flex: 3, child: title),
+                    Expanded(flex: 2, child: author),
+                  ],
+                );
+        },
+      ),
+      Expanded(
+        child: AppField(
+          label: 'Testo',
+          hint: 'Scrivi o incolla qui tutto il canto',
+          controller: _text,
+          expands: true,
+        ),
+      ),
+      Text(
+        'Una riga vuota crea una nuova slide. Una riga come [Ritornello] le '
+        'dà il nome e non viene proiettata.',
+        style: TextStyles.small.copyWith(color: context.colors.muted),
+      ),
+    ],
   );
 
   /// Chiede conferma solo se si perderebbe qualcosa.
@@ -187,28 +208,35 @@ class _Preview extends StatelessWidget {
   final List<SlideData> slides;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
-        child: Text(
-          slides.isEmpty
-              ? 'Ancora nessuna slide'
-              : '${formatCount(slides.length)} slide',
-          style: TextStyles.strong.copyWith(fontSize: 18),
+  Widget build(BuildContext context) {
+    final shape = context.shape;
+    final count = slides.isEmpty
+        ? 'Ancora nessuna slide'
+        : '${formatCount(slides.length)} slide';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (shape.isDesk)
+          DeskBar(title: count)
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+            child: Text(count, style: TextStyles.strong.copyWith(fontSize: 18)),
+          ),
+        Expanded(
+          child: ListView.separated(
+            padding: shape(
+              const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              const EdgeInsets.all(12),
+            ),
+            itemCount: slides.length,
+            separatorBuilder: (_, _) => SizedBox(height: shape(16, 10)),
+            itemBuilder: (context, i) => _PreviewSlide(slides[i]),
+          ),
         ),
-      ),
-      Expanded(
-        child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          itemCount: slides.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 16),
-          itemBuilder: (context, i) => _PreviewSlide(slides[i]),
-        ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _PreviewSlide extends ConsumerWidget {
@@ -225,7 +253,7 @@ class _PreviewSlide extends ConsumerWidget {
     spacing: 6,
     children: [
       ClipRRect(
-        borderRadius: BorderRadius.circular(Metrics.smallRadius),
+        borderRadius: BorderRadius.circular(context.shape(12, 0)),
         child: AspectRatio(
           aspectRatio: 16 / 9,
           child: SlideView(text: slide.text, style: style),
@@ -247,7 +275,9 @@ class _PreviewSlide extends ConsumerWidget {
             if (SlideLayout.of(slide.text, style: style).isSmall)
               Text(
                 'Testo piccolo, meglio dividerla',
-                style: TextStyles.small.copyWith(color: context.colors.accent),
+                style: TextStyles.small.copyWith(
+                  color: context.colors.highlight,
+                ),
               ),
           ],
         ),

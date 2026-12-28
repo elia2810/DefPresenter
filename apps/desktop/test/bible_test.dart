@@ -33,7 +33,8 @@ void main() {
     await tester.click(cell('Capitolo 3'));
     expect(find.text('Giovanni 3'), findsOneWidget);
     await tester.click(cell('Versetto 16'));
-    expect(find.text('Giovanni 3:16'), findsNWidgets(2), reason: 'e la barra');
+    expect(find.text('Giovanni 3:16'), findsOneWidget);
+    expect(tester.button('Proietta, Giovanni 3:16'), findsOneWidget);
     expect(engine.commands, isEmpty, reason: 'un clic sceglie e basta');
 
     await doubleClick(tester, cell('Versetto 16'));

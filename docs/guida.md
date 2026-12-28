@@ -24,6 +24,16 @@ Anche qui l'app propone gli aggiornamenti all'avvio. La prima volta Android chie
 installare app, poi premi **Aggiorna** e **Apri**. Google Play Protect può proporre un controllo dell'app: è normale per
 le app che non vengono dal Play Store.
 
+## Scegliere l'aspetto
+
+La prima volta l'app chiede come la vuoi. Le funzioni sono le stesse:
+
+- **Classico:** pannelli sospesi sopra a uno sfondo, scritte e pulsanti grandi.
+- **Da scrivania:** riquadri a filo, righe compatte e schede in alto. Trascinando la fessura tra due riquadri ne cambi la
+  larghezza, e con il clic destro su un canto si aprono le azioni.
+
+Cambi idea quando vuoi in **Impostazioni**, **Aspetto**.
+
 ## Importare Bibbie e canti
 
 - **Bibbie:** **Impostazioni**, **Libreria**, **Importa una Bibbia**. Legge Zefania, OSIS, OpenSong, Beblia e USFX.
@@ -47,7 +57,8 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 
 1. Collega il proiettore al PC. In Windows premi `Win + P` e scegli **Estendi**.
 2. In **Impostazioni**, **Proiettore**, scegli lo schermo. **Mostra i numeri sugli schermi** ti dice qual è.
-3. Premi una strofa: va sul proiettore. Aprire un altro canto non toglie quello proiettato.
+3. Premi una strofa: va sul proiettore. Aprire un altro canto non toglie quello proiettato. Con **Testo** e **Slide**
+   scegli se vedere solo le parole o le slide come sono sullo schermo.
 4. Nella Bibbia premi libro, capitolo e versetto, poi fai **doppio clic** sul versetto per proiettarlo. Se i numeri non ci
    stanno tutti, le frecce in fondo mostrano gli altri.
 
@@ -58,6 +69,11 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 | `N` | Schermo nero |
 | `Ctrl + F` | Cerca |
 | `Esc` | Finisce la presentazione. Mentre cerchi, esce prima dalla ricerca |
+| `F2` | Modifica il canto aperto |
+| `Ctrl + 1`, `2`, `3` | Canti, Bibbia, Impostazioni |
+
+In alto a destra vedi sempre ciò che è sul proiettore, con i pulsanti per andare avanti, indietro e togliere. In una
+finestra piccola gli stessi pulsanti stanno in basso.
 
 ## Sfondi e stili
 

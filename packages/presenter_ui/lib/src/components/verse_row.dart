@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
 
@@ -29,27 +28,36 @@ class VerseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final ink = live ? colors.onAccent : colors.ink;
+    final shape = context.shape;
+    final desk = shape.isDesk;
+    final ink = live && !desk ? colors.onLive : colors.ink;
     return Pressable(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
-      radius: Metrics.rowRadius,
+      radius: shape.row,
       selected: selected || live,
       builder: (context, state) => Surface(
         color: live
-            ? colors.accent
+            ? colors.liveCard
             : selected || state.hovered
-            ? colors.card
+            ? shape(colors.card, colors.cardHover)
             : colors.card.withValues(alpha: 0),
-        radius: Metrics.rowRadius,
-        ring: selected && !live ? colors.ink : null,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        radius: shape.row,
+        ring: desk
+            ? (live ? colors.live : null)
+            : selected && !live
+            ? colors.ink
+            : null,
+        padding: EdgeInsets.symmetric(
+          horizontal: shape(14, 10),
+          vertical: shape(11, 6),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 30),
+              constraints: BoxConstraints(minWidth: shape(30, 24)),
               child: Text(
                 number,
                 style: TextStyles.strong.copyWith(color: ink),

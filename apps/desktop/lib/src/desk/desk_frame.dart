@@ -1,0 +1,219 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+import '../engine/engine.dart';
+import '../layout.dart';
+import '../state/editor.dart';
+import '../state/navigation.dart';
+import '../state/projection.dart';
+import '../state/projector.dart';
+import '../state/remote.dart';
+import '../state/settings.dart';
+import '../state/songs.dart';
+import '../text.dart';
+import '../widgets/live_preview.dart';
+import '../widgets/projection_bar.dart';
+import '../widgets/projection_panel.dart';
+
+/// Il guscio dell'aspetto da scrivania: schede in cima, riquadri a filo e la
+/// riga di stato in fondo.
+class DeskFrame extends ConsumerStatefulWidget {
+  const DeskFrame({
+    super.key,
+    required this.sections,
+    required this.index,
+    required this.toast,
+  });
+
+  /// Nell'ordine di [Section].
+  final List<Widget> Function(DesktopLayout layout) sections;
+  final int index;
+  final Widget Function(double bottom) toast;
+
+  @override
+  ConsumerState<DeskFrame> createState() => _DeskFrameState();
+}
+
+class _DeskFrameState extends ConsumerState<DeskFrame> {
+  /// Le larghezze mentre si trascina una fessura: si salvano solo alla fine.
+  DeskColumns? _dragged;
+
+  void _drag(DeskLayout layout, {double list = 0, double side = 0}) =>
+      setState(() => _dragged = layout.columns.drag(list: list, side: side));
+
+  void _save() {
+    final columns = _dragged;
+    if (columns == null) return;
+    ref
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(deskColumns: columns));
+    setState(() => _dragged = null);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final layout = DeskLayout(
+        constraints.biggest,
+        _dragged ?? ref.watch(settingsProvider.select((s) => s.deskColumns)),
+      );
+      final section = Section.values[widget.index];
+      final list = switch (section) {
+        Section.songs => ref.watch(songCountProvider).value != 0,
+        Section.bible => ref.watch(
+          settingsProvider.select((s) => s.bibleAsList),
+        ),
+        Section.settings => false,
+      };
+      final writing =
+          section == Section.songs && ref.watch(editorProvider) != null;
+      final chapter =
+          section == Section.bible &&
+          !ref.watch(settingsProvider.select((s) => s.bibleAsList));
+      return ColoredBox(
+        color: context.colors.sky,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            IndexedStack(
+              index: widget.index,
+              sizing: StackFit.expand,
+              children: widget.sections(layout),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: DeskTabs(
+                tabs: const {
+                  Section.songs: 'Canti',
+                  Section.bible: 'Bibbia',
+                  Section.settings: 'Impostazioni',
+                },
+                value: section,
+                onChanged: ref.read(sectionProvider.notifier).goTo,
+              ),
+            ),
+            if (layout.projection case final rect?) ...[
+              Positioned.fromRect(rect: rect, child: const ProjectionPanel()),
+              // Sotto c'è già il testo del capitolo, o le slide che si scrivono.
+              if (!writing && !chapter)
+                Positioned.fromRect(
+                  rect: layout.under!,
+                  child: const Panel(child: _Keys()),
+                ),
+              if (list)
+                Positioned.fromRect(
+                  rect: layout.listSplitter,
+                  child: Splitter(
+                    semanticLabel: 'Larghezza dell’elenco',
+                    onDrag: (dx) => _drag(layout, list: dx),
+                    onEnd: _save,
+                  ),
+                ),
+              Positioned.fromRect(
+                rect: layout.sideSplitter,
+                child: Splitter(
+                  semanticLabel: 'Larghezza dell’anteprima',
+                  onDrag: (dx) => _drag(layout, side: -dx),
+                  onEnd: _save,
+                ),
+              ),
+            ] else
+              Positioned.fromRect(
+                rect: layout.projectionBar,
+                child: const ProjectionBar(narrow: false),
+              ),
+            const Positioned(left: 0, right: 0, bottom: 0, child: _Status()),
+            widget.toast(layout.toastBottom),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// I tasti, per chi li sta ancora imparando.
+class _Keys extends StatelessWidget {
+  const _Keys();
+
+  static const _all = [
+    ('Avanti', '→  ↓  Spazio'),
+    ('Indietro', '←  ↑'),
+    ('Schermo nero', 'N'),
+    ('Togli dallo schermo', 'Esc'),
+    ('Cerca', 'Ctrl+F'),
+    ('Modifica il canto aperto', 'F2'),
+    ('Canti, Bibbia, Impostazioni', 'Ctrl+1  2  3'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const DeskBar(title: 'Tasti'),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          children: [
+            for (final (what, key) in _all)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        what,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      key,
+                      style: TextStyles.small.copyWith(
+                        color: context.colors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Status extends ConsumerWidget {
+  const _Status();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final live = ref.watch(liveProvider);
+    final (title, detail) = ref.watch(nowProvider);
+    final settings = ref.watch(settingsProvider);
+    final projector = ref.watch(projectorProvider).value;
+    final remote = ref.watch(remoteProvider).value;
+    final devices = remote?.devices.where((d) => d.connected).length ?? 0;
+    return DeskStatus(
+      main: live == null ? title : 'In proiezione: $title, $detail',
+      details: [
+        switch (projector?.status) {
+          ProjectorStatus.showing =>
+            settings.projectorName.isEmpty
+                ? 'Proiettore acceso'
+                : settings.projectorName,
+          ProjectorStatus.opening => 'Il proiettore si apre',
+          ProjectorStatus.disconnected => 'Proiettore scollegato',
+          ProjectorStatus.onControlScreen ||
+          ProjectorStatus.failed => 'Il proiettore non si apre',
+          ProjectorStatus.off || null => 'Proiettore spento',
+        },
+        if (settings.remoteOn)
+          countOf(devices, 'dispositivo collegato', 'dispositivi collegati'),
+      ],
+    );
+  }
+}

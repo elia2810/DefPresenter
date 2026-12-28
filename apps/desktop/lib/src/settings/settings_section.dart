@@ -6,6 +6,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import '../layout.dart';
 import '../state/navigation.dart';
+import '../look/look_card.dart';
 import '../state/settings.dart';
 import '../widgets/section_button.dart';
 import 'idle_page.dart';
@@ -23,7 +24,12 @@ class SettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(settingsPageProvider);
+    final desk = context.shape.isDesk;
+    final chosen = ref.watch(settingsPageProvider);
+    // Da scrivania non c'è uno sfondo da scegliere.
+    final current = desk && chosen == SettingsPage.wallpaper
+        ? SettingsPage.appearance
+        : chosen;
     final nav = _Nav(current);
     return Stack(
       clipBehavior: Clip.none,
@@ -46,6 +52,7 @@ class SettingsSection extends ConsumerWidget {
                     SettingsPage.remote => const RemotePage(),
                   },
                 );
+                if (desk) return _desk(context, nav, current, page);
                 if (constraints.maxWidth < 660) {
                   return SingleChildScrollView(
                     key: ValueKey(current),
@@ -85,16 +92,64 @@ class SettingsSection extends ConsumerWidget {
             ),
           ),
         ),
-        SectionButton(
-          layout: layout,
-          left: true,
-          target: Section.songs,
-          icon: IconPaths.music,
-          label: 'Torna ai canti',
-        ),
+        if (layout.sideButtons)
+          SectionButton(
+            layout: layout,
+            left: true,
+            target: Section.songs,
+            icon: IconPaths.music,
+            label: 'Torna ai canti',
+          ),
       ],
     );
   }
+
+  Widget _desk(
+    BuildContext context,
+    Widget nav,
+    SettingsPage current,
+    Widget page,
+  ) => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        width: 180,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const DeskBar(title: 'Impostazioni'),
+            Expanded(child: SingleChildScrollView(child: nav)),
+          ],
+        ),
+      ),
+      ColoredBox(
+        color: context.colors.sky,
+        child: const SizedBox(width: Splitter.thickness),
+      ),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DeskBar(title: current.label),
+            Expanded(
+              child: SingleChildScrollView(
+                key: ValueKey(current),
+                padding: const EdgeInsets.all(18),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  // Più larghe, nome e comando finirebbero troppo lontani.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: page,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 class _Nav extends ConsumerWidget {
@@ -105,22 +160,24 @@ class _Nav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 4,
+    spacing: context.shape(4, 0),
     children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-        child: Semantics(
-          header: true,
-          child: Text('Impostazioni', style: TextStyles.title),
+      if (!context.shape.isDesk)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          child: Semantics(
+            header: true,
+            child: Text('Impostazioni', style: TextStyles.title),
+          ),
         ),
-      ),
       for (final page in SettingsPage.values)
-        NavItem(
-          icon: page.icon,
-          label: page.label,
-          selected: page == current,
-          onTap: () => ref.read(settingsPageProvider.notifier).open(page),
-        ),
+        if (page != SettingsPage.wallpaper || !context.shape.isDesk)
+          NavItem(
+            icon: page.icon,
+            label: page.label,
+            selected: page == current,
+            onTap: () => ref.read(settingsPageProvider.notifier).open(page),
+          ),
     ],
   );
 }
@@ -131,12 +188,24 @@ class _Appearance extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(settingsProvider.select((s) => s.appearance));
+    final desk = context.shape.isDesk;
     void change(Appearance next) => ref
         .read(settingsProvider.notifier)
         .change((s) => s.copyWith(appearance: next));
     return PageBody(
       title: 'Aspetto',
       children: [
+        CardGrid(
+          minWidth: 200,
+          children: [
+            for (final look in AppLook.values)
+              LookCard(
+                look: look,
+                selected: look == appearance.look,
+                onTap: () => change(appearance.copyWith(look: look)),
+              ),
+          ],
+        ),
         Setting(
           'Tema',
           SegmentedSelector(
@@ -148,26 +217,36 @@ class _Appearance extends ConsumerWidget {
             onChanged: (v) => change(appearance.copyWith(brightness: v)),
           ),
         ),
-        Setting(
-          'Animazioni',
-          SegmentedSelector(
-            options: {for (final s in MotionSpeed.values) s: s.label},
-            value: appearance.speed,
-            onChanged: (v) => change(appearance.copyWith(speed: v)),
+        if (!desk)
+          Setting(
+            'Animazioni',
+            SegmentedSelector(
+              options: {for (final s in MotionSpeed.values) s: s.label},
+              value: appearance.speed,
+              onChanged: (v) => change(appearance.copyWith(speed: v)),
+            ),
           ),
-        ),
-        Setting(
-          'Colore in evidenza',
-          Swatches([
-            for (final accent in Accent.values)
-              SwatchButton(
-                color: accent.of(appearance.brightness),
-                semanticLabel: accent.label,
-                selected: accent == appearance.accent,
-                onTap: () => change(appearance.copyWith(accent: accent)),
-              ),
-          ]),
-        ),
+        if (desk)
+          Setting(
+            'Colore di ciò che è scelto',
+            TintSwatches(
+              value: appearance.tint,
+              onChanged: (tint) => change(appearance.copyWith(tint: tint)),
+            ),
+          )
+        else
+          Setting(
+            'Colore in evidenza',
+            Swatches([
+              for (final accent in Accent.values)
+                SwatchButton(
+                  color: accent.of(appearance.brightness),
+                  semanticLabel: accent.label,
+                  selected: accent == appearance.accent,
+                  onTap: () => change(appearance.copyWith(accent: accent)),
+                ),
+            ]),
+          ),
       ],
     );
   }
@@ -335,7 +414,7 @@ class _WallpaperPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(Metrics.smallRadius),
+    borderRadius: BorderRadius.circular(context.shape.small),
     child: SizedBox(height: 86, child: child),
   );
 }

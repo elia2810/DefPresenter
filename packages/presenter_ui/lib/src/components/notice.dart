@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 
 /// Un problema da risolvere, spiegato dove serve e con cosa fare.
@@ -24,10 +23,13 @@ class Notice extends StatelessWidget {
       liveRegion: true,
       explicitChildNodes: true,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.shape(16, 12)),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Metrics.blockRadius),
-          border: Border.all(color: colors.accent, width: 2),
+          borderRadius: BorderRadius.circular(context.shape.card),
+          border: Border.all(
+            color: colors.highlight,
+            width: context.shape(2, 1),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

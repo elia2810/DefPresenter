@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'icon_paths.dart';
@@ -33,12 +32,15 @@ class SourceTabs<T> extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: context.colors.card,
-      borderRadius: BorderRadius.circular(Metrics.fieldRadius),
+      borderRadius: BorderRadius.circular(context.shape.field),
+      border: context.shape.isDesk
+          ? Border.all(color: context.colors.line)
+          : null,
     ),
     child: Padding(
-      padding: const EdgeInsets.all(4),
+      padding: EdgeInsets.all(context.shape(4, 1)),
       child: Row(
-        spacing: 4,
+        spacing: context.shape(4, 0),
         children: [
           for (final (i, (tab, label)) in tabs.indexed)
             Expanded(child: _tab(context, i, tab, label)),
@@ -50,31 +52,36 @@ class SourceTabs<T> extends StatelessWidget {
   Widget _tab(BuildContext context, int index, T tab, String label) {
     final colors = context.colors;
     final selected = tab == value;
-    final ink = selected ? colors.panel : colors.ink;
+    final shape = context.shape;
+    final height = shape.control - shape(0, 2);
+    final ink = !selected ? colors.ink : shape(colors.panel, colors.onAccent);
     final choice = options.isNotEmpty;
     return Surface(
-      color: selected ? colors.ink : colors.ink.withValues(alpha: 0),
-      radius: Metrics.smallRadius,
-      constraints: const BoxConstraints(
-        minHeight: Metrics.touch,
-        maxHeight: Metrics.touch,
-      ),
+      color: shape(
+        colors.ink,
+        colors.accent,
+      ).withValues(alpha: selected ? 1 : 0),
+      radius: shape.small,
+      constraints: BoxConstraints(minHeight: height, maxHeight: height),
       child: Row(
         children: [
           Expanded(
             child: Pressable(
               onTap: () => onChanged(tab),
-              radius: Metrics.smallRadius,
+              radius: shape.small,
               selected: selected,
               builder: (context, state) => Container(
-                height: Metrics.touch,
+                height: height,
                 alignment: choice ? Alignment.centerLeft : Alignment.center,
                 padding: EdgeInsets.only(left: 12, right: choice ? 0 : 12),
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyles.strong.copyWith(color: ink),
+                  style: shape(
+                    TextStyles.strong,
+                    TextStyles.body,
+                  ).copyWith(color: ink),
                 ),
               ),
             ),
@@ -84,11 +91,11 @@ class SourceTabs<T> extends StatelessWidget {
               alignEnd: true,
               anchor: (context, open) => Pressable(
                 onTap: open,
-                radius: Metrics.smallRadius,
+                radius: shape.small,
                 semanticLabel: 'Cambia $label',
                 builder: (context, state) => SizedBox(
                   width: 34,
-                  height: Metrics.touch,
+                  height: height,
                   child: Center(
                     child: AppIcon(
                       IconPaths.chevronDown,

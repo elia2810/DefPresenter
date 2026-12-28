@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'icon_paths.dart';
@@ -27,17 +26,19 @@ class SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
     return Container(
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      height: shape(height, shape.control),
+      padding: EdgeInsets.symmetric(horizontal: shape(16, 9)),
       decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(Metrics.fieldRadius),
+        color: colors.field,
+        borderRadius: BorderRadius.circular(shape.field),
+        border: shape.isDesk ? Border.all(color: colors.line) : null,
       ),
       child: Row(
-        spacing: 12,
+        spacing: shape(12, 8),
         children: [
-          AppIcon(IconPaths.search, color: colors.ink),
+          AppIcon(IconPaths.search, color: shape(colors.ink, colors.muted)),
           Expanded(
             child: TextField(
               controller: controller,

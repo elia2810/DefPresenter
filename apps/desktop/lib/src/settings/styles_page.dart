@@ -72,7 +72,7 @@ class _Preview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(Metrics.smallRadius),
+    borderRadius: BorderRadius.circular(context.shape.small),
     child: AspectRatio(aspectRatio: 16 / 9, child: child),
   );
 }

@@ -44,7 +44,7 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
         if (empty)
           MovingPanel(
             key: const ValueKey('vuoto'),
-            rect: layout.list(open: false),
+            rect: layout.welcome,
             child: const Panel(child: _NoBibles()),
           )
         else if (asList)
@@ -67,6 +67,12 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
             child: const Panel(child: BibleText()),
           ),
         ],
+        if (asList && layout.fixedList && !open && !empty)
+          MovingPanel(
+            key: const ValueKey('niente'),
+            rect: layout.detail,
+            child: const Panel(child: SizedBox.expand()),
+          ),
         if (asList)
           MovingPanel(
             key: const ValueKey('versetti'),
@@ -75,13 +81,14 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
             hiddenOffset: const Offset(70, 0),
             child: const Panel(child: _OpenChapter()),
           ),
-        SectionButton(
-          layout: layout,
-          left: false,
-          target: Section.songs,
-          icon: IconPaths.music,
-          label: 'Torna ai canti',
-        ),
+        if (layout.sideButtons)
+          SectionButton(
+            layout: layout,
+            left: false,
+            target: Section.songs,
+            icon: IconPaths.music,
+            label: 'Torna ai canti',
+          ),
       ],
     );
   }
@@ -123,8 +130,12 @@ class _BookList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (context.shape.isDesk) const DeskBar(title: 'Libri'),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          padding: context.shape(
+            const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            const EdgeInsets.all(8),
+          ),
           child: SearchField(
             hint: 'Cerca un libro',
             focusNode: ref.watch(searchFocusProvider(Section.bible)),
@@ -135,9 +146,13 @@ class _BookList extends ConsumerWidget {
           child: shown.isEmpty
               ? const EmptyMessage('Nessun libro trovato.')
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                  padding: context.shape(
+                    const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    EdgeInsets.zero,
+                  ),
                   itemCount: shown.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 4),
+                  separatorBuilder: (_, _) =>
+                      SizedBox(height: context.shape(4, 0)),
                   itemBuilder: (context, i) => ListRow(
                     title: shown[i].name,
                     trailing: chapterCount(shown[i]),
@@ -166,10 +181,10 @@ class _Chapters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {
-      final count = ((constraints.maxWidth + _gap) / (48 + _gap)).floor().clamp(
-        1,
-        40,
-      );
+      final least = context.shape(48.0, 34.0);
+      final count = ((constraints.maxWidth + _gap) / (least + _gap))
+          .floor()
+          .clamp(1, 40);
       final width = (constraints.maxWidth - _gap * (count - 1)) / count;
       return Wrap(
         spacing: _gap,
@@ -232,7 +247,10 @@ class _OpenChapterState extends ConsumerState<_OpenChapter> {
             constraints: const BoxConstraints(maxHeight: 156),
             child: SingleChildScrollView(
               key: ValueKey(book.id),
-              padding: const EdgeInsets.fromLTRB(24, 3, 24, 12),
+              padding: context.shape(
+                const EdgeInsets.fromLTRB(24, 3, 24, 12),
+                const EdgeInsets.fromLTRB(12, 2, 12, 10),
+              ),
               child: _Chapters(book: book, selected: open?.number),
             ),
           ),

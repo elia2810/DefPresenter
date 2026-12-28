@@ -20,6 +20,7 @@ class Pressable extends StatefulWidget {
     super.key,
     required this.onTap,
     this.onDoubleTap,
+    this.onSecondaryTap,
     required this.radius,
     this.semanticLabel,
     this.selected,
@@ -33,6 +34,9 @@ class Pressable extends StatefulWidget {
   /// Arriva dopo [onTap], che risponde già al primo clic senza aspettare di
   /// sapere se ne arriva un altro.
   final VoidCallback? onDoubleTap;
+
+  /// Il clic destro.
+  final VoidCallback? onSecondaryTap;
 
   /// Raggio del contorno di focus.
   final double radius;
@@ -104,9 +108,15 @@ class _PressableState extends State<Pressable> {
           onTapDown: enabled ? (_) => _setPressed(true) : null,
           onTapUp: enabled ? (_) => _setPressed(false) : null,
           onTapCancel: enabled ? () => _setPressed(false) : null,
+          onSecondaryTap: widget.onSecondaryTap,
           child: CustomPaint(
             foregroundPainter: _focused
-                ? _FocusRing(context.colors.accent, widget.radius)
+                ? _FocusRing(
+                    context.colors.highlight,
+                    widget.radius,
+                    // Tra riquadri a filo un contorno esterno non si vede.
+                    inside: context.shape.isDesk,
+                  )
                 : null,
             child: widget.builder(
               context,
@@ -119,18 +129,19 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// Contorno di 2 pixel, staccato di 2 dal bordo.
+/// Contorno di 2 pixel, staccato di 2 dal bordo oppure subito dentro.
 class _FocusRing extends CustomPainter {
-  const _FocusRing(this.color, this.radius);
+  const _FocusRing(this.color, this.radius, {required this.inside});
 
   final Color color;
   final double radius;
+  final bool inside;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRRect(
     RRect.fromRectAndRadius(
-      (Offset.zero & size).inflate(3),
-      Radius.circular(radius + 3),
+      (Offset.zero & size).inflate(inside ? -1 : 3),
+      Radius.circular(inside ? radius : radius + 3),
     ),
     Paint()
       ..color = color
@@ -140,7 +151,7 @@ class _FocusRing extends CustomPainter {
 
   @override
   bool shouldRepaint(_FocusRing old) =>
-      old.color != color || old.radius != radius;
+      old.color != color || old.radius != radius || old.inside != inside;
 }
 
 /// Fondo che cambia colore con dolcezza, con un bordo interno facoltativo.

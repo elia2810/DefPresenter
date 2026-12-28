@@ -28,6 +28,7 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
   int _verse = 0;
   int _choice = 0;
   bool _sideBySide = false;
+  double _column = 150;
 
   static final _verses = [
     for (final (label, count, from) in _songs.first.blocks)
@@ -57,6 +58,14 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                 spacing: 20,
                 children: [
                   Text('Aspetto', style: TextStyles.heading),
+                  _Setting(
+                    'App sul PC',
+                    SegmentedSelector(
+                      options: {for (final l in AppLook.values) l: l.label},
+                      value: appearance.look,
+                      onChanged: (v) => change(appearance.copyWith(look: v)),
+                    ),
+                  ),
                   _Setting(
                     'Tema',
                     SegmentedSelector(
@@ -227,6 +236,64 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                           ),
                         ),
                     ],
+                  ),
+                  Text('Da scrivania', style: TextStyles.heading),
+                  DeskTabs(
+                    tabs: const {0: 'Canti', 1: 'Bibbia', 2: 'Impostazioni'},
+                    value: _choice,
+                    onChanged: (v) => setState(() => _choice = v),
+                  ),
+                  DeskBar(
+                    title: 'Canto di esempio',
+                    actions: [AppButton(label: 'Modifica', onTap: () {})],
+                  ),
+                  SizedBox(
+                    height: 170,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          width: _column,
+                          child: const Center(child: LiveTag('In proiezione')),
+                        ),
+                        SizedBox(
+                          width: Splitter.thickness,
+                          child: Splitter(
+                            semanticLabel: 'Larghezza',
+                            onDrag: (dx) => setState(
+                              () =>
+                                  _column = (_column + dx).clamp(130.0, 260.0),
+                            ),
+                            onEnd: () {},
+                          ),
+                        ),
+                        for (final status in [
+                          BlockStatus.idle,
+                          BlockStatus.live,
+                        ])
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: FittedBox(
+                                alignment: Alignment.topLeft,
+                                child: SizedBox(
+                                  width: 240,
+                                  child: SlideCard(
+                                    label: 'Strofa 1',
+                                    status: status,
+                                    slide: SlideView(text: _sample(2, 0)),
+                                    onTap: () {},
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const DeskStatus(
+                    main: 'In proiezione: Strofa 1',
+                    details: ['Proiettore acceso'],
                   ),
                   Text('Libreria', style: TextStyles.heading),
                   const _LibrarySamples(),

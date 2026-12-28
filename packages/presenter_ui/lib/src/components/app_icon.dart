@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../svg_path.dart';
+import '../theme/theme.dart';
 
 /// Un'icona a tratto del mockup, presa da `IconPaths`.
 /// Usa il colore di [IconTheme], o quello del testo intorno.
@@ -22,7 +23,7 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
+    size: Size.square(context.shape(size, size * 0.74)),
     painter: _IconPainter(
       path,
       strokeWidth,

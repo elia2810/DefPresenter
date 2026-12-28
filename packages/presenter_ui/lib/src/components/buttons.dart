@@ -17,9 +17,10 @@ class AppButton extends StatelessWidget {
     this.semanticLabel,
     this.shortcut,
     this.primary = false,
+    this.compact = false,
     this.active,
-    this.height = 48,
-    this.radius = Metrics.fieldRadius,
+    this.height,
+    this.radius,
     required this.onTap,
   }) : assert(label != null || semanticLabel != null);
 
@@ -33,15 +34,24 @@ class AppButton extends StatelessWidget {
   final String? shortcut;
   final bool primary;
 
+  /// Più stretto, per quando sono tanti in fila.
+  final bool compact;
+
   /// Per i pulsanti che restano accesi, come "Nero".
   final bool? active;
-  final double height;
-  final double radius;
+
+  /// Solo per l'aspetto classico: da scrivania sono tutti uguali.
+  final double? height;
+  final double? radius;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
+    final height = shape(this.height ?? 48, shape.control);
+    final radius = shape(this.radius ?? shape.field, shape.field);
+    final desk = shape.isDesk;
     return Pressable(
       onTap: onTap,
       radius: radius,
@@ -51,6 +61,10 @@ class AppButton extends StatelessWidget {
         final (background, foreground) = switch ((active ?? false, primary)) {
           (true, _) => (colors.ink, colors.panel),
           (_, true) => (colors.accent, colors.onAccent),
+          _ when desk => (
+            state.hovered ? colors.line : colors.cardHover,
+            colors.ink,
+          ),
           _ => (state.hovered ? colors.cardHover : colors.card, colors.ink),
         };
         return AnimatedOpacity(
@@ -59,18 +73,27 @@ class AppButton extends StatelessWidget {
           child: AnimatedScale(
             duration: context.motion.fixed(Motion.color),
             curve: Motion.pop,
-            scale: state.pressed ? 0.97 : 1,
+            scale: state.pressed && !desk ? 0.97 : 1,
             child: Surface(
               color: background,
               radius: radius,
+              ring: desk && !primary ? colors.line : null,
+              ringWidth: shape(2, 1),
               constraints: BoxConstraints(minHeight: height, minWidth: height),
-              padding: EdgeInsets.symmetric(horizontal: label == null ? 0 : 18),
+              padding: EdgeInsets.symmetric(
+                horizontal: label == null
+                    ? 0
+                    : shape(compact ? 11 : 18, compact ? 8 : 11),
+              ),
               child: DefaultTextStyle.merge(
-                style: TextStyles.strong.copyWith(color: foreground),
+                style: shape(
+                  TextStyles.strong,
+                  TextStyles.body,
+                ).copyWith(color: foreground),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 10,
+                  spacing: shape(10, 6),
                   children: [
                     if (icon != null) AppIcon(icon!, size: 22),
                     if (label != null)
@@ -85,12 +108,12 @@ class AppButton extends StatelessWidget {
                       ExcludeSemantics(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: foreground.withValues(alpha: 0.13),
+                            color: foreground.withValues(alpha: shape(0.13, 0)),
                             borderRadius: BorderRadius.circular(7),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: shape(8, 0),
                               vertical: 3,
                             ),
                             child: Text(
@@ -98,7 +121,10 @@ class AppButton extends StatelessWidget {
                               style: TextStyles.strong.copyWith(
                                 fontSize: 13,
                                 height: 1.2,
-                                color: foreground,
+                                fontWeight: shape(null, FontWeight.w400),
+                                color: foreground.withValues(
+                                  alpha: shape(1, 0.65),
+                                ),
                               ),
                             ),
                           ),
@@ -124,7 +150,7 @@ class NumberButton extends StatelessWidget {
     this.semanticLabel,
     this.selected = false,
     this.raised = false,
-    this.height = Metrics.touch,
+    this.height,
     required this.onTap,
   }) : assert(label != null || semanticLabel != null);
 
@@ -135,44 +161,57 @@ class NumberButton extends StatelessWidget {
 
   /// Si stacca dal fondo di una scheda.
   final bool raised;
-  final double height;
+
+  /// Solo per l'aspetto classico.
+  final double? height;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
+    final height = shape(this.height ?? shape.control, shape.control);
+    // Da scrivania le icone stanno senza fondo finché non ci si passa sopra.
+    final bare = shape.isDesk && label == null && !selected;
     return Pressable(
       onTap: onTap,
-      radius: Metrics.smallRadius,
+      radius: shape.small,
       semanticLabel: semanticLabel,
       selected: selected,
       builder: (context, state) => Surface(
         color: selected
             ? colors.accent
+            : bare
+            ? colors.cardHover.withValues(alpha: state.hovered ? 1 : 0)
+            : shape.isDesk
+            ? (state.hovered ? colors.line : colors.cardHover)
             : state.hovered && raised
             ? Color.lerp(colors.cardHover, colors.ink, 0.1)!
             : state.hovered || raised
             ? colors.cardHover
             : colors.card,
-        radius: Metrics.smallRadius,
+        radius: shape.small,
+        ring: shape.isDesk && !bare && !selected ? colors.line : null,
+        ringWidth: shape(2, 1),
         constraints: BoxConstraints(
           minHeight: height,
           maxHeight: height,
-          minWidth: Metrics.touch,
+          minWidth: shape.control,
         ),
         padding: EdgeInsets.symmetric(
           horizontal: label == null
               ? 0
               : raised
-              ? 18
+              ? shape(18, 11)
               : label!.length > 3
-              ? 14
+              ? shape(14, 11)
               : 0,
         ),
         child: DefaultTextStyle.merge(
-          style: TextStyles.medium.copyWith(
-            color: selected ? colors.onAccent : colors.ink,
-          ),
+          style: shape(
+            TextStyles.medium,
+            TextStyles.body,
+          ).copyWith(color: selected ? colors.onAccent : colors.ink),
           child: Center(
             widthFactor: 1,
             child: icon != null
@@ -235,7 +274,7 @@ class SideButton extends StatelessWidget {
   }
 }
 
-/// Campione tondo per scegliere tinta e colore in evidenza.
+/// Campione per scegliere tinta e colore in evidenza.
 class SwatchButton extends StatelessWidget {
   const SwatchButton({
     super.key,
@@ -253,24 +292,24 @@ class SwatchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    radius: 24,
+    radius: context.shape(24, 3),
     semanticLabel: semanticLabel,
     selected: selected,
     builder: (context, state) => Surface(
       color: const Color(0x00000000),
-      radius: 24,
+      radius: context.shape(24, 3),
       ring: selected ? context.colors.ink : null,
-      ringWidth: 3,
-      constraints: BoxConstraints.tight(const Size.square(48)),
+      ringWidth: context.shape(3, 2),
+      constraints: BoxConstraints.tight(Size.square(context.shape(48, 28))),
       alignment: Alignment.center,
       child: DecoratedBox(
         // Con un bordo si vede anche un colore uguale al fondo.
         decoration: BoxDecoration(
           color: color,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(context.shape(15, 1)),
           border: Border.all(color: context.colors.ink.withValues(alpha: 0.3)),
         ),
-        child: const SizedBox.square(dimension: 30),
+        child: SizedBox.square(dimension: context.shape(30, 18)),
       ),
     ),
   );

@@ -46,6 +46,14 @@ class SongEditor extends Notifier<SongDraft?> {
     text: song.text,
   );
 
+  /// Apre un canto e lo modifica, anche dall'elenco.
+  Future<void> editById(int id) async {
+    final song = await ref.read(engineProvider).song(id);
+    if (song == null) return;
+    ref.read(openSongProvider.notifier).open(id);
+    edit(song);
+  }
+
   void close() => state = null;
 
   /// Il canto non c'è più: ciò che si sta scrivendo diventa un canto nuovo.

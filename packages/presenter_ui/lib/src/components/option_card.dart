@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'pressable.dart';
@@ -29,29 +28,44 @@ class OptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
+    // Da scrivania la scheda scelta è piena, come le righe degli elenchi.
+    final filled = selected && shape.isDesk;
     return Pressable(
       onTap: onTap,
-      radius: Metrics.blockRadius,
+      radius: shape.card,
       selected: selected,
       builder: (context, state) => Surface(
-        color: state.hovered ? colors.cardHover : colors.card,
-        radius: Metrics.blockRadius,
-        ring: selected ? colors.accent : null,
+        color: filled
+            ? colors.accent
+            : state.hovered
+            ? colors.cardHover
+            : colors.card,
+        radius: shape.card,
+        ring: selected
+            ? colors.accent
+            : shape.isDesk
+            ? colors.line
+            : null,
+        ringWidth: shape(2, selected ? 2 : 1),
         padding: compact
-            ? const EdgeInsets.fromLTRB(8, 8, 8, 12)
-            : const EdgeInsets.all(16),
+            ? shape(
+                const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                const EdgeInsets.fromLTRB(4, 4, 4, 6),
+              )
+            : EdgeInsets.all(shape(16, 10)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             ExcludeSemantics(child: preview),
-            SizedBox(height: compact ? 10 : 12),
+            SizedBox(height: shape(compact ? 10 : 12, 6)),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 0),
               child: Text(
                 title,
                 style: (compact ? TextStyles.medium : TextStyles.strong)
-                    .copyWith(color: colors.ink),
+                    .copyWith(color: filled ? colors.onAccent : colors.ink),
               ),
             ),
             if (subtitle != null)
@@ -59,7 +73,11 @@ class OptionCard extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 0),
                 child: Text(
                   subtitle!,
-                  style: TextStyles.small.copyWith(color: colors.muted),
+                  style: TextStyles.small.copyWith(
+                    color: filled
+                        ? colors.onAccent.withValues(alpha: 0.8)
+                        : colors.muted,
+                  ),
                 ),
               ),
           ],
@@ -87,10 +105,11 @@ class NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
     final ink = selected ? colors.onAccent : colors.ink;
     return Pressable(
       onTap: onTap,
-      radius: Metrics.rowRadius,
+      radius: shape.row,
       selected: selected,
       builder: (context, state) => Surface(
         color: selected
@@ -98,19 +117,25 @@ class NavItem extends StatelessWidget {
             : state.hovered
             ? colors.card
             : colors.card.withValues(alpha: 0),
-        radius: Metrics.rowRadius,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
+        radius: shape.row,
+        padding: EdgeInsets.symmetric(horizontal: shape(14, 12)),
+        constraints: BoxConstraints(
+          minHeight: shape(48, 30),
+          maxHeight: shape(48, 30),
+        ),
         child: Row(
           spacing: 12,
           children: [
-            AppIcon(icon, strokeWidth: 1.8, color: ink),
+            if (!shape.isDesk) AppIcon(icon, strokeWidth: 1.8, color: ink),
             Expanded(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyles.medium.copyWith(color: ink),
+                style: shape(
+                  TextStyles.medium,
+                  TextStyles.body,
+                ).copyWith(color: ink),
               ),
             ),
           ],

@@ -169,12 +169,16 @@ class _PopoverSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final radius = context.shape.popover;
     return CustomPaint(
-      painter: PanelShadow(colors.shadow, 20),
+      painter: PanelShadow(colors.shadow, radius),
+      foregroundPainter: context.shape.isDesk
+          ? PanelBorder(colors.line, radius)
+          : null,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.cardHover,
-          borderRadius: BorderRadius.circular(20),
+          color: context.shape(colors.cardHover, colors.card),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: DefaultTextStyle.merge(
           style: TextStyles.body.copyWith(color: colors.ink),
@@ -193,11 +197,11 @@ class MenuList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(8),
+    padding: EdgeInsets.all(context.shape(8, 4)),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 2,
+      spacing: context.shape(2, 0),
       children: children,
     ),
   );
@@ -223,17 +227,25 @@ class MenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
+    final radius = shape(13.0, shape.small);
     return Pressable(
       onTap: onTap,
-      radius: 13,
+      radius: radius,
       selected: selected,
       builder: (context, state) => AnimatedContainer(
         duration: context.motion.fixed(Motion.color),
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        constraints: BoxConstraints(minHeight: shape(48, 28)),
+        padding: EdgeInsets.symmetric(
+          horizontal: shape(14, 10),
+          vertical: shape(6, 3),
+        ),
         decoration: BoxDecoration(
-          color: state.hovered ? colors.card : colors.card.withValues(alpha: 0),
-          borderRadius: BorderRadius.circular(13),
+          color: shape(
+            colors.card,
+            colors.line,
+          ).withValues(alpha: state.hovered ? 1 : 0),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: Row(
           spacing: 12,
@@ -245,10 +257,10 @@ class MenuRow extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: TextStyles.medium.copyWith(
-                      height: 1.3,
-                      color: colors.ink,
-                    ),
+                    style: shape(
+                      TextStyles.medium,
+                      TextStyles.body,
+                    ).copyWith(height: 1.3, color: colors.ink),
                   ),
                   if (detail != null)
                     Text(
@@ -406,7 +418,7 @@ class _Question extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(18),
+    padding: EdgeInsets.all(context.shape(18, 12)),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

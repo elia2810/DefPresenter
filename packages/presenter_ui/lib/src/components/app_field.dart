@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 
 /// Un campo da compilare, con il nome sopra. Va dentro un `Panel`.
@@ -33,12 +32,13 @@ class AppField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Metrics.rowRadius),
-      borderSide: BorderSide(color: color, width: 2),
+      borderRadius: BorderRadius.circular(shape.input),
+      borderSide: BorderSide(color: color, width: shape(2, 1)),
     );
     final size = large ? 20.0 : null;
-    final none = border(colors.card.withValues(alpha: 0));
+    final none = border(shape(colors.card.withValues(alpha: 0), colors.line));
     final field = MergeSemantics(
       child: Semantics(
         label: label,
@@ -58,11 +58,11 @@ class AppField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: colors.card,
-            hoverColor: colors.card,
+            fillColor: colors.field,
+            hoverColor: colors.field,
             contentPadding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: expands || large ? 14 : 12,
+              horizontal: shape(16, 9),
+              vertical: expands || large ? shape(14, 9) : shape(12, 6),
             ),
             hintText: hint,
             hintStyle: TextStyles.body.copyWith(
@@ -72,7 +72,7 @@ class AppField extends StatelessWidget {
             ),
             border: none,
             enabledBorder: none,
-            focusedBorder: border(colors.accent),
+            focusedBorder: border(colors.highlight),
           ),
         ),
       ),

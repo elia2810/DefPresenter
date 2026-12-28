@@ -39,12 +39,15 @@ class _AppSliderState extends State<AppSlider> {
     final colors = context.colors;
     return SliderTheme(
       data: SliderThemeData(
-        trackHeight: 8,
-        activeTrackColor: colors.accent,
+        trackHeight: context.shape(8, 4),
+        thumbShape: RoundSliderThumbShape(
+          enabledThumbRadius: context.shape(10, 7),
+        ),
+        activeTrackColor: colors.highlight,
         inactiveTrackColor: colors.line,
-        thumbColor: colors.accent,
-        overlayColor: colors.accent.withValues(alpha: 0.16),
-        activeTickMarkColor: colors.accent.withValues(alpha: 0),
+        thumbColor: colors.highlight,
+        overlayColor: colors.highlight.withValues(alpha: 0.16),
+        activeTickMarkColor: colors.highlight.withValues(alpha: 0),
         inactiveTickMarkColor: colors.line.withValues(alpha: 0),
       ),
       child: Slider(

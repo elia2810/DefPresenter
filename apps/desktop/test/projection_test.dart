@@ -69,13 +69,13 @@ void main() {
     expect(find.bySemanticsLabel('Chiudi il canto'), findsOneWidget);
   });
 
-  testWidgets('la barra dice quando non c\'è altro', (tester) async {
+  testWidgets('dice quando non c\'è altro', (tester) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
     await tester.ensureVisible(tester.block('Strofa 3'));
     await tester.pumpAndSettle();
     await tester.click(tester.block('Strofa 3'));
-    expect(find.text('del canto'), findsOneWidget);
+    expect(find.text('Fine del canto'), findsOneWidget);
     await tester.tap(tester.button('Fine, del canto'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(engine.commands, ['song 5 4']);

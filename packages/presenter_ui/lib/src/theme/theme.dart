@@ -4,13 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../motion/motion.dart';
 import 'colors.dart';
+import 'shape.dart';
 
 const _fontFamily = 'packages/presenter_ui/Figtree';
+
+/// Il carattere di Windows: non va incluso nell'app.
+const _deskFontFamily = 'Segoe UI';
 
 /// Le scelte di aspetto dell'utente.
 @immutable
 class Appearance {
   const Appearance({
+    this.look = AppLook.classic,
     this.brightness = Brightness.dark,
     this.tint = Tint.petrol,
     this.accent = Accent.peach,
@@ -18,6 +23,7 @@ class Appearance {
     this.speed = MotionSpeed.normal,
   });
 
+  final AppLook look;
   final Brightness brightness;
   final Tint tint;
   final Accent accent;
@@ -25,12 +31,14 @@ class Appearance {
   final MotionSpeed speed;
 
   Appearance copyWith({
+    AppLook? look,
     Brightness? brightness,
     Tint? tint,
     Accent? accent,
     bool? transparentPanels,
     MotionSpeed? speed,
   }) => Appearance(
+    look: look ?? this.look,
     brightness: brightness ?? this.brightness,
     tint: tint ?? this.tint,
     accent: accent ?? this.accent,
@@ -41,6 +49,7 @@ class Appearance {
   @override
   bool operator ==(Object other) =>
       other is Appearance &&
+      other.look == look &&
       other.brightness == brightness &&
       other.tint == tint &&
       other.accent == accent &&
@@ -49,18 +58,20 @@ class Appearance {
 
   @override
   int get hashCode =>
-      Object.hash(brightness, tint, accent, transparentPanels, speed);
+      Object.hash(look, brightness, tint, accent, transparentPanels, speed);
 }
 
 /// Porta colori e scelte di aspetto dentro il tema di Material.
 @immutable
 class PresenterTheme extends ThemeExtension<PresenterTheme> {
   const PresenterTheme({
+    this.shape = const Shape(AppLook.classic),
     required this.colors,
     required this.transparentPanels,
     required this.speed,
   });
 
+  final Shape shape;
   final PresenterColors colors;
   final bool transparentPanels;
   final MotionSpeed speed;
@@ -70,10 +81,12 @@ class PresenterTheme extends ThemeExtension<PresenterTheme> {
 
   @override
   PresenterTheme copyWith({
+    Shape? shape,
     PresenterColors? colors,
     bool? transparentPanels,
     MotionSpeed? speed,
   }) => PresenterTheme(
+    shape: shape ?? this.shape,
     colors: colors ?? this.colors,
     transparentPanels: transparentPanels ?? this.transparentPanels,
     speed: speed ?? this.speed,
@@ -83,6 +96,7 @@ class PresenterTheme extends ThemeExtension<PresenterTheme> {
   PresenterTheme lerp(PresenterTheme? other, double t) => other == null
       ? this
       : PresenterTheme(
+          shape: t < 0.5 ? shape : other.shape,
           colors: PresenterColors.lerp(colors, other.colors, t),
           transparentPanels: t < 0.5
               ? transparentPanels
@@ -93,10 +107,12 @@ class PresenterTheme extends ThemeExtension<PresenterTheme> {
 
 extension PresenterContext on BuildContext {
   PresenterColors get colors => PresenterTheme.of(this).colors;
+  Shape get shape => PresenterTheme.of(this).shape;
 
-  /// Durate già corrette per la velocità scelta e per "riduci animazioni".
+  /// Durate già corrette per la velocità scelta e per "riduci animazioni". Da
+  /// scrivania i riquadri non si muovono: tutto è subito al suo posto.
   MotionScale get motion => MotionScale(
-    MediaQuery.disableAnimationsOf(this)
+    MediaQuery.disableAnimationsOf(this) || shape.isDesk
         ? 0
         : PresenterTheme.of(this).speed.factor,
   );
@@ -105,14 +121,17 @@ extension PresenterContext on BuildContext {
 /// Il tema completo da passare a `MaterialApp`.
 ThemeData presenterTheme(Appearance appearance) {
   _registerFontLicense();
-  final colors = PresenterColors.of(
-    appearance.brightness,
-    appearance.tint,
-    appearance.accent,
-  );
+  final shape = Shape(appearance.look);
+  final colors = shape.isDesk
+      ? PresenterColors.desk(appearance.brightness, appearance.tint)
+      : PresenterColors.of(
+          appearance.brightness,
+          appearance.tint,
+          appearance.accent,
+        );
   return ThemeData(
     brightness: appearance.brightness,
-    fontFamily: _fontFamily,
+    fontFamily: shape(_fontFamily, _deskFontFamily),
     scaffoldBackgroundColor: colors.sky,
     splashFactory: NoSplash.splashFactory,
     colorScheme: ColorScheme.fromSeed(
@@ -129,9 +148,9 @@ ThemeData presenterTheme(Appearance appearance) {
       bodyMedium: TextStyles.body.copyWith(color: colors.ink),
     ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: colors.accent,
-      selectionColor: colors.accent.withValues(alpha: 0.35),
-      selectionHandleColor: colors.accent,
+      cursorColor: colors.highlight,
+      selectionColor: colors.highlight.withValues(alpha: 0.35),
+      selectionHandleColor: colors.highlight,
     ),
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStatePropertyAll(colors.line),
@@ -140,18 +159,38 @@ ThemeData presenterTheme(Appearance appearance) {
     ),
     extensions: [
       PresenterTheme(
+        shape: shape,
         colors: colors,
-        transparentPanels: appearance.transparentPanels,
+        // Da scrivania sotto ai riquadri non c'è nulla da far vedere.
+        transparentPanels: appearance.transparentPanels && !shape.isDesk,
         speed: appearance.speed,
       ),
     ],
   );
 }
 
-/// Stili di testo del mockup, senza colore.
+/// Applica le scritte dell'aspetto scelto. Va nel `builder` di `MaterialApp`,
+/// così vale anche per menu e finestre.
+class LookScope extends StatelessWidget {
+  const LookScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => context.shape.isDesk
+      ? MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: DeskTextScaler(MediaQuery.textScalerOf(context)),
+          ),
+          child: child,
+        )
+      : child;
+}
+
+/// Stili di testo del mockup, senza colore né carattere: quello lo mette il
+/// tema.
 abstract final class TextStyles {
   static const body = TextStyle(
-    fontFamily: _fontFamily,
     fontSize: 16,
     height: 1.5,
     fontWeight: FontWeight.w400,
