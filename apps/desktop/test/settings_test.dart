@@ -104,9 +104,20 @@ void main() {
     await tester.click(find.text('Sfondo'));
 
     Future<void> pick() async {
+      final before = engine.saved['wallpaper_image'];
       await tester.runAsync(() async {
         await tester.tap(find.text('La tua immagine'));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        // La copia dura quanto vuole il disco: si aspetta che sia finita e che
+        // quella di prima non ci sia più.
+        for (var i = 0; i < 100 && answer != null; i++) {
+          final old = before == null ? null : File('${folder.path}/$before');
+          if (engine.saved['wallpaper_image'] != before &&
+              !(old?.existsSync() ?? false)) {
+            break;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
       });
       await tester.pumpAndSettle();
     }
