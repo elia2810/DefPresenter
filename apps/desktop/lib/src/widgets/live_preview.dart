@@ -13,21 +13,18 @@ class LivePreview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final slide = ref.watch(liveProvider)?.slide;
+    final live = ref.watch(liveProvider);
     final idle = ref.watch(settingsProvider.select((s) => s.idle));
-    if (slide == null && idle.free) {
+    if (live == null && idle.free) {
       return const ExcludeSemantics(child: FreeScreen());
     }
     return ExcludeSemantics(
       child: SlideView(
-        text: slide?.text ?? '',
-        reference: slide?.reference,
+        live.content,
         black: ref.watch(
           projectionProvider.select((s) => s.value?.black ?? false),
         ),
-        style: ref.watch(
-          slide?.reference != null ? bibleStyleProvider : songStyleProvider,
-        ),
+        theme: ref.watch(liveThemeProvider),
         idle: idle,
       ),
     );

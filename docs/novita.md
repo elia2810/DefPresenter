@@ -11,6 +11,8 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 - Schermo libero: quando non presenti si vede Windows, e la slide compare solo mentre serve.
 - Categorie per i canti: si creano, si riempiono trascinando i canti, e si può importare direttamente lì.
 - Scaletta accanto ai canti: alla fine di uno, Avanti apre il successivo senza proiettarlo.
+- Temi da comporre: sposti e ingrandisci sulla slide parole, titolo, logo, forme, QR, orologio e conto alla rovescia.
+- Un tema può valere per tutti i canti, per una categoria, per un canto solo o per la Bibbia. I tuoi stili diventano temi.
 - Strofe, ritornelli e bridge si scelgono da un'etichetta colorata, senza più parentesi quadre.
 
 ## 0.3.0

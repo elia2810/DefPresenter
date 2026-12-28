@@ -245,7 +245,7 @@ pub struct StateMessage {
     pub rev: u64,
     pub black: bool,
     pub live: Option<LiveMessage>,
-    /// Lo stile di ciò che è in proiezione. Manca se è quello solito.
+    /// Il tema di ciò che è in proiezione. Manca se è quello solito.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub style: Option<Box<Value>>,
     /// Cosa mostrare quando non c'è niente in proiezione. Manca se è il solito.
@@ -288,44 +288,60 @@ impl From<&State> for StateMessage {
                 slides: slides(&live.slides),
                 index: live.index,
             }),
-            style: state.live.as_ref().and_then(|live| style(&state.look, live)),
+            style: state.live.as_ref().and_then(|live| theme(&state.look, live)),
             idle: state.look.idle.as_deref().and_then(object),
             media: media(&state.look),
         }
     }
 }
 
-/// Lo stile che vale finché non se ne sceglie un altro: lo stesso id sta in
+/// Il tema che vale finché non se ne sceglie un altro: lo stesso id sta in
 /// `packages/presenter_ui`.
-const USUAL_STYLE: &str = "classico";
+const USUAL_THEME: &str = "classico";
 
-/// Lo stile scelto per i canti o per la Bibbia. Si guarda la slide e non
-/// l'`item`, che manca se è stato eliminato dalla libreria.
-fn style(look: &Look, live: &Live) -> Option<Box<Value>> {
-    let bible = live.slide().reference.is_some();
-    chosen_style(look, if bible { &look.bible } else { &look.songs })
+/// Il tema del canto, se c'è ancora, altrimenti quello dei canti o della
+/// Bibbia. Si guarda la slide e non l'`item`, che manca se è stato eliminato
+/// dalla libreria.
+fn theme(look: &Look, live: &Live) -> Option<Box<Value>> {
+    let usual = if live.slide().reference.is_some() { &look.bible } else { &look.songs };
+    let own = live.theme.as_deref().and_then(|id| theme_with(look, id));
+    own.or_else(|| chosen_theme(look, usual))
 }
 
-fn chosen_style(look: &Look, id: &Option<String>) -> Option<Box<Value>> {
-    let id = id.as_deref().unwrap_or(USUAL_STYLE);
-    let styles: Vec<Value> = serde_json::from_str(look.styles.as_deref()?).ok()?;
-    styles.into_iter().find(|s| s.is_object() && s["id"] == id).map(Box::new)
+fn chosen_theme(look: &Look, id: &Option<String>) -> Option<Box<Value>> {
+    theme_with(look, id.as_deref().unwrap_or(USUAL_THEME))
+}
+
+fn theme_with(look: &Look, id: &str) -> Option<Box<Value>> {
+    let themes: Vec<Value> = serde_json::from_str(look.themes.as_deref()?).ok()?;
+    themes.into_iter().find(|t| t.is_object() && t["id"] == id).map(Box::new)
 }
 
 /// I file di cui ha bisogno chi disegna lo schermo.
 fn media(look: &Look) -> Vec<String> {
-    let looks = [
-        (look.idle.as_deref().and_then(object), "kind"),
-        (chosen_style(look, &look.songs), "background"),
-        (chosen_style(look, &look.bible), "background"),
-    ];
     let mut names = Vec::new();
-    for (look, field) in looks {
-        let Some(look) = look else { continue };
-        let kind = look[field].as_str().filter(|kind| ["image", "video"].contains(kind));
-        let Some(name) = kind.and_then(|kind| look[kind].as_str()) else { continue };
-        if is_name(name) && !names.iter().any(|n| n == name) {
+    let mut add = |name: &Value| {
+        if let Some(name) = name.as_str()
+            && is_name(name)
+            && !names.iter().any(|n| n == name)
+        {
             names.push(name.to_owned());
+        }
+    };
+    // Lo sfondo sta in un campo che si chiama come il suo genere.
+    let file = |look: &Value, field: &str| match look[field].as_str() {
+        Some(kind @ ("image" | "video")) => look[kind].clone(),
+        _ => Value::Null,
+    };
+    if let Some(idle) = look.idle.as_deref().and_then(object) {
+        add(&file(&idle, "kind"));
+    }
+    let usual = [&look.songs, &look.bible].map(|id| chosen_theme(look, id));
+    let used = look.used.iter().map(|id| theme_with(look, id));
+    for theme in usual.into_iter().chain(used).flatten() {
+        add(&file(&theme, "background"));
+        for element in theme["elements"].as_array().into_iter().flatten() {
+            add(&element["image"]);
         }
     }
     names

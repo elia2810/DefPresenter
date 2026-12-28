@@ -8,6 +8,7 @@ import '../layout.dart';
 import '../state/navigation.dart';
 import '../look/look_card.dart';
 import '../state/settings.dart';
+import '../themes/theme_gallery.dart';
 import '../widgets/section_button.dart';
 import 'idle_page.dart';
 import 'library_page.dart';
@@ -15,7 +16,6 @@ import 'page_body.dart';
 import 'previews.dart';
 import 'projector_page.dart';
 import 'remote_page.dart';
-import 'styles_page.dart';
 
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key, required this.layout});
@@ -26,10 +26,7 @@ class SettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final desk = context.shape.isDesk;
     final chosen = ref.watch(settingsPageProvider);
-    // Da scrivania non c'è uno sfondo da scegliere.
-    final current = desk && chosen == SettingsPage.wallpaper
-        ? SettingsPage.appearance
-        : chosen;
+    final current = desk && !chosen.onDesk ? SettingsPage.appearance : chosen;
     final nav = _Nav(current);
     return Stack(
       clipBehavior: Clip.none,
@@ -47,7 +44,7 @@ class SettingsSection extends ConsumerWidget {
                     SettingsPage.reading => const _Reading(),
                     SettingsPage.library => const LibraryPage(),
                     SettingsPage.projector => const ProjectorPage(),
-                    SettingsPage.styles => const StylesPage(),
+                    SettingsPage.themes => const ThemesPage(),
                     SettingsPage.idle => const IdlePage(),
                     SettingsPage.remote => const RemotePage(),
                   },
@@ -171,7 +168,7 @@ class _Nav extends ConsumerWidget {
           ),
         ),
       for (final page in SettingsPage.values)
-        if (page != SettingsPage.wallpaper || !context.shape.isDesk)
+        if (page.onDesk || !context.shape.isDesk)
           NavItem(
             icon: page.icon,
             label: page.label,

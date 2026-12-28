@@ -43,18 +43,18 @@ void main() {
   ) async {
     final app = await tester.openApp(memory: {...known()}..remove('mode'));
     await tester.click(find.text('Specchio'));
-    expect(stage(tester).text, isEmpty);
+    expect(stage(tester).content.text, isEmpty);
     expect(app.phone.screenOn, isTrue);
 
     app.pc.setState(styled(app.pc, index: 1));
     await tester.settle();
-    expect(stage(tester).text, contains('poi una seconda riga'));
-    expect(stage(tester).style.font, SlideFont.serif);
+    expect(stage(tester).content.text, contains('poi una seconda riga'));
+    expect(stage(tester).theme.words.font, SlideFont.serif);
     expect(app.pc.commands, isEmpty);
 
     app.pc.showSong(1, 1, black: true);
     await tester.settle();
-    expect(find.byType(SlideWords), findsNothing);
+    expect(find.byType(SlideElements), findsNothing);
     expect(app.store.read('mode'), 'mirror', reason: 'si ricorda');
   });
 
@@ -84,7 +84,7 @@ void main() {
     await tester.settle();
     app.pc.turnOff();
     await tester.settle();
-    expect(stage(tester).text, isNotEmpty);
+    expect(stage(tester).content.text, isNotEmpty);
     expect(find.text('Connessione persa, riprovo'), findsOneWidget);
     app.pc.turnOn();
     await tester.settle();

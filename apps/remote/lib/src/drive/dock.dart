@@ -4,6 +4,7 @@ import 'package:presenter_protocol/presenter_protocol.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../layout.dart';
+import '../slide.dart';
 import '../state/drive.dart';
 import '../state/link.dart';
 
@@ -31,10 +32,9 @@ class Dock extends ConsumerWidget {
               width: 92,
               height: 52,
               child: SlideView(
-                text: live?.slide.text ?? '',
-                reference: live?.slide.reference,
+                contentOf(live),
                 black: black,
-                style: SlideStyle.parse(state?.style) ?? SlideStyle.classic,
+                theme: themeOf(state),
                 idle: IdleScreen.parse(state?.idle),
               ),
             ),

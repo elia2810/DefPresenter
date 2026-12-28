@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1830358373;
+  int get rustContentHash => -1573443719;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -169,6 +169,11 @@ abstract class RustLibApi extends BaseApi {
     required String path,
   });
 
+  Future<void> crateApiPresenterPresenterForgetTheme({
+    required Presenter that,
+    required String theme,
+  });
+
   Future<Int64List> crateApiPresenterPresenterMatchingBooks({
     required Presenter that,
     required PlatformInt64 bibleId,
@@ -241,6 +246,12 @@ abstract class RustLibApi extends BaseApi {
     required bool black,
   });
 
+  Future<void> crateApiPresenterPresenterSetCategoryTheme({
+    required Presenter that,
+    required PlatformInt64 id,
+    String? theme,
+  });
+
   Future<void> crateApiPresenterPresenterSetDevicePermission({
     required Presenter that,
     required String id,
@@ -262,6 +273,12 @@ abstract class RustLibApi extends BaseApi {
     required Presenter that,
     required String key,
     required String value,
+  });
+
+  Future<void> crateApiPresenterPresenterSetSongTheme({
+    required Presenter that,
+    required Int64List songs,
+    String? theme,
   });
 
   Future<List<SongItem>> crateApiPresenterPresenterSetlist({
@@ -302,6 +319,12 @@ abstract class RustLibApi extends BaseApi {
   Stream<ProjectionState> crateApiPresenterPresenterStates({
     required Presenter that,
   });
+
+  Future<Map<String, int>> crateApiPresenterPresenterThemeUses({
+    required Presenter that,
+  });
+
+  List<bool>? crateApiPresenterQrCode({required String text});
 
   void crateApiPresenterSetWindowTitle({required String title});
 
@@ -1020,6 +1043,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterForgetTheme({
+    required Presenter that,
+    required String theme,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_String(theme, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterForgetThemeConstMeta,
+        argValues: [that, theme],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterForgetThemeConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_forget_theme",
+        argNames: ["that", "theme"],
+      );
+
+  @override
   Future<Int64List> crateApiPresenterPresenterMatchingBooks({
     required Presenter that,
     required PlatformInt64 bibleId,
@@ -1038,7 +1099,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1074,7 +1135,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1106,7 +1167,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1142,7 +1203,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1173,7 +1234,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1209,7 +1270,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1248,7 +1309,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 26,
+              funcId: 27,
               port: port_,
             );
           },
@@ -1289,7 +1350,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 27,
+              funcId: 28,
               port: port_,
             );
           },
@@ -1329,7 +1390,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1369,7 +1430,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1407,7 +1468,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1451,7 +1512,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1491,7 +1552,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1529,7 +1590,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1567,7 +1628,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1589,6 +1650,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterSetCategoryTheme({
+    required Presenter that,
+    required PlatformInt64 id,
+    String? theme,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_i_64(id, serializer);
+          sse_encode_opt_String(theme, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 36,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterSetCategoryThemeConstMeta,
+        argValues: [that, id, theme],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterSetCategoryThemeConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_set_category_theme",
+        argNames: ["that", "id", "theme"],
+      );
+
+  @override
   Future<void> crateApiPresenterPresenterSetDevicePermission({
     required Presenter that,
     required String id,
@@ -1607,7 +1708,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1647,7 +1748,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1685,7 +1786,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 39,
             port: port_,
           );
         },
@@ -1725,7 +1826,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1747,6 +1848,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiPresenterPresenterSetSongTheme({
+    required Presenter that,
+    required Int64List songs,
+    String? theme,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_i_64_strict(songs, serializer);
+          sse_encode_opt_String(theme, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterSetSongThemeConstMeta,
+        argValues: [that, songs, theme],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterSetSongThemeConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_set_song_theme",
+        argNames: ["that", "songs", "theme"],
+      );
+
+  @override
   Future<List<SongItem>> crateApiPresenterPresenterSetlist({
     required Presenter that,
   }) {
@@ -1761,7 +1902,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1794,7 +1935,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 43,
             port: port_,
           );
         },
@@ -1833,7 +1974,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 44,
             port: port_,
           );
         },
@@ -1871,7 +2012,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 45,
             port: port_,
           );
         },
@@ -1902,7 +2043,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1940,7 +2081,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 47,
             port: port_,
           );
         },
@@ -1978,7 +2119,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2012,7 +2153,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 49,
             port: port_,
           );
         },
@@ -2051,7 +2192,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 47,
+              funcId: 50,
               port: port_,
             );
           },
@@ -2075,13 +2216,72 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Map<String, int>> crateApiPresenterPresenterThemeUses({
+    required Presenter that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 51,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_Map_String_u_32_None,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPresenterPresenterThemeUsesConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterPresenterThemeUsesConstMeta =>
+      const TaskConstMeta(
+        debugName: "Presenter_theme_uses",
+        argNames: ["that"],
+      );
+
+  @override
+  List<bool>? crateApiPresenterQrCode({required String text}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(text, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPresenterQrCodeConstMeta,
+        argValues: [text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPresenterQrCodeConstMeta =>
+      const TaskConstMeta(debugName: "qr_code", argNames: ["text"]);
+
+  @override
   void crateApiPresenterSetWindowTitle({required String title}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(title, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -2104,7 +2304,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_slide_data,
@@ -2184,6 +2384,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return Map.fromEntries(
       dco_decode_list_record_string_string(raw)
           .map((e) => MapEntry(e.$1, e.$2)),
+    );
+  }
+
+  @protected
+  Map<String, int> dco_decode_Map_String_u_32_None(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return Map.fromEntries(
+      dco_decode_list_record_string_u_32(raw).map((e) => MapEntry(e.$1, e.$2)),
     );
   }
 
@@ -2348,13 +2556,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CategoryItem dco_decode_category_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return CategoryItem(
       id: dco_decode_i_64(arr[0]),
       name: dco_decode_String(arr[1]),
       color: dco_decode_u_32(arr[2]),
       songCount: dco_decode_u_32(arr[3]),
+      theme: dco_decode_opt_String(arr[4]),
     );
   }
 
@@ -2591,6 +2800,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<(String, int)> dco_decode_list_record_string_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_record_string_u_32).toList();
+  }
+
+  @protected
   List<ScreenItem> dco_decode_list_screen_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_screen_item).toList();
@@ -2612,8 +2827,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LiveContent dco_decode_live_content(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return LiveContent(
       songId: dco_decode_opt_box_autoadd_i_64(arr[0]),
       bookId: dco_decode_opt_box_autoadd_i_64(arr[1]),
@@ -2622,6 +2837,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       subtitle: dco_decode_String(arr[4]),
       slides: dco_decode_list_slide_data(arr[5]),
       index: dco_decode_u_32(arr[6]),
+      theme: dco_decode_opt_String(arr[7]),
     );
   }
 
@@ -2705,6 +2921,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<bool>? dco_decode_opt_list_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_bool(raw);
+  }
+
+  @protected
   ProjectionState dco_decode_projection_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2744,6 +2966,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('Expected 2 elements, got ${arr.length}');
     }
     return (dco_decode_String(arr[0]), dco_decode_String(arr[1]));
+  }
+
+  @protected
+  (String, int) dco_decode_record_string_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) {
+      throw Exception('Expected 2 elements, got ${arr.length}');
+    }
+    return (dco_decode_String(arr[0]), dco_decode_u_32(arr[1]));
   }
 
   @protected
@@ -2796,8 +3028,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SongDetails dco_decode_song_details(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return SongDetails(
       id: dco_decode_i_64(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -2805,6 +3037,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       text: dco_decode_String(arr[3]),
       slides: dco_decode_list_slide_data(arr[4]),
       categories: dco_decode_list_prim_i_32_strict(arr[5]),
+      ownTheme: dco_decode_opt_String(arr[6]),
+      theme: dco_decode_opt_String(arr[7]),
     );
   }
 
@@ -2907,6 +3141,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_record_string_string(deserializer);
+    return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2)));
+  }
+
+  @protected
+  Map<String, int> sse_decode_Map_String_u_32_None(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_list_record_string_u_32(deserializer);
     return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2)));
   }
 
@@ -3102,11 +3345,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_name = sse_decode_String(deserializer);
     var var_color = sse_decode_u_32(deserializer);
     var var_songCount = sse_decode_u_32(deserializer);
+    var var_theme = sse_decode_opt_String(deserializer);
     return CategoryItem(
       id: var_id,
       name: var_name,
       color: var_color,
       songCount: var_songCount,
+      theme: var_theme,
     );
   }
 
@@ -3428,6 +3673,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<(String, int)> sse_decode_list_record_string_u_32(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <(String, int)>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_record_string_u_32(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<ScreenItem> sse_decode_list_screen_item(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -3473,6 +3732,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_subtitle = sse_decode_String(deserializer);
     var var_slides = sse_decode_list_slide_data(deserializer);
     var var_index = sse_decode_u_32(deserializer);
+    var var_theme = sse_decode_opt_String(deserializer);
     return LiveContent(
       songId: var_songId,
       bookId: var_bookId,
@@ -3481,6 +3741,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       subtitle: var_subtitle,
       slides: var_slides,
       index: var_index,
+      theme: var_theme,
     );
   }
 
@@ -3631,6 +3892,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<bool>? sse_decode_opt_list_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_bool(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ProjectionState sse_decode_projection_state(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_rev = sse_decode_i_64(deserializer);
@@ -3666,6 +3938,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_field0 = sse_decode_String(deserializer);
     var var_field1 = sse_decode_String(deserializer);
+    return (var_field0, var_field1);
+  }
+
+  @protected
+  (String, int) sse_decode_record_string_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_field0 = sse_decode_String(deserializer);
+    var var_field1 = sse_decode_u_32(deserializer);
     return (var_field0, var_field1);
   }
 
@@ -3731,6 +4011,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_text = sse_decode_String(deserializer);
     var var_slides = sse_decode_list_slide_data(deserializer);
     var var_categories = sse_decode_list_prim_i_32_strict(deserializer);
+    var var_ownTheme = sse_decode_opt_String(deserializer);
+    var var_theme = sse_decode_opt_String(deserializer);
     return SongDetails(
       id: var_id,
       title: var_title,
@@ -3738,6 +4020,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       text: var_text,
       slides: var_slides,
       categories: var_categories,
+      ownTheme: var_ownTheme,
+      theme: var_theme,
     );
   }
 
@@ -3847,6 +4131,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_record_string_string(
+      self.entries.map((e) => (e.key, e.value)).toList(),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_Map_String_u_32_None(
+    Map<String, int> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_record_string_u_32(
       self.entries.map((e) => (e.key, e.value)).toList(),
       serializer,
     );
@@ -4071,6 +4367,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.name, serializer);
     sse_encode_u_32(self.color, serializer);
     sse_encode_u_32(self.songCount, serializer);
+    sse_encode_opt_String(self.theme, serializer);
   }
 
   @protected
@@ -4356,6 +4653,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_record_string_u_32(
+    List<(String, int)> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_record_string_u_32(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_screen_item(
     List<ScreenItem> self,
     SseSerializer serializer,
@@ -4401,6 +4710,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.subtitle, serializer);
     sse_encode_list_slide_data(self.slides, serializer);
     sse_encode_u_32(self.index, serializer);
+    sse_encode_opt_String(self.theme, serializer);
   }
 
   @protected
@@ -4549,6 +4859,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_list_bool(List<bool>? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_bool(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_projection_state(
     ProjectionState self,
     SseSerializer serializer,
@@ -4587,6 +4907,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.$1, serializer);
     sse_encode_String(self.$2, serializer);
+  }
+
+  @protected
+  void sse_encode_record_string_u_32(
+    (String, int) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.$1, serializer);
+    sse_encode_u_32(self.$2, serializer);
   }
 
   @protected
@@ -4629,6 +4959,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.text, serializer);
     sse_encode_list_slide_data(self.slides, serializer);
     sse_encode_list_prim_i_32_strict(self.categories, serializer);
+    sse_encode_opt_String(self.ownTheme, serializer);
+    sse_encode_opt_String(self.theme, serializer);
   }
 
   @protected
@@ -4815,6 +5147,10 @@ class PresenterImpl extends RustOpaque implements Presenter {
   Future<void> exportLibrary({required String path}) => RustLib.instance.api
       .crateApiPresenterPresenterExportLibrary(that: this, path: path);
 
+  /// Il tema è stato eliminato: chi lo usava torna a quello solito.
+  Future<void> forgetTheme({required String theme}) => RustLib.instance.api
+      .crateApiPresenterPresenterForgetTheme(that: this, theme: theme);
+
   /// Gli id dei libri che corrispondono alla ricerca.
   Future<Int64List> matchingBooks({
     required PlatformInt64 bibleId,
@@ -4902,6 +5238,13 @@ class PresenterImpl extends RustOpaque implements Presenter {
   Future<CommandOutcome> setBlack({required bool black}) => RustLib.instance.api
       .crateApiPresenterPresenterSetBlack(that: this, black: black);
 
+  Future<void> setCategoryTheme({required PlatformInt64 id, String? theme}) =>
+      RustLib.instance.api.crateApiPresenterPresenterSetCategoryTheme(
+        that: this,
+        id: id,
+        theme: theme,
+      );
+
   /// Dà o toglie a un telefono il permesso di comandare.
   Future<void> setDevicePermission({
     required String id,
@@ -4930,6 +5273,14 @@ class PresenterImpl extends RustOpaque implements Presenter {
         that: this,
         key: key,
         value: value,
+      );
+
+  /// Dà un tema a questi canti. Senza, vale quello della categoria.
+  Future<void> setSongTheme({required Int64List songs, String? theme}) =>
+      RustLib.instance.api.crateApiPresenterPresenterSetSongTheme(
+        that: this,
+        songs: songs,
+        theme: theme,
       );
 
   /// I canti in scaletta, in ordine.
@@ -4980,4 +5331,8 @@ class PresenterImpl extends RustOpaque implements Presenter {
   /// Lo stato della proiezione: quello attuale, poi ogni cambio.
   Stream<ProjectionState> states() =>
       RustLib.instance.api.crateApiPresenterPresenterStates(that: this);
+
+  /// Quanti canti hanno scelto ogni tema.
+  Future<Map<String, int>> themeUses() =>
+      RustLib.instance.api.crateApiPresenterPresenterThemeUses(that: this);
 }

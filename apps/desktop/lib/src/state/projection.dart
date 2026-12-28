@@ -69,7 +69,7 @@ final startProvider = Provider<Start?>((ref) {
         label: verse.reference ?? verse.label,
         show: () => engine.showChapter(chapter.bookId, chapter.number, index),
       );
-    case Section.settings:
+    case Section.settings || Section.themes:
       return null;
   }
 });

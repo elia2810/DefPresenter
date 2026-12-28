@@ -123,6 +123,61 @@ class FakeEngine implements Engine {
         _item(s),
   ];
 
+  final songThemes = <int, String>{};
+  final categoryThemes = <int, String>{};
+
+  /// Suo, o della prima categoria che ne ha uno.
+  String? _themeOf(int song) =>
+      songThemes[song] ??
+      _categoriesOf(song).map((c) => categoryThemes[c]).nonNulls.firstOrNull;
+
+  /// Come nel motore vero, lo schermo cambia subito.
+  void _restyle() {
+    final live = state.live;
+    final id = live?.songId;
+    if (id != null && _themeOf(id) != live!.theme) {
+      _set(live: _at(live, live.index), black: state.black);
+    }
+  }
+
+  @override
+  Future<void> setSongTheme(List<int> songs, String? theme) async {
+    _check();
+    for (final id in songs) {
+      theme == null ? songThemes.remove(id) : songThemes[id] = theme;
+    }
+    _restyle();
+  }
+
+  @override
+  Future<void> setCategoryTheme(int id, String? theme) async {
+    _check();
+    theme == null ? categoryThemes.remove(id) : categoryThemes[id] = theme;
+    _restyle();
+  }
+
+  @override
+  Future<void> forgetTheme(String theme) async {
+    songThemes.removeWhere((_, t) => t == theme);
+    categoryThemes.removeWhere((_, t) => t == theme);
+    _restyle();
+  }
+
+  @override
+  Future<Map<String, int>> themeUses() async {
+    final uses = <String, int>{};
+    for (final theme in songThemes.values) {
+      uses[theme] = (uses[theme] ?? 0) + 1;
+    }
+    return uses;
+  }
+
+  /// Un disegno a caso: quello vero lo calcola Rust.
+  @override
+  List<bool>? qrCode(String text) => text.length > 1000
+      ? null
+      : [for (var i = 0; i < 21 * 21; i++) (i * 7 + i ~/ 21 * 3) % 5 < 2];
+
   @override
   Future<List<CategoryItem>> categories() async => [
     for (final (i, MapEntry(:key, :value)) in _categories.entries.indexed)
@@ -131,6 +186,7 @@ class FakeEngine implements Engine {
         name: value,
         color: i,
         songCount: inCategory[key]!.length,
+        theme: categoryThemes[key],
       ),
   ];
 
@@ -198,6 +254,8 @@ class FakeEngine implements Engine {
             text: s.text,
             slides: s.slides,
             categories: _categoriesOf(id),
+            ownTheme: songThemes[id],
+            theme: _themeOf(id),
           );
   }
 
@@ -458,6 +516,7 @@ class FakeEngine implements Engine {
         subtitle: live.subtitle,
         slides: live.slides,
         index: index,
+        theme: live.songId == null ? null : _themeOf(live.songId!),
       );
 
   @override
@@ -471,6 +530,7 @@ class FakeEngine implements Engine {
         subtitle: s.author,
         slides: s.slides,
         index: index,
+        theme: _themeOf(songId),
       ),
     );
   }

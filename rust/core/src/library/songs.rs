@@ -14,6 +14,8 @@ pub struct Song {
     /// Millisecondi dal 1970.
     pub created_at: i64,
     pub updated_at: i64,
+    /// L'id del tema scelto per lui, se ne ha uno.
+    pub theme: Option<String>,
 }
 
 impl Song {
@@ -66,7 +68,7 @@ impl Library {
         })
     }
 
-    /// Una copia del canto, nelle stesse categorie e con un titolo che non c'è
+    /// Una copia del canto, con le stesse categorie, lo stesso tema e con un titolo che non c'è
     /// ancora.
     pub fn duplicate_song(&mut self, id: i64) -> Result<i64> {
         self.write(|t| {
@@ -85,6 +87,7 @@ impl Library {
                  SELECT ?2, category_id FROM song_categories WHERE song_id = ?1",
                 [id, copy],
             )?;
+            t.execute("UPDATE songs SET theme = ?2 WHERE id = ?1", params![copy, original.theme])?;
             Ok(copy)
         })
     }
@@ -169,7 +172,7 @@ impl Transaction<'_> {
 
 fn songs_titled(connection: &Connection, title: &str) -> Result<Vec<Song>> {
     let mut statement = connection.prepare_cached(
-        "SELECT id, title, author, text, created_at, updated_at
+        "SELECT id, title, author, text, created_at, updated_at, theme
          FROM songs WHERE title_key = ?1 ORDER BY id",
     )?;
     let songs = statement.query_map([fold(title)], read_song)?;
@@ -179,7 +182,8 @@ fn songs_titled(connection: &Connection, title: &str) -> Result<Vec<Song>> {
 fn song(connection: &Connection, id: i64) -> Result<Song> {
     connection
         .prepare_cached(
-            "SELECT id, title, author, text, created_at, updated_at FROM songs WHERE id = ?1",
+            "SELECT id, title, author, text, created_at, updated_at, theme
+             FROM songs WHERE id = ?1",
         )?
         .query_row([id], read_song)
         .optional()?
@@ -194,6 +198,7 @@ fn read_song(r: &Row) -> rusqlite::Result<Song> {
         text: r.get(3)?,
         created_at: r.get(4)?,
         updated_at: r.get(5)?,
+        theme: r.get(6)?,
     })
 }
 

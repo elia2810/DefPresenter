@@ -46,6 +46,24 @@ class RustEngine implements Engine {
       );
 
   @override
+  Future<void> setSongTheme(List<int> songs, String? theme) =>
+      _presenter.setSongTheme(songs: Int64List.fromList(songs), theme: theme);
+
+  @override
+  Future<void> setCategoryTheme(int id, String? theme) =>
+      _presenter.setCategoryTheme(id: id, theme: theme);
+
+  @override
+  Future<void> forgetTheme(String theme) =>
+      _presenter.forgetTheme(theme: theme);
+
+  @override
+  Future<Map<String, int>> themeUses() => _presenter.themeUses();
+
+  @override
+  List<bool>? qrCode(String text) => rust.qrCode(text: text);
+
+  @override
   Future<List<SongItem>> setlist() => _presenter.setlist();
 
   @override

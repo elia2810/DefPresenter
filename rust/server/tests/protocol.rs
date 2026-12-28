@@ -123,11 +123,17 @@ fn messages_to_clients() {
     let mut styled = state(44, false, Some(chapter));
     styled.style = Some(Box::new(json!({
         "id": "carta", "name": "Carta", "background": "color", "color": "#f6f1e7",
-        "ink": "#1d2a30", "font": "serif", "size": 95,
+        "dim": 0, "ink": "#1d2a30", "font": "serif",
+        "elements": [
+            { "id": "parole", "kind": "words", "x": 10, "y": 22, "w": 80, "h": 66,
+              "size": 5.4, "font": "serif", "ink": "#1d2a30" },
+            { "id": "logo", "kind": "image", "x": 84, "y": 6, "w": 11, "h": 19,
+              "image": "slide-3.png" },
+        ],
     })));
     styled.idle =
         Some(Box::new(json!({ "free": true, "kind": "stars", "tint": "night", "moving": true })));
-    styled.media = vec!["slide-12.mp4".into()];
+    styled.media = vec!["slide-12.mp4".into(), "slide-3.png".into()];
     check("state_chapter", &ServerMessage::State(styled));
     check("state_deleted", &ServerMessage::State(state(45, false, Some(deleted))));
     check("state_empty", &ServerMessage::State(state(46, false, None)));
@@ -192,9 +198,9 @@ fn answers_with_data() {
 }
 
 #[test]
-fn the_style_depends_on_what_is_live() {
+fn the_theme_depends_on_what_is_live() {
     use presenter_core::{Live, Look, Slide, State};
-    let state = |reference: Option<&str>, look: Look| {
+    let themed = |theme: Option<&str>, reference: Option<&str>, look: Look| {
         let slide = Slide {
             label: "Uno".into(),
             text: "testo".into(),
@@ -206,27 +212,34 @@ fn the_style_depends_on_what_is_live() {
             subtitle: String::new(),
             slides: vec![slide].into(),
             index: 0,
+            theme: theme.map(str::to_owned),
         };
         StateMessage::from(&State { live: Some(live), look: look.into(), ..Default::default() })
     };
+    let state = |reference, look| themed(None, reference, look);
     let look = Look {
-        styles: Some(r#"[{"id":"a","size":90},7,{"id":"b"}]"#.into()),
+        themes: Some(r#"[{"id":"a","size":90},7,{"id":"b"}]"#.into()),
         songs: Some("a".into()),
         bible: Some("b".into()),
         idle: Some(r#"{"kind":"black"}"#.into()),
+        used: vec![],
     };
     let song = state(None, look.clone());
     assert_eq!(song.style.unwrap()["size"], 90);
     assert_eq!(song.idle.unwrap()["kind"], "black");
     assert_eq!(state(Some("Libro 1:1"), look.clone()).style.unwrap()["id"], "b");
 
-    // Senza una scelta vale lo stile classico, anche se è stato modificato.
-    let usual = Look { styles: Some(r#"[{"id":"classico","size":70}]"#.into()), ..Look::default() };
+    // Il tema del canto vince. Se non c'è più vale quello dei canti.
+    assert_eq!(themed(Some("b"), None, look.clone()).style.unwrap()["id"], "b");
+    assert_eq!(themed(Some("tolto"), None, look.clone()).style.unwrap()["id"], "a");
+
+    // Senza una scelta vale il tema classico, anche se è stato modificato.
+    let usual = Look { themes: Some(r#"[{"id":"classico","size":70}]"#.into()), ..Look::default() };
     assert_eq!(state(None, usual).style.unwrap()["size"], 70);
 
     // I file da scaricare: solo quelli in uso, una volta sola e con nomi semplici.
     let files = Look {
-        styles: Some(
+        themes: Some(
             r#"[{"id":"a","background":"video","video":"slide-1.mp4","image":"slide-9.jpg"},
                 {"id":"b","background":"image","image":"../segreto.db"},
                 {"id":"c","background":"image","image":"slide-3.jpg"}]"#
@@ -235,11 +248,23 @@ fn the_style_depends_on_what_is_live() {
         idle: Some(r#"{"kind":"video","video":"slide-1.mp4"}"#.into()),
         ..look.clone()
     };
-    assert_eq!(state(None, files).media, ["slide-1.mp4"]);
+    assert_eq!(state(None, files.clone()).media, ["slide-1.mp4"]);
+    // Anche quelli dei temi di qualche canto, con i loghi.
+    let logos = Look {
+        themes: files.themes.map(|t| {
+            t.replace(
+                r#""id":"c","#,
+                r#""id":"c","elements":[{"image":"slide-4.png"},7,{"image":"/x"}],"#,
+            )
+        }),
+        used: vec!["c".into(), "tolto".into()],
+        ..files
+    };
+    assert_eq!(state(None, logos).media, ["slide-1.mp4", "slide-3.jpg", "slide-4.png"]);
 
     // Ciò che non si capisce vale come l'aspetto solito.
-    for styles in [None, Some("rovinato"), Some("{}"), Some("[]")] {
-        let look = Look { styles: styles.map(str::to_owned), ..look.clone() };
+    for themes in [None, Some("rovinato"), Some("{}"), Some("[]")] {
+        let look = Look { themes: themes.map(str::to_owned), ..look.clone() };
         assert!(state(None, look).style.is_none());
     }
     let look = Look { idle: Some("7".into()), ..look };

@@ -1,7 +1,7 @@
 name: defpresenter_desktop
 description: App Windows di DefPresenter, regia e proiezione.
 publish_to: none
-version: 0.3.0+3
+version: 0.4.0+4
 resolution: workspace
 
 environment:

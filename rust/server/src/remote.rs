@@ -74,7 +74,8 @@ pub async fn run(
                 }
             }
             let address = chosen.as_ref().map(|n| n.address);
-            let qr = address.zip(port).map(|(a, p)| Qr::new(&pairing::link(a, p, &hub.server_id)));
+            let qr =
+                address.zip(port).and_then(|(a, p)| Qr::new(&pairing::link(a, p, &hub.server_id)));
             hub.update(|remote| {
                 remote.enabled = true;
                 remote.networks = networks;

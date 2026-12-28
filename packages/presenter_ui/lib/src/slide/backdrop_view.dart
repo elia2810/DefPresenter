@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../theme/colors.dart';
 import '../wallpaper/wallpaper.dart';
 import 'slide_media.dart';
-import 'slide_style.dart';
+import 'backdrop.dart';
 
 /// Lo sfondo di una slide o dello schermo d'attesa. Riempie lo spazio.
 class BackdropView extends StatelessWidget {

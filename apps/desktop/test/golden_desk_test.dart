@@ -77,7 +77,6 @@ void main() {
       ('Aspetto', 'appearance'),
       ('Libreria', 'library'),
       ('Proiettore', 'projector'),
-      ('Stile delle slide', 'styles'),
       ('Telefono e tablet', 'remote'),
     ]) {
       await tester.click(find.widgetWithText(NavItem, page));
@@ -111,6 +110,31 @@ void main() {
     await tester.click(find.byType(ListRow).at(2));
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await check(tester, 'desk_picked');
+  });
+
+  testWidgets('temi', (tester) async {
+    for (final brightness in Brightness.values) {
+      final engine = FakeEngine();
+      await engine.fillCategories();
+      await engine.setCategoryTheme(3, 'stelle');
+      await tester.openApp(
+        settings: desk(brightness),
+        engine: engine,
+        still: true,
+        size: const Size(1440, 860),
+      );
+      await tester.click(tab('Temi').first);
+      await tester.click(find.text('Notte di stelle'));
+      await check(tester, 'desk_themes_${brightness.name}');
+    }
+    await tester.click(tab('Canti').first);
+    await tester.click(
+      find.byWidgetPredicate(
+        (w) => w is ListRow && w.title == 'Canto di Natale',
+      ),
+    );
+    await tester.click(find.text('Tema: Notte di stelle'));
+    await check(tester, 'desk_theme_picker');
   });
 
   testWidgets('vuoto e finestra piccola', (tester) async {

@@ -33,10 +33,14 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
   smette di disegnare e al ritorno si vede per un attimo la slide di prima.
 - `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. Nel Classico sono lo stesso colore.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
-- Stili e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
-  solo `SlideStyle`/`IdleScreen` in presenter_ui. Un valore sconosciuto non deve mai fermare la proiezione.
+- Temi e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
+  solo `SlideTheme`/`IdleScreen` in presenter_ui. Le chiavi si chiamano ancora `slide_styles` e simili, e nel protocollo
+  `style`: `SlideTheme.parse` legge anche gli stili della 0.3. Un valore sconosciuto non deve mai fermare la proiezione.
 - Immagini e video si indicano con il solo nome del file, controllato da `mediaName` e in Rust da `media::is_name`: mai un
   percorso. Alla rete si danno solo quelli in uso, elencati nello stato.
+- Quale tema ha un canto lo decide solo `Library::theme_of`: il suo, poi quello della prima categoria che ne ha uno. Temi e
+  categorie si cambiano da `Engine`, così ciò che è in proiezione si aggiorna subito.
+- Le parole sono l'unico elemento che c'è sempre in un tema, una volta sola.
 - La misura del testo di una slide la decide solo `SlideLayout`. `isSmall` è l'avviso "testo piccolo".
 - L'app Android non calcola nulla: mostra lo stato che arriva dal PC e manda comandi. Senza rete
   tiene le ultime parole e spegne i pulsanti.
@@ -108,4 +112,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 15 in corso: categorie e scaletta.
+Fase 16 in corso: temi. Poi esce la v0.4.

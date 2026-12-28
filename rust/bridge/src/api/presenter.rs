@@ -164,6 +164,7 @@ impl Presenter {
                 name: c.name,
                 color: c.color,
                 song_count: c.song_count,
+                theme: c.theme,
             })
             .collect())
     }
@@ -180,12 +181,31 @@ impl Presenter {
 
     /// I suoi canti restano in libreria.
     pub fn delete_category(&self, id: i64) -> Result<(), String> {
-        self.engine.library().delete_category(id).map_err(message)
+        self.engine.delete_category(id).map_err(message)
     }
 
     /// Mette i canti in una categoria, o li toglie.
     pub fn categorize(&self, id: i64, songs: Vec<i64>, inside: bool) -> Result<(), String> {
-        self.engine.library().categorize(id, &songs, inside).map_err(message)
+        self.engine.categorize(id, &songs, inside).map_err(message)
+    }
+
+    /// Dà un tema a questi canti. Senza, vale quello della categoria.
+    pub fn set_song_theme(&self, songs: Vec<i64>, theme: Option<String>) -> Result<(), String> {
+        self.engine.set_song_theme(&songs, theme.as_deref()).map_err(message)
+    }
+
+    pub fn set_category_theme(&self, id: i64, theme: Option<String>) -> Result<(), String> {
+        self.engine.set_category_theme(id, theme.as_deref()).map_err(message)
+    }
+
+    /// Il tema è stato eliminato: chi lo usava torna a quello solito.
+    pub fn forget_theme(&self, theme: String) -> Result<(), String> {
+        self.engine.forget_theme(&theme).map_err(message)
+    }
+
+    /// Quanti canti hanno scelto ogni tema.
+    pub fn theme_uses(&self) -> Result<HashMap<String, u32>, String> {
+        self.engine.library().theme_uses().map_err(message)
     }
 
     /// I canti in scaletta, in ordine.
@@ -204,6 +224,7 @@ impl Presenter {
         let library = self.engine.library();
         let song = optional(library.song(id))?;
         let categories = library.categories_of(id).map_err(message)?;
+        let theme = optional(library.theme_of(id))?.flatten();
         Ok(song.map(|s| SongDetails {
             id: s.id,
             slides: models::slides(&s.slides()),
@@ -211,6 +232,8 @@ impl Presenter {
             author: s.author,
             text: s.text,
             categories: models::ids(&categories),
+            own_theme: s.theme,
+            theme,
         }))
     }
 
@@ -381,6 +404,13 @@ pub fn set_window_title(title: String) {
 #[frb(sync)]
 pub fn split_text(text: String) -> Vec<SlideData> {
     models::slides(&presenter_core::split_slides(&text))
+}
+
+/// I quadretti di un QR, una riga dopo l'altra: `true` dove è scuro. `None` se il
+/// testo è troppo lungo.
+#[frb(sync)]
+pub fn qr_code(text: String) -> Option<Vec<bool>> {
+    presenter_server::Qr::new(&text).map(|qr| qr.dark)
 }
 
 /// Ciò che non esiste più non è un errore.

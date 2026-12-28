@@ -20,6 +20,11 @@ void setWindowTitle({required String title}) =>
 List<SlideData> splitText({required String text}) =>
     RustLib.instance.api.crateApiPresenterSplitText(text: text);
 
+/// I quadretti di un QR, una riga dopo l'altra: `true` dove è scuro. `None` se il
+/// testo è troppo lungo.
+List<bool>? qrCode({required String text}) =>
+    RustLib.instance.api.crateApiPresenterQrCode(text: text);
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Presenter>>
 abstract class Presenter implements RustOpaqueInterface {
   Future<BibleItem?> activeBible();
@@ -65,6 +70,9 @@ abstract class Presenter implements RustOpaqueInterface {
 
   /// Salva canti, Bibbie e impostazioni in un file.
   Future<void> exportLibrary({required String path});
+
+  /// Il tema è stato eliminato: chi lo usava torna a quello solito.
+  Future<void> forgetTheme({required String theme});
 
   /// Gli id dei libri che corrispondono alla ricerca.
   Future<Int64List> matchingBooks({
@@ -125,6 +133,8 @@ abstract class Presenter implements RustOpaqueInterface {
 
   Future<CommandOutcome> setBlack({required bool black});
 
+  Future<void> setCategoryTheme({required PlatformInt64 id, String? theme});
+
   /// Dà o toglie a un telefono il permesso di comandare.
   Future<void> setDevicePermission({
     required String id,
@@ -139,6 +149,9 @@ abstract class Presenter implements RustOpaqueInterface {
   Future<void> setSetlist({required Int64List songs});
 
   Future<void> setSetting({required String key, required String value});
+
+  /// Dà un tema a questi canti. Senza, vale quello della categoria.
+  Future<void> setSongTheme({required Int64List songs, String? theme});
 
   /// I canti in scaletta, in ordine.
   Future<List<SongItem>> setlist();
@@ -169,4 +182,7 @@ abstract class Presenter implements RustOpaqueInterface {
 
   /// Lo stato della proiezione: quello attuale, poi ogni cambio.
   Stream<ProjectionState> states();
+
+  /// Quanti canti hanno scelto ogni tema.
+  Future<Map<String, int>> themeUses();
 }

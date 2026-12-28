@@ -32,7 +32,7 @@ export 'src/components/popover.dart'
         MenuRow,
         Popover;
 export 'src/components/pressable.dart';
-export 'src/components/qr_view.dart';
+export 'src/components/qr_view.dart' show QrView;
 export 'src/components/search_field.dart';
 export 'src/components/segmented_selector.dart';
 export 'src/components/slide_card.dart';
@@ -48,11 +48,15 @@ export 'src/motion/moving_panel.dart';
 export 'src/motion/page_slide.dart';
 export 'src/motion/section_slider.dart';
 export 'src/motion/verse_stage.dart';
+export 'src/slide/backdrop.dart'
+    show Backdrop, BackdropKind, IdleKind, IdleScreen, mediaName;
 export 'src/slide/backdrop_view.dart';
+export 'src/slide/element_view.dart' show ElementView, SlideClock;
 export 'src/slide/free_screen.dart';
+export 'src/slide/slide_content.dart';
 export 'src/slide/slide_layout.dart';
 export 'src/slide/slide_media.dart' show SlideMedia;
-export 'src/slide/slide_style.dart';
+export 'src/slide/slide_theme.dart';
 export 'src/slide/slide_view.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/metrics.dart';
