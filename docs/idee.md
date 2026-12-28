@@ -9,3 +9,6 @@ Funzioni non previste dal piano. Si scrivono qui e si decidono con l'utente, non
 - **Schermo acceso anche in Comando:** oggi resta acceso solo in Canto, come dice il piano.
 - **Aprire l'app dal QR:** inquadrandolo con la fotocamera del telefono, senza aprire prima l'app.
 - **QR sul proiettore:** mostrare il QR a tutto schermo, così l'assemblea si collega da sola.
+- **Categorie e scaletta sul telefono:** in Comando si cercano ancora tutti i canti insieme, e a fine canto Avanti si ferma.
+- **Più scalette:** salvarne una per ogni incontro, con un nome o una data. Oggi ce n'è una sola.
+- **Ordine delle categorie:** cambiarlo trascinandole. Oggi restano nell'ordine in cui sono nate.

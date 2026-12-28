@@ -66,7 +66,8 @@ impl Library {
         })
     }
 
-    /// Una copia del canto, con un titolo che non c'è ancora.
+    /// Una copia del canto, nelle stesse categorie e con un titolo che non c'è
+    /// ancora.
     pub fn duplicate_song(&mut self, id: i64) -> Result<i64> {
         self.write(|t| {
             let original = song(t, id)?;
@@ -77,7 +78,14 @@ impl Library {
                 }
                 title = format!("{} (copia {number})", original.title);
             }
-            t.add_song(&SongDraft { title, author: original.author, text: original.text })
+            let draft = SongDraft { title, author: original.author, text: original.text };
+            let copy = t.add_song(&draft)?;
+            t.execute(
+                "INSERT INTO song_categories (song_id, category_id)
+                 SELECT ?2, category_id FROM song_categories WHERE song_id = ?1",
+                [id, copy],
+            )?;
+            Ok(copy)
         })
     }
 

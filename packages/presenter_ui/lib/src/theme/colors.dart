@@ -268,6 +268,27 @@ class PresenterColors {
     (final kind?, Brightness.light) => oklch(0.48, 0.11, kind.hue),
   };
 
+  /// Le tinte delle categorie dei canti, abbastanza diverse tra vicine.
+  static const _categories = [
+    60.0,
+    300.0,
+    20.0,
+    160.0,
+    245.0,
+    105.0,
+    200.0,
+    340.0,
+  ];
+
+  /// Il segno di una categoria, dato il numero del suo colore.
+  Color category(int? number) {
+    if (number == null) return muted;
+    final hue = _categories[number % _categories.length];
+    return brightness == Brightness.dark
+        ? oklch(0.76, 0.115, hue)
+        : oklch(0.58, 0.13, hue);
+  }
+
   static PresenterColors lerp(PresenterColors a, PresenterColors b, double t) {
     Color mix(Color Function(PresenterColors) of) =>
         Color.lerp(of(a), of(b), t)!;

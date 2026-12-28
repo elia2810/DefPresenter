@@ -6,6 +6,16 @@ pub struct SongItem {
     pub id: i64,
     pub title: String,
     pub author: String,
+    /// Gli id delle sue categorie.
+    pub categories: Vec<i32>,
+}
+
+pub struct CategoryItem {
+    pub id: i64,
+    pub name: String,
+    /// Un numero da 0 in su. La tinta la sceglie l'interfaccia.
+    pub color: u32,
+    pub song_count: u32,
 }
 
 pub struct SongDetails {
@@ -15,6 +25,8 @@ pub struct SongDetails {
     /// Il testo intero, com'è scritto.
     pub text: String,
     pub slides: Vec<SlideData>,
+    /// Gli id delle sue categorie.
+    pub categories: Vec<i32>,
 }
 
 pub struct SlideData {
@@ -124,6 +136,17 @@ pub enum CommandOutcome {
     AtEnd,
     /// La slide o il canto non esiste più.
     Missing,
+}
+
+#[frb(ignore)]
+pub(crate) fn song(song: core::SongSummary, categories: &[i64]) -> SongItem {
+    SongItem { id: song.id, title: song.title, author: song.author, categories: ids(categories) }
+}
+
+/// In Dart un elenco di `i64` è un tipo scomodo. Le categorie sono poche.
+#[frb(ignore)]
+pub(crate) fn ids(ids: &[i64]) -> Vec<i32> {
+    ids.iter().map(|&id| id as i32).collect()
 }
 
 #[frb(ignore)]

@@ -256,10 +256,10 @@ class AppSettings {
   );
 }
 
-/// Le larghezze dell'elenco e della colonna con l'anteprima.
+/// Le larghezze dell'elenco, della colonna con l'anteprima e delle categorie.
 @immutable
 class DeskColumns {
-  const DeskColumns(this.list, this.side);
+  const DeskColumns(this.list, this.side, [this.categories = 170]);
 
   /// Un valore che non si capisce vale come quello iniziale.
   factory DeskColumns.parse(String? text) =>
@@ -268,29 +268,45 @@ class DeskColumns {
           list.toDouble(),
           side.toDouble(),
         )._limited,
+        [final int list, final int side, final int categories] => DeskColumns(
+          list.toDouble(),
+          side.toDouble(),
+          categories.toDouble(),
+        )._limited,
         _ => usual,
       };
 
-  static const usual = DeskColumns(300, 340);
+  static const usual = DeskColumns(260, 340);
 
   final double list;
   final double side;
+  final double categories;
 
-  DeskColumns drag({double list = 0, double side = 0}) =>
-      DeskColumns(this.list + list, this.side + side)._limited;
+  DeskColumns drag({double list = 0, double side = 0, double categories = 0}) =>
+      DeskColumns(
+        this.list + list,
+        this.side + side,
+        this.categories + categories,
+      )._limited;
 
-  DeskColumns get _limited =>
-      DeskColumns(list.clamp(200, 520), side.clamp(270, 520));
+  DeskColumns get _limited => DeskColumns(
+    list.clamp(200, 520),
+    side.clamp(270, 520),
+    categories.clamp(130, 320),
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is DeskColumns && other.list == list && other.side == side;
+      other is DeskColumns &&
+      other.list == list &&
+      other.side == side &&
+      other.categories == categories;
 
   @override
-  int get hashCode => Object.hash(list, side);
+  int get hashCode => Object.hash(list, side, categories);
 
   @override
-  String toString() => '${list.round()},${side.round()}';
+  String toString() => '${list.round()},${side.round()},${categories.round()}';
 }
 
 /// Le impostazioni lette all'avvio. Si impostano in `main`.

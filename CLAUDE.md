@@ -27,6 +27,8 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
   (`shell.dart` e `desk/`). Ogni funzione nuova va fatta e provata in tutti e due.
 - Chi scrive un canto vede parti con un'etichetta (`SongBlock`), ma si salva sempre il testo unico con `textOf`. Le parti
   si ricavano dalle slide del motore: `song_blocks.dart` non decide mai dove finisce una slide.
+- Le categorie stanno nell'ordine in cui sono nate, e ne hanno solo un numero di colore: la tinta la dà `colors.category`.
+- La scaletta sta nel motore, ma aprire il canto dopo è dell'app: "Avanti" a fine canto apre, non proietta mai da solo.
 - Con lo schermo libero la finestra del proiettore resta aperta ma invisibile (`DWMWA_CLOAK`). Mai `SW_HIDE`: Flutter
   smette di disegnare e al ritorno si vede per un attimo la slide di prima.
 - `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. Nel Classico sono lo stesso colore.
@@ -106,4 +108,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 14 in corso: schermo libero e strofe.
+Fase 15 in corso: categorie e scaletta.

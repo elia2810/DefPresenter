@@ -6,16 +6,23 @@ import '../engine/engine.dart';
 import '../layout.dart';
 import '../library/import_menu.dart';
 import '../state/editor.dart';
-import '../state/library.dart';
+import '../state/categories.dart';
 import '../state/look.dart';
 import '../state/navigation.dart';
+import '../state/picks.dart';
 import '../state/projection.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
 import '../widgets/section_button.dart';
+import 'category_choices.dart';
+import 'category_list.dart';
+import 'picked_songs.dart';
+import 'setlist_panel.dart';
 import 'song_editor.dart';
+import 'song_list.dart';
+import 'song_menu.dart';
 
 /// L'elenco dei canti, che si sposta di lato quando se ne apre uno.
 class SongsSection extends ConsumerWidget {
@@ -25,13 +32,31 @@ class SongsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final layout = this.layout.forSongs;
     final editing = ref.watch(editorProvider) != null;
-    final open = ref.watch(openSongProvider) != null;
+    final picking = ref.watch(songPicksProvider.select((p) => p != null));
+    // Mentre si scelgono più canti quello aperto non si vede: da scrivania al suo
+    // posto ci sono i canti scelti, altrimenti l'elenco riprende tutto il posto.
+    final open = ref.watch(openSongProvider) != null && !picking;
     final empty = ref.watch(songCountProvider).value == 0;
     return Stack(
       clipBehavior: Clip.none,
       children: [
+        if (layout.categories case final rect?)
+          MovingPanel(
+            key: const ValueKey('categorie'),
+            rect: rect,
+            visible: !empty,
+            child: IgnorePointer(
+              ignoring: editing,
+              child: ExcludeFocus(
+                excluding: editing,
+                child: const Panel(child: _Categories()),
+              ),
+            ),
+          ),
         MovingPanel(
+          key: const ValueKey('elenco'),
           rect: layout.list(open: open),
           visible:
               !empty &&
@@ -42,22 +67,41 @@ class SongsSection extends ConsumerWidget {
             ignoring: editing,
             child: ExcludeFocus(
               excluding: editing,
-              child: const GrowIn(child: Panel(child: _SongList())),
+              child: GrowIn(
+                child: Panel(child: SongList(layout: layout)),
+              ),
             ),
           ),
         ),
         MovingPanel(
+          key: const ValueKey('benvenuto'),
           rect: layout.welcome,
           visible: empty && !editing,
           child: Panel(child: empty ? const _NoSongs() : const SizedBox()),
         ),
-        if (layout.fixedList)
+        if (layout.fixedList) ...[
           MovingPanel(
+            key: const ValueKey('niente'),
             rect: layout.detail,
-            visible: !open && !editing && !empty,
+            visible: !open && !picking && !editing && !empty,
             child: const Panel(child: _NothingOpen()),
           ),
+          MovingPanel(
+            key: const ValueKey('scelti'),
+            rect: layout.detail,
+            visible: picking && !editing,
+            child: const Panel(child: PickedSongs()),
+          ),
+        ],
+        if (layout.under case final rect?)
+          MovingPanel(
+            key: const ValueKey('scaletta'),
+            rect: rect,
+            visible: !editing && !empty,
+            child: const Panel(child: SetlistPanel()),
+          ),
         MovingPanel(
+          key: const ValueKey('canto'),
           rect: layout.detail,
           visible: open && !editing,
           hiddenOffset: const Offset(70, 0),
@@ -84,6 +128,31 @@ class SongsSection extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Il riquadro delle categorie, da scrivania.
+class _Categories extends ConsumerWidget {
+  const _Categories();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      DeskBar(
+        title: 'Categorie',
+        actions: [
+          NumberButton(
+            icon: IconPaths.add,
+            semanticLabel: 'Nuova categoria',
+            onTap: () => ref
+                .read(categoryRequestProvider.notifier)
+                .open(const NamingCategory()),
+          ),
+        ],
+      ),
+      const Expanded(child: CategoryList()),
+    ],
+  );
 }
 
 class _NothingOpen extends StatelessWidget {
@@ -129,98 +198,6 @@ class _NoSongs extends ConsumerWidget {
   );
 }
 
-class _SongList extends ConsumerStatefulWidget {
-  const _SongList();
-
-  @override
-  ConsumerState<_SongList> createState() => _SongListState();
-}
-
-class _SongListState extends ConsumerState<_SongList> {
-  final _opened = Stopwatch()..start();
-
-  /// All'apertura le righe entrano una dopo l'altra. Dopo, quelle che compaiono
-  /// scorrendo o cercando sono già al loro posto.
-  bool get _entering => _opened.elapsedMilliseconds < 1500;
-
-  @override
-  Widget build(BuildContext context) {
-    final songs = ref.watch(songsProvider);
-    final open = ref.watch(openSongProvider);
-    final live = ref.watch(liveProvider.select((l) => l?.songId));
-    final found = songs.value;
-    final shape = context.shape;
-    final search = SearchField(
-      hint: 'Titolo o parole',
-      focusNode: ref.watch(searchFocusProvider(Section.songs)),
-      onChanged: ref.read(songQueryProvider.notifier).set,
-    );
-    final add = AddSongMenu(
-      anchor: (context, open) => AppButton(
-        icon: IconPaths.add,
-        semanticLabel: 'Aggiungi un canto',
-        height: 52,
-        onTap: open,
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (shape.isDesk) DeskBar(title: 'Elenco', actions: [add]),
-        Padding(
-          padding: shape(
-            const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            const EdgeInsets.all(8),
-          ),
-          child: shape.isDesk
-              ? search
-              : Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(child: search),
-                    add,
-                  ],
-                ),
-        ),
-        Expanded(
-          child: switch (found) {
-            null => EmptyMessage(songs.hasError ? '${songs.error}' : ''),
-            [] => const EmptyMessage('Nessun canto trovato.'),
-            _ => ListView.separated(
-              padding: shape(
-                const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                EdgeInsets.zero,
-              ),
-              itemCount: found.length,
-              separatorBuilder: (_, _) => SizedBox(height: shape(4, 0)),
-              itemBuilder: (context, i) => RiseIn(
-                key: ValueKey(found[i].id),
-                index: i,
-                delay: const Duration(milliseconds: 350),
-                animate: _entering,
-                child: _SongMenu(
-                  id: found[i].id,
-                  alignEnd: false,
-                  anchor: (context, menu) => ListRow(
-                    title: found[i].title,
-                    subtitle: found[i].author.isEmpty ? null : found[i].author,
-                    selected: found[i].id == open,
-                    live: found[i].id == live,
-                    onTap: () =>
-                        ref.read(openSongProvider.notifier).open(found[i].id),
-                    // Il canto resta quello aperto: il menu è di questa riga.
-                    onSecondaryTap: menu,
-                  ),
-                ),
-              ),
-            ),
-          },
-        ),
-      ],
-    );
-  }
-}
-
 class _OpenSong extends ConsumerStatefulWidget {
   const _OpenSong();
 
@@ -244,10 +221,11 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
       children: [
         PanelHeader(
           title: song.title,
-          subtitle: _Subtitle(song.author),
+          subtitle: _Subtitle(song),
           actions: [
-            _SongMenu(
-              id: song.id,
+            SongMenu(
+              ids: [song.id],
+              categories: song.categories.toSet(),
               anchor: (context, open) => NumberButton(
                 icon: IconPaths.more,
                 semanticLabel: 'Altre azioni sul canto',
@@ -285,11 +263,11 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
   }
 }
 
-/// L'autore, e se vedere il testo o le slide.
+/// L'autore, le categorie, e se vedere il testo o le slide.
 class _Subtitle extends ConsumerWidget {
-  const _Subtitle(this.author);
+  const _Subtitle(this.song);
 
-  final String author;
+  final SongDetails song;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
@@ -307,56 +285,33 @@ class _Subtitle extends ConsumerWidget {
               .read(settingsProvider.notifier)
               .change((s) => s.copyWith(songsAsSlides: slides)),
         ),
-        if (author.isNotEmpty)
+        Popover(
+          width: context.shape(340, 280),
+          anchor: (context, open) => AppButton(
+            label: categoryNames(song.categories, {
+              for (final c
+                  in ref.watch(categoriesProvider).value ??
+                      const <CategoryItem>[])
+                c.id: c.name,
+            }),
+            compact: true,
+            height: 44,
+            onTap: open,
+          ),
+          content: (context, close) => Padding(
+            padding: EdgeInsets.all(context.shape(14, 10)),
+            child: SongCategoryChoices(
+              songs: [song.id],
+              categories: song.categories.toSet(),
+            ),
+          ),
+        ),
+        if (song.author.isNotEmpty)
           Text(
-            author,
+            song.author,
             style: TextStyles.small.copyWith(color: context.colors.muted),
           ),
       ],
     ),
   );
-}
-
-/// Cosa si può fare con un canto, aperto o solo in elenco.
-class _SongMenu extends ConsumerWidget {
-  const _SongMenu({
-    required this.id,
-    this.alignEnd = true,
-    required this.anchor,
-  });
-
-  final int id;
-  final bool alignEnd;
-  final Widget Function(BuildContext context, VoidCallback open) anchor;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final live = ref.watch(liveProvider.select((l) => l?.songId == id));
-    return ActionMenu(
-      width: context.shape(300, 220),
-      alignEnd: alignEnd,
-      anchor: anchor,
-      actions: [
-        MenuAction(
-          label: 'Modifica',
-          onSelected: () => ref.read(editorProvider.notifier).editById(id),
-        ),
-        MenuAction(
-          label: 'Duplica',
-          onSelected: () => ref.read(libraryProvider).duplicateSong(id),
-        ),
-        MenuAction(
-          label: 'Elimina…',
-          confirmation: Confirmation(
-            title: 'Eliminare questo canto?',
-            detail: live
-                ? 'Non si può annullare. A schermo resta finché non lo togli.'
-                : 'Non si può annullare.',
-            action: 'Elimina',
-          ),
-          onSelected: () => ref.read(libraryProvider).deleteSong(id),
-        ),
-      ],
-    );
-  }
 }

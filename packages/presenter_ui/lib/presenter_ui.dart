@@ -7,6 +7,8 @@ export 'src/components/app_slider.dart';
 export 'src/components/app_switch.dart';
 export 'src/components/book_cell.dart';
 export 'src/components/buttons.dart';
+export 'src/components/category_tag.dart';
+export 'src/components/check_mark.dart';
 export 'src/components/desk_frame.dart';
 export 'src/components/empty_state.dart';
 export 'src/components/grid_cell.dart';
@@ -21,7 +23,14 @@ export 'src/components/notice.dart';
 export 'src/components/option_card.dart';
 export 'src/components/panel.dart' show Panel;
 export 'src/components/popover.dart'
-    show ActionMenu, ConfirmButton, Confirmation, MenuAction, MenuRow;
+    show
+        ActionMenu,
+        ConfirmButton,
+        Confirmation,
+        MenuAction,
+        MenuList,
+        MenuRow,
+        Popover;
 export 'src/components/pressable.dart';
 export 'src/components/qr_view.dart';
 export 'src/components/search_field.dart';

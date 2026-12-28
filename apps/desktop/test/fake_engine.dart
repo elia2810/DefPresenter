@@ -37,6 +37,7 @@ class FakeEngine implements Engine {
         title: title,
         author: author,
         text: '[Strofa 1]\n${_lines.join('\n')}',
+        categories: Int32List(0),
         slides: [
           _slide('Strofa 1', 0),
           _slide('Ritornello', 2),
@@ -84,16 +85,121 @@ class FakeEngine implements Engine {
     yield* _changes.stream;
   }
 
+  /// Le categorie, e i canti di ognuna.
+  final _categories = <int, String>{};
+  final inCategory = <int, Set<int>>{};
+  List<int> _setlist = [];
+
+  /// Come nel mockup: quattro categorie e tre canti in scaletta.
+  Future<void> fillCategories() async {
+    for (final (name, songs) in const [
+      ('Lode', [1, 4, 5, 6]),
+      ('Adorazione', [2, 3, 5]),
+      ('Natale', [7]),
+      ('Santa Cena', <int>[]),
+    ]) {
+      await categorize(await addCategory(name), songs, inside: true);
+    }
+    await setSetlist([4, 5, 6]);
+  }
+
+  Int32List _categoriesOf(int song) => Int32List.fromList([
+    for (final id in _categories.keys)
+      if (inCategory[id]!.contains(song)) id,
+  ]);
+
+  SongItem _item(SongDetails s) => SongItem(
+    id: s.id,
+    title: s.title,
+    author: s.author,
+    categories: _categoriesOf(s.id),
+  );
+
   @override
-  Future<List<SongItem>> searchSongs(String query) async => [
+  Future<List<SongItem>> searchSongs(String query, {int? category}) async => [
     for (final s in _songs.sortedByTitle)
-      if (s.title.toLowerCase().contains(query.trim().toLowerCase()))
-        SongItem(id: s.id, title: s.title, author: s.author),
+      if (s.title.toLowerCase().contains(query.trim().toLowerCase()) &&
+          (category == null || (inCategory[category]?.contains(s.id) ?? false)))
+        _item(s),
   ];
 
   @override
-  Future<SongDetails?> song(int id) async =>
-      _songs.where((s) => s.id == id).firstOrNull;
+  Future<List<CategoryItem>> categories() async => [
+    for (final (i, MapEntry(:key, :value)) in _categories.entries.indexed)
+      CategoryItem(
+        id: key,
+        name: value,
+        color: i,
+        songCount: inCategory[key]!.length,
+      ),
+  ];
+
+  int? _named(String name) => _categories.entries
+      .where((e) => e.value.toLowerCase() == name.trim().toLowerCase())
+      .firstOrNull
+      ?.key;
+
+  @override
+  Future<int> addCategory(String name) async {
+    _check();
+    if (_named(name) case final known?) return known;
+    final id = (_categories.keys.lastOrNull ?? 0) + 1;
+    _categories[id] = name.trim();
+    inCategory[id] = {};
+    return id;
+  }
+
+  @override
+  Future<void> renameCategory(int id, String name) async {
+    _check();
+    if ((_named(name) ?? id) != id) throw 'C’è già una categoria «$name»';
+    _categories[id] = name.trim();
+  }
+
+  @override
+  Future<void> deleteCategory(int id) async {
+    _check();
+    _categories.remove(id);
+    inCategory.remove(id);
+  }
+
+  @override
+  Future<void> categorize(
+    int id,
+    List<int> songs, {
+    required bool inside,
+  }) async {
+    _check();
+    inside ? inCategory[id]?.addAll(songs) : inCategory[id]?.removeAll(songs);
+  }
+
+  @override
+  Future<List<SongItem>> setlist() async => [
+    for (final id in _setlist)
+      for (final s in _songs)
+        if (s.id == id) _item(s),
+  ];
+
+  @override
+  Future<void> setSetlist(List<int> songs) async {
+    _check();
+    _setlist = [...songs.toSet()];
+  }
+
+  @override
+  Future<SongDetails?> song(int id) async {
+    final s = _songs.where((s) => s.id == id).firstOrNull;
+    return s == null
+        ? null
+        : SongDetails(
+            id: s.id,
+            title: s.title,
+            author: s.author,
+            text: s.text,
+            slides: s.slides,
+            categories: _categoriesOf(id),
+          );
+  }
 
   @override
   Future<int> songCount() async => _songs.length;
@@ -113,6 +219,7 @@ class FakeEngine implements Engine {
       author: author.trim(),
       text: text,
       slides: splitText(text),
+      categories: Int32List(0),
     );
     _songs.removeWhere((s) => s.id == id);
     _songs.add(song);
@@ -133,6 +240,10 @@ class FakeEngine implements Engine {
   Future<void> deleteSong(int id) async {
     _check();
     _songs.removeWhere((s) => s.id == id);
+    _setlist.remove(id);
+    for (final songs in inCategory.values) {
+      songs.remove(id);
+    }
     if (state.live?.songId == id) {
       _set(live: _at(state.live!, 0, linked: false));
     }
@@ -273,6 +384,9 @@ class FakeEngine implements Engine {
     commands.add('restore $path');
     _songs.clear();
     _bibles.clear();
+    _categories.clear();
+    inCategory.clear();
+    _setlist.clear();
     saved
       ..clear()
       ..['theme'] = 'light';
@@ -419,6 +533,7 @@ class FakeImport implements FileImport {
   late FakeEngine engine;
   List<String>? paths;
   List<DuplicateChoice>? choices;
+  List<String>? categories;
   bool cancelled = false;
 
   @override
@@ -429,8 +544,12 @@ class FakeImport implements FileImport {
   }
 
   @override
-  Future<ImportResult?> saveSongs(List<DuplicateChoice> choices) async {
+  Future<ImportResult?> saveSongs(
+    List<DuplicateChoice> choices,
+    List<String> categories,
+  ) async {
     this.choices = choices;
+    this.categories = categories;
     var (added, replaced, skipped) = (0, 0, 0);
     for (final (i, song) in songs.indexed) {
       final enters =
@@ -438,7 +557,16 @@ class FakeImport implements FileImport {
           (song.status == ImportStatus.different &&
               choices[i] != DuplicateChoice.skip);
       if (enters) {
-        await engine.saveSong(title: song.title, author: '', text: 'Testo');
+        final id = await engine.saveSong(
+          title: song.title,
+          author: '',
+          text: 'Testo',
+        );
+        for (final name in categories) {
+          await engine.categorize(await engine.addCategory(name), [
+            id,
+          ], inside: true);
+        }
         added++;
       } else if (song.status != ImportStatus.failed) {
         skipped++;

@@ -37,6 +37,13 @@ sealed class DesktopLayout {
   Rect? get under;
   Rect get projectionBar;
 
+  /// Lo stesso, con i posti che servono solo ai canti.
+  DesktopLayout get forSongs => this;
+
+  /// Le categorie dei canti. `null` se non hanno un riquadro loro: allora stanno
+  /// nell'elenco.
+  Rect? get categories => null;
+
   /// L'elenco dei canti o dei libri.
   Rect list({required bool open});
 
@@ -264,9 +271,14 @@ class ClassicLayout extends DesktopLayout {
 /// Riquadri a filo che riempiono la finestra, tra le schede in cima e la riga
 /// di stato in fondo.
 class DeskLayout extends DesktopLayout {
-  const DeskLayout(super.size, this.columns);
+  const DeskLayout(super.size, this.columns) : _songs = false;
+
+  const DeskLayout._songs(super.size, this.columns) : _songs = true;
 
   final DeskColumns columns;
+
+  /// A sinistra dell'elenco c'è la colonna delle categorie.
+  final bool _songs;
 
   static const _gap = Splitter.thickness;
   static const _barHeight = 68.0;
@@ -289,6 +301,21 @@ class DeskLayout extends DesktopLayout {
   double get _list => math.min(columns.list, size.width * 0.27);
 
   double get _right => narrow ? size.width : size.width - _side - _gap;
+
+  @override
+  DeskLayout get forSongs => DeskLayout._songs(size, columns);
+
+  /// In una finestra stretta toglierebbe il posto al canto.
+  @override
+  Rect? get categories => _songs && size.width >= 1200
+      ? DesktopLayout._rect(0, _top, columns.categories, _bottom)
+      : null;
+
+  double get _listLeft => switch (categories) {
+    final column? => column.right + _gap,
+    null => 0,
+  };
+  double get _listRight => _listLeft + _list;
 
   Rect get _full => DesktopLayout._rect(0, _top, _right, _bottom);
 
@@ -313,12 +340,14 @@ class DeskLayout extends DesktopLayout {
       DesktopLayout._rect(0, _bottom + _gap, size.width, _status);
 
   @override
-  Rect list({required bool open}) =>
-      narrow ? _full : DesktopLayout._rect(0, _top, _list, _bottom);
+  Rect list({required bool open}) => narrow
+      ? _full
+      : DesktopLayout._rect(_listLeft, _top, _listRight, _bottom);
 
   @override
-  Rect get detail =>
-      narrow ? _full : DesktopLayout._rect(_list + _gap, _top, _right, _bottom);
+  Rect get detail => narrow
+      ? _full
+      : DesktopLayout._rect(_listRight + _gap, _top, _right, _bottom);
 
   @override
   Rect get welcome => _full;
@@ -341,8 +370,13 @@ class DeskLayout extends DesktopLayout {
   @override
   Rect get settings => _full;
 
-  /// La fessura tra l'elenco e il centro, e quella prima della colonna.
-  Rect get listSplitter => Rect.fromLTRB(_list, _top, _list + _gap, _bottom);
+  /// Le fessure dopo le categorie, dopo l'elenco e prima della colonna.
+  Rect? get categoriesSplitter => switch (categories) {
+    final column? => Rect.fromLTWH(column.right, _top, _gap, column.height),
+    null => null,
+  };
+  Rect get listSplitter =>
+      Rect.fromLTRB(_listRight, _top, _listRight + _gap, _bottom);
   Rect get sideSplitter => Rect.fromLTRB(_right, _top, _right + _gap, _bottom);
 
   @override

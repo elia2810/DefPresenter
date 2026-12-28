@@ -6,7 +6,9 @@ import 'package:flutter/widgets.dart';
 import '../motion/entrance.dart';
 import '../motion/motion.dart';
 import '../theme/theme.dart';
+import 'app_icon.dart';
 import 'buttons.dart';
+import 'icon_paths.dart';
 import 'panel.dart';
 import 'pressable.dart';
 
@@ -312,14 +314,20 @@ class Confirmation {
 @immutable
 class MenuAction {
   const MenuAction({
+    this.leading,
     required this.label,
     this.detail,
+    this.checked = false,
     this.confirmation,
     required this.onSelected,
   });
 
+  final Widget? leading;
   final String label;
   final String? detail;
+
+  /// Ha la spunta: sceglierla di nuovo la toglie.
+  final bool checked;
 
   /// Se c'è, si chiede conferma nello stesso riquadro.
   final Confirmation? confirmation;
@@ -376,8 +384,17 @@ class _ActionsState extends State<_Actions> {
       children: [
         for (final action in widget.actions)
           MenuRow(
+            leading: action.leading,
             label: action.label,
             detail: action.detail,
+            selected: action.checked ? true : null,
+            trailing: action.checked
+                ? AppIcon(
+                    IconPaths.check,
+                    strokeWidth: 2.2,
+                    color: context.colors.ink,
+                  )
+                : null,
             onTap: () {
               if (action.confirmation != null) {
                 setState(() => _asking = action);

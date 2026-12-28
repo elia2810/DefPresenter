@@ -1,3 +1,6 @@
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
+    show Int64List;
+
 import '../rust/api/import.dart' as rust;
 import '../rust/api/presenter.dart' as rust;
 import '../rust/frb_generated.dart';
@@ -18,8 +21,36 @@ class RustEngine implements Engine {
   Stream<ProjectionState> states() => _presenter.states();
 
   @override
-  Future<List<SongItem>> searchSongs(String query) =>
-      _presenter.searchSongs(query: query);
+  Future<List<SongItem>> searchSongs(String query, {int? category}) =>
+      _presenter.searchSongs(query: query, category: category);
+
+  @override
+  Future<List<CategoryItem>> categories() => _presenter.categories();
+
+  @override
+  Future<int> addCategory(String name) => _presenter.addCategory(name: name);
+
+  @override
+  Future<void> renameCategory(int id, String name) =>
+      _presenter.renameCategory(id: id, name: name);
+
+  @override
+  Future<void> deleteCategory(int id) => _presenter.deleteCategory(id: id);
+
+  @override
+  Future<void> categorize(int id, List<int> songs, {required bool inside}) =>
+      _presenter.categorize(
+        id: id,
+        songs: Int64List.fromList(songs),
+        inside: inside,
+      );
+
+  @override
+  Future<List<SongItem>> setlist() => _presenter.setlist();
+
+  @override
+  Future<void> setSetlist(List<int> songs) =>
+      _presenter.setSetlist(songs: Int64List.fromList(songs));
 
   @override
   Future<SongDetails?> song(int id) => _presenter.song(id: id);
@@ -154,8 +185,10 @@ class _RustImport implements FileImport {
   Future<ImportPreview?> read(List<String> paths) => _job.read(paths: paths);
 
   @override
-  Future<ImportResult?> saveSongs(List<DuplicateChoice> choices) =>
-      _job.saveSongs(choices: choices);
+  Future<ImportResult?> saveSongs(
+    List<DuplicateChoice> choices,
+    List<String> categories,
+  ) => _job.saveSongs(choices: choices, categories: categories);
 
   @override
   Future<int?> saveBible(int index, String name, String abbreviation) =>

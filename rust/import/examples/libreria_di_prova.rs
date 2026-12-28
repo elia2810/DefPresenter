@@ -83,6 +83,12 @@ const SONGS: [Song; 12] = [
     ),
 ];
 
+const CATEGORIES: [(&str, &[&str]); 3] = [
+    ("Lode", &["Canto di lode", "Canto di apertura", "Canto di esempio"]),
+    ("Adorazione", &["Canto della sera", "Canto di esempio"]),
+    ("Natale", &["Canto di Natale"]),
+];
+
 /// Quanti capitoli ha ognuno dei 66 libri.
 const CHAPTERS: [u32; 66] = [
     50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52,
@@ -111,6 +117,17 @@ fn main() -> Result<(), Box<dyn Error>> {
             text: text.join("\n\n"),
         })?;
     }
+    for (name, titles) in CATEGORIES {
+        let category = library.add_category(name)?;
+        for title in titles {
+            library.categorize(category, &[library.songs_titled(title)?[0].id], true)?;
+        }
+    }
+    let mut setlist = Vec::new();
+    for title in ["Canto di apertura", "Canto di lode", "Canto della sera"] {
+        setlist.push(library.songs_titled(title)?[0].id);
+    }
+    library.set_setlist(&setlist)?;
     library.add_bible(&bible("Bibbia di esempio", "ESE", &CANON[..66]))?;
     library.add_bible(&bible("Nuovo Testamento di prova", "NTP", &CANON[39..66]))?;
     println!("{path}: {} canti e {} Bibbie finte", library.song_count()?, library.bibles()?.len());

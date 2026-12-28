@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/importer.dart';
+import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:presenter_ui/presenter_ui.dart';
@@ -97,6 +98,50 @@ void main() {
     await matches(tester, 'toast');
     await start(tester, FakeImport(bibles: [importBible]));
     await matches(tester, 'import_bible');
+  });
+
+  testWidgets('categorie e scaletta', (tester) async {
+    Future<FakeEngine> full() async {
+      final engine = FakeEngine();
+      await engine.fillCategories();
+      return engine;
+    }
+
+    await tester.openApp(engine: await full());
+    await matches(tester, 'categories');
+    await tester.click(find.widgetWithText(NavItem, 'Santa Cena'));
+    await matches(tester, 'category_empty');
+    await tester.click(find.text('Aggiungi canti').last);
+    await matches(tester, 'category_fill');
+    await tester.click(find.text('Fatto'));
+    await tester.click(find.widgetWithText(NavItem, 'Tutti i canti'));
+    await tester.click(find.text('Seleziona'));
+    await tester.click(find.byType(ListRow).first);
+    await tester.click(find.byType(ListRow).at(2));
+    await tester.click(find.text('Metti in categoria'));
+    await matches(tester, 'picking');
+
+    await tester.openApp(
+      engine: await full(),
+      settings: const AppSettings(
+        appearance: Appearance(brightness: Brightness.light),
+      ),
+    );
+    await tester.click(find.widgetWithText(ListRow, 'Canto di esempio').first);
+    await matches(tester, 'song_with_setlist');
+    await tester.click(find.text('Lode, Adorazione'));
+    await matches(tester, 'song_categories');
+
+    await tester.openApp(engine: await full(), size: const Size(640, 600));
+    await tester.click(tester.button('Categoria: Tutti i canti'));
+    await matches(tester, 'small_categories');
+    await tester.click(find.text('Scaletta'));
+    await matches(tester, 'small_setlist');
+
+    await tester.openApp(engine: await full());
+    await start(tester, FakeImport(songs: songs));
+    await tester.click(find.widgetWithText(CategoryChip, 'Natale'));
+    await matches(tester, 'import_categories');
   });
 
   testWidgets('impostazioni, Libreria', (tester) async {

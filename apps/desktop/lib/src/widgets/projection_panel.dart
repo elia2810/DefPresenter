@@ -95,7 +95,10 @@ class _Lines extends ConsumerWidget {
               Expanded(
                 flex: 2,
                 child: Text(
-                  afterLabel(live),
+                  switch (ref.watch(afterInSetlistProvider)) {
+                    final after? => 'Poi ${after.title}',
+                    null => afterLabel(live),
+                  },
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
@@ -155,7 +158,7 @@ class _Buttons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {
       final live = this.live;
-      final start = ref.watch(startProvider);
+      final next = ref.watch(nextStepProvider);
       final desk = context.shape.isDesk;
       // I tasti si scrivono solo dove ci stanno.
       final keys = desk && constraints.maxWidth >= 300;
@@ -169,23 +172,13 @@ class _Buttons extends ConsumerWidget {
             onTap: live == null || live.index == 0 ? null : commands.previous,
           ),
           Expanded(
-            child: live == null
-                ? NextButton(
-                    title: 'Proietta',
-                    detail: start?.label ?? 'Niente di aperto',
-                    compact: !desk,
-                    height: 44,
-                    onTap: start == null ? null : commands.next,
-                  )
-                : NextButton(
-                    title: live.next == null ? 'Fine' : 'Avanti',
-                    detail:
-                        live.next?.label ??
-                        (live.songId != null ? 'del canto' : 'del capitolo'),
-                    compact: !desk,
-                    height: 44,
-                    onTap: live.next == null ? null : commands.next,
-                  ),
+            child: NextButton(
+              title: next.title,
+              detail: next.detail,
+              compact: !desk,
+              height: 44,
+              onTap: next.enabled ? commands.next : null,
+            ),
           ),
           AppButton(
             label: 'Nero',

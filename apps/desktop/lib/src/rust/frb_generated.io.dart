@@ -137,6 +137,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
+  CategoryItem dco_decode_category_item(dynamic raw);
+
+  @protected
   ChapterDetails dco_decode_chapter_details(dynamic raw);
 
   @protected
@@ -186,6 +189,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<bool> dco_decode_list_bool(dynamic raw);
+
+  @protected
+  List<CategoryItem> dco_decode_list_category_item(dynamic raw);
 
   @protected
   List<DeviceItem> dco_decode_list_device_item(dynamic raw);
@@ -422,6 +428,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  CategoryItem sse_decode_category_item(SseDeserializer deserializer);
+
+  @protected
   ChapterDetails sse_decode_chapter_details(SseDeserializer deserializer);
 
   @protected
@@ -471,6 +480,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<bool> sse_decode_list_bool(SseDeserializer deserializer);
+
+  @protected
+  List<CategoryItem> sse_decode_list_category_item(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<DeviceItem> sse_decode_list_device_item(SseDeserializer deserializer);
@@ -761,6 +775,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_category_item(CategoryItem self, SseSerializer serializer);
+
+  @protected
   void sse_encode_chapter_details(
     ChapterDetails self,
     SseSerializer serializer,
@@ -825,6 +842,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_category_item(
+    List<CategoryItem> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_device_item(

@@ -9,6 +9,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 import 'bible/bible_section.dart';
 import 'desk/desk_frame.dart';
 import 'layout.dart';
+import 'library/category_dialog.dart';
 import 'library/drop_area.dart';
 import 'library/import_dialog.dart';
 import 'look/look_chooser.dart';
@@ -16,6 +17,7 @@ import 'settings/settings_section.dart';
 import 'songs/songs_section.dart';
 import 'state/editor.dart';
 import 'state/navigation.dart';
+import 'state/picks.dart';
 import 'state/projection.dart';
 import 'state/projector.dart';
 import 'state/remote.dart';
@@ -77,6 +79,13 @@ class _ShellState extends ConsumerState<Shell> {
     }
     if (key == LogicalKeyboardKey.f2) {
       if (event is KeyDownEvent) _edit();
+      return KeyEventResult.handled;
+    }
+    // Prima si smette di scegliere: lo schermo resta com'è.
+    if (key == LogicalKeyboardKey.escape &&
+        ref.read(sectionProvider) == Section.songs &&
+        ref.read(songPicksProvider) != null) {
+      if (event is KeyDownEvent) ref.read(songPicksProvider.notifier).stop();
       return KeyEventResult.handled;
     }
     final commands = ref.read(projectionCommandsProvider);
@@ -145,6 +154,7 @@ class _ShellState extends ConsumerState<Shell> {
             _sections(section, settings, image),
             // Fuori da chi ascolta i tasti della regia.
             const ImportDialog(),
+            const CategoryDialog(),
             const LookChooser(),
             const UpdateDialog(),
           ],

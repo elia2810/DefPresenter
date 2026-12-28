@@ -20,6 +20,8 @@ pub enum Error {
     EmptyTitle,
     #[error("manca il nome")]
     EmptyName,
+    #[error("c'è già una categoria «{0}»")]
+    CategoryExists(String),
 }
 
 impl From<rusqlite::Error> for Error {

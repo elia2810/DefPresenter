@@ -21,6 +21,9 @@ void main() {
     matching: find.text(label),
   );
 
+  Finder splitter(String label) =>
+      find.byWidgetPredicate((w) => w is Splitter && w.semanticLabel == label);
+
   Finder row(String title) =>
       find.byWidgetPredicate((w) => w is ListRow && w.title == title);
 
@@ -199,16 +202,19 @@ void main() {
     ) async {
       final engine = await tester.openApp(settings: desk);
       final before = tester.getSize(row('Canto di esempio')).width;
-      await tester.drag(find.byType(Splitter).first, const Offset(40, 0));
+      await tester.drag(splitter('Larghezza dell’elenco'), const Offset(40, 0));
       await tester.pumpAndSettle();
       final after = tester.getSize(row('Canto di esempio')).width;
       expect(after, greaterThan(before));
-      expect(engine.saved['desk_columns'], '${after.round()},340');
+      expect(engine.saved['desk_columns'], '${after.round()},340,170');
 
       // Non si può nascondere un riquadro.
-      await tester.drag(find.byType(Splitter).first, const Offset(-900, 0));
+      await tester.drag(
+        splitter('Larghezza dell’elenco'),
+        const Offset(-900, 0),
+      );
       await tester.pumpAndSettle();
-      expect(engine.saved['desk_columns'], '200,340');
+      expect(engine.saved['desk_columns'], '200,340,170');
     });
 
     testWidgets('ogni sezione si apre a ogni misura di finestra', (

@@ -95,6 +95,24 @@ void main() {
     await check(tester, 'desk_free_idle');
   });
 
+  testWidgets('categorie e scaletta', (tester) async {
+    for (final brightness in Brightness.values) {
+      final engine = FakeEngine();
+      await engine.fillCategories();
+      await tester.openApp(settings: desk(brightness), engine: engine);
+      await tester.click(
+        find.widgetWithText(ListRow, 'Canto di esempio').first,
+      );
+      await tester.click(tester.block('Ritornello').first);
+      await check(tester, 'desk_categories_${brightness.name}');
+    }
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.click(find.byType(ListRow).first);
+    await tester.click(find.byType(ListRow).at(2));
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await check(tester, 'desk_picked');
+  });
+
   testWidgets('vuoto e finestra piccola', (tester) async {
     await tester.openApp(
       settings: desk(),

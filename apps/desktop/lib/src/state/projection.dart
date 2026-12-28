@@ -4,6 +4,8 @@ import '../engine/engine.dart';
 import 'bible.dart';
 import 'editor.dart';
 import 'navigation.dart';
+import 'picks.dart';
+import 'setlist.dart';
 import 'songs.dart';
 
 /// Cosa è in proiezione. Lo stato vero sta nel motore: qui arriva e basta.
@@ -50,7 +52,11 @@ final startProvider = Provider<Start?>((ref) {
     case Section.songs:
       final id = ref.watch(openSongProvider);
       // Mentre si scrive, il canto aperto non si vede.
-      if (id == null || ref.watch(editorProvider) != null) return null;
+      if (id == null ||
+          ref.watch(editorProvider) != null ||
+          ref.watch(songPicksProvider) != null) {
+        return null;
+      }
       final slides = ref.watch(songProvider(id)).value?.slides;
       if (slides == null || slides.isEmpty) return null;
       return (label: slides.first.label, show: () => engine.showSong(id, 0));
@@ -66,6 +72,53 @@ final startProvider = Provider<Start?>((ref) {
     case Section.settings:
       return null;
   }
+});
+
+/// Il canto che in scaletta viene dopo quello a schermo, quando si è all'ultima
+/// slide. Mentre si scrive un canto non c'è: aprirne un altro porterebbe via.
+final afterInSetlistProvider = Provider<SongItem?>((ref) {
+  final live = ref.watch(liveProvider);
+  if (live?.songId == null || live?.next != null) return null;
+  if (ref.watch(editorProvider) != null) return null;
+  final setlist = ref.watch(setlistProvider).value ?? const [];
+  final index = setlist.indexWhere((song) => song.id == live?.songId);
+  return index < 0 ? null : setlist.elementAtOrNull(index + 1);
+});
+
+/// Vero se il canto con questo id è aperto e si vede.
+bool _isShown(Ref ref, int id) =>
+    ref.watch(sectionProvider) == Section.songs &&
+    ref.watch(openSongProvider) == id &&
+    ref.watch(songPicksProvider) == null;
+
+/// Cosa fa il pulsante "Avanti" adesso.
+typedef NextStep = ({String title, String detail, bool enabled});
+
+final nextStepProvider = Provider<NextStep>((ref) {
+  final live = ref.watch(liveProvider);
+  if (live == null) {
+    final start = ref.watch(startProvider);
+    return (
+      title: 'Proietta',
+      detail: start?.label ?? 'Niente di aperto',
+      enabled: start != null,
+    );
+  }
+  if (live.next case final next?) {
+    return (title: 'Avanti', detail: next.label, enabled: true);
+  }
+  if (ref.watch(afterInSetlistProvider) case final after?) {
+    return (
+      title: _isShown(ref, after.id) ? 'Proietta' : 'Apri',
+      detail: after.title,
+      enabled: true,
+    );
+  }
+  return (
+    title: 'Fine',
+    detail: live.songId != null ? 'del canto' : 'del capitolo',
+    enabled: false,
+  );
 });
 
 final projectionCommandsProvider = Provider(ProjectionCommands.new);
@@ -103,11 +156,23 @@ class ProjectionCommands {
       _engine.showChapter(chapter.bookId, chapter.number, index);
 
   /// Avanti. Se non c'è niente a schermo, comincia da ciò che è aperto.
+  ///
+  /// Alla fine di un canto in scaletta apre quello dopo, senza proiettarlo: a
+  /// schermo resta l'ultima slide finché non si preme di nuovo.
   Future<void> next() async {
     final state = _state;
     if (state == null) return;
     if (state.live != null) {
-      await _engine.next(state.rev);
+      final after = _ref.read(afterInSetlistProvider);
+      if (after == null) {
+        await _engine.next(state.rev);
+      } else if (_ref.read(sectionProvider) == Section.songs &&
+          _ref.read(openSongProvider) == after.id &&
+          _ref.read(songPicksProvider) == null) {
+        await _engine.showSong(after.id, 0);
+      } else {
+        _openSong(after.id);
+      }
     } else {
       await _ref.read(startProvider)?.show();
     }
@@ -128,6 +193,11 @@ class ProjectionCommands {
     if (_state?.live != null) await _engine.clear();
   }
 
+  void _openSong(int id) {
+    _ref.read(openSongProvider.notifier).open(id);
+    _ref.read(sectionProvider.notifier).goTo(Section.songs);
+  }
+
   /// Riapre nella sua sezione ciò che è in proiezione.
   Future<void> openLive() async {
     final live = _state?.live;
@@ -135,8 +205,7 @@ class ProjectionCommands {
     final section = _ref.read(sectionProvider.notifier);
     if (live.songId case final id?) {
       if (_ref.read(editorProvider) != null) return section.goTo(Section.songs);
-      _ref.read(openSongProvider.notifier).open(id);
-      section.goTo(Section.songs);
+      _openSong(id);
     } else if ((live.bookId, live.chapter) case (final book?, final chapter?)) {
       await _ref.read(openChapterProvider.notifier).openAnywhere(book, chapter);
       section.goTo(Section.bible);

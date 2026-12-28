@@ -47,11 +47,15 @@ impl Library {
 
         self.connection.execute("ATTACH ?1 AS source", [temporary.0.to_string_lossy()])?;
         let result = self.write(|t| {
-            // Le Bibbie portano via i loro libri e versetti; i canti il loro indice.
+            // Le Bibbie portano via i loro libri e versetti; i canti il loro indice,
+            // la scaletta e il posto nelle categorie.
             t.execute_batch(
-                "DELETE FROM songs; DELETE FROM bibles;
+                "DELETE FROM songs; DELETE FROM categories; DELETE FROM bibles;
                  DELETE FROM settings WHERE key <> 'server_id';
                  INSERT INTO songs SELECT * FROM source.songs;
+                 INSERT INTO categories SELECT * FROM source.categories;
+                 INSERT INTO song_categories SELECT * FROM source.song_categories;
+                 INSERT INTO setlist SELECT * FROM source.setlist;
                  INSERT INTO bibles SELECT * FROM source.bibles;
                  INSERT INTO bible_books SELECT * FROM source.bible_books;
                  INSERT INTO bible_verses SELECT * FROM source.bible_verses;

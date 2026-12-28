@@ -30,6 +30,7 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
   bool _sideBySide = false;
   double _column = 150;
   VerseKind _part = VerseKind.chorus;
+  bool _inCategory = true;
 
   static final _verses = [
     for (final (label, count, from) in _songs.first.blocks)
@@ -250,6 +251,28 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                         onName: (_) {},
                       ),
                     ),
+                  ),
+                  Text('Categorie e scaletta', style: TextStyles.heading),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CategoryChip(
+                      label: 'Natale',
+                      color: 2,
+                      selected: _inCategory,
+                      onTap: () => setState(() => _inCategory = !_inCategory),
+                    ),
+                  ),
+                  ListRow(
+                    leading: CheckMark(_inCategory),
+                    title: 'Canto di esempio',
+                    marks: const [CategoryMark(0), CategoryMark(1)],
+                    action: RowAction(
+                      icon: _inCategory ? IconPaths.check : IconPaths.add,
+                      active: _inCategory,
+                      semanticLabel: 'In scaletta',
+                      onTap: () => setState(() => _inCategory = !_inCategory),
+                    ),
+                    onTap: () => setState(() => _inCategory = !_inCategory),
                   ),
                   const SizedBox(
                     height: 120,

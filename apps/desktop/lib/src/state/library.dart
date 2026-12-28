@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/engine.dart';
 import 'bible.dart';
+import 'categories.dart';
 import 'editor.dart';
 import 'file_picker.dart';
+import 'picks.dart';
+import 'setlist.dart';
 import 'settings.dart';
 import 'songs.dart';
 import 'toast.dart';
@@ -22,7 +25,9 @@ class LibraryActions {
   void refreshSongs() => _ref
     ..invalidate(songsProvider)
     ..invalidate(songCountProvider)
-    ..invalidate(songProvider);
+    ..invalidate(songProvider)
+    ..invalidate(categoriesProvider)
+    ..invalidate(setlistProvider);
 
   void refreshBibles() => _ref
     ..invalidate(biblesProvider)
@@ -38,12 +43,60 @@ class LibraryActions {
     _ref.read(openSongProvider.notifier).open(copy);
   }
 
-  Future<void> deleteSong(int id) =>
-      _toast.guard('Non riesco a eliminare il canto', () async {
-        await _engine.deleteSong(id);
-        if (_ref.read(openSongProvider) == id) {
+  Future<void> deleteSongs(List<int> ids) => _toast.guard(
+    ids.length == 1
+        ? 'Non riesco a eliminare il canto'
+        : 'Non riesco a eliminare i canti',
+    () async {
+      try {
+        for (final id in ids) {
+          await _engine.deleteSong(id);
+        }
+      } finally {
+        if (ids.contains(_ref.read(openSongProvider))) {
           _ref.read(openSongProvider.notifier).close();
         }
+        _ref.read(songPicksProvider.notifier).stop();
+        refreshSongs();
+      }
+    },
+  );
+
+  /// Crea una categoria, o ritrova quella che si chiama già così, e ci mette i
+  /// canti. Restituisce il suo id.
+  Future<int?> addCategory(String name, [List<int> songs = const []]) =>
+      _toast.guard('Non riesco a creare la categoria', () async {
+        final id = await _engine.addCategory(name);
+        if (songs.isNotEmpty) {
+          await _engine.categorize(id, songs, inside: true);
+        }
+        refreshSongs();
+        return id;
+      });
+
+  /// Falso se non ci riesce, per esempio perché il nome è già usato.
+  Future<bool> renameCategory(int id, String name) async {
+    final done = await _toast.guard('Non riesco a cambiare il nome', () async {
+      await _engine.renameCategory(id, name);
+      return true;
+    });
+    refreshSongs();
+    return done ?? false;
+  }
+
+  Future<void> deleteCategory(int id) =>
+      _toast.guard('Non riesco a eliminare la categoria', () async {
+        await _engine.deleteCategory(id);
+        if (_ref.read(songGroupProvider).category == id) {
+          _ref.read(songGroupProvider.notifier).show(SongGroup.all);
+        }
+        refreshSongs();
+      });
+
+  /// Mette i canti in una categoria, o li toglie.
+  Future<void> categorize(int id, List<int> songs, {required bool inside}) =>
+      _toast.guard('Non riesco a cambiare la categoria', () async {
+        await _engine.categorize(id, songs, inside: inside);
         refreshSongs();
       });
 
@@ -75,6 +128,8 @@ class LibraryActions {
         await _engine.restoreLibrary(path);
         // Gli stessi numeri possono indicare canti e libri diversi.
         _ref.read(openSongProvider.notifier).close();
+        _ref.read(songGroupProvider.notifier).show(SongGroup.all);
+        _ref.read(songPicksProvider.notifier).stop();
         _ref.read(openChapterProvider.notifier).close();
         _ref.read(editorProvider.notifier).forgetId();
         refreshSongs();
