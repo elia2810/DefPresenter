@@ -11,6 +11,7 @@ class AppSlider extends StatefulWidget {
     required this.max,
     this.step = 5,
     required this.semanticLabel,
+    this.describe,
     this.onDrag,
     required this.onChanged,
   });
@@ -20,6 +21,9 @@ class AppSlider extends StatefulWidget {
   final int max;
   final int step;
   final String semanticLabel;
+
+  /// Come si legge un valore. Di solito è una percentuale.
+  final String Function(int value)? describe;
 
   /// Mentre si trascina, per far vedere subito com'è.
   final ValueChanged<int>? onDrag;
@@ -59,7 +63,8 @@ class _AppSliderState extends State<AppSlider> {
         max: widget.max.toDouble(),
         divisions: (widget.max - widget.min) ~/ widget.step,
         semanticFormatterCallback: (v) =>
-            '${widget.semanticLabel}, ${v.round()}%',
+            '${widget.semanticLabel}, '
+            '${widget.describe?.call(v.round()) ?? '${v.round()}%'}',
         onChanged: (v) {
           setState(() => _dragged = v);
           widget.onDrag?.call(v.round());

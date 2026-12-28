@@ -635,7 +635,7 @@ class _Preview extends StatelessWidget {
             ),
             itemCount: slides.length,
             separatorBuilder: (_, _) => SizedBox(height: shape(16, 10)),
-            itemBuilder: (context, i) => _PreviewSlide(slides[i]),
+            itemBuilder: (context, i) => _PreviewSlide(slides, i),
           ),
         ),
       ],
@@ -644,50 +644,65 @@ class _Preview extends StatelessWidget {
 }
 
 class _PreviewSlide extends ConsumerWidget {
-  const _PreviewSlide(this.slide);
+  const _PreviewSlide(this.slides, this.index);
 
-  final SlideData slide;
+  final List<SlideData> slides;
+  final int index;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      _slide(context, ref.watch(songStyleProvider));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(editorProvider);
+    return _slide(
+      context,
+      songContent(
+        slides,
+        index,
+        title: draft?.title ?? '',
+        author: draft?.author ?? '',
+      ),
+      ref.watch(draftThemeProvider),
+    );
+  }
 
-  Widget _slide(BuildContext context, SlideStyle style) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(context.shape(12, 0)),
-        child: AspectRatio(
-          aspectRatio: 16 / 9,
-          child: SlideView(text: slide.text, style: style),
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(
-                slide.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyles.label.copyWith(
-                  color: context.colors.verseMark(VerseKind.of(slide.label)),
-                ),
-              ),
+  Widget _slide(BuildContext context, SlideContent slide, SlideTheme theme) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(context.shape(12, 0)),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: SlideView(slide, theme: theme),
             ),
-            if (SlideLayout.of(slide.text, style: style).isSmall)
-              Text(
-                'Testo piccolo, meglio dividerla',
-                style: TextStyles.small.copyWith(
-                  color: context.colors.highlight,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Text(
+                    slide.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.label.copyWith(
+                      color: context.colors.verseMark(
+                        VerseKind.of(slide.label),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
+                if (SlideLayout.of(slide, theme).isSmall)
+                  Text(
+                    'Testo piccolo, meglio dividerla',
+                    style: TextStyles.small.copyWith(
+                      color: context.colors.highlight,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
 }

@@ -17,6 +17,8 @@ pub struct Category {
     /// Un numero, non una tinta: quella la sceglie l'interfaccia.
     pub color: u32,
     pub song_count: u32,
+    /// L'id del suo tema, se ne ha uno.
+    pub theme: Option<String>,
 }
 
 /// Una riga dell'elenco dei canti, con le sue categorie.
@@ -32,11 +34,18 @@ impl Library {
     pub fn categories(&self) -> Result<Vec<Category>> {
         let mut statement = self.connection.prepare_cached(
             "SELECT id, name, color,
-                    (SELECT count(*) FROM song_categories WHERE category_id = categories.id)
+                    (SELECT count(*) FROM song_categories WHERE category_id = categories.id),
+                    theme
              FROM categories ORDER BY id",
         )?;
         let categories = statement.query_map([], |r| {
-            Ok(Category { id: r.get(0)?, name: r.get(1)?, color: r.get(2)?, song_count: r.get(3)? })
+            Ok(Category {
+                id: r.get(0)?,
+                name: r.get(1)?,
+                color: r.get(2)?,
+                song_count: r.get(3)?,
+                theme: r.get(4)?,
+            })
         })?;
         Ok(categories.collect::<rusqlite::Result<_>>()?)
     }

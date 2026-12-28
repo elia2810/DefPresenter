@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
+import '../slide.dart';
 import '../state/link.dart';
 import '../state/media.dart';
 import '../state/navigation.dart';
@@ -52,7 +53,6 @@ class _MirrorViewState extends ConsumerState<MirrorView> {
     final state = ref.watch(linkProvider.select((l) => l.live));
     final lost = ref.watch(linkProvider.select((l) => !l.connected));
     final media = ref.watch(mediaProvider);
-    final slide = state?.visible;
     return ColoredBox(
       color: const Color(0xFF000000),
       child: Stack(
@@ -73,12 +73,9 @@ class _MirrorViewState extends ConsumerState<MirrorView> {
                           folder: media.folder,
                           ready: media.ready,
                           child: SlideStage(
-                            text: slide?.text ?? '',
-                            reference: slide?.reference,
+                            contentOf(state.live),
                             black: state.black,
-                            style:
-                                SlideStyle.parse(state.style) ??
-                                SlideStyle.classic,
+                            theme: themeOf(state),
                             idle: IdleScreen.parse(state.idle),
                           ),
                         ),

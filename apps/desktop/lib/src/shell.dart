@@ -23,7 +23,11 @@ import 'state/projector.dart';
 import 'state/remote.dart';
 import 'state/settings.dart';
 import 'state/songs.dart';
+import 'state/theme_editor.dart';
 import 'state/toast.dart';
+import 'themes/theme_editor_view.dart';
+import 'themes/theme_picker.dart';
+import 'themes/themes_section.dart';
 import 'update/update_dialog.dart';
 import 'widgets/projection_bar.dart';
 import 'widgets/projection_panel.dart';
@@ -105,13 +109,16 @@ class _ShellState extends ConsumerState<Shell> {
     return KeyEventResult.handled;
   }
 
-  /// Ctrl e un numero portano alle sezioni, nell'ordine delle schede.
+  /// Ctrl e un numero portano alle sezioni, nell'ordine delle schede. I temi ne
+  /// hanno una solo da scrivania.
   bool _goTo(LogicalKeyboardKey key, HardwareKeyboard keyboard) {
     if (!keyboard.isControlPressed || keyboard.isAltPressed) return false;
+    final desk = ref.read(settingsProvider).appearance.look == AppLook.desk;
     final section = switch (key) {
       LogicalKeyboardKey.digit1 => Section.songs,
       LogicalKeyboardKey.digit2 => Section.bible,
-      LogicalKeyboardKey.digit3 => Section.settings,
+      LogicalKeyboardKey.digit3 => desk ? Section.themes : Section.settings,
+      LogicalKeyboardKey.digit4 when desk => Section.settings,
       _ => null,
     };
     if (section == null) return false;
@@ -146,6 +153,11 @@ class _ShellState extends ConsumerState<Shell> {
       ..watch(remoteTargetProvider)
       ..watch(windowTitleProvider);
 
+    // I due aspetti hanno l'editor in posti diversi: cambiando si chiude.
+    ref.listen(settingsProvider.select((s) => s.appearance.look), (_, _) {
+      ref.read(themeEditorProvider.notifier).close();
+    });
+
     return Scaffold(
       body: DropArea(
         child: Stack(
@@ -155,6 +167,8 @@ class _ShellState extends ConsumerState<Shell> {
             // Fuori da chi ascolta i tasti della regia.
             const ImportDialog(),
             const CategoryDialog(),
+            const ThemePicker(),
+            const ThemeEditorLayer(),
             const LookChooser(),
             const UpdateDialog(),
           ],
@@ -182,6 +196,7 @@ class _ShellState extends ConsumerState<Shell> {
               BibleSection(key: _bible, layout: layout),
               SongsSection(key: _songs, layout: layout),
               SettingsSection(key: _settings, layout: layout),
+              if (look == AppLook.desk) ThemesSection(layout: layout),
             ];
             if (look == AppLook.desk) {
               return DeskFrame(

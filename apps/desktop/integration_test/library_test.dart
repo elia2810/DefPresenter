@@ -5,6 +5,7 @@ import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/categories.dart';
 import 'package:defpresenter_desktop/src/state/importer.dart';
 import 'package:defpresenter_desktop/src/state/library.dart';
+import 'package:defpresenter_desktop/src/state/look.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -157,6 +158,24 @@ void main() {
     await click(find.byType(NextButton));
     state = await engine.states().first;
     expect((state.live!.songId, state.live!.index), (hundreds[1].id, 0));
+    // Il tema della categoria arriva a schermo da solo.
+    expect(state.live!.theme, isNull);
+    await container
+        .read(lookProvider)
+        .useForCategory(categories.single.id, 'stelle');
+    await settle();
+    state = await engine.states().first;
+    expect(state.live!.theme, 'stelle');
+    expect(
+      (await engine.settings())['slide_styles'],
+      contains('"elements"'),
+      reason: 'il proiettore li legge da qui',
+    );
+    // Un QR vero: un quadrato, con il primo angolo scuro.
+    final qr = engine.qrCode('https://example.org')!;
+    expect(qr, hasLength(25 * 25));
+    expect(qr.first, isTrue);
+    expect(engine.qrCode('x' * 4000), isNull);
     await engine.deleteSong(hundreds.first.id);
     expect(await engine.setlist(), hasLength(1));
 

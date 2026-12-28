@@ -14,7 +14,7 @@ class BlockList extends StatefulWidget {
     required this.liveIndex,
     required this.black,
     required this.grid,
-    this.slideStyle,
+    this.slideOf,
     required this.onTap,
   });
 
@@ -25,8 +25,8 @@ class BlockList extends StatefulWidget {
   final bool black;
   final bool grid;
 
-  /// Se c'è, i blocchi si vedono come slide con questo stile.
-  final SlideStyle? slideStyle;
+  /// Se c'è, i blocchi si vedono come slide, disegnate così.
+  final Widget Function(int index)? slideOf;
   final ValueChanged<int> onTap;
 
   @override
@@ -61,7 +61,7 @@ class _BlockListState extends State<BlockList> {
   @override
   Widget build(BuildContext context) {
     final shape = context.shape;
-    final slides = widget.slideStyle != null;
+    final slides = widget.slideOf != null;
     // Da scrivania i testi stanno a filo, con il fondo che fa da riga.
     final flush = shape.isDesk && !slides;
     final gap = flush ? 1.0 : shape(12.0, 10.0);
@@ -129,7 +129,7 @@ class _BlockListState extends State<BlockList> {
       key: _keys[index],
       index: index,
       delay: const Duration(milliseconds: 180),
-      child: widget.slideStyle == null
+      child: widget.slideOf == null
           ? TextBlock(
               label: slide.label,
               text: slide.text,
@@ -142,11 +142,7 @@ class _BlockListState extends State<BlockList> {
               label: slide.label,
               kind: VerseKind.of(slide.label),
               status: status,
-              slide: SlideView(
-                text: slide.text,
-                reference: slide.reference,
-                style: widget.slideStyle!,
-              ),
+              slide: widget.slideOf!(index),
               onTap: () => widget.onTap(index),
             ),
     );

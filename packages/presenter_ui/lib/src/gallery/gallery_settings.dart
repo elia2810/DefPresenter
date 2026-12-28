@@ -212,19 +212,21 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                     spacing: 12,
                     children: [
                       for (final slide in [
-                        SlideView(text: _sample(4)),
-                        for (final style in SlideStyle.samples.skip(1))
-                          SlideView(text: _sample(3), style: style),
-                        const SlideView(text: '', idle: IdleScreen()),
+                        SlideView(SlideContent(text: _sample(4))),
+                        for (final theme in SlideTheme.samples.skip(1))
+                          SlideView(SlideContent.sample, theme: theme),
+                        const SlideView(SlideContent.empty, idle: IdleScreen()),
                         const SlideView(
-                          text:
-                              'Qui comparirà il testo di un versetto lungo, '
-                              'che va a capo da solo quando serve, perché chi '
-                              'lo ha scritto non ha messo nessun a capo.',
-                          reference: 'Giovanni 1:1',
+                          SlideContent(
+                            text:
+                                'Qui comparirà il testo di un versetto lungo, '
+                                'che va a capo da solo quando serve, perché chi '
+                                'lo ha scritto non ha messo nessun a capo.',
+                            reference: 'Giovanni 1:1',
+                          ),
                         ),
-                        SlideView(text: _sample(12)),
-                        const SlideView(text: '', black: true),
+                        SlideView(SlideContent(text: _sample(12))),
+                        const SlideView(SlideContent.empty, black: true),
                       ])
                         Expanded(
                           child: AspectRatio(
@@ -328,7 +330,9 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                                   child: SlideCard(
                                     label: 'Strofa 1',
                                     status: status,
-                                    slide: SlideView(text: _sample(2, 0)),
+                                    slide: SlideView(
+                                      SlideContent(text: _sample(2, 0)),
+                                    ),
                                     onTap: () {},
                                   ),
                                 ),

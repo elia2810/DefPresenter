@@ -1,4 +1,4 @@
-//! Com'è fatto ciò che si vede sul proiettore: stili delle slide e schermo
+//! Com'è fatto ciò che si vede sul proiettore: temi delle slide e schermo
 //! d'attesa.
 //!
 //! Si scelgono nelle impostazioni e qui sono testi JSON che nessuno interpreta:
@@ -11,13 +11,17 @@ use std::collections::HashMap;
 /// solito.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Look {
-    /// L'elenco degli stili, ognuno con il suo `id`.
-    pub styles: Option<String>,
-    /// L'id dello stile dei canti e di quello della Bibbia.
+    /// L'elenco dei temi, ognuno con il suo `id`. La chiave si chiama ancora
+    /// come nella 0.3, quando erano stili: così chi aggiorna li ritrova.
+    pub themes: Option<String>,
+    /// L'id del tema dei canti e di quello della Bibbia.
     pub songs: Option<String>,
     pub bible: Option<String>,
     /// Cosa si vede quando non si presenta nulla.
     pub idle: Option<String>,
+    /// Gli id dei temi scelti per qualche canto o categoria: chi rispecchia il
+    /// proiettore ne prepara gli sfondi prima che servano.
+    pub used: Vec<String>,
 }
 
 impl Look {
@@ -28,10 +32,10 @@ impl Look {
         Self::KEYS.contains(&key)
     }
 
-    pub(crate) fn from_settings(settings: &HashMap<String, String>) -> Self {
+    pub(crate) fn new(settings: &HashMap<String, String>, used: Vec<String>) -> Self {
         // Un testo vuoto vale come se non ci fosse.
-        let [styles, songs, bible, idle] =
+        let [themes, songs, bible, idle] =
             Self::KEYS.map(|key| settings.get(key).filter(|value| !value.is_empty()).cloned());
-        Self { styles, songs, bible, idle }
+        Self { themes, songs, bible, idle, used }
     }
 }

@@ -1,6 +1,6 @@
 /// La versione di questa app. Un test controlla che sia la stessa dei
 /// `pubspec.yaml` delle due app: si alzano insieme, vedi `docs/rilascio.md`.
-const appVersion = '0.3.0';
+const appVersion = '0.4.0';
 
 /// Vero se [version] viene dopo [than]. Ciò che non è una versione come "1.2.3"
 /// non è mai più nuovo.

@@ -203,7 +203,7 @@ void main() {
       tester,
     ) async {
       final states = await open(tester);
-      expect(find.byType(SlideWords), findsNothing);
+      expect(find.byType(SlideElements), findsNothing);
       states.add(state());
       await tester.pumpAndSettle();
       expect(find.text('prima'), findsOneWidget);
@@ -211,7 +211,9 @@ void main() {
       states.add(state(index: 1));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 90));
-      expect(find.byType(SlideWords), findsNWidgets(2), reason: 'dissolvenza');
+      expect(find.text('prima'), findsOneWidget, reason: 'dissolvenza');
+      expect(find.text('dopo'), findsOneWidget);
+      expect(find.byType(SlideElements), findsOneWidget);
       await tester.pumpAndSettle();
       expect(find.text('dopo'), findsOneWidget);
       expect(find.text('Gv 1:2'), findsOneWidget);
@@ -219,7 +221,7 @@ void main() {
 
       states.add(state(index: 1, black: true));
       await tester.pumpAndSettle();
-      expect(find.byType(SlideWords), findsNothing);
+      expect(find.byType(SlideElements), findsNothing);
 
       states
         ..add(state())
@@ -302,7 +304,7 @@ void main() {
       states.add(state(index: 1));
       await tester.pump();
       await tester.pump();
-      expect(find.byType(SlideWords), findsOneWidget);
+      expect(find.byType(SlideElements), findsOneWidget);
       final region = tester.widget<MouseRegion>(find.byType(MouseRegion));
       expect(region.cursor, SystemMouseCursors.none);
     });

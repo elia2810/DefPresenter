@@ -42,4 +42,37 @@ abstract final class IconPaths {
   static const more = 'M5 12h.01M12 12h.01M19 12h.01';
   static const lines = 'M4 6h16M4 12h16M4 18h10';
   static const next = 'm9 5 7 7-7 7';
+
+  // Editor dei temi.
+  static const undo = 'M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3';
+  static const redo = 'm16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3';
+  static const toLeft = 'M4 4v16M8 9h11v6H8Z';
+  static const toCenter = 'M12 3v18M6 9h12v6H6Z';
+  static const toRight = 'M20 4v16M5 9h11v6H5Z';
+  static const toTop = 'M4 4h16M9 8h6v11H9Z';
+  static const toMiddle = 'M3 12h18M9 6h6v12H9Z';
+  static const toBottom = 'M4 20h16M9 5h6v11H9Z';
+  static const nearer = 'M9 9h11v11H9ZM5 15H4V4h11v1';
+  static const farther = 'M4 4h11v11H4ZM19 9h1v11H9v-1';
+  static const lock = 'M6 11h12v9H6ZM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
+  static const duplicate = 'M9 9h11v11H9ZM5 15H4V4h11v1M14.5 12v5M12 14.5h5';
+  static const shown =
+      'M3 12a10 10 0 0 1 18 0a10 10 0 0 1-18 0ZM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z';
+  static const hidden =
+      'M3 3l18 18M10 6a9 9 0 0 1 11 6a14 14 0 0 1-3 4M6 8a14 14 0 0 0-3 4a10 10 0 0 0 12 5';
+  static const title = 'M4 6h16M7 11h10M9 16h6';
+  static const person =
+      'M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM4 20c1-4 4-6 8-6s7 2 8 6';
+  static const tag = 'M4 5h8l8 8-7 7-9-9ZM8 9h.01';
+  static const dots = 'M5 12h.01M10 12h4M19 12h.01';
+  static const letter = 'M4 20h16M7 16 12 4l5 12M9 12h6';
+  static const shapes =
+      'M4 4h9v9H4ZM11 16a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z';
+  static const qr =
+      'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h2v2h-2ZM18 18h2v2h-2ZM18 14h2';
+  static const clock = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM12 7v5l3 3';
+  static const date =
+      'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM4 10h16M8 3v4M16 3v4';
+  static const hourglass =
+      'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9';
 }

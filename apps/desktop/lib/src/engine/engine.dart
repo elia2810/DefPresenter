@@ -40,6 +40,21 @@ abstract interface class Engine {
   /// Mette i canti in una categoria, o li toglie.
   Future<void> categorize(int id, List<int> songs, {required bool inside});
 
+  /// Dà un tema a questi canti, o a una categoria. Con `null` torna quello
+  /// solito.
+  Future<void> setSongTheme(List<int> songs, String? theme);
+  Future<void> setCategoryTheme(int id, String? theme);
+
+  /// Il tema è stato eliminato: chi lo usava torna a quello solito.
+  Future<void> forgetTheme(String theme);
+
+  /// Quanti canti hanno scelto ogni tema.
+  Future<Map<String, int>> themeUses();
+
+  /// I quadretti di un QR, una riga dopo l'altra. `null` se il testo è troppo
+  /// lungo.
+  List<bool>? qrCode(String text);
+
   /// La scaletta, in ordine. Un canto ci sta una volta sola.
   Future<List<SongItem>> setlist();
   Future<void> setSetlist(List<int> songs);

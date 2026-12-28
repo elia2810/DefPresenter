@@ -29,14 +29,15 @@ class QrView extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: CustomPaint(size: Size.square(size), painter: _QrPainter(dark)),
+        child: CustomPaint(size: Size.square(size), painter: QrPainter(dark)),
       ),
     ),
   );
 }
 
-class _QrPainter extends CustomPainter {
-  const _QrPainter(this.dark);
+/// I quadretti, senza il margine bianco.
+class QrPainter extends CustomPainter {
+  const QrPainter(this.dark);
 
   final List<bool> dark;
 
@@ -73,5 +74,5 @@ class _QrPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_QrPainter old) => old.dark != dark;
+  bool shouldRepaint(QrPainter old) => old.dark != dark;
 }

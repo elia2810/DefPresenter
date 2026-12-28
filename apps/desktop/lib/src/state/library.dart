@@ -5,6 +5,7 @@ import 'bible.dart';
 import 'categories.dart';
 import 'editor.dart';
 import 'file_picker.dart';
+import 'look.dart';
 import 'picks.dart';
 import 'setlist.dart';
 import 'settings.dart';
@@ -27,7 +28,8 @@ class LibraryActions {
     ..invalidate(songCountProvider)
     ..invalidate(songProvider)
     ..invalidate(categoriesProvider)
-    ..invalidate(setlistProvider);
+    ..invalidate(setlistProvider)
+    ..invalidate(themeUsesProvider);
 
   void refreshBibles() => _ref
     ..invalidate(biblesProvider)

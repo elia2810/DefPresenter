@@ -13,6 +13,7 @@ import '../state/picks.dart';
 import '../state/projection.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
+import '../state/theme_editor.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
 import '../widgets/section_button.dart';
@@ -216,6 +217,8 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
     final song = _song;
     if (song == null) return const SizedBox();
     final live = ref.watch(liveProvider);
+    final slides = ref.watch(settingsProvider.select((s) => s.songsAsSlides));
+    final theme = ref.watch(songThemeProvider(song.theme));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -249,9 +252,16 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
                   grid: ref.watch(
                     settingsProvider.select((s) => s.blocksInGrid),
                   ),
-                  slideStyle:
-                      ref.watch(settingsProvider.select((s) => s.songsAsSlides))
-                      ? ref.watch(songStyleProvider)
+                  slideOf: slides
+                      ? (index) => SlideView(
+                          songContent(
+                            song.slides,
+                            index,
+                            title: song.title,
+                            author: song.author,
+                          ),
+                          theme: theme,
+                        )
                       : null,
                   onTap: (index) => ref
                       .read(projectionCommandsProvider)
@@ -275,7 +285,6 @@ class _Subtitle extends ConsumerWidget {
     child: Wrap(
       spacing: 12,
       runSpacing: 8,
-      alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SegmentedSelector(
@@ -305,6 +314,14 @@ class _Subtitle extends ConsumerWidget {
               categories: song.categories.toSet(),
             ),
           ),
+        ),
+        AppButton(
+          label: 'Tema: ${ref.watch(songThemeProvider(song.theme)).name}',
+          compact: true,
+          height: 44,
+          onTap: () => ref
+              .read(themeTargetProvider.notifier)
+              .open(SongThemeTarget([song.id])),
         ),
         if (song.author.isNotEmpty)
           Text(

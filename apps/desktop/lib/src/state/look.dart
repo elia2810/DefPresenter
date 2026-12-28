@@ -5,7 +5,14 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
+import '../engine/engine.dart';
+import 'categories.dart';
+import 'editor.dart';
+import 'library.dart';
+import 'projection.dart';
 import 'settings.dart';
+import 'songs.dart';
+import 'theme_editor.dart';
 import 'toast.dart';
 
 /// Apre la finestra di Windows per scegliere un video.
@@ -20,116 +27,170 @@ final videoPickerProvider = Provider<Future<String?> Function()>(
   },
 );
 
-/// Lo stile delle slide di un canto o della Bibbia.
-SlideStyle styleOf(AppSettings settings, {required bool bible}) {
-  final id = bible ? settings.bibleStyle : settings.songStyle;
-  return settings.slideStyles.where((s) => s.id == id).firstOrNull ??
-      SlideStyle.classic;
+/// Il tema con questo [id], se c'è ancora. Altrimenti quello dei canti o della
+/// Bibbia.
+SlideTheme themeOf(AppSettings settings, String? id, {bool bible = false}) {
+  SlideTheme? find(String? id) =>
+      settings.slideThemes.where((t) => t.id == id).firstOrNull;
+  return find(id) ??
+      find(bible ? settings.bibleTheme : settings.songTheme) ??
+      SlideTheme.classic;
 }
 
-final songStyleProvider = Provider<SlideStyle>(
-  (ref) => styleOf(ref.watch(settingsProvider), bible: false),
+/// Il tema di un canto, dato quello scelto per lui o per una sua categoria.
+final songThemeProvider = Provider.family<SlideTheme, String?>(
+  (ref, id) => themeOf(ref.watch(settingsProvider), id),
 );
 
-final bibleStyleProvider = Provider<SlideStyle>(
-  (ref) => styleOf(ref.watch(settingsProvider), bible: true),
+/// Il tema di ciò che è in proiezione, o dei canti se non c'è nulla.
+final liveThemeProvider = Provider<SlideTheme>((ref) {
+  final live = ref.watch(liveProvider);
+  return themeOf(
+    ref.watch(settingsProvider),
+    live?.theme,
+    bible: live?.slide.reference != null,
+  );
+});
+
+/// Il tema con cui si vedrà il canto che si sta scrivendo.
+final draftThemeProvider = Provider<SlideTheme>((ref) {
+  final id = ref.watch(editorProvider.select((draft) => draft?.id));
+  final theme = id != null
+      ? ref.watch(songProvider(id)).value?.theme
+      // Un canto nuovo entrerà nella categoria aperta.
+      : ref.watch(openCategoryProvider)?.theme;
+  return ref.watch(songThemeProvider(theme));
+});
+
+/// Quanti canti hanno scelto ogni tema.
+final themeUsesProvider = FutureProvider<Map<String, int>>(
+  (ref) => ref.watch(engineProvider).themeUses(),
 );
 
-/// Lo stile aperto nelle impostazioni. Non è detto che sia in uso.
-final editedStyleProvider = NotifierProvider<EditedStyle, String>(
-  EditedStyle.new,
+/// Ciò che dice la slide [index] di un canto.
+SlideContent songContent(
+  List<SlideData> slides,
+  int index, {
+  required String title,
+  required String author,
+}) => SlideContent(
+  text: slides[index].text,
+  label: slides[index].label,
+  reference: slides[index].reference,
+  title: title,
+  author: author,
+  index: index,
+  total: slides.length,
 );
 
-class EditedStyle extends Notifier<String> {
-  @override
-  String build() => ref.read(settingsProvider).songStyle;
-
-  void open(String id) => state = id;
+extension LiveSlide on LiveContent? {
+  SlideContent get content => switch (this) {
+    final live? => songContent(
+      live.slides,
+      live.index,
+      title: live.title,
+      author: live.subtitle,
+    ),
+    null => SlideContent.empty,
+  };
 }
 
 final lookProvider = Provider(LookActions.new);
 
-/// Ciò che si può fare con stili e schermo d'attesa.
+/// Ciò che si può fare con temi e schermo d'attesa.
 class LookActions {
   LookActions(this._ref);
 
   final Ref _ref;
 
-  /// Tanti quanti stanno su una riga: di più non servono e confondono.
-  static const mostStyles = 12;
+  /// Di più confondono, e viaggerebbero tutti a ogni avvio.
+  static const mostThemes = 40;
 
   SettingsController get _settings => _ref.read(settingsProvider.notifier);
   AppSettings get _now => _ref.read(settingsProvider);
+  ToastController get _toast => _ref.read(toastProvider.notifier);
 
-  void edit(SlideStyle style) => _settings.change(
-    (s) => s.copyWith(
-      slideStyles: [
-        for (final other in s.slideStyles) other.id == style.id ? style : other,
-      ],
-    ),
-  );
-
-  /// Una copia di [style], subito aperta.
-  void duplicate(SlideStyle style) {
-    final id = 'stile-${DateTime.now().microsecondsSinceEpoch}';
-    _settings.change(
-      (s) => s.copyWith(
-        slideStyles: [
-          ...s.slideStyles,
-          style.copyWith(id: id, name: _freeName()),
-        ],
-      ),
+  /// Salva un tema nuovo, o le modifiche a uno che c'è già.
+  void save(SlideTheme theme) => _settings.change((s) {
+    final known = s.slideThemes.any((t) => t.id == theme.id);
+    return s.copyWith(
+      slideThemes: known
+          ? [
+              for (final other in s.slideThemes)
+                other.id == theme.id ? theme : other,
+            ]
+          : [...s.slideThemes, theme],
     );
-    _ref.read(editedStyleProvider.notifier).open(id);
-  }
+  });
 
-  String _freeName() {
-    final used = {for (final s in _now.slideStyles) s.name};
-    var name = 'Il mio stile';
+  /// Una copia di [theme] con un nome suo, ancora da salvare.
+  SlideTheme copyOf(SlideTheme theme) {
+    final used = {for (final t in _now.slideThemes) t.name};
+    var name = 'Il mio tema';
     for (var i = 2; used.contains(name); i++) {
-      name = 'Il mio stile $i';
+      name = 'Il mio tema $i';
     }
-    return name;
+    return theme.copyWith(
+      id: 'tema-${DateTime.now().microsecondsSinceEpoch}',
+      name: name,
+    );
   }
 
-  /// Chi usava questo stile passa al primo rimasto. L'ultimo non si elimina.
-  void remove(SlideStyle style) {
+  /// Chi usava questo tema torna a quello solito. L'ultimo non si elimina.
+  Future<void> remove(SlideTheme theme) async {
     final left = [
-      for (final s in _now.slideStyles)
-        if (s.id != style.id) s,
+      for (final t in _now.slideThemes)
+        if (t.id != theme.id) t,
     ];
     if (left.isEmpty) return;
-    String kept(String id) => id == style.id ? left.first.id : id;
+    String kept(String id) => id == theme.id ? left.first.id : id;
     _settings.change(
       (s) => s.copyWith(
-        slideStyles: left,
-        songStyle: kept(s.songStyle),
-        bibleStyle: kept(s.bibleStyle),
+        slideThemes: left,
+        songTheme: kept(s.songTheme),
+        bibleTheme: kept(s.bibleTheme),
       ),
     );
-    _ref.read(editedStyleProvider.notifier).open(left.first.id);
-    unawaited(_clean());
+    await _toast.guard('Non riesco a togliere il tema dai canti', () async {
+      await _ref.read(engineProvider).forgetTheme(theme.id);
+      _ref.read(libraryProvider).refreshSongs();
+    });
+    await clean();
   }
 
-  void useForSongs(SlideStyle style) =>
-      _settings.change((s) => s.copyWith(songStyle: style.id));
+  /// Il tema dei canti. Con [on] falso torna il primo diverso da questo.
+  void useForSongs(SlideTheme theme, {bool on = true}) => _settings.change(
+    (s) => s.copyWith(songTheme: on ? theme.id : _other(theme)),
+  );
 
-  void useForBible(SlideStyle style) =>
-      _settings.change((s) => s.copyWith(bibleStyle: style.id));
+  void useForBible(SlideTheme theme, {bool on = true}) => _settings.change(
+    (s) => s.copyWith(bibleTheme: on ? theme.id : _other(theme)),
+  );
 
-  Future<void> pickForStyle(SlideStyle style, {required bool video}) async {
-    final name = await _pick(video: video);
-    if (name == null) return;
-    // Mentre si sceglieva il file lo stile può essere cambiato.
-    final now = _now.slideStyles.where((s) => s.id == style.id).firstOrNull;
-    if (now == null) return;
-    edit(
-      video
-          ? now.copyWith(video: name, background: SlideBackground.video)
-          : now.copyWith(image: name, background: SlideBackground.image),
-    );
-    await _clean();
-  }
+  String _other(SlideTheme theme) =>
+      _now.slideThemes.where((t) => t.id != theme.id).firstOrNull?.id ??
+      theme.id;
+
+  /// Il tema di uno o più canti. Con `null` vale quello della categoria.
+  Future<void> useForSong(List<int> songs, String? theme) =>
+      _assign((engine) => engine.setSongTheme(songs, theme));
+
+  Future<void> useForCategory(int category, String? theme) =>
+      _assign((engine) => engine.setCategoryTheme(category, theme));
+
+  Future<void> _assign(Future<void> Function(Engine engine) change) =>
+      _toast.guard('Non riesco a cambiare il tema', () async {
+        // Quelli di partenza si salvano solo quando servono al motore.
+        if (identical(_now.slideThemes, SlideTheme.samples)) {
+          _settings.change((s) => s.copyWith(slideThemes: [...s.slideThemes]));
+        }
+        await change(_ref.read(engineProvider));
+        _ref.read(libraryProvider).refreshSongs();
+      });
+
+  /// Chiede un'immagine o un video per un tema e restituisce il nome della
+  /// copia. `null` se si annulla.
+  Future<String?> pickFile({required bool video}) => _pick(video: video);
 
   Future<void> pickForIdle({required bool video}) async {
     final name = await _pick(video: video);
@@ -141,42 +202,41 @@ class LookActions {
             : s.idle.copyWith(image: name, kind: IdleKind.image),
       ),
     );
-    await _clean();
+    await clean();
   }
 
   static const _prefix = 'slide-';
 
   /// Ne tiene una copia accanto alla libreria: lo sfondo resta anche se il file
   /// originale viene spostato.
-  Future<String?> _pick({required bool video}) =>
-      _ref.read(toastProvider.notifier).guard<String?>(
-        video
-            ? 'Non riesco a copiare il video'
-            : 'Non riesco a copiare la foto',
-        () async {
-          final source = await _ref.read(
-            video ? videoPickerProvider : imagePickerProvider,
-          )();
-          if (source == null) return null;
-          final extension = source.split('.').last.toLowerCase();
-          final name =
-              '$_prefix${DateTime.now().millisecondsSinceEpoch}.$extension';
-          await File(source).copy(_path(name));
-          return name;
-        },
-      );
+  Future<String?> _pick({required bool video}) => _toast.guard<String?>(
+    video ? 'Non riesco a copiare il video' : 'Non riesco a copiare la foto',
+    () async {
+      final source = await _ref.read(
+        video ? videoPickerProvider : imagePickerProvider,
+      )();
+      if (source == null) return null;
+      final extension = source.split('.').last.toLowerCase();
+      final name =
+          '$_prefix${DateTime.now().millisecondsSinceEpoch}.$extension';
+      await File(source).copy(_path(name));
+      return name;
+    },
+  );
 
   String _path(String name) =>
       '${_ref.read(libraryFolderProvider)}${Platform.pathSeparator}$name';
 
   /// Toglie i file che non usa più nessuno. Quelli ancora aperti sul proiettore
   /// restano, e se ne andranno la prossima volta.
-  Future<void> _clean() async {
+  Future<void> clean() async {
     final settings = _now;
     final used = {
       settings.idle.image,
       settings.idle.video,
-      for (final s in settings.slideStyles) ...[s.image, s.video],
+      for (final theme in settings.slideThemes) ...theme.files,
+      // Anche ciò a cui si può ancora tornare con Annulla.
+      ...?_ref.read(themeEditorProvider)?.files,
     };
     final folder = Directory(_ref.read(libraryFolderProvider));
     try {

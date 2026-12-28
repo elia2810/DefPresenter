@@ -89,11 +89,11 @@ pub struct Qr {
 }
 
 impl Qr {
-    pub fn new(text: &str) -> Self {
-        let code = QrCode::with_error_correction_level(text, EcLevel::M)
-            .expect("un indirizzo ci sta sempre");
+    /// `None` se il testo è troppo lungo.
+    pub fn new(text: &str) -> Option<Self> {
+        let code = QrCode::with_error_correction_level(text, EcLevel::M).ok()?;
         let dark = code.to_colors().into_iter().map(|c| c == Color::Dark).collect();
-        Self { side: code.width(), dark }
+        Some(Self { side: code.width(), dark })
     }
 }
 
@@ -137,7 +137,7 @@ mod tests {
     fn the_qr_holds_the_link() {
         let link = link(Ipv4Addr::new(192, 168, 1, 20), 47470, "a1b2c3d4e5f60718");
         assert_eq!(link, "defpresenter://pair?h=192.168.1.20&p=47470&id=a1b2c3d4e5f60718");
-        let qr = Qr::new(&link);
+        let qr = Qr::new(&link).unwrap();
         assert_eq!(qr.dark.len(), qr.side * qr.side);
         // I tre quadrati negli angoli.
         let last = qr.side - 1;

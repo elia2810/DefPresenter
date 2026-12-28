@@ -16,6 +16,8 @@ pub struct CategoryItem {
     /// Un numero da 0 in su. La tinta la sceglie l'interfaccia.
     pub color: u32,
     pub song_count: u32,
+    /// L'id del suo tema, se ne ha uno.
+    pub theme: Option<String>,
 }
 
 pub struct SongDetails {
@@ -27,6 +29,11 @@ pub struct SongDetails {
     pub slides: Vec<SlideData>,
     /// Gli id delle sue categorie.
     pub categories: Vec<i32>,
+    /// L'id del tema scelto per lui, se ne ha uno.
+    pub own_theme: Option<String>,
+    /// L'id di quello con cui si proietta, suo o di una categoria. `None` se
+    /// vale il tema dei canti.
+    pub theme: Option<String>,
 }
 
 pub struct SlideData {
@@ -91,6 +98,9 @@ pub struct LiveContent {
     pub subtitle: String,
     pub slides: Vec<SlideData>,
     pub index: u32,
+    /// L'id del tema del canto o di una sua categoria. `None` se vale quello dei
+    /// canti o della Bibbia.
+    pub theme: Option<String>,
 }
 
 /// Uno schermo collegato al PC.
@@ -205,6 +215,7 @@ pub(crate) fn state(state: &core::State) -> ProjectionState {
                 subtitle: live.subtitle.clone(),
                 slides: slides(&live.slides),
                 index: live.index as u32,
+                theme: live.theme.clone(),
             }
         }),
     }

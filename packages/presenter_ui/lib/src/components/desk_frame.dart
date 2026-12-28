@@ -112,11 +112,19 @@ class DeskBar extends StatelessWidget {
   }
 }
 
-/// La riga in fondo alla finestra: dice com'è la situazione, senza comandi.
+/// La riga in fondo alla finestra: dice com'è la situazione.
 class DeskStatus extends StatelessWidget {
-  const DeskStatus({super.key, required this.main, this.details = const []});
+  const DeskStatus({
+    super.key,
+    required this.main,
+    this.action,
+    this.details = const [],
+  });
 
   final String main;
+
+  /// L'unico comando che può servire anche da qui.
+  final Widget? action;
   final List<String> details;
 
   static const height = 26.0;
@@ -142,6 +150,7 @@ class DeskStatus extends StatelessWidget {
                   style: style.copyWith(color: colors.ink),
                 ),
               ),
+              ?action,
               for (final detail in details)
                 Flexible(
                   flex: 0,

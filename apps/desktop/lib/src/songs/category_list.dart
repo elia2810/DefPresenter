@@ -7,6 +7,7 @@ import '../state/categories.dart';
 import '../state/library.dart';
 import '../state/setlist.dart';
 import '../state/songs.dart';
+import '../state/theme_editor.dart';
 import '../text.dart';
 import 'song_drag.dart';
 
@@ -242,6 +243,12 @@ class CategoryMenu extends ConsumerWidget {
         MenuAction(
           label: 'Aggiungi canti…',
           onSelected: () => requests.open(FillingCategory(category.id)),
+        ),
+        MenuAction(
+          label: 'Tema…',
+          onSelected: () => ref
+              .read(themeTargetProvider.notifier)
+              .open(CategoryThemeTarget(category.id)),
         ),
         MenuAction(
           label: 'Cambia nome…',

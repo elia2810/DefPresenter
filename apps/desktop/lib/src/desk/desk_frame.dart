@@ -74,8 +74,9 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
         Section.bible => ref.watch(
           settingsProvider.select((s) => s.bibleAsList),
         ),
-        Section.settings => false,
+        Section.settings || Section.themes => false,
       };
+      final themes = section == Section.themes;
       final songs = section == Section.songs;
       final splitters = songs ? layout.forSongs : layout;
       final chapter =
@@ -99,13 +100,18 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
                 tabs: const {
                   Section.songs: 'Canti',
                   Section.bible: 'Bibbia',
+                  Section.themes: 'Temi',
                   Section.settings: 'Impostazioni',
                 },
                 value: section,
                 onChanged: ref.read(sectionProvider.notifier).goTo,
               ),
             ),
-            if (layout.projection case final rect?) ...[
+            // L'editor dei temi prende tutto il posto: lo schermo si comanda dalla
+            // riga in fondo e con i tasti.
+            if (themes)
+              const SizedBox()
+            else if (layout.projection case final rect?) ...[
               Positioned.fromRect(rect: rect, child: const ProjectionPanel()),
               // Sotto c'è già il testo del capitolo, la scaletta o le slide che si
               // scrivono.
@@ -168,7 +174,7 @@ class _Keys extends StatelessWidget {
     ('Modifica il canto aperto', 'F2'),
     ('Scegli più canti', 'Ctrl  Maiusc'),
     ('Sposta in scaletta', 'Alt+↑  ↓'),
-    ('Canti, Bibbia, Impostazioni', 'Ctrl+1  2  3'),
+    ('Canti, Bibbia, Temi, Impostazioni', 'Ctrl+1  2  3  4'),
   ];
 
   @override
@@ -222,6 +228,25 @@ class _Status extends ConsumerWidget {
     final devices = remote?.devices.where((d) => d.connected).length ?? 0;
     return DeskStatus(
       main: live == null ? title : 'In proiezione: $title, $detail',
+      // Dove manca il riquadro della proiezione si deve poter togliere tutto.
+      action: live != null && ref.watch(sectionProvider) == Section.themes
+          ? Pressable(
+              onTap: ref.read(projectionCommandsProvider).clear,
+              radius: context.shape.small,
+              semanticLabel: 'Togli dallo schermo',
+              builder: (context, state) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  'Togli',
+                  style: TextStyles.label.copyWith(
+                    color: state.hovered
+                        ? context.colors.ink
+                        : context.colors.highlight,
+                  ),
+                ),
+              ),
+            )
+          : null,
       details: [
         switch (projector?.status) {
           ProjectorStatus.showing =>

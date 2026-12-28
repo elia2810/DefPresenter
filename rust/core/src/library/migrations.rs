@@ -1,4 +1,4 @@
-//! Migrazioni numerate, con una copia di sicurezza prima di ognuna.
+//! Migrazioni numerate, con una copia di sicurezza prima di cominciare.
 
 use std::path::{Path, PathBuf};
 
@@ -13,6 +13,7 @@ pub(super) const APPLICATION_ID: i32 = 0x4466_5072;
 pub(super) const ALL: &[&str] = &[
     include_str!("../../migrations/001_library.sql"),
     include_str!("../../migrations/002_categories.sql"),
+    include_str!("../../migrations/003_themes.sql"),
 ];
 
 pub(super) fn version(connection: &Connection) -> Result<usize> {
@@ -30,7 +31,10 @@ pub(super) fn run(
         return Err(Error::NewerLibrary);
     }
     for (index, sql) in migrations.iter().enumerate().skip(current) {
-        if index > 0
+        // Una copia sola, di com'era il file prima di cominciare. Una libreria
+        // nuova non ha ancora nulla da salvare.
+        if index == current
+            && current > 0
             && let Some(path) = path
         {
             let copy = copy_path(path, index);
@@ -63,6 +67,7 @@ mod tests {
 
     const ONE: &str = "CREATE TABLE a (x TEXT);";
     const TWO: &str = "ALTER TABLE a ADD COLUMN y TEXT;";
+    const THREE: &str = "ALTER TABLE a ADD COLUMN z TEXT;";
 
     fn count(connection: &Connection) -> i64 {
         connection.query_row("SELECT count(*) FROM a", [], |r| r.get(0)).unwrap()
@@ -83,6 +88,30 @@ mod tests {
         let copy = Connection::open(folder.path().join("libreria.db.v1.bak")).unwrap();
         assert_eq!(version(&copy).unwrap(), 1);
         assert_eq!(count(&copy), 1);
+    }
+
+    #[test]
+    fn a_new_library_leaves_no_copies() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("libreria.db");
+        run(&mut Connection::open(&path).unwrap(), Some(&path), &[ONE, TWO, THREE]).unwrap();
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn many_steps_leave_one_copy() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("libreria.db");
+        let mut connection = Connection::open(&path).unwrap();
+        run(&mut connection, Some(&path), &[ONE]).unwrap();
+        run(&mut connection, Some(&path), &[ONE, TWO, THREE]).unwrap();
+        assert_eq!(version(&connection).unwrap(), 3);
+        let files: Vec<_> = std::fs::read_dir(folder.path())
+            .unwrap()
+            .map(|f| f.unwrap().file_name().into_string().unwrap())
+            .filter(|name| name.ends_with(".bak"))
+            .collect();
+        assert_eq!(files, ["libreria.db.v1.bak"]);
     }
 
     #[test]

@@ -1,36 +1,36 @@
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
+import 'backdrop.dart';
 import 'backdrop_view.dart';
+import 'element_view.dart';
+import 'slide_content.dart';
 import 'slide_layout.dart';
-import 'slide_style.dart';
+import 'slide_theme.dart';
 
 /// Una slide, uguale ovunque: proiettore, anteprime e barra in basso.
 ///
-/// Disegna il testo su una tela fissa 1920×1080 e la adatta allo spazio, quindi
-/// gli a capo non cambiano mai. Non usa colori né scala del tema.
+/// Disegna gli elementi su una tela fissa 1920×1080 e la adatta allo spazio,
+/// quindi gli a capo non cambiano mai. Non usa colori né scala del tema dell'app.
 class SlideView extends StatelessWidget {
-  const SlideView({
+  const SlideView(
+    this.content, {
     super.key,
-    required this.text,
-    this.reference,
     this.black = false,
-    this.style = SlideStyle.classic,
+    this.theme = SlideTheme.classic,
     this.idle,
     this.still = true,
   });
 
-  final String text;
-
-  /// Per i versetti, per esempio "Giovanni 3:16". Compare in piccolo.
-  final String? reference;
+  /// Senza testo si vede [idle].
+  final SlideContent content;
   final bool black;
-  final SlideStyle style;
+  final SlideTheme theme;
 
   /// Cosa mostrare senza testo. `null` per il nero.
   final IdleScreen? idle;
 
-  /// Sfondi fermi, per le anteprime.
+  /// Sfondi e orologi fermi, per le anteprime.
   final bool still;
 
   @override
@@ -38,130 +38,119 @@ class SlideView extends StatelessWidget {
     fit: StackFit.expand,
     children: [
       BackdropView(
-        backdropOf(text: text, black: black, style: style, idle: idle),
+        backdropOf(content, black: black, theme: theme, idle: idle),
         still: still,
       ),
-      if (!black && text.isNotEmpty)
-        SlideWords(text: text, reference: reference, style: style),
+      if (!black && content.text.isNotEmpty)
+        SlideElements(content, theme: theme, still: still),
     ],
   );
 }
 
 /// Lo sfondo giusto per ciò che si mostra.
-Backdrop backdropOf({
-  required String text,
+Backdrop backdropOf(
+  SlideContent content, {
   required bool black,
-  required SlideStyle style,
+  required SlideTheme theme,
   required IdleScreen? idle,
 }) {
   if (black) return Backdrop.black;
-  if (text.isNotEmpty) return style.backdrop;
+  if (content.text.isNotEmpty) return theme.backdrop;
   return idle?.backdrop ?? Backdrop.black;
 }
 
-/// Solo il testo di una slide, senza sfondo.
-class SlideWords extends StatelessWidget {
-  const SlideWords({
+/// Gli elementi di una slide, senza sfondo.
+class SlideElements extends StatelessWidget {
+  const SlideElements(
+    this.content, {
     super.key,
-    required this.text,
-    this.reference,
-    this.style = SlideStyle.classic,
+    this.theme = SlideTheme.classic,
+    this.still = true,
+    this.change = Duration.zero,
   });
 
-  final String text;
-  final String? reference;
-  final SlideStyle style;
+  final SlideContent content;
+  final SlideTheme theme;
+  final bool still;
+
+  /// Quanto ci mette un elemento a cambiare da una slide all'altra. Quelli che
+  /// restano uguali, come un logo, non si muovono.
+  final Duration change;
 
   @override
-  Widget build(BuildContext context) {
-    final layout = SlideLayout.of(text, reference: reference, style: style);
-    final horizontal = style.left ? -1.0 : 0.0;
-    final shadows = [
-      if (style.shadow)
-        const Shadow(
-          color: Color(0xA6000000),
-          offset: Offset(0, 5),
-          blurRadius: 22,
-        ),
-    ];
-    return FittedBox(
-      child: SizedBox.fromSize(
-        size: SlideLayout.canvas,
-        child: Padding(
-          padding: SlideLayout.margin,
-          child: Column(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment(horizontal, style.bottom ? 1 : 0),
-                  child: Text(
-                    style.shown(text),
-                    textAlign: style.left ? TextAlign.left : TextAlign.center,
-                    textScaler: TextScaler.noScaling,
-                    style: SlideLayout.textStyle(
-                      layout.fontSize,
-                      style,
-                    ).copyWith(shadows: shadows),
-                  ),
-                ),
+  Widget build(BuildContext context) => FittedBox(
+    child: SizedBox.fromSize(
+      size: SlideLayout.canvas,
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          for (final element in theme.elements)
+            if (!element.hidden)
+              Positioned.fromRect(
+                key: ValueKey(element.id),
+                rect: SlideLayout.boxOf(element, content, theme),
+                child: _element(element),
               ),
-              if (reference != null)
-                SizedBox(
-                  height: SlideLayout.referenceHeight,
-                  child: Align(
-                    alignment: Alignment(horizontal, 1),
-                    child: Text(
-                      reference!,
-                      maxLines: 1,
-                      textScaler: TextScaler.noScaling,
-                      style: SlideLayout.referenceStyle(style)
-                          .copyWith(shadows: shadows),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        ],
       ),
+    ),
+  );
+
+  Widget _element(SlideElement element) {
+    final shown = content.shownIn(element);
+    final child = shown == null
+        ? const SizedBox.expand(key: ValueKey('niente'))
+        : ElementView(
+            element,
+            // Due slide uguali di seguito non lampeggiano.
+            key: ValueKey(shown),
+            content: content,
+            still: still,
+          );
+    if (change == Duration.zero) return child;
+    return AnimatedSwitcher(
+      duration: change,
+      layoutBuilder: _together,
+      child: child,
     );
   }
 }
 
+Widget _together(Widget? current, List<Widget> previous) =>
+    Stack(fit: StackFit.expand, children: [...previous, ?current]);
+
 /// Lo schermo intero: il proiettore, e i telefoni che lo rispecchiano.
 ///
-/// Sfondo e testo sfumano ognuno per conto suo: con lo stesso sfondo cambia solo
-/// il testo, e un video non riparte a ogni slide.
+/// Sfondo ed elementi sfumano ognuno per conto suo: con lo stesso tema cambiano
+/// solo le parole, e un video non riparte a ogni slide.
 class SlideStage extends StatelessWidget {
-  const SlideStage({
+  const SlideStage(
+    this.content, {
     super.key,
-    required this.text,
-    this.reference,
     required this.black,
-    required this.style,
+    required this.theme,
     required this.idle,
   });
 
-  /// Vuoto quando non si presenta nulla.
-  final String text;
-  final String? reference;
+  /// Senza testo quando non si presenta nulla.
+  final SlideContent content;
   final bool black;
-  final SlideStyle style;
+  final SlideTheme theme;
   final IdleScreen idle;
 
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
     final backdrop = backdropOf(
-      text: text,
+      content,
       black: black,
-      style: style,
+      theme: theme,
       idle: idle,
     );
-    final words = !black && text.isNotEmpty;
+    final slide = still ? Duration.zero : Motion.slide;
     Widget fade(Duration duration, Widget child) => AnimatedSwitcher(
       duration: still ? Duration.zero : duration,
-      layoutBuilder: (current, previous) =>
-          Stack(fit: StackFit.expand, children: [...previous, ?current]),
+      layoutBuilder: _together,
       child: child,
     );
     return ColoredBox(
@@ -174,16 +163,17 @@ class SlideStage extends StatelessWidget {
             BackdropView(key: ValueKey(backdrop), backdrop, still: still),
           ),
           fade(
-            Motion.slide,
-            words
-                ? SlideWords(
-                    // Due slide uguali di seguito non lampeggiano.
-                    key: ValueKey((text, reference, style)),
-                    text: text,
-                    reference: reference,
-                    style: style,
-                  )
-                : const SizedBox.expand(key: ValueKey('niente')),
+            slide,
+            black || content.text.isEmpty
+                ? const SizedBox.expand(key: ValueKey('niente'))
+                : SlideElements(
+                    // Con lo stesso tema cambia un elemento alla volta.
+                    key: ValueKey(theme),
+                    content,
+                    theme: theme,
+                    still: false,
+                    change: slide,
+                  ),
           ),
         ],
       ),

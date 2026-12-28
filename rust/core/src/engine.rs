@@ -27,6 +27,9 @@ pub struct Live {
     pub subtitle: String,
     pub slides: Arc<[Slide]>,
     pub index: usize,
+    /// L'id del tema scelto per questo canto o per una sua categoria. `None` se
+    /// vale quello dei canti o della Bibbia.
+    pub theme: Option<String>,
 }
 
 impl Live {
@@ -187,8 +190,47 @@ impl Engine {
     fn change_look(&self, library: &Library) {
         let look = look(library);
         let mut state = lock(&self.state);
-        let next = State { look, ..State::clone(&state) };
+        let mut next = State { look, ..State::clone(&state) };
+        if let Some(live) = &mut next.live
+            && let Some(Item::Song { song_id }) = live.item
+            && let Ok(theme) = library.theme_of(song_id)
+        {
+            live.theme = theme;
+        }
         self.publish(&mut state, next);
+    }
+
+    /// Cambia la libreria in un modo che può dare un altro tema a ciò che è in
+    /// proiezione: lo schermo si aggiorna subito.
+    fn restyle(&self, change: impl FnOnce(&mut Library) -> crate::Result<()>) -> crate::Result<()> {
+        let mut library = self.library();
+        change(&mut library)?;
+        self.change_look(&library);
+        Ok(())
+    }
+
+    /// Dà un tema a questi canti. Con `None` tornano a quello della categoria.
+    pub fn set_song_theme(&self, songs: &[i64], theme: Option<&str>) -> crate::Result<()> {
+        self.restyle(|library| library.set_song_theme(songs, theme))
+    }
+
+    pub fn set_category_theme(&self, category: i64, theme: Option<&str>) -> crate::Result<()> {
+        self.restyle(|library| library.set_category_theme(category, theme))
+    }
+
+    /// Il tema non c'è più: chi lo usava torna a quello solito.
+    pub fn forget_theme(&self, theme: &str) -> crate::Result<()> {
+        self.restyle(|library| library.forget_theme(theme))
+    }
+
+    /// Mette i canti in una categoria, o li toglie.
+    pub fn categorize(&self, category: i64, songs: &[i64], inside: bool) -> crate::Result<()> {
+        self.restyle(|library| library.categorize(category, songs, inside))
+    }
+
+    /// Elimina una categoria. I suoi canti restano.
+    pub fn delete_category(&self, id: i64) -> crate::Result<()> {
+        self.restyle(|library| library.delete_category(id))
     }
 
     /// Elimina un canto. Se è in proiezione resta a schermo.
@@ -246,29 +288,30 @@ impl Engine {
 
     fn load(&self, item: Item, index: usize) -> Result<Live, CommandError> {
         let library = self.library();
-        let (title, subtitle, slides) = match item {
+        let (title, subtitle, slides, theme) = match item {
             Item::Song { song_id } => {
                 let song = library.song(song_id)?;
                 let slides = song.slides();
-                (song.title, song.author, slides)
+                (song.title, song.author, slides, library.theme_of(song_id)?)
             }
             Item::Chapter { book_id, chapter } => {
                 let chapter = library.chapter(book_id, chapter)?;
                 let slides = chapter.slides();
-                (chapter.title(), chapter.bible, slides)
+                (chapter.title(), chapter.bible, slides, None)
             }
         };
         if index >= slides.len() {
             return Err(CommandError::NoSuchSlide);
         }
-        Ok(Live { item: Some(item), title, subtitle, slides: slides.into(), index })
+        Ok(Live { item: Some(item), title, subtitle, slides: slides.into(), index, theme })
     }
 }
 
 /// Se le impostazioni non si leggono si proietta con l'aspetto solito: meglio
 /// che non proiettare.
 fn look(library: &Library) -> Arc<Look> {
-    Arc::new(library.settings().map(|s| Look::from_settings(&s)).unwrap_or_default())
+    let settings = library.settings().unwrap_or_default();
+    Arc::new(Look::new(&settings, library.used_themes().unwrap_or_default()))
 }
 
 /// Un thread andato in errore non deve bloccare la proiezione: lo stato viene

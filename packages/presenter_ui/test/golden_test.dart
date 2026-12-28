@@ -149,7 +149,9 @@ void main() {
               label: 'Strofa 1',
               kind: VerseKind.verse,
               status: status,
-              slide: const SlideView(text: 'Prima riga\nSeconda riga'),
+              slide: const SlideView(
+                SlideContent(text: 'Prima riga\nSeconda riga'),
+              ),
               onTap: () {},
             ),
           ),
@@ -634,20 +636,16 @@ void main() {
   );
 
   golden(
-    'slide_styles',
-    const Size(680, 420),
+    'slide_themes',
+    const Size(680, 790),
     GridView.count(
       crossAxisCount: 2,
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
       childAspectRatio: 16 / 9,
       children: [
-        for (final style in SlideStyle.samples)
-          SlideView(
-            text: 'Qui va la prima riga,\npoi una seconda più lunga',
-            reference: 'Prova 1:1',
-            style: style,
-          ),
+        for (final theme in SlideTheme.samples)
+          SlideView(SlideContent.sample, theme: theme),
       ],
     ),
   );
@@ -770,13 +768,76 @@ void main() {
     ];
     for (final (name, text, reference) in texts) {
       await tester.pumpWidget(
-        themed(SlideView(text: text, reference: reference)),
+        themed(SlideView(SlideContent(text: text, reference: reference))),
       );
       await expectLater(
         find.byType(SlideView),
         matchesGoldenFile('goldens/slide_$name.png'),
       );
     }
+  });
+
+  testWidgets('tutti gli elementi', (tester) async {
+    tester.setWindow(const Size(960, 540));
+    SlideClock.now = () => DateTime(2026, 12, 27, 10, 25, 1);
+    addTearDown(() => SlideClock.now = DateTime.now);
+    const peach = Color(0xFFFFC9AD);
+    final theme = SlideTheme(
+      id: 'x',
+      name: 'Tutto',
+      background: SlideBackground.drawing,
+      elements: [
+        for (final (i, shape) in ElementShape.values.indexed)
+          SlideElement.fresh(ElementKind.shape, shape.name).copyWith(
+            shape: shape,
+            x: 4 + i * 8,
+            y: 20,
+            w: 6,
+            h: shape == ElementShape.line ? 1 : 10,
+            ink: peach,
+            opacity: 60 + i * 10,
+          ),
+        SlideElement.fresh(
+          ElementKind.words,
+          'parole',
+        ).copyWith(x: 10, y: 34, w: 60, h: 40, box: 50, shadow: true),
+        for (final kind in [
+          ElementKind.title,
+          ElementKind.author,
+          ElementKind.label,
+          ElementKind.dots,
+          ElementKind.clock,
+          ElementKind.date,
+        ])
+          SlideElement.fresh(kind, kind.name),
+        SlideElement.fresh(
+          ElementKind.count,
+          'conto',
+        ).copyWith(x: 72, y: 20, w: 26, h: 18, text: '10:30'),
+        SlideElement.fresh(ElementKind.free, 'testo').copyWith(
+          x: 72,
+          y: 45,
+          w: 26,
+          h: 12,
+          text: 'Contorno',
+          ink: const Color(0xFFFFE08A),
+          outline: true,
+          size: 5,
+        ),
+        SlideElement.fresh(ElementKind.qr, 'qr').copyWith(
+          code: QrCode.pack(21, [
+            for (var i = 0; i < 441; i++) (i * 7 + i ~/ 21 * 3) % 5 < 2,
+          ]),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      themed(SlideView(SlideContent.sample, theme: theme)),
+    );
+    await expectLater(
+      find.byType(SlideView),
+      matchesGoldenFile('goldens/slide_elements.png'),
+    );
   });
 
   testWidgets('sfondi', (tester) async {

@@ -12,3 +12,6 @@ Funzioni non previste dal piano. Si scrivono qui e si decidono con l'utente, non
 - **Categorie e scaletta sul telefono:** in Comando si cercano ancora tutti i canti insieme, e a fine canto Avanti si ferma.
 - **Più scalette:** salvarne una per ogni incontro, con un nome o una data. Oggi ce n'è una sola.
 - **Ordine delle categorie:** cambiarlo trascinandole. Oggi restano nell'ordine in cui sono nate.
+- **Altri caratteri per i temi:** uno elegante e uno scritto a mano, come nel mockup. Servono i file con licenza libera.
+- **Immagini nelle copie:** oggi una copia della libreria non contiene sfondi e loghi dei temi.
+- **Modello di un tema da passare a un altro PC:** esportarne uno solo, con le sue immagini.

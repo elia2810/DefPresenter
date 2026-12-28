@@ -96,6 +96,20 @@ class _ProjectorAppState extends State<ProjectorApp> {
     if (mounted && _covering) await widget.cover(true);
   }
 
+  static SlideContent _content(LiveState state) {
+    final live = state.live;
+    if (live == null) return SlideContent.empty;
+    return SlideContent(
+      text: live.slide.text,
+      label: live.slide.label,
+      reference: live.slide.reference,
+      title: live.title,
+      author: live.subtitle,
+      index: live.index,
+      total: live.slides.length,
+    );
+  }
+
   @override
   void dispose() {
     unawaited(_subscription.cancel());
@@ -105,7 +119,6 @@ class _ProjectorAppState extends State<ProjectorApp> {
   @override
   Widget build(BuildContext context) {
     final state = _state;
-    final slide = state?.visible;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: MediaQuery.fromView(
@@ -119,10 +132,9 @@ class _ProjectorAppState extends State<ProjectorApp> {
               : SlideMedia(
                   folder: widget.media,
                   child: SlideStage(
-                    text: slide?.text ?? '',
-                    reference: slide?.reference,
+                    _content(state),
                     black: state.black,
-                    style: SlideStyle.parse(state.style) ?? SlideStyle.classic,
+                    theme: SlideTheme.parse(state.style) ?? SlideTheme.classic,
                     idle: IdleScreen.parse(state.idle),
                   ),
                 ),

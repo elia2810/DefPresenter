@@ -82,21 +82,27 @@ void main() {
     await check(tester, 'settings_reading');
   });
 
-  testWidgets('stili e schermo d’attesa', (tester) async {
+  testWidgets('temi e schermo d’attesa', (tester) async {
     const size = Size(1440, 864);
     await tester.openApp(size: size, still: true);
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Stile delle slide'));
-    await tester.click(find.text('Stelle'));
-    await check(tester, 'settings_styles');
+    await tester.click(find.text('Temi'));
+    await check(tester, 'settings_themes');
+    await tester.click(find.text('Notte di stelle'));
+    await check(tester, 'theme_editor');
+    await tester.click(find.text('Sfondo').last);
+    await tester.click(find.text('Usa per…'));
+    await check(tester, 'theme_editor_background');
+    await tester.tapAt(const Offset(5, 500));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(700, 640);
+    await tester.pumpAndSettle();
+    await check(tester, 'small_theme_editor');
+    tester.view.physicalSize = size;
+    await tester.pumpAndSettle();
+    await tester.click(tester.button('Chiudi'));
     await tester.click(find.text('Schermo d’attesa'));
     await check(tester, 'settings_idle');
-    tester.view.physicalSize = const Size(640, 600);
-    await tester.pumpAndSettle();
-    await tester.click(find.text('Stile delle slide'));
-    await tester.ensureVisible(find.text('Usalo per i canti'));
-    await tester.pumpAndSettle();
-    await check(tester, 'small_styles');
   });
 
   testWidgets('proiettore', (tester) async {

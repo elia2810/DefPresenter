@@ -83,7 +83,12 @@ void main() {
       await tester.enterText(tester.field('Testo'), 'appena scritto');
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       for (final other in ['Da scrivania', 'Classico']) {
-        await shortcut(tester, LogicalKeyboardKey.digit3);
+        await shortcut(
+          tester,
+          other == 'Classico'
+              ? LogicalKeyboardKey.digit4
+              : LogicalKeyboardKey.digit3,
+        );
         await tester.click(find.text(other));
         await shortcut(tester, LogicalKeyboardKey.digit1);
         expect(
@@ -149,6 +154,8 @@ void main() {
       expect(tester.container.read(sectionProvider), Section.bible);
       expect(find.byType(GridCell), findsWidgets);
       await shortcut(tester, LogicalKeyboardKey.digit3);
+      expect(tester.container.read(sectionProvider), Section.themes);
+      await shortcut(tester, LogicalKeyboardKey.digit4);
       expect(tester.container.read(sectionProvider), Section.settings);
       expect(find.text('Sfondo'), findsNothing, reason: 'qui non si vede');
       await shortcut(tester, LogicalKeyboardKey.digit1);
@@ -237,9 +244,11 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.space);
           await tester.pumpAndSettle();
           await tester.click(tab('Bibbia'));
+          await tester.click(tab('Temi'));
+          expect(tester.takeException(), isNull, reason: '$size temi');
           await tester.click(tab('Impostazioni'));
           for (final page in SettingsPage.values) {
-            if (page == SettingsPage.wallpaper) continue;
+            if (!page.onDesk) continue;
             await tester.ensureVisible(find.text(page.label).first);
             await tester.pumpAndSettle();
             await tester.click(find.widgetWithText(NavItem, page.label));

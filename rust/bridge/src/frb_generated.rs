@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1830358373;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1573443719;
 
 // Section: executor
 
@@ -1026,6 +1026,59 @@ fn wire__crate__api__presenter__Presenter_export_library_impl(
         },
     )
 }
+fn wire__crate__api__presenter__Presenter_forget_theme_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Presenter_forget_theme",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Presenter>,
+            >>::sse_decode(&mut deserializer);
+            let api_theme = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::presenter::Presenter::forget_theme(
+                        &*api_that_guard,
+                        api_theme,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__presenter__Presenter_matching_books_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1803,6 +1856,61 @@ fn wire__crate__api__presenter__Presenter_set_black_impl(
         },
     )
 }
+fn wire__crate__api__presenter__Presenter_set_category_theme_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Presenter_set_category_theme",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Presenter>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <i64>::sse_decode(&mut deserializer);
+            let api_theme = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::presenter::Presenter::set_category_theme(
+                        &*api_that_guard,
+                        api_id,
+                        api_theme,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__presenter__Presenter_set_device_permission_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2012,6 +2120,61 @@ fn wire__crate__api__presenter__Presenter_set_setting_impl(
                         &*api_that_guard,
                         api_key,
                         api_value,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__presenter__Presenter_set_song_theme_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Presenter_set_song_theme",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Presenter>,
+            >>::sse_decode(&mut deserializer);
+            let api_songs = <Vec<i64>>::sse_decode(&mut deserializer);
+            let api_theme = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::presenter::Presenter::set_song_theme(
+                        &*api_that_guard,
+                        api_songs,
+                        api_theme,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -2485,6 +2648,85 @@ fn wire__crate__api__presenter__Presenter_states_impl(
         },
     )
 }
+fn wire__crate__api__presenter__Presenter_theme_uses_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "Presenter_theme_uses",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Presenter>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::presenter::Presenter::theme_uses(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__presenter__qr_code_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "qr_code",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::presenter::qr_code(api_text))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__presenter__set_window_title_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2591,6 +2833,14 @@ impl SseDecode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<(String, String)>>::sse_decode(deserializer);
+        return inner.into_iter().collect();
+    }
+}
+
+impl SseDecode for std::collections::HashMap<String, u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <Vec<(String, u32)>>::sse_decode(deserializer);
         return inner.into_iter().collect();
     }
 }
@@ -2738,11 +2988,13 @@ impl SseDecode for crate::api::models::CategoryItem {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_color = <u32>::sse_decode(deserializer);
         let mut var_songCount = <u32>::sse_decode(deserializer);
+        let mut var_theme = <Option<String>>::sse_decode(deserializer);
         return crate::api::models::CategoryItem {
             id: var_id,
             name: var_name,
             color: var_color,
             song_count: var_songCount,
+            theme: var_theme,
         };
     }
 }
@@ -3106,6 +3358,18 @@ impl SseDecode for Vec<(String, String)> {
     }
 }
 
+impl SseDecode for Vec<(String, u32)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(String, u32)>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::models::ScreenItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3152,6 +3416,7 @@ impl SseDecode for crate::api::models::LiveContent {
         let mut var_subtitle = <String>::sse_decode(deserializer);
         let mut var_slides = <Vec<crate::api::models::SlideData>>::sse_decode(deserializer);
         let mut var_index = <u32>::sse_decode(deserializer);
+        let mut var_theme = <Option<String>>::sse_decode(deserializer);
         return crate::api::models::LiveContent {
             song_id: var_songId,
             book_id: var_bookId,
@@ -3160,6 +3425,7 @@ impl SseDecode for crate::api::models::LiveContent {
             subtitle: var_subtitle,
             slides: var_slides,
             index: var_index,
+            theme: var_theme,
         };
     }
 }
@@ -3299,6 +3565,17 @@ impl SseDecode for Option<u32> {
     }
 }
 
+impl SseDecode for Option<Vec<bool>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<bool>>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for crate::api::models::ProjectionState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3348,6 +3625,15 @@ impl SseDecode for (String, String) {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_field0 = <String>::sse_decode(deserializer);
         let mut var_field1 = <String>::sse_decode(deserializer);
+        return (var_field0, var_field1);
+    }
+}
+
+impl SseDecode for (String, u32) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <String>::sse_decode(deserializer);
+        let mut var_field1 = <u32>::sse_decode(deserializer);
         return (var_field0, var_field1);
     }
 }
@@ -3417,6 +3703,8 @@ impl SseDecode for crate::api::models::SongDetails {
         let mut var_text = <String>::sse_decode(deserializer);
         let mut var_slides = <Vec<crate::api::models::SlideData>>::sse_decode(deserializer);
         let mut var_categories = <Vec<i32>>::sse_decode(deserializer);
+        let mut var_ownTheme = <Option<String>>::sse_decode(deserializer);
+        let mut var_theme = <Option<String>>::sse_decode(deserializer);
         return crate::api::models::SongDetails {
             id: var_id,
             title: var_title,
@@ -3424,6 +3712,8 @@ impl SseDecode for crate::api::models::SongDetails {
             text: var_text,
             slides: var_slides,
             categories: var_categories,
+            own_theme: var_ownTheme,
+            theme: var_theme,
         };
     }
 }
@@ -3542,124 +3832,148 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__presenter__Presenter_matching_books_impl(
+        20 => wire__crate__api__presenter__Presenter_forget_theme_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__presenter__Presenter_new_import_impl(
+        21 => wire__crate__api__presenter__Presenter_matching_books_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__presenter__Presenter_next_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__presenter__Presenter_open_impl(port, ptr, rust_vec_len, data_len),
-        25 => {
+        22 => wire__crate__api__presenter__Presenter_new_import_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        24 => wire__crate__api__presenter__Presenter_next_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__presenter__Presenter_open_impl(port, ptr, rust_vec_len, data_len),
+        26 => {
             wire__crate__api__presenter__Presenter_previous_impl(port, ptr, rust_vec_len, data_len)
         }
-        26 => wire__crate__api__presenter__Presenter_projector_states_impl(
+        27 => wire__crate__api__presenter__Presenter_projector_states_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__presenter__Presenter_remote_states_impl(
+        28 => wire__crate__api__presenter__Presenter_remote_states_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__presenter__Presenter_remove_device_impl(
+        29 => wire__crate__api__presenter__Presenter_remove_device_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__presenter__Presenter_rename_category_impl(
+        30 => wire__crate__api__presenter__Presenter_rename_category_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__presenter__Presenter_restore_library_impl(
+        31 => wire__crate__api__presenter__Presenter_restore_library_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => {
+        32 => {
             wire__crate__api__presenter__Presenter_save_song_impl(port, ptr, rust_vec_len, data_len)
         }
-        32 => wire__crate__api__presenter__Presenter_search_songs_impl(
+        33 => wire__crate__api__presenter__Presenter_search_songs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__presenter__Presenter_set_active_bible_impl(
+        34 => wire__crate__api__presenter__Presenter_set_active_bible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => {
+        35 => {
             wire__crate__api__presenter__Presenter_set_black_impl(port, ptr, rust_vec_len, data_len)
         }
-        35 => wire__crate__api__presenter__Presenter_set_device_permission_impl(
+        36 => wire__crate__api__presenter__Presenter_set_category_theme_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__presenter__Presenter_set_remote_impl(
+        37 => wire__crate__api__presenter__Presenter_set_device_permission_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__presenter__Presenter_set_setlist_impl(
+        38 => wire__crate__api__presenter__Presenter_set_remote_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__presenter__Presenter_set_setting_impl(
+        39 => wire__crate__api__presenter__Presenter_set_setlist_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => {
+        40 => wire__crate__api__presenter__Presenter_set_setting_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        41 => wire__crate__api__presenter__Presenter_set_song_theme_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        42 => {
             wire__crate__api__presenter__Presenter_setlist_impl(port, ptr, rust_vec_len, data_len)
         }
-        40 => {
+        43 => {
             wire__crate__api__presenter__Presenter_settings_impl(port, ptr, rust_vec_len, data_len)
         }
-        41 => wire__crate__api__presenter__Presenter_show_chapter_impl(
+        44 => wire__crate__api__presenter__Presenter_show_chapter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__presenter__Presenter_show_projector_on_impl(
+        45 => wire__crate__api__presenter__Presenter_show_projector_on_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => {
+        47 => {
             wire__crate__api__presenter__Presenter_show_song_impl(port, ptr, rust_vec_len, data_len)
         }
-        45 => wire__crate__api__presenter__Presenter_song_impl(port, ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__presenter__Presenter_song_count_impl(
+        48 => wire__crate__api__presenter__Presenter_song_impl(port, ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__presenter__Presenter_song_count_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__presenter__Presenter_states_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__presenter__Presenter_states_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__presenter__Presenter_theme_uses_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -3679,16 +3993,17 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        22 => {
+        23 => {
             wire__crate__api__presenter__Presenter_new_remote_code_impl(ptr, rust_vec_len, data_len)
         }
-        43 => wire__crate__api__presenter__Presenter_show_screen_numbers_impl(
+        46 => wire__crate__api__presenter__Presenter_show_screen_numbers_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__presenter__set_window_title_impl(ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__presenter__split_text_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__presenter__qr_code_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__presenter__set_window_title_impl(ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__presenter__split_text_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3824,6 +4139,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::models::CategoryItem {
             self.name.into_into_dart().into_dart(),
             self.color.into_into_dart().into_dart(),
             self.song_count.into_into_dart().into_dart(),
+            self.theme.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4095,6 +4411,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::models::LiveContent {
             self.subtitle.into_into_dart().into_dart(),
             self.slides.into_into_dart().into_dart(),
             self.index.into_into_dart().into_dart(),
+            self.theme.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4281,6 +4598,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::models::SongDetails {
             self.text.into_into_dart().into_dart(),
             self.slides.into_into_dart().into_dart(),
             self.categories.into_into_dart().into_dart(),
+            self.own_theme.into_into_dart().into_dart(),
+            self.theme.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4342,6 +4661,13 @@ impl SseEncode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<(String, String)>>::sse_encode(self.into_iter().collect(), serializer);
+    }
+}
+
+impl SseEncode for std::collections::HashMap<String, u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<(String, u32)>>::sse_encode(self.into_iter().collect(), serializer);
     }
 }
 
@@ -4479,6 +4805,7 @@ impl SseEncode for crate::api::models::CategoryItem {
         <String>::sse_encode(self.name, serializer);
         <u32>::sse_encode(self.color, serializer);
         <u32>::sse_encode(self.song_count, serializer);
+        <Option<String>>::sse_encode(self.theme, serializer);
     }
 }
 
@@ -4781,6 +5108,16 @@ impl SseEncode for Vec<(String, String)> {
     }
 }
 
+impl SseEncode for Vec<(String, u32)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(String, u32)>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::models::ScreenItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4821,6 +5158,7 @@ impl SseEncode for crate::api::models::LiveContent {
         <String>::sse_encode(self.subtitle, serializer);
         <Vec<crate::api::models::SlideData>>::sse_encode(self.slides, serializer);
         <u32>::sse_encode(self.index, serializer);
+        <Option<String>>::sse_encode(self.theme, serializer);
     }
 }
 
@@ -4943,6 +5281,16 @@ impl SseEncode for Option<u32> {
     }
 }
 
+impl SseEncode for Option<Vec<bool>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<bool>>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for crate::api::models::ProjectionState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4989,6 +5337,14 @@ impl SseEncode for (String, String) {
     }
 }
 
+impl SseEncode for (String, u32) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.0, serializer);
+        <u32>::sse_encode(self.1, serializer);
+    }
+}
+
 impl SseEncode for crate::api::models::RemoteState {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5032,6 +5388,8 @@ impl SseEncode for crate::api::models::SongDetails {
         <String>::sse_encode(self.text, serializer);
         <Vec<crate::api::models::SlideData>>::sse_encode(self.slides, serializer);
         <Vec<i32>>::sse_encode(self.categories, serializer);
+        <Option<String>>::sse_encode(self.own_theme, serializer);
+        <Option<String>>::sse_encode(self.theme, serializer);
     }
 }
 

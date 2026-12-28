@@ -56,7 +56,7 @@ void main() {
             slides: app.pc.songs.first.slides,
             index: 0,
           ),
-          style: SlideStyle.samples[2].toJson(),
+          style: SlideTheme.samples[2].toJson(),
         ),
       );
       await tester.settle();

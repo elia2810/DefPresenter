@@ -22,9 +22,31 @@
     "name": "Carta",
     "background": "color",
     "color": "#f6f1e7",
+    "dim": 0,
     "ink": "#1d2a30",
     "font": "serif",
-    "size": 95
+    "elements": [
+      {
+        "id": "parole",
+        "kind": "words",
+        "x": 10,
+        "y": 22,
+        "w": 80,
+        "h": 66,
+        "size": 5.4,
+        "font": "serif",
+        "ink": "#1d2a30"
+      },
+      {
+        "id": "logo",
+        "kind": "image",
+        "x": 84,
+        "y": 6,
+        "w": 11,
+        "h": 19,
+        "image": "slide-3.png"
+      }
+    ]
   },
   "idle": {
     "free": true,
@@ -32,5 +54,5 @@
     "tint": "night",
     "moving": true
   },
-  "media": ["slide-12.mp4"]
+  "media": ["slide-12.mp4", "slide-3.png"]
 }

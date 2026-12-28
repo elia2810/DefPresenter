@@ -215,7 +215,6 @@ class _Mirror extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final live = ref.watch(liveProvider);
-    final bible = live?.slide.reference != null;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.card,
@@ -237,14 +236,11 @@ class _Mirror extends ConsumerWidget {
                   width: 142,
                   height: 80,
                   child: SlideView(
-                    text: live?.slide.text ?? '',
-                    reference: live?.slide.reference,
+                    live.content,
                     black: ref.watch(
                       projectionProvider.select((s) => s.value?.black ?? false),
                     ),
-                    style: ref.watch(
-                      bible ? bibleStyleProvider : songStyleProvider,
-                    ),
+                    theme: ref.watch(liveThemeProvider),
                     idle: ref.watch(settingsProvider.select((s) => s.idle)),
                   ),
                 ),

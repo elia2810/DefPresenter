@@ -1,0 +1,159 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:presenter_ui/presenter_ui.dart';
+
+import '../engine/engine.dart';
+import '../settings/page_body.dart';
+import '../state/categories.dart';
+import '../state/look.dart';
+import '../state/settings.dart';
+import '../state/songs.dart';
+import '../state/theme_editor.dart';
+import '../text.dart';
+import 'theme_gallery.dart';
+
+/// La finestra per dare un tema a un canto o a una categoria. Vale subito.
+class ThemePicker extends ConsumerWidget {
+  const ThemePicker({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final target = ref.watch(themeTargetProvider);
+    if (target == null) return const SizedBox();
+    final close = ref.read(themeTargetProvider.notifier).close;
+    return ModalLayer(
+      label: 'Scegli il tema',
+      maxWidth: 860,
+      onDismiss: close,
+      child: _Choices(target: target, close: close),
+    );
+  }
+}
+
+class _Choices extends ConsumerWidget {
+  const _Choices({required this.target, required this.close});
+
+  final ThemeTarget target;
+  final VoidCallback close;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final categories =
+        ref.watch(categoriesProvider).value ?? const <CategoryItem>[];
+    final look = ref.read(lookProvider);
+
+    /// Il tema scelto, quello che vale senza, e da dove viene.
+    final (
+      String title,
+      String detail,
+      String? chosen,
+      String? usual,
+      String usualName,
+      void Function(String?) choose,
+    ) = switch (target) {
+      SongThemeTarget(:final songs) => () {
+        final song = songs.length == 1
+            ? ref.watch(songProvider(songs.single)).value
+            : null;
+        final own = song?.categories ?? const <int>[];
+        final from = categories
+            .where((c) => own.contains(c.id) && c.theme != null)
+            .firstOrNull;
+        return (
+          song == null
+              ? 'Tema di ${countOf(songs.length, 'canto', 'canti')}'
+              : 'Tema di «${song.title}»',
+          songs.length == 1
+              ? 'Vale solo per questo canto.'
+              : 'Vale solo per questi canti.',
+          song?.ownTheme,
+          from?.theme,
+          from != null ? 'Come «${from.name}»' : 'Come gli altri canti',
+          (String? id) => look.useForSong(songs, id),
+        );
+      }(),
+      CategoryThemeTarget(:final id) => () {
+        final category = categories.where((c) => c.id == id).firstOrNull;
+        return (
+          'Tema di «${category?.name ?? ''}»',
+          'Vale per i canti della categoria che non ne hanno uno loro.',
+          category?.theme,
+          null,
+          'Come gli altri canti',
+          (String? theme) => look.useForCategory(id, theme),
+        );
+      }(),
+    };
+    final base = themeOf(settings, usual);
+    // Un tema che non c'è più vale come se non fosse stato scelto.
+    final known = settings.slideThemes.any((t) => t.id == chosen);
+    final current = known ? themeOf(settings, chosen) : base;
+    final edge = context.shape(24.0, 14.0);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(edge, edge, edge, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.title,
+              ),
+              Text(
+                detail,
+                style: TextStyles.small.copyWith(color: context.colors.muted),
+              ),
+            ],
+          ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: edge, vertical: 2),
+            child: CardGrid(
+              minWidth: 160,
+              children: [
+                ThemeCard(
+                  theme: base,
+                  title: usualName,
+                  subtitle: base.name,
+                  selected: !known,
+                  onTap: () => choose(null),
+                ),
+                for (final theme in settings.slideThemes)
+                  ThemeCard(
+                    theme: theme,
+                    selected: theme.id == chosen,
+                    onTap: () => choose(theme.id),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(edge, 14, edge, edge),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              AppButton(
+                label: 'Modifica questo tema',
+                onTap: () {
+                  close();
+                  ref.read(themeEditorProvider.notifier).show(current);
+                },
+              ),
+              AppButton(label: 'Fatto', primary: true, onTap: close),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

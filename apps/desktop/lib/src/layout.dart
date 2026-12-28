@@ -62,6 +62,9 @@ sealed class DesktopLayout {
   Rect get text;
   Rect get settings;
 
+  /// L'editor dei temi, dove ha una sezione sua.
+  Rect get themes => Offset.zero & size;
+
   /// Quanto sta in alto un avviso, dal fondo.
   double get toastBottom;
 
@@ -369,6 +372,10 @@ class DeskLayout extends DesktopLayout {
 
   @override
   Rect get settings => _full;
+
+  /// Tutta la finestra: qui serve posto, e si lavora prima dell'incontro.
+  @override
+  Rect get themes => DesktopLayout._rect(0, _top, size.width, _status);
 
   /// Le fessure dopo le categorie, dopo l'elenco e prima della colonna.
   Rect? get categoriesSplitter => switch (categories) {

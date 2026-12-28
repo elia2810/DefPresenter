@@ -238,7 +238,7 @@ fn the_look_travels_with_the_state() {
     let (engine, item) = showing();
     let updates = engine.subscribe();
     let first = updates.recv().unwrap();
-    assert!(first.look.idle.is_none() && first.look.styles.is_none());
+    assert!(first.look.idle.is_none() && first.look.themes.is_none());
 
     engine.set_setting("theme", "light").unwrap();
     assert!(updates.try_recv().is_err(), "il tema della regia non riguarda lo schermo");
@@ -270,4 +270,53 @@ fn the_look_is_read_at_startup_and_after_a_restore() {
     engine.set_setting("slide_style_songs", "colline").unwrap();
     engine.restore_from(&copy).unwrap();
     assert_eq!(engine.state().look.songs.as_deref(), Some("carta"));
+}
+
+#[test]
+fn the_theme_of_a_song_comes_first_then_its_categories() {
+    let (engine, item) = showing();
+    let Item::Song { song_id } = item else { unreachable!() };
+    let theme = |engine: &Engine| engine.state().live.as_ref().unwrap().theme.clone();
+    let (first, second) = {
+        let mut library = engine.library();
+        (library.add_category("Lode").unwrap(), library.add_category("Natale").unwrap())
+    };
+    let updates = engine.subscribe();
+    updates.recv().unwrap();
+
+    // Lo schermo cambia subito, senza riproiettare.
+    engine.set_category_theme(second, Some("stelle")).unwrap();
+    assert_eq!(theme(&engine), None, "il canto non è ancora lì");
+    assert_eq!(engine.state().look.used, ["stelle"]);
+    engine.categorize(second, &[song_id], true).unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("stelle"));
+    assert!(updates.try_iter().last().unwrap().live.as_ref().unwrap().theme.is_some());
+
+    // Tra due categorie vince quella più in alto nell'elenco.
+    engine.categorize(first, &[song_id], true).unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("stelle"), "la prima non ha un tema");
+    engine.set_category_theme(first, Some("carta")).unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("carta"));
+    engine.set_song_theme(&[song_id], Some("bambini")).unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("bambini"));
+    let copy = engine.library().duplicate_song(song_id).unwrap();
+    assert_eq!(engine.library().theme_of(copy).unwrap().as_deref(), Some("bambini"));
+    assert_eq!(engine.library().theme_uses().unwrap()["bambini"], 2);
+
+    // Tolto il tema si torna indietro di un passo alla volta.
+    engine.forget_theme("bambini").unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("carta"));
+    engine.delete_category(first).unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("stelle"));
+    engine.set_category_theme(second, None).unwrap();
+    assert_eq!(theme(&engine), None);
+    assert!(engine.state().look.used.is_empty());
+    assert!(matches!(engine.set_category_theme(99, None), Err(Error::NotFound)));
+    assert!(matches!(engine.library().theme_of(99), Err(Error::NotFound)));
+
+    // Un canto eliminato resta a schermo com'era.
+    engine.set_song_theme(&[song_id], Some("carta")).unwrap();
+    engine.delete_song(song_id).unwrap();
+    engine.set_setting("slide_style_songs", "colline").unwrap();
+    assert_eq!(theme(&engine).as_deref(), Some("carta"));
 }

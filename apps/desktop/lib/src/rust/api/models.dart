@@ -108,16 +108,24 @@ class CategoryItem {
   final int color;
   final int songCount;
 
+  /// L'id del suo tema, se ne ha uno.
+  final String? theme;
+
   const CategoryItem({
     required this.id,
     required this.name,
     required this.color,
     required this.songCount,
+    this.theme,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ name.hashCode ^ color.hashCode ^ songCount.hashCode;
+      id.hashCode ^
+      name.hashCode ^
+      color.hashCode ^
+      songCount.hashCode ^
+      theme.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -127,7 +135,8 @@ class CategoryItem {
           id == other.id &&
           name == other.name &&
           color == other.color &&
-          songCount == other.songCount;
+          songCount == other.songCount &&
+          theme == other.theme;
 }
 
 class ChapterDetails {
@@ -221,6 +230,10 @@ class LiveContent {
   final List<SlideData> slides;
   final int index;
 
+  /// L'id del tema del canto o di una sua categoria. `None` se vale quello dei
+  /// canti o della Bibbia.
+  final String? theme;
+
   const LiveContent({
     this.songId,
     this.bookId,
@@ -229,6 +242,7 @@ class LiveContent {
     required this.subtitle,
     required this.slides,
     required this.index,
+    this.theme,
   });
 
   @override
@@ -239,7 +253,8 @@ class LiveContent {
       title.hashCode ^
       subtitle.hashCode ^
       slides.hashCode ^
-      index.hashCode;
+      index.hashCode ^
+      theme.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -252,7 +267,8 @@ class LiveContent {
           title == other.title &&
           subtitle == other.subtitle &&
           slides == other.slides &&
-          index == other.index;
+          index == other.index &&
+          theme == other.theme;
 }
 
 /// Una scheda di rete collegata.
@@ -481,6 +497,13 @@ class SongDetails {
   /// Gli id delle sue categorie.
   final Int32List categories;
 
+  /// L'id del tema scelto per lui, se ne ha uno.
+  final String? ownTheme;
+
+  /// L'id di quello con cui si proietta, suo o di una categoria. `None` se
+  /// vale il tema dei canti.
+  final String? theme;
+
   const SongDetails({
     required this.id,
     required this.title,
@@ -488,6 +511,8 @@ class SongDetails {
     required this.text,
     required this.slides,
     required this.categories,
+    this.ownTheme,
+    this.theme,
   });
 
   @override
@@ -497,7 +522,9 @@ class SongDetails {
       author.hashCode ^
       text.hashCode ^
       slides.hashCode ^
-      categories.hashCode;
+      categories.hashCode ^
+      ownTheme.hashCode ^
+      theme.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -509,7 +536,9 @@ class SongDetails {
           author == other.author &&
           text == other.text &&
           slides == other.slides &&
-          categories == other.categories;
+          categories == other.categories &&
+          ownTheme == other.ownTheme &&
+          theme == other.theme;
 }
 
 /// Una riga dell'elenco dei canti.

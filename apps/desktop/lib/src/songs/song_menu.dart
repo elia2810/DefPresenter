@@ -8,6 +8,7 @@ import '../state/editor.dart';
 import '../state/library.dart';
 import '../state/projection.dart';
 import '../state/setlist.dart';
+import '../state/theme_editor.dart';
 
 /// Cosa si può fare con un canto, aperto o solo in elenco, o con tutti quelli
 /// scelti.
@@ -56,6 +57,11 @@ class SongMenu extends ConsumerWidget {
             onSelected: () => library.duplicateSong(id),
           ),
         ],
+        MenuAction(
+          label: 'Tema…',
+          onSelected: () =>
+              ref.read(themeTargetProvider.notifier).open(SongThemeTarget(ids)),
+        ),
         for (final category
             in ref.watch(categoriesProvider).value ?? const <CategoryItem>[])
           MenuAction(

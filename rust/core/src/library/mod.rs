@@ -8,6 +8,7 @@ mod migrations;
 mod setlist;
 mod settings;
 mod songs;
+mod themes;
 
 use std::ops::Deref;
 use std::path::{Path, PathBuf};

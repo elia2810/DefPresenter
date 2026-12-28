@@ -60,28 +60,43 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 | `slides` | Tutte, con `label`, `text` e, per i versetti, `reference` |
 | `index` | Quella a schermo. "Dopo" è la successiva |
 
-`style` è lo stile di ciò che è in proiezione, `idle` cosa mostrare quando `live` è `null` e `black` è falso. Mancano se
+`style` è il tema di ciò che è in proiezione, `idle` cosa mostrare quando `live` è `null` e `black` è falso. Mancano se
 sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conosce li ignora.
 
 | Campo di `style` | Valori |
 |---|---|
 | `id`, `name` | Nome scelto dall'utente |
 | `background` | `color`, `drawing`, `image` o `video` |
-| `color`, `ink` | Fondo e testo, come `#0f3a4a` |
+| `color` | Il fondo, come `#0f3a4a` |
 | `drawing`, `tint` | `hills`, `arches`, `rays`, `stars`; `petrol`, `night`, `plum`, `graphite` |
 | `image`, `video` | Il nome di un file, mai un percorso |
-| `dim`, `size` | Quanto scurire lo sfondo (0-80) e grandezza massima del testo (60-120), in percento |
+| `dim` | Quanto scurire lo sfondo, da 0 a 80 |
+| `elements` | Ciò che c'è sopra, dal più lontano al più vicino |
+| `ink`, `font`, `shadow`, `uppercase` | Come sono le parole, per le app fino alla 0.3 che non conoscono `elements` |
+
+| Campo di un elemento | Valori |
+|---|---|
+| `id`, `kind` | `words`, `title`, `author`, `label`, `dots`, `free`, `image`, `shape`, `qr`, `clock`, `date`, `count` |
+| `x`, `y`, `w`, `h` | Posizione e misura, in percento dello schermo |
+| `size` | Grandezza massima del testo, in percento della larghezza |
 | `font` | `figtree`, `serif` o `condensed` |
-| `left`, `bottom`, `shadow`, `uppercase` | Vero o falso |
+| `align`, `vertical` | `left`, `center`, `right`; `top`, `middle`, `bottom` |
+| `ink`, `opacity`, `box` | Colore, opacità (10-100) e riquadro scuro dietro (0-90) |
+| `shadow`, `outline`, `uppercase` | Vero o falso |
+| `shape` | `line`, `rectangle`, `circle`, `star`, `cross` |
+| `text`, `code`, `image` | Il testo libero, l'indirizzo del QR o l'ora del conto; i quadretti del QR; il nome di un file |
+| `verses_only`, `hidden`, `locked` | Titolo solo con la Bibbia; elemento nascosto; bloccato nell'editor |
+
+Un elemento con un `kind` sconosciuto si salta. Mancano i campi che valgono come al solito.
 
 `idle` ha `kind` (un disegno, `image`, `video` o `black`), `tint`, `moving`, `image` e `video`. Con `free` vero lo schermo del
 proiettore resta libero e si vede Windows: vale solo per lui, chi lo rispecchia mostra `kind`.
 
-Un valore sconosciuto vale come quello solito: chi disegna non deve mai fermarsi per uno stile che non capisce.
+Un valore sconosciuto vale come quello solito: chi disegna non deve mai fermarsi per un tema che non capisce.
 
 ### Immagini e video
 
-`media` elenca i file degli sfondi in uso, anche quelli che adesso non si vedono: chi rispecchia il proiettore li scarica
+`media` elenca i file in uso, sfondi e loghi dei temi, anche quelli che adesso non si vedono: chi rispecchia il proiettore li scarica
 prima che servano. Manca se non ce ne sono.
 
 Si prendono dalla stessa porta dei telefoni, con `GET /media/<nome>`. Come per le parole non serve il permesso di comandare,

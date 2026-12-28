@@ -96,17 +96,30 @@ La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una
 | `Esc` | Finisce la presentazione. Mentre cerchi o scegli più canti, esce prima da lì |
 | `F2` | Modifica il canto aperto |
 | `Alt + ↑`, `↓` | Sposta un canto in scaletta |
-| `Ctrl + 1`, `2`, `3` | Canti, Bibbia, Impostazioni |
+| `Ctrl + 1`, `2`, `3` | Canti, Bibbia, Impostazioni. Da scrivania il `3` apre i Temi e il `4` le Impostazioni |
 
 In alto a destra vedi sempre ciò che è sul proiettore, con i pulsanti per andare avanti, indietro e togliere. In una
 finestra piccola gli stessi pulsanti stanno in basso.
 
-## Sfondi e stili
+## Sfondi e temi
 
-- **Impostazioni**, **Schermo d'attesa:** cosa si vede quando non presenti nulla. Un disegno animato, una tua immagine, un
-  tuo video o il nero. `Esc` torna lì.
-- **Impostazioni**, **Stile delle slide:** sfondo, carattere, colori, grandezza e posizione del testo. Con **Nuovo stile** ne
-  crei uno, poi scegli se usarlo per i canti, per la Bibbia o per tutti e due.
+**Impostazioni**, **Schermo d'attesa:** cosa si vede quando non presenti nulla. Un disegno animato, una tua immagine, un
+tuo video o il nero. `Esc` torna lì.
+
+I **temi** decidono come sono le slide. Li trovi in **Impostazioni**, **Temi**, o nella scheda **Temi** dell'aspetto Da
+scrivania.
+
+- Apri un tema, o creane uno. Trascina gli elementi per spostarli e tira i pallini per ingrandirli. Il testo si adatta da
+  solo al suo riquadro.
+- Puoi aggiungere titolo o riferimento, autore, nome della strofa, testi, logo, forme, codice QR, orologio, data e conto
+  alla rovescia. In **Sfondo** scegli colore, disegno, immagine o video.
+- Prova il tema con **Strofa lunga** e **Versetto** prima di usarlo.
+- Con **Usa per** scegli se vale per tutti i canti, per la Bibbia o per una categoria. Per un canto solo, aprilo e premi
+  **Tema**. Vince il tema del canto, poi quello della categoria, poi quello di tutti i canti. Se due categorie hanno temi
+  diversi, vale quella più in alto nell'elenco.
+- Nel Classico le modifiche si tengono con **Salva**. Da scrivania si salvano subito, e si vedono subito anche sul
+  proiettore se il tema è in uso.
+- Annulla con `Ctrl + Z`, rifai con `Ctrl + Y`, duplica con `Ctrl + D`, togli con `Canc`, sposta di poco con le frecce.
 
 I video vanno in MP4 e si vedono senza audio. Meglio brevi e non più grandi di 1920 × 1080: ricominciano da soli.
 Le copie della libreria non contengono immagini e video.
