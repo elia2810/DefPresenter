@@ -29,6 +29,7 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
   int _choice = 0;
   bool _sideBySide = false;
   double _column = 150;
+  VerseKind _part = VerseKind.chorus;
 
   static final _verses = [
     for (final (label, count, from) in _songs.first.blocks)
@@ -236,6 +237,29 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                           ),
                         ),
                     ],
+                  ),
+                  Text('Parti di un canto', style: TextStyles.heading),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: 200,
+                      child: VerseTag(
+                        label: _part.label,
+                        kind: _part,
+                        onKind: (kind) => setState(() => _part = kind),
+                        onName: (_) {},
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 120,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: FreeScreen(),
+                      ),
+                    ),
                   ),
                   Text('Da scrivania', style: TextStyles.heading),
                   DeskTabs(

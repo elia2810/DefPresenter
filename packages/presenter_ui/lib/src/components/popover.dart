@@ -62,6 +62,10 @@ class _PopoverState extends State<Popover> {
       LogicalKeyboardKey.escape,
     };
     if (!handled.contains(key)) return KeyEventResult.ignored;
+    // In un campo da compilare spazio e frecce sono del testo.
+    if (key != LogicalKeyboardKey.escape && _isTyping) {
+      return KeyEventResult.skipRemainingHandlers;
+    }
     if (event is KeyDownEvent) {
       if (key == LogicalKeyboardKey.arrowDown) {
         _focus.nextFocus();
@@ -75,6 +79,11 @@ class _PopoverState extends State<Popover> {
     }
     return KeyEventResult.handled;
   }
+
+  bool get _isTyping =>
+      _focus.focusedChild?.context
+          ?.findAncestorStateOfType<EditableTextState>() !=
+      null;
 
   @override
   Widget build(BuildContext context) => OverlayPortal.overlayChildLayoutBuilder(
@@ -211,6 +220,7 @@ class MenuList extends StatelessWidget {
 class MenuRow extends StatelessWidget {
   const MenuRow({
     super.key,
+    this.leading,
     required this.label,
     this.detail,
     this.selected,
@@ -218,6 +228,7 @@ class MenuRow extends StatelessWidget {
     required this.onTap,
   });
 
+  final Widget? leading;
   final String label;
   final String? detail;
   final bool? selected;
@@ -250,6 +261,7 @@ class MenuRow extends StatelessWidget {
         child: Row(
           spacing: 12,
           children: [
+            ?leading,
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

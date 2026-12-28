@@ -46,10 +46,14 @@ Usa solo Bibbie e canti che hai il diritto di usare.
 
 ## Scrivere un canto
 
-Nella schermata dei canti premi **+**, poi **Scrivi un canto**. Il testo va tutto in un solo campo:
+Nella schermata dei canti premi **+**, poi **Scrivi un canto**. Ogni parte ha un'etichetta colorata:
 
-- una **riga vuota** crea una nuova slide;
-- una riga come `[Ritornello]` dà il nome alla slide e non si proietta.
+- cliccala per dire che cos'è: strofa, ritornello, bridge o un nome a piacere. I numeri si mettono da soli;
+- **Invio due volte** divide la parte in due, **Cancella** all'inizio la riunisce a quella prima;
+- con **Ripeti il ritornello** non serve riscriverlo.
+
+Puoi anche incollare tutto insieme: le righe vuote dividono le parti, e ciò che si ripete uguale diventa il ritornello.
+Con **Testo intero** vedi e correggi il canto in un campo solo.
 
 A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerla", aggiungi una riga vuota.
 
@@ -61,6 +65,12 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
    scegli se vedere solo le parole o le slide come sono sullo schermo.
 4. Nella Bibbia premi libro, capitolo e versetto, poi fai **doppio clic** sul versetto per proiettarlo. Se i numeri non ci
    stanno tutti, le frecce in fondo mostrano gli altri.
+
+**Tra un canto e l'altro** scegli cosa si vede, in **Impostazioni**, **Proiettore**:
+
+- **Schermo d'attesa:** il tuo sfondo copre sempre lo schermo.
+- **Schermo libero:** si vede Windows, come se DefPresenter non ci fosse. La slide compare quando proietti e se ne va con
+  `Esc`.
 
 | Tasto | Cosa fa |
 |---|---|

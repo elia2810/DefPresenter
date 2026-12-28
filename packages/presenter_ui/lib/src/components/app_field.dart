@@ -11,7 +11,10 @@ class AppField extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.onChanged,
+    this.onSubmitted,
     this.expands = false,
+    this.grows = false,
+    this.showLabel = true,
     this.large = false,
     this.keyboardType,
   });
@@ -22,8 +25,16 @@ class AppField extends StatelessWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
 
+  final ValueChanged<String>? onSubmitted;
+
   /// Più righe, fino a riempire l'altezza disponibile.
   final bool expands;
+
+  /// Più righe, alto quanto il testo.
+  final bool grows;
+
+  /// Con `false` il nome lo dicono solo i lettori di schermo.
+  final bool showLabel;
 
   /// Alto e con il testo grande, per il telefono.
   final bool large;
@@ -38,6 +49,7 @@ class AppField extends StatelessWidget {
       borderSide: BorderSide(color: color, width: shape(2, 1)),
     );
     final size = large ? 20.0 : null;
+    final many = expands || grows;
     final none = border(shape(colors.card.withValues(alpha: 0), colors.line));
     final field = MergeSemantics(
       child: Semantics(
@@ -46,14 +58,16 @@ class AppField extends StatelessWidget {
           controller: controller,
           focusNode: focusNode,
           onChanged: onChanged,
+          onSubmitted: onSubmitted,
           expands: expands,
-          maxLines: expands ? null : 1,
-          keyboardType: expands ? TextInputType.multiline : keyboardType,
+          minLines: grows ? 2 : null,
+          maxLines: many ? null : 1,
+          keyboardType: many ? TextInputType.multiline : keyboardType,
           textAlignVertical: expands ? TextAlignVertical.top : null,
           style: TextStyles.body.copyWith(
             color: colors.ink,
             fontSize: size,
-            height: expands ? 1.6 : null,
+            height: many ? 1.6 : null,
           ),
           decoration: InputDecoration(
             isDense: true,
@@ -62,13 +76,13 @@ class AppField extends StatelessWidget {
             hoverColor: colors.field,
             contentPadding: EdgeInsets.symmetric(
               horizontal: shape(16, 9),
-              vertical: expands || large ? shape(14, 9) : shape(12, 6),
+              vertical: many || large ? shape(14, 9) : shape(12, 6),
             ),
             hintText: hint,
             hintStyle: TextStyles.body.copyWith(
               color: colors.muted,
               fontSize: size,
-              height: expands ? 1.6 : null,
+              height: many ? 1.6 : null,
             ),
             border: none,
             enabledBorder: none,
@@ -77,6 +91,7 @@ class AppField extends StatelessWidget {
         ),
       ),
     );
+    if (!showLabel) return field;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: expands ? MainAxisSize.max : MainAxisSize.min,

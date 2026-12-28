@@ -5,9 +5,9 @@ import 'dart:async';
 
 import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/importer.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart';
 
 import 'fake_engine.dart';
 import 'library_test.dart' show importBible, importSong;
@@ -67,7 +67,10 @@ void main() {
     await tester.click(find.text('Scrivi un canto'));
     await tester.enterText(tester.field('Titolo'), 'Canto nuovo');
     await tester.enterText(
-      tester.field('Testo'),
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is AppField && w.grows),
+        matching: find.byType(TextField),
+      ),
       '[Strofa 1]\nQui va la prima riga della strofa,\n'
       'poi una seconda riga un poco più lunga,\n\n'
       '[Finale]\n${List.filled(12, 'una slide con tante righe').join('\n')}',

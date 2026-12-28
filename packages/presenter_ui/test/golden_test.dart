@@ -41,6 +41,39 @@ void main() {
   }
 
   golden(
+    'verse_tags',
+    const Size(660, 150),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        SizedBox(
+          width: 180,
+          child: VerseTag(
+            label: 'Ritornello',
+            kind: VerseKind.chorus,
+            onKind: (_) {},
+            onName: (_) {},
+          ),
+        ),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final kind in [...VerseKind.values, null])
+              VerseButton(
+                label: kind?.label ?? 'Slide 1',
+                kind: kind,
+                onTap: () {},
+              ),
+            for (final kind in [...VerseKind.values, null]) VerseMark(kind),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  golden(
     'slide_cards',
     const Size(560, 230),
     Row(
@@ -51,6 +84,7 @@ void main() {
           Expanded(
             child: SlideCard(
               label: 'Strofa 1',
+              kind: VerseKind.verse,
               status: status,
               slide: const SlideView(text: 'Prima riga\nSeconda riga'),
               onTap: () {},

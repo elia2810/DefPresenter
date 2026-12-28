@@ -25,10 +25,30 @@ class ProjectorPage extends ConsumerWidget {
       children: [
         SwitchSetting(
           title: 'Mostra le slide sul proiettore',
-          detail: 'Se lo spegni, lo schermo torna libero',
+          detail: 'Se lo spegni non si proietta nulla, nemmeno i canti',
           value: settings.projectorOn,
           onChanged: (on) =>
               controller.change((s) => s.copyWith(projectorOn: on)),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text('Quando non presenti nulla', style: TextStyles.medium),
+            CardGrid(
+              minWidth: 220,
+              children: [
+                for (final free in [false, true])
+                  _RestCard(
+                    free: free,
+                    idle: settings.idle,
+                    onTap: () => controller.change(
+                      (s) => s.copyWith(idle: s.idle.copyWith(free: free)),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,6 +127,39 @@ class ProjectorPage extends ConsumerWidget {
       _ => null,
     };
   }
+}
+
+/// Cosa resta sullo schermo tra una presentazione e l'altra.
+class _RestCard extends StatelessWidget {
+  const _RestCard({
+    required this.free,
+    required this.idle,
+    required this.onTap,
+  });
+
+  final bool free;
+  final IdleScreen idle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => OptionCard(
+    compact: true,
+    title: free ? 'Schermo libero' : 'Schermo d’attesa',
+    subtitle: free
+        ? 'Si vede Windows. La slide compare solo mentre proietti, poi se ne va'
+        : 'Il tuo sfondo copre sempre lo schermo',
+    selected: idle.free == free,
+    preview: ClipRRect(
+      borderRadius: BorderRadius.circular(context.shape.small),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: free
+            ? const FreeScreen()
+            : BackdropView(idle.backdrop, still: true),
+      ),
+    ),
+    onTap: onTap,
+  );
 }
 
 class _ScreenCard extends StatelessWidget {

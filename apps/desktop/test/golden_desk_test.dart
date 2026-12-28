@@ -52,6 +52,8 @@ void main() {
     await check(tester, 'desk_song_menu');
     await tester.click(find.text('Modifica'));
     await check(tester, 'desk_editor');
+    await tester.click(find.byType(VerseTag).first);
+    await check(tester, 'desk_editor_kinds');
   });
 
   testWidgets('Bibbia', (tester) async {
@@ -81,6 +83,16 @@ void main() {
       await tester.click(find.widgetWithText(NavItem, page));
       await check(tester, 'desk_settings_$name');
     }
+  });
+
+  testWidgets('schermo libero', (tester) async {
+    await tester.openApp(
+      settings: desk().copyWith(idle: const IdleScreen(free: true)),
+      still: true,
+    );
+    await tester.click(tab('Impostazioni').first);
+    await tester.click(find.widgetWithText(NavItem, 'Schermo d’attesa'));
+    await check(tester, 'desk_free_idle');
   });
 
   testWidgets('vuoto e finestra piccola', (tester) async {

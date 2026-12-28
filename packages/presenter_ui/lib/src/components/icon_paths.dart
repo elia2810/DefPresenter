@@ -11,6 +11,9 @@ abstract final class IconPaths {
   static const add = 'M12 5v14M5 12h14';
   static const check = 'm5 12.5 4.5 4.5L19 7.5';
   static const chevronDown = 'm6 9 6 6 6-6';
+  static const up = 'm6 15 6-6 6 6';
+  static const copy = 'M9 9h11v11H9ZM5 15H4V4h11v1';
+  static const delete = 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13';
   static const previous = 'm15 5-7 7 7 7';
   static const appearance =
       'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM12 3v18M12 8h7.5M12 13h8.5M12 18h6';

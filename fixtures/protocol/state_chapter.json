@@ -27,6 +27,7 @@
     "size": 95
   },
   "idle": {
+    "free": true,
     "kind": "stars",
     "tint": "night",
     "moving": true

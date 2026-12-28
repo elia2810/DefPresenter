@@ -25,6 +25,10 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - L'app desktop ha due aspetti, `AppLook.classic` e `AppLook.desk`. I componenti sono gli stessi e prendono raggi e altezze
   da `context.shape`: mai due copie di un componente, mai `Metrics` in quelli usati da tutti e due. Diverso è solo il guscio
   (`shell.dart` e `desk/`). Ogni funzione nuova va fatta e provata in tutti e due.
+- Chi scrive un canto vede parti con un'etichetta (`SongBlock`), ma si salva sempre il testo unico con `textOf`. Le parti
+  si ricavano dalle slide del motore: `song_blocks.dart` non decide mai dove finisce una slide.
+- Con lo schermo libero la finestra del proiettore resta aperta ma invisibile (`DWMWA_CLOAK`). Mai `SW_HIDE`: Flutter
+  smette di disegnare e al ritorno si vede per un attimo la slide di prima.
 - `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. Nel Classico sono lo stesso colore.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - Stili e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
@@ -102,4 +106,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 13 in corso, prima per la v0.4: due aspetti.
+Fase 14 in corso: schermo libero e strofe.

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'oklch.dart';
 import 'shape.dart';
+import 'verse_kind.dart';
 
 /// Tinta da cui derivano tutti i colori neutri.
 enum Tint {
@@ -247,6 +248,25 @@ class PresenterColors {
       group?.hue ?? 218,
     );
   }
+
+  /// Il fondo dell'etichetta di una parte del canto. Senza [kind] è neutro.
+  Color verse(VerseKind? kind, {bool hovered = false}) {
+    if (kind == null) return hovered ? line : cardHover;
+    final dark = brightness == Brightness.dark;
+    final shift = !hovered
+        ? 0.0
+        : dark
+        ? 0.07
+        : -0.05;
+    return oklch((dark ? 0.45 : 0.86) + shift, dark ? 0.085 : 0.07, kind.hue);
+  }
+
+  /// Lo stesso colore, per un segno piccolo o una scritta su un pannello.
+  Color verseMark(VerseKind? kind) => switch ((kind, brightness)) {
+    (null, _) => muted,
+    (final kind?, Brightness.dark) => oklch(0.78, 0.095, kind.hue),
+    (final kind?, Brightness.light) => oklch(0.48, 0.11, kind.hue),
+  };
 
   static PresenterColors lerp(PresenterColors a, PresenterColors b, double t) {
     Color mix(Color Function(PresenterColors) of) =>
