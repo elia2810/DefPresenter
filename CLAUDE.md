@@ -22,6 +22,10 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
 - Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
   Se ne aggiungi uno, mettilo anche lì e tra le immagini di riferimento.
+- L'app desktop ha due aspetti, `AppLook.classic` e `AppLook.desk`. I componenti sono gli stessi e prendono raggi e altezze
+  da `context.shape`: mai due copie di un componente, mai `Metrics` in quelli usati da tutti e due. Diverso è solo il guscio
+  (`shell.dart` e `desk/`). Ogni funzione nuova va fatta e provata in tutti e due.
+- `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. Nel Classico sono lo stesso colore.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - Stili e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
   solo `SlideStyle`/`IdleScreen` in presenter_ui. Un valore sconosciuto non deve mai fermare la proiezione.
@@ -98,4 +102,4 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Fase 12 in corso, ultima per la v0.3: specchio.
+Fase 13 in corso, prima per la v0.4: due aspetti.

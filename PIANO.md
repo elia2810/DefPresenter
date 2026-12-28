@@ -529,13 +529,41 @@ Qui esce la **v0.3**.
 
 - Terza modalità dell'app Android: lo stesso schermo del proiettore, in sola lettura.
 
+### Fase 13: due aspetti
+
+Mockup, approvati il 28/12/2026: [Classico](https://claude.ai/artifact/D63P4Fs1cXxgacDRkEggu2) e
+[Da scrivania](https://claude.ai/artifact/LLZdBjLNQeGVspzGzc4Baf). Le funzioni sono le stesse, cambiano solo misure,
+colori e disposizione. Valgono anche per le fasi 14, 15 e 16: ogni funzione nuova si fa in tutti e due.
+
+- Al primo avvio si sceglie l'aspetto. Poi si cambia in Impostazioni, Aspetto.
+- Anteprima di ciò che è in proiezione sempre in alto a destra, con i comandi sotto. Nelle finestre piccole resta la barra.
+- Il canto aperto si può vedere come testo o come slide vere.
+
+### Fase 14: schermo libero e strofe
+
+- Quando non si presenta nulla il proiettore può restare libero: si vede Windows, e la slide compare solo mentre serve.
+- Strofa, ritornello e bridge si scelgono da un'etichetta colorata, senza parentesi quadre. Il canto resta un testo unico.
+
+### Fase 15: categorie e scaletta
+
+- Categorie nella schermata dei canti: si creano, si riempiono con i canti già importati o importando direttamente lì.
+- Un canto può stare in più categorie.
+- Scaletta accanto ai canti, da riempire e riordinare. A fine canto "Avanti" apre il successivo senza proiettarlo.
+
+### Fase 16: temi
+
+- I temi prendono il posto degli stili: elementi da spostare e ridimensionare sulla slide, come testo, titolo, logo, forme,
+  orologio e QR.
+- Un tema vale per un canto, per una categoria, per tutti i canti o per la Bibbia. Se due categorie di un canto hanno temi
+  diversi vince quella più in alto nell'elenco.
+
+Qui esce la **v0.4**.
+
 ### Dopo, solo su richiesta
 
 - Modalità Canto come pagina web servita dal PC, per chi non installa nulla. Il protocollo è già adatto.
 - Versione macOS.
 - iPhone e iPad, che richiedono un Mac con Xcode.
-- Personalizzazione delle slide: sfondi, font, immagini.
-- Scaletta del culto.
 - Importazione da altri programmi e da Word o PowerPoint, dopo aver verificato i formati.
 
 ---
