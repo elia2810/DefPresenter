@@ -49,6 +49,19 @@ class SlideContent {
     total: 36,
   );
 
+  static const longVerseSample = SlideContent(
+    text:
+        'Questo invece è un versetto lungo, scritto solo per vedere come si '
+        'comporta il tema quando le parole sono tante: le righe vanno a capo '
+        'da sole e il testo si rimpicciolisce finché non sta tutto dentro al '
+        'suo riquadro, senza mai uscire dallo schermo.',
+    label: 'Versetto 17',
+    author: 'La tua Bibbia',
+    reference: 'Giovanni 3:17',
+    index: 16,
+    total: 36,
+  );
+
   final String text;
 
   /// "Strofa 1", oppure "Versetto 16".
@@ -79,7 +92,7 @@ class SlideContent {
       ElementKind.label => some(label),
       ElementKind.dots => total > 1 ? (index, total) : null,
       ElementKind.free => some(element.text),
-      ElementKind.image => element.image,
+      ElementKind.image || ElementKind.video => element.file,
       ElementKind.qr => some(element.code),
       ElementKind.shape ||
       ElementKind.clock ||

@@ -6,7 +6,16 @@ import '../wallpaper/wallpaper.dart';
 import 'backdrop.dart';
 
 /// Cosa c'è dietro agli elementi di una slide.
-enum SlideBackground { color, drawing, image, video }
+enum SlideBackground {
+  color,
+  drawing,
+  image,
+  video,
+
+  /// Niente: in una diretta dietro alle parole c'è la telecamera. Su uno schermo
+  /// vero resta nero.
+  none,
+}
 
 /// I caratteri delle slide. Stanno dentro le app: così la slide è uguale su ogni
 /// PC, telefono e tablet.
@@ -28,13 +37,14 @@ enum SlideFont {
 
 /// Ciò che si può mettere su una slide.
 enum ElementKind {
-  words('Parole', isText: true, fromContent: true),
+  words('Strofa o versetto', isText: true, fromContent: true),
   title('Titolo o riferimento', isText: true, fromContent: true),
   author('Autore', isText: true, fromContent: true),
   label('Nome della strofa', isText: true, fromContent: true),
   dots('A che punto sei', fromContent: true),
   free('Testo libero', isText: true),
   image('Immagine o logo'),
+  video('Video'),
   shape('Forma'),
   qr('Codice QR'),
   clock('Orologio', isText: true),
@@ -52,6 +62,9 @@ enum ElementKind {
 
   /// È una scritta: ha carattere, grandezza e allineamento.
   final bool isText;
+
+  /// Ha un file nella cartella della libreria.
+  bool get isFile => this == image || this == video;
 
   /// Viene dal canto o dalla Bibbia, quindi cambia da una slide all'altra.
   final bool fromContent;
@@ -110,12 +123,21 @@ class SlideElement {
     this.shadow = false,
     this.outline = false,
     this.uppercase = false,
+    this.line,
+    this.spacing = 0,
     this.box = 0,
+    this.boxInk = const Color(0xFF000000),
+    this.boxLines = false,
+    this.round = 0,
+    this.edge = 0,
+    this.edgeInk = const Color(0xFFFFFFFF),
+    this.cover = false,
     this.opacity = 100,
     this.shape = ElementShape.line,
     this.text = '',
     this.code = '',
     this.image,
+    this.video,
     this.versesOnly = false,
     this.hidden = false,
     this.locked = false,
@@ -151,6 +173,7 @@ class SlideElement {
       ElementKind.dots => at(40, 92, 20, 4),
       ElementKind.free => at(25, 44, 50, 12, size: 3.4, text: 'Scrivi qui'),
       ElementKind.image => at(84, 6, 11, 19),
+      ElementKind.video => at(60, 10, 34, 34),
       ElementKind.shape => at(40, 48, 20, 1),
       ElementKind.qr => at(85, 72, 11, 20),
       ElementKind.clock => at(4, 6, 14, 8, size: 3, align: left),
@@ -197,12 +220,27 @@ class SlideElement {
       shadow: json['shadow'] == true,
       outline: json['outline'] == true,
       uppercase: json['uppercase'] == true,
+      line: switch (json['line']) {
+        final num line when line.isFinite => line.toDouble().clamp(
+          leastLine,
+          mostLine,
+        ),
+        _ => null,
+      },
+      spacing: readInt(json['spacing'], 0, leastSpacing, mostSpacing),
       box: readInt(json['box'], 0, 0, mostBox),
+      boxInk: readColor(json['box_ink']) ?? const Color(0xFF000000),
+      boxLines: json['box_lines'] == true,
+      round: readInt(json['round'], 0, 0, mostRound),
+      edge: readDouble(json['edge'], 0, 0, mostEdge),
+      edgeInk: readColor(json['edge_ink']) ?? const Color(0xFFFFFFFF),
+      cover: json['cover'] == true,
       opacity: readInt(json['opacity'], 100, leastOpacity, 100),
       shape: readChoice(ElementShape.values, json['shape'], ElementShape.line),
       text: readText(json['text']),
       code: readText(json['code']),
       image: mediaName(json['image']),
+      video: mediaName(json['video']),
       versesOnly: json['verses_only'] == true,
       // Le parole ci sono sempre.
       hidden: json['hidden'] == true && kind != ElementKind.words,
@@ -229,8 +267,29 @@ class SlideElement {
   final bool outline;
   final bool uppercase;
 
-  /// Un riquadro scuro dietro alla scritta, da 0 a [mostBox].
+  /// Lo spazio tra una riga e l'altra, per quante volte è alta la scritta. Con
+  /// `null` quello solito.
+  final double? line;
+
+  /// Lo spazio in più tra le lettere, in percento della loro grandezza.
+  final int spacing;
+
+  /// Quanto si vede lo sfondo dietro alla scritta, da 0 a [mostBox], il suo
+  /// colore, e se sta dietro a ogni riga invece che a tutto il riquadro.
   final int box;
+  final Color boxInk;
+  final bool boxLines;
+
+  /// Gli angoli tondi di forme, immagini e video, in percento del lato corto.
+  final int round;
+
+  /// Il bordo di una forma, in percento della larghezza dello schermo.
+  final double edge;
+  final Color edgeInk;
+
+  /// Un'immagine o un video che riempie il suo riquadro, invece di starci dentro
+  /// per intero.
+  final bool cover;
   final int opacity;
   final ElementShape shape;
 
@@ -241,8 +300,9 @@ class SlideElement {
   /// I quadretti del QR, già calcolati: vedi [QrCode].
   final String code;
 
-  /// Il nome di un file nella cartella della libreria.
+  /// I nomi dei file nella cartella della libreria.
   final String? image;
+  final String? video;
 
   /// Il titolo si vede solo con la Bibbia, e allora le parole gli fanno posto.
   final bool versesOnly;
@@ -256,8 +316,19 @@ class SlideElement {
   static const mostSize = 10.0;
   static const leastWidth = 3.0;
   static const leastHeight = 0.5;
-  static const mostBox = 90;
+  static const leastLine = 0.9;
+  static const mostLine = 2.0;
+  static const leastSpacing = -5;
+  static const mostSpacing = 30;
+  static const mostBox = 100;
+  static const mostRound = 50;
+  static const mostEdge = 2.0;
   static const leastOpacity = 10;
+
+  double get lineHeight => line ?? _usualLine;
+
+  /// Il file che gli serve, se ce n'è uno.
+  String? get file => kind == ElementKind.video ? video : image;
 
   /// La scritta come si vede.
   String shown(String text) => uppercase ? text.toUpperCase() : text;
@@ -276,12 +347,21 @@ class SlideElement {
     bool? shadow,
     bool? outline,
     bool? uppercase,
+    double? line,
+    int? spacing,
     int? box,
+    Color? boxInk,
+    bool? boxLines,
+    int? round,
+    double? edge,
+    Color? edgeInk,
+    bool? cover,
     int? opacity,
     ElementShape? shape,
     String? text,
     String? code,
     String? image,
+    String? video,
     bool? versesOnly,
     bool? hidden,
     bool? locked,
@@ -300,12 +380,21 @@ class SlideElement {
     shadow: shadow ?? this.shadow,
     outline: outline ?? this.outline,
     uppercase: uppercase ?? this.uppercase,
+    line: line ?? this.line,
+    spacing: spacing ?? this.spacing,
     box: box ?? this.box,
+    boxInk: boxInk ?? this.boxInk,
+    boxLines: boxLines ?? this.boxLines,
+    round: round ?? this.round,
+    edge: edge ?? this.edge,
+    edgeInk: edgeInk ?? this.edgeInk,
+    cover: cover ?? this.cover,
     opacity: opacity ?? this.opacity,
     shape: shape ?? this.shape,
     text: text ?? this.text,
     code: code ?? this.code,
     image: image ?? this.image,
+    video: video ?? this.video,
     versesOnly: versesOnly ?? this.versesOnly,
     hidden: hidden ?? this.hidden,
     locked: locked ?? this.locked,
@@ -327,18 +416,31 @@ class SlideElement {
       if (shadow) 'shadow': true,
       if (outline) 'outline': true,
       if (uppercase) 'uppercase': true,
+      if (line case final line? when line != _usualLine) 'line': _round(line),
+      if (spacing != 0) 'spacing': spacing,
       if (box > 0) 'box': box,
+      if (boxInk != const Color(0xFF000000)) 'box_ink': colorHex(boxInk),
+      if (boxLines) 'box_lines': true,
     },
     if (ink != const Color(0xFFFFFFFF)) 'ink': colorHex(ink),
     if (opacity < 100) 'opacity': opacity,
-    if (kind == ElementKind.shape) 'shape': shape.name,
+    if (round > 0) 'round': round,
+    if (kind == ElementKind.shape) ...{
+      'shape': shape.name,
+      if (edge > 0) 'edge': _round(edge),
+      if (edgeInk != const Color(0xFFFFFFFF)) 'edge_ink': colorHex(edgeInk),
+    },
+    if (cover) 'cover': true,
     if (text.isNotEmpty) 'text': text,
     if (code.isNotEmpty) 'code': code,
     'image': ?image,
+    'video': ?video,
     if (versesOnly) 'verses_only': true,
     if (hidden) 'hidden': true,
     if (locked) 'locked': true,
   };
+
+  double get _usualLine => kind == ElementKind.words ? 1.35 : 1.2;
 
   static double _round(double value) => (value * 100).round() / 100;
 
@@ -707,7 +809,7 @@ class SlideTheme {
   Iterable<String> get files => [
     ?image,
     ?video,
-    for (final element in elements) ?element.image,
+    for (final element in elements) ...[?element.image, ?element.video],
   ];
 
   Backdrop get backdrop => switch (background) {
@@ -715,6 +817,7 @@ class SlideTheme {
     SlideBackground.drawing => Backdrop.drawing(drawing, tint, dim: dim),
     SlideBackground.image => Backdrop.image(image, dim: dim),
     SlideBackground.video => Backdrop.video(video, dim: dim),
+    SlideBackground.none => Backdrop.none,
   };
 
   /// Lo stesso tema con [element] al posto di quello con il suo id.

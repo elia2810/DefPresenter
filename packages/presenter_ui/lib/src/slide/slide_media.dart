@@ -33,11 +33,17 @@ class SlideMedia extends InheritedWidget {
       old.folder != folder || !setEquals(old.ready, ready);
 }
 
-/// Un video che riempie lo spazio, senza audio, e ricomincia da solo.
+/// Un video senza audio, che ricomincia da solo.
 class LoopingVideo extends StatefulWidget {
-  const LoopingVideo({super.key, required this.file, this.playing = true});
+  const LoopingVideo({
+    super.key,
+    required this.file,
+    this.fit = BoxFit.cover,
+    this.playing = true,
+  });
 
   final File file;
+  final BoxFit fit;
 
   /// Con `false` resta fermo al primo fotogramma, per le anteprime.
   final bool playing;
@@ -100,7 +106,7 @@ class _LoopingVideoState extends State<LoopingVideo> {
     }
     return ClipRect(
       child: FittedBox(
-        fit: BoxFit.cover,
+        fit: widget.fit,
         child: SizedBox.fromSize(
           size: controller.value.size,
           child: VideoPlayer(controller),

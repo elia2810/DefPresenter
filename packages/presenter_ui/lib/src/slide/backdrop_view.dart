@@ -24,7 +24,7 @@ class BackdropView extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           switch (backdrop.kind) {
-            BackdropKind.color => const SizedBox(),
+            BackdropKind.none || BackdropKind.color => const SizedBox(),
             BackdropKind.drawing => LivingWallpaper(
               backdrop.drawing,
               // Sullo schermo i disegni sono sempre quelli scuri, qualunque sia
