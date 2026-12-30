@@ -119,6 +119,9 @@ che vedi nell'anteprima. Con **Aggiungi** ne metti altri:
 - **Una pagina web**, per la diretta. In OBS aggiungi una sorgente **Browser** con l'indirizzo che trovi lì, 1920 × 1080. Con un
   tema dallo sfondo **Trasparente** dietro alle parole si vede la telecamera. Gli sfondi animati restano fermi e i video non si
   vedono.
+- **NDI®**, per la diretta con OBS e i mixer video, anche su un altro PC della rete. Serve «NDI Runtime», gratuito: l'app ha il
+  pulsante per scaricarlo da [ndi.video](https://ndi.video/). In OBS aggiungi il plugin DistroAV, poi una sorgente NDI con il nome che
+  trovi lì. Trasparenza e sfondi funzionano come per la pagina web.
 - **Un telefono o un tablet** in Specchio: compare da solo quando si collega. Può mostrare le stesse cose di uno schermo oppure
   avere dei temi scelti per lui.
 
@@ -191,5 +194,7 @@ Dal PC puoi togliere il permesso a un telefono, o scollegarlo, in ogni momento.
 | Compare "Connessione persa" | Non toccare nulla: le parole restano e il telefono si ricollega da solo |
 | Sul proiettore non c'è niente | Guarda in **Impostazioni**, **Schermo** (o **Output**) se lo schermo è acceso e scelto. Premi `N` se è nero |
 | Devo cambiare PC | **Impostazioni**, **Canti e Bibbia**, **Salva una copia**. Sul PC nuovo, **Ripristina** |
+
+NDI® è un marchio registrato di Vizrt NDI AB.
 
 Prima di un incontro importante salva una copia della libreria su una chiavetta.

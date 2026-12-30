@@ -44,7 +44,7 @@ final windowTitleProvider = Provider<void>((ref) {
       );
 });
 
-/// Le finestre di Windows dove si sblocca il collegamento.
+/// Ciò che si apre fuori dall'app.
 enum SystemPage {
   /// Dove si imposta la rete come privata.
   wifi('explorer.exe', ['ms-settings:network-wifi']),
@@ -56,7 +56,12 @@ enum SystemPage {
     'Microsoft.WindowsFirewall',
     '/page',
     'pageConfigureApps',
-  ]);
+  ]),
+
+  /// Il programma gratuito che serve per NDI, dal sito di chi lo fa. Li apre il
+  /// browser: l'app non scarica nulla.
+  ndiRuntime('explorer.exe', ['https://ndi.link/NDIRedistV6']),
+  ndiSite('explorer.exe', ['https://ndi.video/']);
 
   const SystemPage(this.program, this.arguments);
 

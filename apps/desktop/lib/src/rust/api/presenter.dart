@@ -80,6 +80,9 @@ abstract class Presenter implements RustOpaqueInterface {
     required String query,
   });
 
+  /// Le slide in rete con NDI: lo stato attuale, poi ogni cambio.
+  Stream<NdiStatus> ndiStates();
+
   /// Una nuova importazione, con un collegamento suo alla libreria: ricerca
   /// e proiezione non si fermano.
   Future<ImportJob> newImport();
@@ -141,6 +144,9 @@ abstract class Presenter implements RustOpaqueInterface {
     required bool canCommand,
   });
 
+  /// Gli output NDI accesi: il nome in rete, dato il loro id.
+  Future<void> setNdiSources({required Map<String, String> sources});
+
   /// Accetta i telefoni sulla rete locale, oppure li scollega tutti.
   /// `network_id` è la rete da mettere nel QR, se scelta a mano.
   Future<void> setRemote({required bool enabled, String? networkId});
@@ -168,6 +174,14 @@ abstract class Presenter implements RustOpaqueInterface {
     required PlatformInt64 bookId,
     required int chapter,
     required int index,
+  });
+
+  /// Fa vedere un'immagine in NDI: rosso, verde, blu e trasparenza.
+  Future<void> showOnNdi({
+    required String id,
+    required int width,
+    required int height,
+    required List<int> rgba,
   });
 
   /// Fa vedere un'immagine PNG a chi guarda una pagina web.

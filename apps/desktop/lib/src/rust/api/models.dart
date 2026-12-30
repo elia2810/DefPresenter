@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `ids`, `projector`, `remote`, `slides`, `song`, `state`, `web`
+// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `ids`, `ndi`, `projector`, `remote`, `slides`, `song`, `state`, `web`
 
 class BibleItem {
   final PlatformInt64 id;
@@ -281,6 +281,29 @@ class LiveContent {
           index == other.index &&
           theme == other.theme &&
           look == other.look;
+}
+
+/// Le slide in rete con NDI.
+class NdiStatus {
+  /// NDI è installato su questo PC.
+  final bool installed;
+
+  /// Quanti guardano ogni output acceso, dato il suo id. Uno che non è
+  /// partito non c'è.
+  final Map<String, int> viewers;
+
+  const NdiStatus({required this.installed, required this.viewers});
+
+  @override
+  int get hashCode => installed.hashCode ^ viewers.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NdiStatus &&
+          runtimeType == other.runtimeType &&
+          installed == other.installed &&
+          viewers == other.viewers;
 }
 
 /// Una scheda di rete collegata.

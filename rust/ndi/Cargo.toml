@@ -1,0 +1,19 @@
+[package]
+name = "presenter_ndi"
+description = "Le slide in rete con NDI, se è installato sul PC. Solo per Windows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Win32_Foundation",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+] }
+
+# Non eredita i lint del workspace: parla con una libreria in C, quindi usa
+# `unsafe`.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

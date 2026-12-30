@@ -7,6 +7,7 @@ import 'package:defpresenter_desktop/src/settings/outputs_page.dart';
 import 'package:defpresenter_desktop/src/state/look.dart';
 import 'package:defpresenter_desktop/src/state/navigation.dart';
 import 'package:defpresenter_desktop/src/state/output.dart';
+import 'package:defpresenter_desktop/src/state/remote.dart';
 import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:defpresenter_desktop/src/state/song_look.dart';
 import 'package:defpresenter_desktop/src/state/theme_editor.dart';
@@ -197,6 +198,66 @@ void main() {
 
     await tester.click(tester.button('Diretta acceso'));
     expect(engine.web.viewers, isEmpty);
+  });
+
+  testWidgets('NDI: si installa a parte, poi le slide partono da sole', (
+    tester,
+  ) async {
+    final opened = <SystemPage>[];
+    final engine = FakeEngine();
+    await tester.openApp(
+      settings: desk,
+      engine: engine,
+      still: true,
+      size: const Size(1440, 900),
+      openSystemPage: (page) async => opened.add(page),
+    );
+    tester.container
+        .read(settingsPageProvider.notifier)
+        .open(SettingsPage.outputs);
+    tester.container.read(sectionProvider.notifier).goTo(Section.settings);
+    await tester.pumpAndSettle();
+    await add(tester, 'In rete con NDI®');
+    final output = again(engine).moreOutputs.single;
+    expect((output.name, output.kind), ('Diretta', OutputKind.ndi));
+    expect(output.rest, OutputRest.transparent);
+    expect(engine.ndiSources, {output.id: 'DefPresenter, Diretta'});
+    expect(find.textContaining('NDI da installare'), findsOneWidget);
+    await tester.click(find.text('Scarica NDI Runtime'));
+    await tester.click(find.text('ndi.video'));
+    expect(opened, [SystemPage.ndiRuntime, SystemPage.ndiSite]);
+
+    Future<int> frames() async {
+      // Il disegno finisce fuori dal tempo finto dei test.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
+      await tester.pumpAndSettle();
+      return engine.ndiFrames[output.id]?.length ?? 0;
+    }
+
+    expect(await frames(), 0, reason: 'non c’è nessuno a cui mandarle');
+    engine.setNdi({output.id: 0});
+    await tester.pumpAndSettle();
+    expect(find.text('Manca NDI su questo PC'), findsNothing);
+    expect(find.textContaining('NDI, nessuno lo guarda'), findsOneWidget);
+    expect(await frames(), 1);
+    await engine.showSong(1, 0);
+    await tester.pumpAndSettle();
+    expect(await frames(), 2);
+    expect(engine.ndiFrames[output.id]!.last, hasLength(1920 * 1080 * 4));
+    expect(engine.webFrames, isEmpty);
+
+    engine.setNdi({output.id: 2});
+    await tester.pumpAndSettle();
+    expect(row('Diretta'), findsOneWidget);
+    expect(find.textContaining('NDI, nessuno lo guarda'), findsNothing);
+    engine.setNdi({});
+    await tester.pumpAndSettle();
+    expect(find.textContaining('NDI, non parte'), findsOneWidget);
+    await tester.click(tester.button('Diretta acceso'));
+    expect(engine.ndiSources, isEmpty);
+    expect(find.textContaining('NDI, spento'), findsOneWidget);
   });
 
   testWidgets('un tablet compare da solo e ritrova le sue scelte', (
@@ -450,6 +511,17 @@ void main() {
       expect((image.width, image.height), (1920, 1080));
       return image.toByteData();
     });
+    // Gli stessi pixel, come li vuole NDI: i colori non sono moltiplicati.
+    final raw = await tester.runAsync(
+      () => pictureOf(
+        SlideView(SlideContent.sample, theme: clear, transparent: true),
+        folder: '',
+        format: PictureFormat.pixels,
+      ),
+    );
+    expect(raw, hasLength(1920 * 1080 * 4));
+    expect(raw![(960 * 1920 + 1700) * 4 + 3], closeTo(166, 2));
+    expect(raw[3], 0);
     int alpha(int x, int y) => pixels!.getUint8((y * 1920 + x) * 4 + 3);
     expect(alpha(4, 4), 0, reason: 'dietro si vede la telecamera');
     expect(alpha(1700, 960), closeTo(166, 2), reason: 'la fascia, al 65%');

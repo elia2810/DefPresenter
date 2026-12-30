@@ -149,7 +149,7 @@ class _ShellState extends ConsumerState<Shell> {
     ref
       ..watch(projectorTargetProvider)
       ..watch(projectorAlertsProvider)
-      ..watch(webOutputsProvider)
+      ..watch(drawnOutputsProvider)
       ..watch(remoteTargetProvider)
       ..watch(windowTitleProvider);
 

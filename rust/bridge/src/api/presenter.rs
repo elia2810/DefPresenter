@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use flutter_rust_bridge::frb;
 use presenter_core::{Action, CommandError, Engine, Error, Item, Library, SongDraft};
+use presenter_ndi::{Frame, Ndi};
 use presenter_projector::{Projector, Windows, show_numbers};
 use presenter_server::{Options, Server};
 
@@ -21,6 +22,7 @@ pub struct Presenter {
     /// Senza, la regia funziona lo stesso: si dice solo quando si vuole
     /// proiettare.
     projection: Result<Projection, String>,
+    ndi: Ndi,
 }
 
 /// La finestra del proiettore e il server da cui prende le slide.
@@ -46,7 +48,7 @@ impl Presenter {
         let library = Library::open(path).map_err(message)?;
         let engine = Arc::new(Engine::new(library));
         let projection = Projection::start(&engine, folder);
-        Ok(Presenter { engine, projection })
+        Ok(Presenter { engine, projection, ndi: Ndi::default() })
     }
 
     /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
@@ -101,6 +103,30 @@ impl Presenter {
     pub fn show_on_web(&self, key: String, png: Vec<u8>) {
         if let Ok(projection) = &self.projection {
             projection.server.show_on_web(&key, png);
+        }
+    }
+
+    /// Le slide in rete con NDI: lo stato attuale, poi ogni cambio.
+    pub fn ndi_states(&self, sink: StreamSink<NdiStatus>) {
+        let updates = self.ndi.subscribe();
+        std::thread::spawn(move || {
+            for state in updates {
+                if sink.add(models::ndi(state)).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
+    /// Gli output NDI accesi: il nome in rete, dato il loro id.
+    pub fn set_ndi_sources(&self, sources: HashMap<String, String>) {
+        self.ndi.set_sources(sources.into_iter().collect());
+    }
+
+    /// Fa vedere un'immagine in NDI: rosso, verde, blu e trasparenza.
+    pub fn show_on_ndi(&self, id: String, width: u32, height: u32, rgba: Vec<u8>) {
+        if let Some(frame) = Frame::new(width, height, rgba) {
+            self.ndi.show(&id, frame);
         }
     }
 

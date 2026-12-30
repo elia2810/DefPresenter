@@ -7,7 +7,21 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
-/// Disegna una slide fuori dallo schermo e ne fa un'immagine, per le pagine web.
+/// Com'è fatta un'immagine.
+enum PictureFormat {
+  /// Compressa, per una pagina web.
+  png(ui.ImageByteFormat.png),
+
+  /// Rosso, verde, blu e trasparenza di ogni pixel, come li vuole NDI: i colori
+  /// non sono moltiplicati per la trasparenza.
+  pixels(ui.ImageByteFormat.rawStraightRgba);
+
+  const PictureFormat(this._bytes);
+
+  final ui.ImageByteFormat _bytes;
+}
+
+/// Disegna una slide fuori dallo schermo e ne fa un'immagine, per la diretta.
 ///
 /// Usa gli stessi componenti del proiettore: le parole vanno a capo allo stesso
 /// modo. Gli sfondi animati restano fermi e i video non si vedono.
@@ -15,6 +29,7 @@ Future<Uint8List?> pictureOf(
   SlideView slide, {
   required String folder,
   Iterable<String> files = const [],
+  PictureFormat format = PictureFormat.png,
 }) async {
   // Le immagini devono essere già pronte: qui si disegna una volta sola.
   await Future.wait([
@@ -56,8 +71,8 @@ Future<Uint8List?> pictureOf(
       ..flushPaint();
     final image = await boundary.toImage();
     try {
-      final png = await image.toByteData(format: ui.ImageByteFormat.png);
-      return png?.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes);
+      final data = await image.toByteData(format: format._bytes);
+      return data?.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } finally {
       image.dispose();
     }

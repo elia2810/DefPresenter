@@ -27,5 +27,4 @@ non ce ne sono.
 
 ## Scartato, per ora
 
-**NDI.** Serve l'SDK di Vizrt, con una licenza che deve accettare chi distribuisce l'app, e in OBS va installato un plugin a
-parte. Le immagini con la trasparenza ci sono già: se servirà, basta mandarle anche lì.
+**NDI.** Aggiunto dopo, senza portarsi dietro nulla di Vizrt: vedi la decisione 006.

@@ -155,6 +155,17 @@ class RustEngine implements Engine {
       _presenter.showOnWeb(key: key, png: png);
 
   @override
+  Stream<NdiStatus> ndiStates() => _presenter.ndiStates();
+
+  @override
+  Future<void> setNdiSources(Map<String, String> sources) =>
+      _presenter.setNdiSources(sources: sources);
+
+  @override
+  Future<void> showOnNdi(String id, int width, int height, Uint8List rgba) =>
+      _presenter.showOnNdi(id: id, width: width, height: height, rgba: rgba);
+
+  @override
   void showScreenNumbers() => _presenter.showScreenNumbers();
 
   @override

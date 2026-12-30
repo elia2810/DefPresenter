@@ -295,7 +295,7 @@ class _DetailState extends ConsumerState<_Detail> {
             child: SlideView(
               content,
               theme: theme,
-              transparent: output.kind == OutputKind.web,
+              transparent: output.kind.isDrawn,
             ),
           ),
         ),
@@ -320,14 +320,16 @@ class _DetailState extends ConsumerState<_Detail> {
               options: const {
                 OutputKind.screen: 'Schermo',
                 OutputKind.web: 'Pagina web',
+                OutputKind.ndi: 'NDI®',
               },
               value: output.kind,
               onChanged: (kind) => _actions.changeKind(output, kind),
             ),
-          if (output.kind == OutputKind.web)
-            _WebPlace(output)
-          else
-            _ScreenPlace(output),
+          switch (output.kind) {
+            OutputKind.web => _WebPlace(output),
+            OutputKind.ndi => _NdiPlace(output),
+            _ => _ScreenPlace(output),
+          },
         ],
       ),
     });
@@ -518,6 +520,65 @@ class _ScreenPlace extends ConsumerWidget {
             label: 'Mostra i numeri sugli schermi',
             onTap: ref.read(engineProvider).showScreenNumbers,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// In rete con NDI. Il nome, il marchio e il collegamento a ndi.video sono come
+/// li chiede la sua licenza (decisione 006).
+class _NdiPlace extends ConsumerWidget {
+  const _NdiPlace(this.output);
+
+  final Output output;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(ndiProvider).value;
+    final open = ref.read(openSystemPageProvider);
+    final muted = TextStyles.small.copyWith(color: context.colors.muted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (status != null && !status.installed)
+          Notice(
+            title: 'Manca NDI su questo PC',
+            detail:
+                'Serve il suo programma gratuito, «NDI Runtime». Lo scarichi dal '
+                'sito di NDI: appena è installato le slide partono da sole.',
+            actions: [
+              AppButton(
+                label: 'Scarica NDI Runtime',
+                primary: true,
+                onTap: () => open(SystemPage.ndiRuntime),
+              ),
+            ],
+          )
+        else
+          InfoRow(
+            title: ndiName(output),
+            detail: 'Il nome da cercare, dopo quello di questo PC',
+          ),
+        Text(
+          'In OBS serve il plugin DistroAV: poi aggiungi una sorgente NDI e scegli '
+          'questo nome. Dove il tema è trasparente si vede la telecamera. Gli '
+          'sfondi animati restano fermi e i video non si vedono.',
+          style: muted,
+        ),
+        Wrap(
+          spacing: 10,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text('NDI® è un marchio registrato di Vizrt NDI AB.', style: muted),
+            AppButton(
+              label: 'ndi.video',
+              compact: true,
+              onTap: () => open(SystemPage.ndiSite),
+            ),
+          ],
         ),
       ],
     );
@@ -788,7 +849,7 @@ class OutputsNow extends ConsumerWidget {
                         black: black,
                         theme: themeOn(settings, output, live),
                         idle: idle,
-                        transparent: output.kind == OutputKind.web,
+                        transparent: output.kind.isDrawn,
                       ),
                     ),
             ),
@@ -884,6 +945,12 @@ class AddOutputDialog extends ConsumerWidget {
             label: 'In una pagina web',
             detail: 'Per la diretta con OBS e programmi simili',
             onTap: () => add(OutputKind.web),
+          ),
+          MenuRow(
+            leading: const AppIcon(IconPaths.web, strokeWidth: 1.8),
+            label: 'In rete con NDI®',
+            detail: 'Per OBS e i mixer video che lo usano',
+            onTap: () => add(OutputKind.ndi),
           ),
         ],
         MenuRow(

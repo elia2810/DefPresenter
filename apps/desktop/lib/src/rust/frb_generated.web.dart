@@ -79,6 +79,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<NdiStatus> dco_decode_StreamSink_ndi_status_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<ProjectionState> dco_decode_StreamSink_projection_state_Sse(
     dynamic raw,
   );
@@ -256,6 +259,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveContent dco_decode_live_content(dynamic raw);
 
   @protected
+  NdiStatus dco_decode_ndi_status(dynamic raw);
+
+  @protected
   NetworkItem dco_decode_network_item(dynamic raw);
 
   @protected
@@ -394,6 +400,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   Presenter
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<NdiStatus> sse_decode_StreamSink_ndi_status_Sse(
     SseDeserializer deserializer,
   );
 
@@ -597,6 +608,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveContent sse_decode_live_content(SseDeserializer deserializer);
 
   @protected
+  NdiStatus sse_decode_ndi_status(SseDeserializer deserializer);
+
+  @protected
   NetworkItem sse_decode_network_item(SseDeserializer deserializer);
 
   @protected
@@ -764,6 +778,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPresenter(
     Presenter self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_ndi_status_Sse(
+    RustStreamSink<NdiStatus> self,
     SseSerializer serializer,
   );
 
@@ -1036,6 +1056,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_live_content(LiveContent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ndi_status(NdiStatus self, SseSerializer serializer);
 
   @protected
   void sse_encode_network_item(NetworkItem self, SseSerializer serializer);

@@ -44,7 +44,9 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Le slide si vedono su più output, ognuno con i suoi temi. Quello `principale` c'è sempre e sta nelle chiavi `projector_*`; gli
   altri in `outputs`. Cosa vede ognuno lo decide solo `rust/server/src/views.rs`: in Dart `themeOn` fa la stessa scelta per le
   anteprime, e se ne cambi una cambi l'altra.
-- La pagina web per la diretta riceve immagini disegnate da `slide_picture.dart`, mai testo e tema (decisione 005).
+- La pagina web e NDI ricevono immagini disegnate da `slide_picture.dart`, mai testo e tema (decisione 005).
+- NDI non sta mai nel repo, nell'app o nell'installer: `rust/ndi` carica quello installato sul PC. Il marchio e il collegamento a
+  ndi.video si scrivono come chiede la sua licenza (decisione 006).
 - L'aspetto di un canto solo sta nel canto (`songs.look`): una slide si riconosce dalle sue parole, perché non è salvata.
 - Nell'editor dei temi si salva con "Salva". Prima di aprire altro si passa da `ThemeEditor.leave`.
 - Temi, output e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
@@ -126,5 +128,5 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Beta della v0.4 su `release/dev`, fasi 17-19 del piano: output e personalizzazione, modalità Semplice e Completa, stile Metro. Fatte.
+Beta della v0.4 su `release/dev`, fasi 17-20 del piano: output e personalizzazione, modalità Semplice e Completa, stile Metro, NDI. Fatte.
 Poi si unisce in `main` ed esce la 0.4.0.
