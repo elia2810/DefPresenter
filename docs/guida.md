@@ -32,8 +32,15 @@ La prima volta l'app chiede come la userai:
 - **Completa:** prepari anche temi, più schermi, la diretta e l'aspetto dei singoli canti. Trascinando la fessura tra due
   riquadri ne cambi la larghezza, e con il clic destro su un canto si aprono le azioni.
 
-Si passa dall'una all'altra quando vuoi, in **Impostazioni**, **Aspetto**. Sugli schermi non cambia nulla: ciò che hai preparato
+Si passa dall'una all'altra quando vuoi, con **Passa a Completa** o **Passa a Semplice**. Sugli schermi non cambia nulla: ciò che hai preparato
 in Completa continua a funzionare anche in Semplice.
+
+I nomi in alto sono le sezioni: canti, Bibbia, impostazioni. In Semplice un canto aperto prende tutto il posto: la freccia in alto
+a sinistra torna all'elenco.
+
+In **Impostazioni**, **Aspetto**, scegli il colore dell'app (grigio scuro, nero o chiaro), quello in evidenza e la velocità delle
+animazioni. In Completa c'è anche lo **Stile**: **Metro**, oppure **Da scrivania**, con le schede in alto e i riquadri a filo.
+Cambia solo l'app: gli schermi restano come sono.
 
 ## Importare Bibbie e canti
 
@@ -62,12 +69,12 @@ A fianco vedi le slide mentre scrivi. Se compare "Testo piccolo, meglio dividerl
 
 Le **categorie** dividono i canti, per esempio Natale o Santa Cena. Un canto può stare in più categorie.
 
-- Per crearne una premi **Nuova categoria**. Con il clic destro sul nome la rinomini o la elimini: i canti restano.
+- Per crearne una premi **+** in fondo alla fila delle categorie, o in cima alla colonna in Completa. Con il clic destro sul nome la rinomini o la elimini: i canti restano.
 - Per riempirla premi **Aggiungi canti**, oppure trascina un canto sul suo nome.
 - Per importare direttamente lì, apri la categoria e premi **+**. Nella finestra d'importazione puoi sceglierne altre.
 - Per spostarne molti insieme: **Seleziona** in Semplice, `Ctrl` e `Maiusc` con il clic in Completa.
 
-La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una finestra piccola è nel menu delle categorie.
+La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una finestra piccola è tra le categorie.
 
 - Premi **+** accanto a un canto, oppure trascinalo nella scaletta. Trascinando cambi anche l'ordine.
 - Alla fine di un canto **Avanti** apre il successivo, ma non lo proietta: lo schermo cambia quando premi di nuovo.
@@ -160,13 +167,17 @@ PC e telefoni devono stare sulla stessa rete. Internet non serve.
 3. Scegli cosa fare:
    - **Canto:** leggi le parole mentre canti. Non serve nessun codice.
    - **Specchio:** mostra a tutto schermo quello che c'è sul proiettore, per esempio su un tablet per chi sta sul palco. Non
-     serve il codice. Tocca lo schermo per uscire.
+     serve il codice. Basta girare il dispositivo in orizzontale. Tocca lo
+     schermo per uscire.
    - **Comando:** cambi le slide dal telefono. Serve il codice a 6 cifre che vedi sul PC, una volta sola.
+
+Poi cambi quando vuoi dai nomi in alto: quello che non ci sta si trascina in vista. In **Opzioni** trovi i colori dell'app, la
+strofa dopo e il PC collegato.
 
 Con lo Specchio un video dietro alle slide può essere sfasato di qualche istante rispetto al proiettore, e la prima volta
 arriva dopo un momento: il telefono lo deve scaricare dal PC.
 
-In Comando il tasto volume giù va avanti e volume su torna indietro. Si può spegnere dalle impostazioni del telefono.
+In Comando il tasto volume giù va avanti e volume su torna indietro. Si può spegnere in **Opzioni**.
 
 Dal PC puoi togliere il permesso a un telefono, o scollegarlo, in ogni momento.
 

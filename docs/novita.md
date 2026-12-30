@@ -6,6 +6,8 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 ## 0.4.0
 
 - Due modalità: Semplice, con l'essenziale, e Completa, con temi, più schermi e diretta. Si cambia quando vuoi.
+- Aspetto nuovo su PC, telefoni e tablet: nomi grandi in alto, grigio scuro per cominciare, nero o chiaro se preferisci. In
+  Completa puoi tornare allo stile Da scrivania.
 - L'anteprima di ciò che è sul proiettore è più grande, sempre in alto a destra, con i comandi sotto.
 - Il canto aperto si può vedere come testo o come slide vere.
 - Schermo libero: quando non presenti si vede Windows, e la slide compare solo mentre serve.
