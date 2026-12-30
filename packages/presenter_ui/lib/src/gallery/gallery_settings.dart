@@ -63,7 +63,9 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                   _Setting(
                     'App sul PC',
                     SegmentedSelector(
-                      options: {for (final l in AppLook.values) l: l.label},
+                      options: {
+                        for (final l in AppLook.values) l: l.mode.label,
+                      },
                       value: appearance.look,
                       onChanged: (v) => change(appearance.copyWith(look: v)),
                     ),

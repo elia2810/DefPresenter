@@ -3,11 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
-import '../settings/page_body.dart';
 import '../state/categories.dart';
 import '../state/look.dart';
 import '../state/settings.dart';
-import '../state/theme_editor.dart';
 import '../text.dart';
 
 /// Chi usa un tema: "Canti, Natale, 2 canti".
@@ -41,7 +39,7 @@ class ThemeCard extends ConsumerWidget {
 
   final SlideTheme theme;
 
-  /// Al posto del nome e di chi lo usa.
+  /// Al posto del nome e di chi lo usa. Vuoto per non dire nulla.
   final String? title;
   final String? subtitle;
   final bool selected;
@@ -51,7 +49,10 @@ class ThemeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => OptionCard(
     compact: true,
     title: title ?? (theme.name.isEmpty ? 'Senza nome' : theme.name),
-    subtitle: subtitle ?? ref.watch(themeUseProvider(theme.id)),
+    subtitle: switch (subtitle) {
+      '' => null,
+      final subtitle => subtitle ?? ref.watch(themeUseProvider(theme.id)),
+    },
     selected: selected,
     preview: ThemePreview.of(theme),
     onTap: onTap,
@@ -79,60 +80,4 @@ class ThemePreview extends StatelessWidget {
     borderRadius: BorderRadius.circular(context.shape.small),
     child: AspectRatio(aspectRatio: 16 / 9, child: child),
   );
-}
-
-/// La scheda che crea un tema, copiando quello di partenza.
-class NewThemeCard extends StatelessWidget {
-  const NewThemeCard({super.key, required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => OptionCard(
-    compact: true,
-    title: 'Crea un tema',
-    subtitle: 'Parti da una copia',
-    selected: false,
-    preview: ThemePreview(
-      ColoredBox(
-        color: context.colors.cardHover,
-        child: const Center(child: AppIcon(IconPaths.add, strokeWidth: 1.8)),
-      ),
-    ),
-    onTap: onTap,
-  );
-}
-
-/// La pagina dei temi nelle impostazioni, nell'aspetto Classico.
-class ThemesPage extends ConsumerWidget {
-  const ThemesPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider);
-    final editor = ref.read(themeEditorProvider.notifier);
-    return PageBody(
-      title: 'Temi',
-      children: [
-        Text(
-          'Un canto usa il suo tema. Se non ne ha, quello della categoria. Se '
-          'manca anche quello, il tema dei canti.',
-          style: TextStyles.small.copyWith(color: context.colors.muted),
-        ),
-        CardGrid(
-          minWidth: 170,
-          children: [
-            for (final theme in settings.slideThemes)
-              ThemeCard(
-                theme: theme,
-                selected: false,
-                onTap: () => editor.open(theme),
-              ),
-            if (settings.slideThemes.length < LookActions.mostThemes)
-              NewThemeCard(onTap: () => editor.create(themeOf(settings, null))),
-          ],
-        ),
-      ],
-    );
-  }
 }

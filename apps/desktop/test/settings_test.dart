@@ -69,7 +69,9 @@ void main() {
     await tester.click(find.text('No'));
 
     await tester.click(find.text('Canti e Bibbia'));
-    await tester.click(find.text('Griglia'));
+    await tester.ensureVisible(find.text('Affiancati'));
+    await tester.pumpAndSettle();
+    await tester.click(find.text('Affiancati'));
     await tester.click(find.text('Elenco'));
     expect(engine.saved..remove('app_version'), {
       'theme': 'light',

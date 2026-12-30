@@ -12,7 +12,7 @@ import 'layout.dart';
 import 'library/category_dialog.dart';
 import 'library/drop_area.dart';
 import 'library/import_dialog.dart';
-import 'look/look_chooser.dart';
+import 'look/mode_chooser.dart';
 import 'settings/outputs_page.dart';
 import 'settings/settings_section.dart';
 import 'songs/songs_section.dart';
@@ -24,7 +24,6 @@ import 'state/projector.dart';
 import 'state/remote.dart';
 import 'state/settings.dart';
 import 'state/songs.dart';
-import 'state/theme_editor.dart';
 import 'state/toast.dart';
 import 'state/web_output.dart';
 import 'themes/theme_editor_view.dart';
@@ -156,11 +155,6 @@ class _ShellState extends ConsumerState<Shell> {
       ..watch(remoteTargetProvider)
       ..watch(windowTitleProvider);
 
-    // I due aspetti hanno l'editor in posti diversi: cambiando si chiude.
-    ref.listen(settingsProvider.select((s) => s.appearance.look), (_, _) {
-      ref.read(themeEditorProvider.notifier).close();
-    });
-
     return Scaffold(
       body: DropArea(
         child: Stack(
@@ -172,9 +166,9 @@ class _ShellState extends ConsumerState<Shell> {
             const CategoryDialog(),
             const ThemePicker(),
             const AddOutputDialog(),
-            const ThemeEditorLayer(),
             const LeaveThemeDialog(),
-            const LookChooser(),
+            const ModeDialog(),
+            const ModeChooser(),
             const UpdateDialog(),
           ],
         ),

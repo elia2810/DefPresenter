@@ -6,6 +6,7 @@ import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:presenter_ui/presenter_ui.dart' show NavItem;
 
 import 'fake_engine.dart';
 import 'remote_test.dart' show away, phone, tablet;
@@ -82,27 +83,17 @@ void main() {
     await check(tester, 'settings_reading');
   });
 
-  testWidgets('temi e schermo d’attesa', (tester) async {
+  testWidgets('temi e modalità', (tester) async {
     const size = Size(1440, 864);
     await tester.openApp(size: size, still: true);
     await tester.click(tester.button('Apri le impostazioni'));
     await tester.click(find.text('Temi'));
     await check(tester, 'settings_themes');
-    await tester.click(find.text('Notte di stelle'));
-    await check(tester, 'theme_editor');
-    await tester.click(find.text('Sfondo').last);
-    await tester.click(find.text('Usa per…'));
-    await check(tester, 'theme_editor_background');
-    await tester.tapAt(const Offset(5, 500));
-    await tester.pumpAndSettle();
-    tester.view.physicalSize = const Size(700, 640);
-    await tester.pumpAndSettle();
-    await check(tester, 'small_theme_editor');
-    tester.view.physicalSize = size;
-    await tester.pumpAndSettle();
-    await tester.click(tester.button('Chiudi'));
-    await tester.click(find.text('Schermo d’attesa'));
-    await check(tester, 'settings_idle');
+    await tester.click(find.text('Chiaro').last);
+    await check(tester, 'settings_themes_light');
+    await tester.click(find.widgetWithText(NavItem, 'Aspetto'));
+    await tester.click(find.text('Passa a Completa'));
+    await check(tester, 'mode_dialog');
   });
 
   testWidgets('proiettore', (tester) async {
@@ -112,7 +103,7 @@ void main() {
     );
     final engine = await tester.openApp(settings: settings);
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Proiettore'));
+    await tester.click(find.widgetWithText(NavItem, 'Schermo'));
     await check(tester, 'settings_projector');
     await tester.click(tester.button('Torna ai canti'));
     await showSong(tester);
@@ -131,7 +122,7 @@ void main() {
       settings: const AppSettings(remoteOn: true),
     );
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Telefono e tablet'));
+    await tester.click(find.text('Telefoni'));
     engine.setRemoteState(
       fakeRemote(enabled: true, devices: [phone, tablet, away]),
     );

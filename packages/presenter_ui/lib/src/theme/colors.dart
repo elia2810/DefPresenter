@@ -68,7 +68,7 @@ enum CellShade { book, chapter, verse, selected }
 @immutable
 class PresenterColors {
   const PresenterColors({
-    this.look = AppLook.classic,
+    this.look = AppLook.simple,
     required this.brightness,
     required this.sky,
     required this.far,

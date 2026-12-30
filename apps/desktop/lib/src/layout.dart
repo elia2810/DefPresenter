@@ -13,7 +13,7 @@ sealed class DesktopLayout {
 
   factory DesktopLayout.of(Size size, AppLook look, DeskColumns columns) =>
       switch (look) {
-        AppLook.classic => ClassicLayout(size),
+        AppLook.simple => ClassicLayout(size),
         AppLook.desk => DeskLayout(size, columns),
       };
 

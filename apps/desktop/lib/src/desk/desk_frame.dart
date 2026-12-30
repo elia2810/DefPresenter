@@ -6,6 +6,7 @@ import '../engine/engine.dart';
 import '../layout.dart';
 import '../settings/outputs_page.dart';
 import '../state/editor.dart';
+import '../state/mode.dart';
 import '../state/navigation.dart';
 import '../state/output.dart';
 import '../state/projection.dart';
@@ -82,10 +83,7 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
       final themes = section == Section.themes;
       final songs = section == Section.songs;
       final splitters = songs ? layout.forSongs : layout;
-      final page = SettingsPages.shown(
-        ref.watch(settingsPageProvider),
-        AppLook.desk,
-      );
+      final page = ref.watch(settingsPageProvider).inMode(AppMode.full);
       final chapter =
           section == Section.bible &&
           !ref.watch(settingsProvider.select((s) => s.bibleAsList));
@@ -297,6 +295,20 @@ class _Status extends ConsumerWidget {
               ),
             )
           : null,
+      trailing: Pressable(
+        onTap: () =>
+            ref.read(modeQuestionProvider.notifier).ask(AppMode.simple),
+        radius: context.shape.small,
+        builder: (context, state) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            'Passa a Semplice',
+            style: TextStyles.label.copyWith(
+              color: state.hovered ? context.colors.ink : context.colors.muted,
+            ),
+          ),
+        ),
+      ),
       details: [
         _outputs(settings, projector),
         if (settings.remoteOn)

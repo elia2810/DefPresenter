@@ -8,12 +8,8 @@ import '../state/songs.dart';
 import '../state/theme_editor.dart';
 
 /// Come si può vedere un canto: come gli altri, con un altro tema, o con un
-/// aspetto fatto apposta. Quest'ultimo solo da scrivania.
-List<MenuAction> songLookActions(
-  WidgetRef ref,
-  int id, {
-  required bool personalize,
-}) {
+/// aspetto fatto apposta.
+List<MenuAction> songLookActions(WidgetRef ref, int id) {
   final song = ref.watch(songProvider(id)).value;
   final made = song?.look != null;
   final look = ref.read(lookProvider);
@@ -42,17 +38,16 @@ List<MenuAction> songLookActions(
         themes.open(SongThemeTarget([id]));
       },
     ),
-    if (personalize)
-      MenuAction(
-        label: 'Personalizza solo questo canto…',
-        checked: made,
-        onSelected: () async {
-          final song = await ref.read(songProvider(id).future);
-          if (song != null) {
-            ref.read(themeEditorProvider.notifier).showSong(song);
-          }
-        },
-      ),
+    MenuAction(
+      label: 'Personalizza solo questo canto…',
+      checked: made,
+      onSelected: () async {
+        final song = await ref.read(songProvider(id).future);
+        if (song != null) {
+          ref.read(themeEditorProvider.notifier).showSong(song);
+        }
+      },
+    ),
   ];
 }
 
@@ -68,7 +63,8 @@ class SongLookButton extends ConsumerWidget {
     final button = song.look != null
         ? 'Aspetto solo suo'
         : 'Tema: ${style.base.name}';
-    if (!context.shape.isDesk && song.look == null) {
+    // In Semplice si sceglie un tema e basta.
+    if (context.shape.look.mode == AppMode.simple) {
       return AppButton(
         label: button,
         compact: true,
@@ -83,7 +79,7 @@ class SongLookButton extends ConsumerWidget {
       alignEnd: false,
       anchor: (context, open) =>
           AppButton(label: button, compact: true, height: 44, onTap: open),
-      actions: songLookActions(ref, song.id, personalize: context.shape.isDesk),
+      actions: songLookActions(ref, song.id),
     );
   }
 }

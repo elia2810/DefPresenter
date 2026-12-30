@@ -1,3 +1,4 @@
+import 'package:defpresenter_desktop/src/state/mode.dart';
 import 'package:defpresenter_desktop/src/state/navigation.dart';
 import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
@@ -37,15 +38,15 @@ void main() {
   group('la scelta', () {
     testWidgets('al primo avvio la chiede, e si vede subito', (tester) async {
       final engine = await tester.openApp(settings: AppSettings.fromMap({}));
-      expect(find.text('Come vuoi DefPresenter?'), findsOneWidget);
-      expect(look(tester), AppLook.classic);
+      expect(find.text('Come userai DefPresenter?'), findsOneWidget);
+      expect(look(tester), AppLook.simple);
 
-      await tester.click(find.text('Da scrivania'));
+      await tester.click(find.text('Completa'));
       expect(look(tester), AppLook.desk);
       expect(engine.saved['look'], isNull, reason: 'non ha ancora confermato');
 
-      await tester.click(find.text('Usa questo'));
-      expect(find.text('Come vuoi DefPresenter?'), findsNothing);
+      await tester.click(find.text('Inizia con Completa'));
+      expect(find.text('Come userai DefPresenter?'), findsNothing);
       expect(engine.saved['look'], 'desk');
       expect(AppSettings.fromMap(engine.saved).asksLook, isFalse);
     });
@@ -56,19 +57,24 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(engine.commands, isEmpty);
-      expect(find.text('Come vuoi DefPresenter?'), findsOneWidget);
+      expect(find.text('Come userai DefPresenter?'), findsOneWidget);
     });
 
     testWidgets('poi si cambia nelle impostazioni', (tester) async {
       final engine = await tester.openApp();
-      expect(find.text('Come vuoi DefPresenter?'), findsNothing);
+      expect(find.text('Come userai DefPresenter?'), findsNothing);
       await tester.click(tester.button('Apri le impostazioni'));
-      await tester.click(find.text('Da scrivania'));
+      await tester.click(find.text('Passa a Completa'));
+      expect(look(tester), AppLook.simple, reason: 'prima dice cosa cambia');
+      await tester.click(
+        find.widgetWithText(AppButton, 'Passa a Completa').last,
+      );
       expect(look(tester), AppLook.desk);
       expect(engine.saved['look'], 'desk');
-      // La sezione resta quella.
-      await tester.click(find.text('Classico'));
-      expect(look(tester), AppLook.classic);
+      expect(find.text('Ora sei in Completa'), findsOneWidget);
+      // La sezione resta quella, e dall'avviso si torna indietro subito.
+      await tester.click(find.text('Torna a Semplice'));
+      expect(look(tester), AppLook.simple);
       expect(tester.button('Torna ai canti'), findsOneWidget);
     });
 
@@ -82,19 +88,17 @@ void main() {
       await tester.click(find.text('Testo intero'));
       await tester.enterText(tester.field('Testo'), 'appena scritto');
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      for (final other in ['Da scrivania', 'Classico']) {
-        await shortcut(
-          tester,
-          other == 'Classico'
-              ? LogicalKeyboardKey.digit4
-              : LogicalKeyboardKey.digit3,
-        );
-        await tester.click(find.text(other));
-        await shortcut(tester, LogicalKeyboardKey.digit1);
+      final mode = tester.container.read(modeQuestionProvider.notifier);
+      for (final other in [AppMode.full, AppMode.simple]) {
+        mode
+          ..ask(other)
+          ..go();
+        await tester.pumpAndSettle();
+        expect(look(tester), other.look);
         expect(
           tester.widget<TextField>(tester.field('Testo')).controller!.text,
           'appena scritto',
-          reason: other,
+          reason: other.label,
         );
       }
     });
@@ -104,9 +108,9 @@ void main() {
         settings: AppSettings.fromMap({}),
         size: const Size(640, 480),
       );
-      await tester.ensureVisible(find.text('Usa questo'));
+      await tester.ensureVisible(find.text('Inizia con Semplice'));
       await tester.pumpAndSettle();
-      await tester.click(find.text('Usa questo'));
+      await tester.click(find.text('Inizia con Semplice'));
       expect(tester.takeException(), isNull);
     });
   });
@@ -123,7 +127,8 @@ void main() {
     expect(old.deskColumns, here.deskColumns);
 
     final recent = AppSettings.fromMap({'look': 'classic'});
-    expect(recent.withHardwareOf(here).appearance.look, AppLook.classic);
+    expect(recent.toMap()['look'], 'simple', reason: 'si chiamava così');
+    expect(recent.withHardwareOf(here).appearance.look, AppLook.simple);
   });
 
   group('da scrivania', () {
@@ -247,7 +252,7 @@ void main() {
           await tester.click(tab('Temi'));
           expect(tester.takeException(), isNull, reason: '$size temi');
           await tester.click(tab('Impostazioni'));
-          for (final page in SettingsPage.of(AppLook.desk)) {
+          for (final page in SettingsPage.of(AppMode.full)) {
             await tester.ensureVisible(find.text(page.label).first);
             await tester.pumpAndSettle();
             await tester.click(find.widgetWithText(NavItem, page.label));
@@ -273,7 +278,7 @@ void main() {
   });
 
   for (final look in AppLook.values) {
-    testWidgets('testo o slide, ${look.label}', (tester) async {
+    testWidgets('testo o slide, ${look.mode.label}', (tester) async {
       final engine = await tester.openApp(
         settings: AppSettings(appearance: Appearance(look: look)),
       );

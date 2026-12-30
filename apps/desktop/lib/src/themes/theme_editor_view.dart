@@ -101,24 +101,15 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
 
   @override
   Widget build(BuildContext context) {
-    final desk = context.shape.isDesk;
     return Focus(
       focusNode: _focus,
       onKeyEvent: _onKey,
       child: ColoredBox(
-        color: desk ? context.colors.sky : context.colors.near,
+        color: context.colors.sky,
         child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!desk) _Header(draft: widget.draft),
-              Expanded(
-                child: constraints.maxWidth < 860
-                    ? _stacked(context)
-                    : _beside(context, constraints.maxWidth),
-              ),
-            ],
-          ),
+          builder: (context, constraints) => constraints.maxWidth < 860
+              ? _stacked(context)
+              : _beside(context, constraints.maxWidth),
         ),
       ),
     );
@@ -142,7 +133,7 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (shape.isDesk) DeskBar(title: _chosenName),
+                DeskBar(title: _chosenName),
                 Expanded(child: _chosen()),
               ],
             ),
@@ -157,28 +148,13 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
       : widget.draft.element?.kind.caption ?? 'Niente di scelto';
 
   /// Cosa si può aggiungere, e cosa c'è già.
-  Widget _layers() => Builder(
-    builder: (context) {
-      final desk = context.shape.isDesk;
-      Widget title(String text) => desk
-          ? DeskBar(title: text)
-          : Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
-              child: Text(text, style: TextStyles.label),
-            );
-      final edge = EdgeInsets.symmetric(horizontal: context.shape(8, 0));
-      return ListView(
-        children: [
-          title('Aggiungi'),
-          Padding(padding: edge, child: const AddPanel()),
-          title('Livelli'),
-          Padding(
-            padding: edge,
-            child: LayersPanel(draft: widget.draft),
-          ),
-        ],
-      );
-    },
+  Widget _layers() => ListView(
+    children: [
+      const DeskBar(title: 'Aggiungi'),
+      const AddPanel(),
+      const DeskBar(title: 'Livelli'),
+      LayersPanel(draft: widget.draft),
+    ],
   );
 
   Widget _chosen() => widget.draft.isBackground
@@ -232,30 +208,22 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
         ),
       ),
     );
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (shape.isDesk) _Header(draft: widget.draft),
-        _Toolbar(element: widget.draft.element),
-        Expanded(child: board),
-        if (MediaQuery.sizeOf(context).height >= 620)
-          widget.draft.song != null
-              ? _SongSlides(widget.draft)
-              : shape.isDesk
-              ? _Samples(widget.draft)
-              : const SizedBox(),
-        if (!shape.isDesk)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Text(
-              'Trascina per spostare, tira i pallini per ingrandire.',
-              textAlign: TextAlign.center,
-              style: TextStyles.small.copyWith(color: context.colors.muted),
-            ),
-          ),
-      ],
+    return _surface(
+      LayoutBuilder(
+        builder: (context, constraints) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(draft: widget.draft),
+            _Toolbar(element: widget.draft.element),
+            Expanded(child: board),
+            if (constraints.maxHeight >= 440)
+              widget.draft.song != null
+                  ? _SongSlides(widget.draft)
+                  : _Samples(widget.draft),
+          ],
+        ),
+      ),
     );
-    return shape.isDesk ? _surface(content) : content;
   }
 }
 
@@ -388,99 +356,79 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.read(themeEditorProvider.notifier);
     final shape = context.shape;
-    final sample = ref.watch(themeSampleProvider);
-    final row = LayoutBuilder(
-      builder: (context, constraints) {
-        final roomy = constraints.maxWidth >= shape(860, 600);
-        return Row(
-          spacing: shape(8, 4),
-          children: [
-            if (!shape.isDesk || draft.song != null)
-              NumberButton(
-                icon: shape.isDesk ? IconPaths.previous : IconPaths.close,
-                semanticLabel: draft.song == null ? 'Chiudi' : 'Torna al canto',
-                onTap: () => editor.leave(editor.close),
-              ),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: switch (draft.song) {
-                  final song? => Text.rich(
+    final row = Row(
+      spacing: shape(8, 4),
+      children: [
+        if (draft.song != null)
+          NumberButton(
+            icon: IconPaths.previous,
+            semanticLabel: 'Torna al canto',
+            onTap: () => editor.leave(editor.close),
+          ),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: switch (draft.song) {
+              final song? => Text.rich(
+                TextSpan(
+                  text: song.title,
+                  children: [
                     TextSpan(
-                      text: song.title,
-                      children: [
-                        TextSpan(
-                          text: '   Aspetto solo di questo canto',
-                          style: TextStyles.small.copyWith(
-                            color: context.colors.muted,
-                          ),
-                        ),
-                      ],
+                      text: '   Aspetto solo di questo canto',
+                      style: TextStyles.small.copyWith(
+                        color: context.colors.muted,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyles.strong,
-                  ),
-                  null => ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: shape(240, 180)),
-                    child: _Name(key: ValueKey(draft.theme.id), draft: draft),
-                  ),
-                },
-              ),
-            ),
-            NumberButton(
-              icon: IconPaths.undo,
-              semanticLabel: 'Annulla la modifica',
-              onTap: draft.past.isEmpty ? null : editor.undo,
-            ),
-            NumberButton(
-              icon: IconPaths.redo,
-              semanticLabel: 'Rifai la modifica',
-              onTap: draft.next.isEmpty ? null : editor.redo,
-            ),
-            if (roomy && !shape.isDesk)
-              SegmentedSelector(
-                compact: true,
-                options: {for (final s in ThemeSample.values) s: s.label},
-                value: sample,
-                onChanged: ref.read(themeSampleProvider.notifier).choose,
-              ),
-            if (draft.song case final song?) ...[
-              if (!draft.look.isEmpty)
-                ConfirmButton(
-                  anchor: (context, open) => AppButton(
-                    label: 'Torna al tema ${song.base.name}',
-                    compact: true,
-                    height: 44,
-                    onTap: open,
-                  ),
-                  confirmation: const Confirmation(
-                    title: 'Togliere l’aspetto di questo canto?',
-                    detail: 'Tornerà a usare il suo tema.',
-                    action: 'Togli',
-                  ),
-                  onConfirmed: () => unawaited(editor.backToTheme()),
+                  ],
                 ),
-            ] else ...[
-              _Uses(draft: draft),
-              _More(draft: draft),
-            ],
-            AppButton(
-              label: draft.saved ? 'Salvato' : 'Salva',
-              primary: !draft.saved,
-              height: 44,
-              onTap: draft.saved
-                  ? null
-                  : () {
-                      editor.save();
-                      // Nel Classico l'editor copre tutto: salvato, si torna
-                      // dov'era.
-                      if (!shape.isDesk) editor.close();
-                    },
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.strong,
+              ),
+              null => ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: shape(240, 180)),
+                child: _Name(key: ValueKey(draft.theme.id), draft: draft),
+              ),
+            },
+          ),
+        ),
+        NumberButton(
+          icon: IconPaths.undo,
+          semanticLabel: 'Annulla la modifica',
+          onTap: draft.past.isEmpty ? null : editor.undo,
+        ),
+        NumberButton(
+          icon: IconPaths.redo,
+          semanticLabel: 'Rifai la modifica',
+          onTap: draft.next.isEmpty ? null : editor.redo,
+        ),
+        if (draft.song case final song?) ...[
+          if (!draft.look.isEmpty)
+            ConfirmButton(
+              anchor: (context, open) => AppButton(
+                label: 'Torna al tema ${song.base.name}',
+                compact: true,
+                height: 44,
+                onTap: open,
+              ),
+              confirmation: const Confirmation(
+                title: 'Togliere l’aspetto di questo canto?',
+                detail: 'Tornerà a usare il suo tema.',
+                action: 'Togli',
+              ),
+              onConfirmed: () => unawaited(editor.backToTheme()),
             ),
-          ],
-        );
-      },
+        ] else ...[
+          _Uses(draft: draft),
+          _More(draft: draft),
+        ],
+        AppButton(
+          label: draft.saved ? 'Salvato' : 'Salva',
+          primary: !draft.saved,
+          height: 44,
+          onTap: draft.saved ? null : editor.save,
+        ),
+      ],
     );
     return ColoredBox(
       color: shape(context.colors.panel, context.colors.card),
@@ -566,9 +514,10 @@ class _Uses extends ConsumerWidget {
         ref.watch(categoriesProvider).value ?? const <CategoryItem>[];
     final look = ref.read(lookProvider);
     // Con un output solo il suo nome non serve.
-    final outputs = context.shape.isDesk
-        ? settings.outputs.where((o) => o.follow == null).toList()
-        : [settings.mainOutput];
+    final outputs = [
+      for (final output in settings.outputs)
+        if (output.follow == null) output,
+    ];
     final one = outputs.length == 1;
     final uses = <(String, int?, bool, ValueChanged<bool>)>[
       for (final output in outputs)
@@ -687,12 +636,10 @@ class _More extends ConsumerWidget {
             ),
             onSelected: () async {
               final next = themes.firstWhere((t) => t.id != draft.theme.id);
-              final desk =
-                  ref.read(settingsProvider).appearance.look == AppLook.desk;
               editor.forget();
               await ref.read(lookProvider).remove(draft.theme);
-              // Da scrivania un tema aperto c'è sempre.
-              desk ? editor.open(next) : editor.close();
+              // Un tema aperto c'è sempre.
+              editor.open(next);
             },
           ),
       ],
@@ -811,29 +758,6 @@ class LeaveThemeDialog extends ConsumerWidget {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// L'editor a tutta finestra, nell'aspetto Classico. Va fuori da chi ascolta i
-/// tasti della regia.
-class ThemeEditorLayer extends ConsumerWidget {
-  const ThemeEditorLayer({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final draft = ref.watch(themeEditorProvider);
-    if (draft == null || context.shape.isDesk) return const SizedBox();
-    return Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
-      namesRoute: true,
-      label: 'Editor dei temi',
-      child: BlockSemantics(
-        child: FocusScope(
-          child: RiseIn(child: ThemeEditorView(draft: draft)),
         ),
       ),
     );

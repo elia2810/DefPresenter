@@ -7,6 +7,7 @@ import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:defpresenter_desktop/src/state/theme_editor.dart';
 import 'package:defpresenter_desktop/src/themes/theme_board.dart';
 import 'package:defpresenter_desktop/src/themes/theme_editor_view.dart';
+import 'package:defpresenter_desktop/src/themes/simple_themes.dart';
 import 'package:defpresenter_desktop/src/themes/theme_gallery.dart';
 import 'package:defpresenter_desktop/src/widgets/live_preview.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
@@ -51,14 +52,9 @@ void main() {
       .theme
       .id;
 
-  Future<void> openThemes(WidgetTester tester, AppLook look) async {
-    if (look == AppLook.desk) {
-      tester.container.read(sectionProvider.notifier).goTo(Section.themes);
-      await tester.pumpAndSettle();
-    } else {
-      await tester.click(tester.button('Apri le impostazioni'));
-      await tester.click(find.widgetWithText(NavItem, 'Temi'));
-    }
+  Future<void> openThemes(WidgetTester tester) async {
+    tester.container.read(sectionProvider.notifier).goTo(Section.themes);
+    await tester.pumpAndSettle();
   }
 
   Finder card(String title) =>
@@ -96,9 +92,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final look in AppLook.values) {
-    final desk = look == AppLook.desk;
-    group(look.label, () {
+  for (final look in [AppLook.desk]) {
+    group(look.mode.label, () {
       Future<FakeEngine> open(WidgetTester tester, {String? theme}) async {
         final engine = await tester.openApp(
           settings: settings(look),
@@ -106,7 +101,7 @@ void main() {
           still: true,
           size: const Size(1400, 860),
         );
-        await openThemes(tester, look);
+        await openThemes(tester);
         if (theme != null) await tester.click(card(theme));
         return engine;
       }
@@ -124,7 +119,7 @@ void main() {
         tester,
       ) async {
         final engine = await open(tester);
-        await tester.click(desk ? find.text('Nuovo') : card('Crea un tema'));
+        await tester.click(find.text('Nuovo'));
         expect(find.byType(ThemeEditorView), findsOneWidget);
         expect(draft(tester).theme.name, 'Il mio tema');
         await tester.enterText(tester.field('Nome del tema'), 'Domenica');
@@ -353,7 +348,7 @@ void main() {
 
         // Il canto ne sceglie uno suo, poi torna a quello della categoria.
         await tester.click(find.text('Tema: Carta'));
-        if (desk) await tester.click(find.text('Un altro tema…'));
+        await tester.click(find.text('Un altro tema…'));
         expect(card('Come «Natale»'), findsOneWidget);
         await tester.click(card('Bambini'));
         expect(engine.songThemes, {7: 'bambini'});
@@ -391,23 +386,22 @@ void main() {
     });
   }
 
-  testWidgets('Classico: chiudere senza salvare lo chiede', (tester) async {
-    final engine = await tester.openApp(still: true);
-    await openThemes(tester, AppLook.classic);
+  testWidgets('aprire un altro tema senza salvare lo chiede', (tester) async {
+    final engine = await tester.openApp(
+      settings: settings(AppLook.desk),
+      still: true,
+    );
+    await openThemes(tester);
     await tester.click(card('Colline'));
     await tester.click(tester.button('In alto'));
-    await tester.click(tester.button('Chiudi'));
+    await tester.click(card('Carta'));
     expect(find.text('Salvare le modifiche a «Colline»?'), findsOneWidget);
     await tester.click(find.text('Annulla'));
-    expect(find.byType(ThemeEditorView), findsOneWidget);
-    await tester.click(tester.button('Chiudi'));
+    expect(draft(tester).theme.name, 'Colline');
+    await tester.click(card('Carta'));
     await tester.click(find.text('Non salvare'));
-    expect(find.byType(ThemeEditorView), findsNothing);
+    expect(draft(tester).theme.name, 'Carta');
     expect(engine.saved, isNot(contains('slide_styles')));
-    // Senza modifiche si chiude e basta.
-    await tester.click(card('Colline'));
-    await tester.click(tester.button('Chiudi'));
-    expect(find.byType(ThemeEditorView), findsNothing);
   });
 
   testWidgets('da scrivania i tasti che non servono all’editor vanno allo '
@@ -417,7 +411,7 @@ void main() {
       still: true,
     );
     await engine.showSong(1, 0);
-    await openThemes(tester, AppLook.desk);
+    await openThemes(tester);
     await tester.click(tester.button('Togli dallo schermo'));
     expect(engine.state.live, isNull);
     await engine.showSong(1, 0);
@@ -430,15 +424,20 @@ void main() {
     expect(engine.state.live, isNull);
   });
 
-  testWidgets('cambiando aspetto l’editor si chiude', (tester) async {
+  testWidgets('passando a Semplice l’editor si chiude, e prima chiede', (
+    tester,
+  ) async {
     await tester.openApp(settings: settings(AppLook.desk), still: true);
-    await openThemes(tester, AppLook.desk);
-    tester.container.read(sectionProvider.notifier).goTo(Section.settings);
-    await tester.pumpAndSettle();
-    await tester.click(find.widgetWithText(NavItem, 'Aspetto'));
-    await tester.click(find.text('Classico'));
+    await openThemes(tester);
+    await tester.click(tester.button('In alto'));
+    await tester.click(find.text('Passa a Semplice'));
+    await tester.click(find.widgetWithText(AppButton, 'Passa a Semplice'));
+    expect(find.byType(ThemeEditorView), findsOneWidget);
+    await tester.click(find.text('Non salvare'));
     expect(tester.container.read(themeEditorProvider), isNull);
     expect(find.byType(ThemeEditorView), findsNothing);
+    // I temi in Semplice sono una pagina delle impostazioni: si resta lì.
+    expect(find.byType(SimpleThemesPage), findsOneWidget);
   });
 
   testWidgets('i file di un’immagine tolta restano finché si può annullare', (
@@ -465,7 +464,7 @@ void main() {
       folder: folder.path,
       pickImage: () async => logo.path,
     );
-    await openThemes(tester, AppLook.desk);
+    await openThemes(tester);
     final editor = tester.container.read(themeEditorProvider.notifier)
       ..add(ElementKind.image);
     await tester.runAsync(() => editor.pickFile(draft(tester).element!));

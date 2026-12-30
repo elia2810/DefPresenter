@@ -119,6 +119,7 @@ class DeskStatus extends StatelessWidget {
     required this.main,
     this.action,
     this.details = const [],
+    this.trailing,
   });
 
   final String main;
@@ -126,6 +127,9 @@ class DeskStatus extends StatelessWidget {
   /// L'unico comando che può servire anche da qui.
   final Widget? action;
   final List<String> details;
+
+  /// In fondo a destra, dopo tutto il resto.
+  final Widget? trailing;
 
   static const height = 26.0;
 
@@ -156,6 +160,7 @@ class DeskStatus extends StatelessWidget {
                   flex: 0,
                   child: Text(detail, maxLines: 1, style: style),
                 ),
+              ?trailing,
             ],
           ),
         ),

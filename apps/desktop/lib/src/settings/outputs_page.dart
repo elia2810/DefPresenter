@@ -542,7 +542,7 @@ class _WebPlace extends ConsumerWidget {
           '1080. Dove il tema è trasparente si vede la telecamera. Gli sfondi '
           'animati restano fermi e i video non si vedono.'
           '${lan == null ? ' Per usarla da un altro PC consenti il '
-                    'collegamento in «Telefono e tablet».' : ''}',
+                    'collegamento in «Telefoni».' : ''}',
           style: TextStyles.small.copyWith(color: context.colors.muted),
         ),
       ],

@@ -40,14 +40,14 @@ void main() {
 
     Future<ProjectionState> state() => engine.states().first;
 
-    // Al primo avvio si sceglie l'aspetto. La scelta resta nel database.
-    if (find.text('Usa questo').evaluate().isNotEmpty) {
-      await click(find.text('Da scrivania'));
+    // Al primo avvio si sceglie la modalità. La scelta resta nel database.
+    if (find.text('Inizia con Semplice').evaluate().isNotEmpty) {
+      await click(find.text('Completa'));
       expect(find.byType(DeskTabs<Section>), findsOneWidget);
-      await click(find.text('Classico'));
-      await click(find.text('Usa questo'));
+      await click(find.text('Semplice'));
+      await click(find.text('Inizia con Semplice'));
     }
-    expect((await engine.settings())['look'], 'classic');
+    expect((await engine.settings())['look'], 'simple');
 
     // Cerca senza accento, apre e proietta con la barra spaziatrice.
     await tester.enterText(find.byType(TextField).hitTestable(), 'perche');
@@ -96,8 +96,12 @@ void main() {
     expect(settings['theme'], 'dark');
     expect(settings['active_bible'], '2');
 
-    // Le stesse cose da scrivania, senza riaprire l'app.
-    await click(find.text('Da scrivania'));
+    // Le stesse cose nella Completa, senza riaprire l'app.
+    final full = find.text('Passa a Completa');
+    await tester.ensureVisible(full.first);
+    await tester.pumpAndSettle();
+    await click(full.first);
+    await click(find.widgetWithText(AppButton, 'Passa a Completa').last);
     expect((await engine.settings())['look'], 'desk');
     expect((await state()).live, isNotNull, reason: 'resta a schermo');
     await click(find.widgetWithText(Pressable, 'Canti').first);
