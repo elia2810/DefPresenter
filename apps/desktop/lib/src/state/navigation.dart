@@ -8,7 +8,7 @@ import 'theme_editor.dart';
 
 /// Le sezioni, nell'ordine in cui stanno affiancate. I temi ne hanno una solo in
 /// Completa: in Semplice sono una pagina delle impostazioni.
-enum Section { bible, songs, settings, themes }
+enum Section { songs, bible, settings, themes }
 
 final sectionProvider = NotifierProvider<SectionController, Section>(
   SectionController.new,
@@ -49,7 +49,6 @@ final searchFocusProvider = Provider.family<FocusNode, Section>((ref, section) {
 
 enum SettingsPage {
   appearance('Aspetto', IconPaths.appearance),
-  wallpaper('Sfondo', IconPaths.picture),
   library('Canti e Bibbia', IconPaths.library),
   screen('Schermo', IconPaths.projector),
   outputs('Output', IconPaths.projector),
@@ -64,14 +63,7 @@ enum SettingsPage {
 
   /// Le pagine di una modalità.
   static List<SettingsPage> of(AppMode mode) => switch (mode) {
-    AppMode.simple => const [
-      appearance,
-      wallpaper,
-      screen,
-      themes,
-      library,
-      remote,
-    ],
+    AppMode.simple => const [appearance, screen, themes, library, remote],
     AppMode.full => const [outputs, appearance, idle, library, remote],
   };
 

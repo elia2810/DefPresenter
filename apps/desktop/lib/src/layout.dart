@@ -12,22 +12,21 @@ sealed class DesktopLayout {
   const DesktopLayout(this.size);
 
   factory DesktopLayout.of(Size size, AppLook look, DeskColumns columns) =>
-      switch (look) {
-        AppLook.simple => ClassicLayout(size),
-        AppLook.desk => DeskLayout(size, columns),
-      };
+      look == AppLook.simple
+      ? SimpleLayout(size)
+      : DeskLayout(size, columns, flat: look == AppLook.desk);
 
   final Size size;
 
-  /// In una finestra piccola si vede un riquadro alla volta.
+  /// La finestra è piccola.
   bool get narrow;
+
+  /// Si vede una cosa alla volta: aprendo un canto l'elenco lascia il posto.
+  bool get singlePane;
 
   /// L'elenco resta al suo posto anche quando non c'è niente di aperto e mentre
   /// si scrive.
   bool get fixedList;
-
-  /// I pulsanti ai lati che portano alle altre sezioni.
-  bool get sideButtons;
 
   /// Ciò che è in proiezione, in alto a destra. `null` se non c'è posto: allora
   /// c'è la barra in basso.
@@ -59,7 +58,12 @@ sealed class DesktopLayout {
 
   /// La tavola della Bibbia e il testo del capitolo.
   Rect get table;
-  Rect get text;
+
+  /// `null` in una finestra bassa: i numeri dei versetti servono di più.
+  Rect? get text;
+
+  /// Sotto questa altezza la tavola prende tutto.
+  static const _lowBible = 400.0;
   Rect get settings;
 
   /// L'editor dei temi, dove ha una sezione sua.
@@ -72,60 +76,73 @@ sealed class DesktopLayout {
       Rect.fromLTRB(left, top, math.max(left, right), math.max(top, bottom));
 }
 
-/// Pannelli sospesi sopra allo sfondo, con i pulsanti ai lati.
+/// La Semplice: i nomi in alto, sotto una cosa sola alla volta, e a destra ciò che
+/// è in proiezione.
 ///
-/// La proiezione sta in alto a destra se c'è posto, altrimenti in una barra in
-/// basso. In ogni caso c'è sempre: se comparisse solo mentre si proietta, tutto
-/// si sposterebbe sotto al mouse.
-///
-/// Sotto i 900 pixel i pannelli riempiono la finestra uno alla volta e i
-/// pulsanti laterali scendono in basso, ai lati della barra.
-class ClassicLayout extends DesktopLayout {
-  const ClassicLayout(super.size);
+/// La proiezione sta a destra se c'è posto, altrimenti in una barra in basso. In
+/// ogni caso c'è sempre: se comparisse solo mentre si proietta, tutto si
+/// sposterebbe sotto al mouse.
+class SimpleLayout extends DesktopLayout {
+  const SimpleLayout(super.size);
 
   @override
   bool get narrow => size.width < 900;
 
   @override
-  bool get fixedList => false;
+  bool get singlePane => true;
 
   @override
-  bool get sideButtons => true;
+  bool get fixedList => false;
 
   /// C'è posto per la colonna a destra.
   bool get _roomy => size.width >= 1100 && size.height >= 620;
 
-  static const _margin = 92.0;
-  static const _gap = 14.0;
+  static const _gap = 32.0;
+  static const _columnWidth = 352.0;
+  static const _barHeight = 80.0;
 
-  double get _side => narrow ? 14 : _margin;
-  double get _top => narrow
-      ? 14
-      : _roomy
-      ? 24
-      : 28;
+  double get _left => narrow ? 20 : 48;
+  double get _end => size.width - (narrow ? 20 : 36);
+  double get _right => _roomy ? _end - _columnWidth - _gap : _end;
+  static const _start = 14.0;
   double get _bottom =>
-      size.height -
-      (narrow
-          ? 92
-          : _roomy
-          ? 24
-          : 114);
+      size.height - (_roomy ? 28 : _barHeight + (narrow ? 26 : 34));
 
-  double get _columnWidth => (size.width * 0.23).clamp(260, 340);
+  /// Una riga piccola e i nomi delle sezioni.
+  static const _names = 16.0 + 56;
 
-  /// Dove finiscono i pannelli a sinistra della colonna.
-  double get _right =>
-      _roomy ? size.width - _margin - _columnWidth - _gap : size.width - _side;
+  /// La ricerca non ci sta accanto ai nomi: va sotto.
+  bool get toolsBelow => _right - _left < 800;
 
-  /// Anteprima 16:9, due righe di testo e i pulsanti.
-  double get _projectionHeight => (_columnWidth - 28) * 9 / 16 + 144;
+  /// I nomi, con accanto o sotto ciò che serve alla sezione.
+  Rect header({required bool settings}) => Rect.fromLTRB(
+    _left,
+    _start,
+    _right,
+    _start +
+        _names +
+        (settings
+            ? 8 + 44
+            : toolsBelow
+            ? 12 + 48
+            : 0),
+  );
+
+  Rect _under(Rect header) =>
+      DesktopLayout._rect(_left, header.bottom + 20, _right, _bottom);
+
+  /// Ciò che si è aperto prende anche il posto dei nomi.
+  Rect get _whole => DesktopLayout._rect(_left, _start, _right, _bottom);
+  Rect get _content => _under(header(settings: false));
+
+  /// Anteprima 16:9, tre righe di testo e i pulsanti.
+  static const _projectionHeight = (_columnWidth - 32) * 9 / 16 + 238;
 
   @override
   Rect? get projection => _roomy
       ? Rect.fromLTWH(
-          size.width - _margin - _columnWidth,
-          _top,
+          _end - _columnWidth,
+          _start,
           _columnWidth,
           _projectionHeight,
         )
@@ -135,7 +152,7 @@ class ClassicLayout extends DesktopLayout {
   Rect? get under => switch (projection) {
     final top? => DesktopLayout._rect(
       top.left,
-      top.bottom + _gap,
+      top.bottom + 14,
       top.right,
       _bottom,
     ),
@@ -143,59 +160,32 @@ class ClassicLayout extends DesktopLayout {
   };
 
   @override
-  Rect get projectionBar => narrow
-      ? DesktopLayout._rect(
-          88,
-          size.height - 80,
-          size.width - 88,
-          size.height - 12,
-        )
-      : DesktopLayout._rect(
-          28,
-          size.height - 100,
-          size.width - 28,
-          size.height - 16,
-        );
-
-  /// Un pannello a tutta finestra, a parte la colonna.
-  Rect get _full => DesktopLayout._rect(_side, _top, _right, _bottom);
-
-  double get _listWidth =>
-      _roomy ? ((_right - _margin) * 0.34).clamp(240, 340) : 320;
+  Rect get projectionBar => Rect.fromLTRB(
+    _left,
+    size.height - _barHeight - 14,
+    _end,
+    size.height - 14,
+  );
 
   @override
-  Rect list({required bool open}) {
-    if (narrow) return _full;
-    if (open) {
-      return DesktopLayout._rect(_margin, _top, _margin + _listWidth, _bottom);
-    }
-    if (_roomy) return _full;
-    final left = math.max(_margin, size.width / 2 - 280);
-    return DesktopLayout._rect(left, 56, size.width - left, _bottom);
-  }
+  Rect list({required bool open}) => _content;
 
   @override
-  Rect get detail => narrow
-      ? _full
-      : DesktopLayout._rect(
-          _margin + _listWidth + (_roomy ? _gap : 16),
-          _top,
-          _right,
-          _bottom,
-        );
+  Rect get detail => _whole;
 
   @override
-  Rect get welcome => list(open: false);
+  Rect get welcome => _content;
 
-  static const _previewWidth = 350.0;
+  /// Accanto a chi scrive, se la finestra non è troppo piccola.
+  static const _previewWidth = 330.0;
 
   @override
   Rect get editor => narrow || _roomy
-      ? _full
+      ? _whole
       : DesktopLayout._rect(
-          _margin,
-          _top,
-          size.width - _margin - _previewWidth - _gap,
+          _left,
+          _start,
+          _right - _previewWidth - 20,
           _bottom,
         );
 
@@ -204,128 +194,127 @@ class ClassicLayout extends DesktopLayout {
       ? null
       : under ??
             DesktopLayout._rect(
-              size.width - _margin - _previewWidth,
-              _top,
-              size.width - _margin,
+              _right - _previewWidth,
+              _start,
+              _right,
               _bottom,
             );
 
-  double get _textWidth => (size.width * 0.26).clamp(290, 370);
-
-  /// La tavola usa tutto il posto a sinistra: lì non ci sono pulsanti laterali.
-  @override
-  Rect get table {
-    if (narrow) {
-      return DesktopLayout._rect(
-        14,
-        14,
-        size.width - 14,
-        14 + (_bottom - 14) * 0.73,
-      );
-    }
-    if (_roomy) return DesktopLayout._rect(28, _top, _right, _bottom);
-    return DesktopLayout._rect(
-      28,
-      20,
-      size.width - _margin - _textWidth - _gap,
-      _bottom,
-    );
-  }
+  double get _textWidth => (size.width * 0.3).clamp(270, 340);
 
   @override
-  Rect get text {
-    if (narrow) {
-      return DesktopLayout._rect(
-        14,
-        table.bottom + 12,
-        size.width - 14,
-        _bottom,
-      );
-    }
-    return under ??
-        DesktopLayout._rect(
-          size.width - _margin - _textWidth,
-          20,
-          size.width - _margin,
+  Rect get table => narrow
+      ? DesktopLayout._rect(
+          _left,
+          _content.top,
+          _right,
+          _content.top +
+              _content.height *
+                  (_content.height < DesktopLayout._lowBible ? 1 : 0.68),
+        )
+      : _roomy
+      ? _content
+      : DesktopLayout._rect(
+          _left,
+          _content.top,
+          _right - _textWidth - 20,
           _bottom,
         );
-  }
 
   @override
-  Rect get settings {
-    if (narrow || _roomy) return _full;
-    final width = math.min(1160.0, size.width - 2 * _margin);
-    final height = math.min(760.0, _bottom - _top);
-    return Rect.fromCenter(
-      center: Offset(size.width / 2, (_top + _bottom) / 2),
-      width: width,
-      height: math.max(0, height),
-    );
-  }
+  Rect? get text => narrow
+      ? _content.height < DesktopLayout._lowBible
+            ? null
+            : DesktopLayout._rect(_left, table.bottom + 12, _right, _bottom)
+      : under ??
+            DesktopLayout._rect(
+              _right - _textWidth,
+              _content.top,
+              _right,
+              _bottom,
+            );
 
   @override
-  double get toastBottom => narrow
-      ? 92
-      : _roomy
-      ? 40
-      : 122;
+  Rect get settings => _under(header(settings: true));
+
+  @override
+  double get toastBottom => size.height - _bottom + 8;
 }
 
-/// Riquadri a filo che riempiono la finestra, tra le schede in cima e la riga
-/// di stato in fondo.
+/// La Completa: riquadri affiancati che riempiono la finestra, tra i nomi in alto
+/// e la riga di stato in fondo. Con [flat] sono a filo, senza spazi intorno.
 class DeskLayout extends DesktopLayout {
-  const DeskLayout(super.size, this.columns) : _songs = false;
+  const DeskLayout(super.size, this.columns, {required this.flat})
+    : _songs = false;
 
-  const DeskLayout._songs(super.size, this.columns) : _songs = true;
+  const DeskLayout._songs(super.size, this.columns, {required this.flat})
+    : _songs = true;
+
+  final bool flat;
 
   final DeskColumns columns;
 
   /// A sinistra dell'elenco c'è la colonna delle categorie.
   final bool _songs;
 
-  static const _gap = Splitter.thickness;
+  Shape get _shape => Shape(flat ? AppLook.desk : AppLook.metro);
+  double get _gap => Splitter.thicknessOf(_shape);
   static const _barHeight = 68.0;
+
+  /// Lo spazio ai lati della finestra.
+  double get _edge => flat ? 0 : 16;
+
+  /// I nomi delle sezioni, e quelli delle impostazioni sotto.
+  static const names = 44.0;
+  static const pages = 34.0;
+  static const namesTop = 12.0;
 
   @override
   bool get narrow => size.width < 900;
 
   @override
-  bool get fixedList => !narrow;
+  bool get singlePane => narrow;
 
   @override
-  bool get sideButtons => false;
+  bool get fixedList => !narrow;
 
-  static const _top = DeskTabs.height;
-  double get _status => size.height - DeskStatus.height;
+  double get _top => flat ? DeskTabs.height : namesTop + names + 12;
+  double get _status => size.height - DeskStatus.heightOf(_shape);
   double get _bottom => narrow ? _status - _barHeight - _gap : _status;
 
   /// Se la finestra è stretta le colonne lasciano posto al centro.
   double get _side => math.min(columns.side, size.width * 0.3);
   double get _list => math.min(columns.list, size.width * 0.27);
 
-  double get _right => narrow ? size.width : size.width - _side - _gap;
+  double get _end => size.width - _edge;
+  double get _right => narrow ? _end : _end - _side - _gap;
 
   @override
-  DeskLayout get forSongs => DeskLayout._songs(size, columns);
+  DeskLayout get forSongs => DeskLayout._songs(size, columns, flat: flat);
 
   /// In una finestra stretta toglierebbe il posto al canto.
   @override
   Rect? get categories => _songs && size.width >= 1200
-      ? DesktopLayout._rect(0, _top, columns.categories, _bottom)
+      ? DesktopLayout._rect(_edge, _top, _edge + columns.categories, _bottom)
       : null;
 
   double get _listLeft => switch (categories) {
     final column? => column.right + _gap,
-    null => 0,
+    null => _edge,
   };
   double get _listRight => _listLeft + _list;
 
-  Rect get _full => DesktopLayout._rect(0, _top, _right, _bottom);
+  Rect get _full => DesktopLayout._rect(_edge, _top, _right, _bottom);
 
   @override
   Rect? get projection => narrow
       ? null
-      : Rect.fromLTWH(size.width - _side, _top, _side, _side * 9 / 16 + 74);
+      : Rect.fromLTWH(
+          _end - _side,
+          _top,
+          _side,
+          flat ? _side * 9 / 16 + 74 : (_side - 20) * 9 / 16 + 162,
+        );
 
   @override
   Rect? get under => switch (projection) {
@@ -340,7 +329,7 @@ class DeskLayout extends DesktopLayout {
 
   @override
   Rect get projectionBar =>
-      DesktopLayout._rect(0, _bottom + _gap, size.width, _status);
+      DesktopLayout._rect(_edge, _bottom + _gap, _end, _status);
 
   @override
   Rect list({required bool open}) => narrow
@@ -363,19 +352,29 @@ class DeskLayout extends DesktopLayout {
 
   @override
   Rect get table => narrow
-      ? DesktopLayout._rect(0, _top, _right, _top + (_bottom - _top) * 0.68)
+      ? DesktopLayout._rect(
+          _edge,
+          _top,
+          _right,
+          _top + (_bottom - _top) * (_low ? 1 : 0.68),
+        )
       : _full;
 
-  @override
-  Rect get text =>
-      under ?? DesktopLayout._rect(0, table.bottom + _gap, _right, _bottom);
+  bool get _low => _bottom - _top < DesktopLayout._lowBible;
 
   @override
-  Rect get settings => _full;
+  Rect? get text => narrow && _low
+      ? null
+      : under ??
+            DesktopLayout._rect(_edge, table.bottom + _gap, _right, _bottom);
+
+  @override
+  Rect get settings =>
+      flat ? _full : DesktopLayout._rect(_edge, _top + pages, _right, _bottom);
 
   /// Tutta la finestra: qui serve posto, e si lavora prima dell'incontro.
   @override
-  Rect get themes => DesktopLayout._rect(0, _top, size.width, _status);
+  Rect get themes => DesktopLayout._rect(_edge, _top, _end, _status);
 
   /// Le fessure dopo le categorie, dopo l'elenco e prima della colonna.
   Rect? get categoriesSplitter => switch (categories) {

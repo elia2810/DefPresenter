@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -17,10 +16,7 @@ class AppSettings {
     this.asksLook = false,
     this.appearance = const Appearance(),
     this.deskColumns = DeskColumns.usual,
-    this.wallpaper = WallpaperKind.hills,
-    this.imageName,
-    this.useImage = false,
-    this.wallpaperMoves = true,
+    this.fullLook = AppLook.metro,
     this.blocksInGrid = false,
     this.songsAsSlides = false,
     this.bibleAsList = false,
@@ -56,29 +52,27 @@ class AppSettings {
         .whereType<Map<String, dynamic>>()
         .where((o) => o['id'] == Output.main)
         .firstOrNull;
-    // Fino alla prima beta della 0.4 Semplice era un aspetto, "classic".
-    final look = map['look'] == 'classic' ? 'simple' : map['look'];
+    // Nella prima beta della 0.4 si chiamavano "classic" e "desk", e la Completa
+    // aveva un aspetto solo: ora comincia con quello Metro.
+    final fullLook = map['full_look'] == AppLook.desk.name
+        ? AppLook.desk
+        : AppLook.metro;
+    final look = switch (map['look']) {
+      'classic' => AppLook.simple.name,
+      'desk' => fullLook.name,
+      final look => look,
+    };
     return AppSettings(
       asksLook: !AppLook.values.asNameMap().containsKey(look),
       appearance: Appearance(
         look: AppLook.values.asNameMap()[look] ?? usual.appearance.look,
-        brightness: choice(
-          'theme',
-          Brightness.values,
-          usual.appearance.brightness,
-        ),
-        tint: choice('tint', Tint.values, usual.appearance.tint),
+        // Fino alla 0.3 c'era solo "dark".
+        ground: choice('theme', Ground.values, usual.appearance.ground),
         accent: choice('accent', Accent.values, usual.appearance.accent),
         speed: choice('motion', MotionSpeed.values, usual.appearance.speed),
-        transparentPanels: map['panels'] == 'transparent',
       ),
       deskColumns: DeskColumns.parse(map['desk_columns']),
-      wallpaper: choice('wallpaper', WallpaperKind.values, usual.wallpaper),
-      imageName: (map['wallpaper_image'] ?? '').isEmpty
-          ? null
-          : map['wallpaper_image'],
-      useImage: map['wallpaper'] == 'image',
-      wallpaperMoves: map['wallpaper_moves'] != 'no',
+      fullLook: fullLook,
       blocksInGrid: map['blocks'] == 'grid',
       songsAsSlides: map['song_view'] == 'slides',
       bibleAsList: map['bible_view'] == 'list',
@@ -137,14 +131,9 @@ class AppSettings {
 
   /// Le larghezze dei riquadri nell'aspetto da scrivania.
   final DeskColumns deskColumns;
-  final WallpaperKind wallpaper;
 
-  /// Il nome dell'immagine copiata nella cartella della libreria.
-  final String? imageName;
-  final bool useImage;
-
-  /// Lo sfondo segue lo scorrimento.
-  final bool wallpaperMoves;
+  /// Con che aspetto si apre la Completa.
+  final AppLook fullLook;
   final bool blocksInGrid;
 
   /// Il canto aperto si vede come slide, invece che come testo.
@@ -247,6 +236,10 @@ class AppSettings {
   /// Cosa si vede sul proiettore quando non si presenta nulla.
   final IdleScreen idle;
 
+  /// L'aspetto di una modalità: la Completa ne ha due.
+  AppLook lookOf(AppMode mode) =>
+      mode == AppMode.simple ? AppLook.simple : fullLook;
+
   /// Finché non si tocca nulla i temi non si salvano. Appena se ne sceglie uno
   /// servono anche al motore, che li manda al proiettore.
   bool get _usualLook =>
@@ -265,14 +258,10 @@ class AppSettings {
   Map<String, String> toMap() => {
     'look': asksLook ? '' : appearance.look.name,
     'desk_columns': '$deskColumns',
-    'theme': appearance.brightness.name,
-    'tint': appearance.tint.name,
+    'full_look': fullLook.name,
+    'theme': appearance.ground.name,
     'accent': appearance.accent.name,
     'motion': appearance.speed.name,
-    'panels': appearance.transparentPanels ? 'transparent' : 'solid',
-    'wallpaper': useImage ? 'image' : wallpaper.name,
-    'wallpaper_image': imageName ?? '',
-    'wallpaper_moves': wallpaperMoves ? 'yes' : 'no',
     'blocks': blocksInGrid ? 'grid' : 'vertical',
     'song_view': songsAsSlides ? 'slides' : 'text',
     'bible_view': bibleAsList ? 'list' : 'table',
@@ -293,10 +282,7 @@ class AppSettings {
     bool? asksLook,
     Appearance? appearance,
     DeskColumns? deskColumns,
-    WallpaperKind? wallpaper,
-    String? imageName,
-    bool? useImage,
-    bool? wallpaperMoves,
+    AppLook? fullLook,
     bool? blocksInGrid,
     bool? songsAsSlides,
     bool? bibleAsList,
@@ -318,10 +304,7 @@ class AppSettings {
     asksLook: asksLook ?? this.asksLook,
     appearance: appearance ?? this.appearance,
     deskColumns: deskColumns ?? this.deskColumns,
-    wallpaper: wallpaper ?? this.wallpaper,
-    imageName: imageName ?? this.imageName,
-    useImage: useImage ?? this.useImage,
-    wallpaperMoves: wallpaperMoves ?? this.wallpaperMoves,
+    fullLook: fullLook ?? this.fullLook,
     blocksInGrid: blocksInGrid ?? this.blocksInGrid,
     songsAsSlides: songsAsSlides ?? this.songsAsSlides,
     bibleAsList: bibleAsList ?? this.bibleAsList,
@@ -349,10 +332,7 @@ class AppSettings {
         ? appearance.copyWith(look: other.appearance.look)
         : appearance,
     deskColumns: other.deskColumns,
-    wallpaper: wallpaper,
-    imageName: imageName,
-    useImage: useImage,
-    wallpaperMoves: wallpaperMoves,
+    fullLook: asksLook ? other.fullLook : fullLook,
     blocksInGrid: blocksInGrid,
     songsAsSlides: songsAsSlides,
     bibleAsList: bibleAsList,
@@ -429,7 +409,7 @@ class DeskColumns {
 /// Le impostazioni lette all'avvio. Si impostano in `main`.
 final initialSettingsProvider = Provider((ref) => const AppSettings());
 
-/// La cartella della libreria, dove sta anche l'immagine di sfondo.
+/// La cartella della libreria, dove stanno anche immagini e video delle slide.
 final libraryFolderProvider = Provider<String>(
   (ref) => throw UnimplementedError('libraryFolderProvider'),
 );
@@ -485,35 +465,4 @@ class SettingsController extends Notifier<AppSettings> {
       }
     }
   }
-
-  /// Chiede un'immagine e ne tiene una copia: lo sfondo resta anche se il file
-  /// originale viene spostato.
-  Future<void> pickImage() async {
-    final source = await ref.read(imagePickerProvider)();
-    if (source == null) return;
-    final folder = ref.read(libraryFolderProvider);
-    final extension = source.split('.').last.toLowerCase();
-    // Un nome sempre nuovo, altrimenti Flutter mostra l'immagine di prima.
-    final name = 'sfondo-${DateTime.now().millisecondsSinceEpoch}.$extension';
-    await File(source).copy('$folder${Platform.pathSeparator}$name');
-    final old = state.imageName;
-    change((s) => s.copyWith(imageName: name, useImage: true));
-    if (old != null) {
-      try {
-        await File('$folder${Platform.pathSeparator}$old').delete();
-      } on FileSystemException {
-        // Una copia vecchia rimasta lì non dà fastidio.
-      }
-    }
-  }
 }
-
-/// Il file dell'immagine scelta. `null` anche se il file non c'è più, per
-/// esempio con una copia che viene da un altro PC.
-final wallpaperImageProvider = Provider<File?>((ref) {
-  final name = ref.watch(settingsProvider.select((s) => s.imageName));
-  if (name == null) return null;
-  final folder = ref.watch(libraryFolderProvider);
-  final file = File('$folder${Platform.pathSeparator}$name');
-  return file.existsSync() ? file : null;
-});

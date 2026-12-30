@@ -31,8 +31,11 @@ class OutputsPage extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < 560;
-        final list = _List(shown: shown.output.id);
-        final detail = _Detail(shown, key: ValueKey(shown.output.id));
+        // Con i riquadri a filo il fondo è già quello della sezione.
+        Widget pane(Widget child) =>
+            context.shape.isFlat ? child : Panel(child: child);
+        final list = pane(_List(shown: shown.output.id));
+        final detail = pane(_Detail(shown, key: ValueKey(shown.output.id)));
         return narrow
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,7 +49,7 @@ class OutputsPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    width: (constraints.maxWidth * 0.28).clamp(180, 240),
+                    width: (constraints.maxWidth * 0.28).clamp(190, 250),
                     child: list,
                   ),
                   const _Seam(),
@@ -65,10 +68,10 @@ class _Seam extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: context.colors.sky,
+    color: context.colors.page,
     child: SizedBox(
-      width: vertical ? Splitter.thickness : null,
-      height: vertical ? null : Splitter.thickness,
+      width: vertical ? Splitter.thicknessOf(context.shape) : null,
+      height: vertical ? null : Splitter.thicknessOf(context.shape),
     ),
   );
 }
@@ -111,7 +114,12 @@ class _List extends ConsumerWidget {
                 if (!now.isMirror) row(now),
               if (mirrors.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
+                  padding: EdgeInsets.fromLTRB(
+                    context.shape(18, 18, 12),
+                    14,
+                    12,
+                    4,
+                  ),
                   child: Text(
                     'Telefoni e tablet',
                     style: TextStyles.small.copyWith(
@@ -205,65 +213,65 @@ class _DetailState extends ConsumerState<_Detail> {
     );
   }
 
-  Widget _bar(BuildContext context, Output output, {required bool mirror}) =>
-      ColoredBox(
-        color: context.colors.card,
-        child: SizedBox(
-          height: DeskBar.height,
-          child: Panel(
-            radius: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 220),
-                      child: _Name(
-                        value: output.name,
-                        onChanged: (name) =>
-                            _change(output.copyWith(name: name)),
-                      ),
-                    ),
+  Widget _bar(
+    BuildContext context,
+    Output output, {
+    required bool mirror,
+  }) => ColoredBox(
+    color: context.shape.isFlat ? context.colors.card : context.colors.panel,
+    child: SizedBox(
+      height: DeskBar.heightOf(context.shape),
+      child: Panel(
+        radius: 0,
+        padding: EdgeInsets.symmetric(horizontal: context.shape(12, 10, 6)),
+        child: Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  child: _Name(
+                    value: output.name,
+                    onChanged: (name) => _change(output.copyWith(name: name)),
                   ),
                 ),
-                if (!mirror) ...[
-                  ExcludeSemantics(
-                    child: Text(output.on ? 'Acceso' : 'Spento'),
-                  ),
-                  AppSwitch(
-                    value: output.on,
-                    semanticLabel: '${output.name} acceso',
-                    onChanged: (on) => _change(output.copyWith(on: on)),
-                  ),
-                ],
-                if (!output.isMain && widget.now.saved)
-                  ConfirmButton(
-                    anchor: (context, open) => NumberButton(
-                      icon: IconPaths.delete,
-                      semanticLabel: mirror
-                          ? 'Dimentica le scelte per ${output.name}'
-                          : 'Elimina ${output.name}',
-                      onTap: open,
-                    ),
-                    confirmation: Confirmation(
-                      title: mirror
-                          ? 'Dimenticare queste scelte?'
-                          : 'Eliminare questo output?',
-                      detail: mirror
-                          ? 'Mostrerà le stesse cose dello schermo principale.'
-                          : 'Lì non si vedranno più le slide.',
-                      action: mirror ? 'Dimentica' : 'Elimina',
-                    ),
-                    onConfirmed: () => _actions.remove(output),
-                  ),
-              ],
+              ),
             ),
-          ),
+            if (!mirror) ...[
+              ExcludeSemantics(child: Text(output.on ? 'Acceso' : 'Spento')),
+              AppSwitch(
+                value: output.on,
+                semanticLabel: '${output.name} acceso',
+                onChanged: (on) => _change(output.copyWith(on: on)),
+              ),
+            ],
+            if (!output.isMain && widget.now.saved)
+              ConfirmButton(
+                anchor: (context, open) => NumberButton(
+                  icon: IconPaths.delete,
+                  semanticLabel: mirror
+                      ? 'Dimentica le scelte per ${output.name}'
+                      : 'Elimina ${output.name}',
+                  onTap: open,
+                ),
+                confirmation: Confirmation(
+                  title: mirror
+                      ? 'Dimenticare queste scelte?'
+                      : 'Eliminare questo output?',
+                  detail: mirror
+                      ? 'Mostrerà le stesse cose dello schermo principale.'
+                      : 'Lì non si vedranno più le slide.',
+                  action: mirror ? 'Dimentica' : 'Elimina',
+                ),
+                onConfirmed: () => _actions.remove(output),
+              ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 
   /// L'anteprima, e dove si vede.
   Widget _place(

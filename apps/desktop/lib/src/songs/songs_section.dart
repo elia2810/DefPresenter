@@ -8,14 +8,13 @@ import '../library/import_menu.dart';
 import '../state/editor.dart';
 import '../state/categories.dart';
 import '../state/look.dart';
-import '../state/navigation.dart';
 import '../state/picks.dart';
 import '../state/projection.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
-import '../widgets/section_button.dart';
+import '../widgets/pane.dart';
 import 'category_choices.dart';
 import 'category_list.dart';
 import 'picked_songs.dart';
@@ -61,16 +60,14 @@ class SongsSection extends ConsumerWidget {
           rect: layout.list(open: open),
           visible:
               !empty &&
-              (layout.fixedList || (!editing && (!layout.narrow || !open))),
+              (layout.fixedList || (!editing && (!layout.singlePane || !open))),
           hiddenOffset: const Offset(-60, 0),
           // Mentre si scrive l'elenco si vede, ma non porta via da lì.
           child: IgnorePointer(
             ignoring: editing,
             child: ExcludeFocus(
               excluding: editing,
-              child: GrowIn(
-                child: Panel(child: SongList(layout: layout)),
-              ),
+              child: Pane(child: SongList(layout: layout)),
             ),
           ),
         ),
@@ -78,7 +75,7 @@ class SongsSection extends ConsumerWidget {
           key: const ValueKey('benvenuto'),
           rect: layout.welcome,
           visible: empty && !editing,
-          child: Panel(child: empty ? const _NoSongs() : const SizedBox()),
+          child: Pane(child: empty ? const _NoSongs() : const SizedBox()),
         ),
         if (layout.fixedList) ...[
           MovingPanel(
@@ -106,26 +103,10 @@ class SongsSection extends ConsumerWidget {
           rect: layout.detail,
           visible: open && !editing,
           hiddenOffset: const Offset(70, 0),
-          child: const Panel(child: _OpenSong()),
+          child: const Pane(child: _OpenSong()),
         ),
         // Con una chiave: cambiando aspetto ciò che si sta scrivendo resta.
         SongEditorPanels(key: const ValueKey('scrittura'), layout: layout),
-        if (layout.sideButtons) ...[
-          SectionButton(
-            layout: layout,
-            left: true,
-            target: Section.bible,
-            icon: IconPaths.bible,
-            label: 'Apri la Bibbia',
-          ),
-          SectionButton(
-            layout: layout,
-            left: false,
-            target: Section.settings,
-            icon: IconPaths.settings,
-            label: 'Apri le impostazioni',
-          ),
-        ],
       ],
     );
   }
@@ -225,6 +206,7 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PanelHeader(
+          eyebrow: song.author,
           title: song.title,
           subtitle: _Subtitle(song),
           actions: [
@@ -318,7 +300,8 @@ class _Subtitle extends ConsumerWidget {
           ),
         ),
         SongLookButton(song),
-        if (song.author.isNotEmpty)
+        // Nella Semplice sta sopra al titolo.
+        if (song.author.isNotEmpty && context.shape.isFlat)
           Text(
             song.author,
             style: TextStyles.small.copyWith(color: context.colors.muted),

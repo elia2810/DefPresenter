@@ -867,7 +867,7 @@ class _TextLineState extends State<_TextLine> {
         field,
         Text(
           _problem!,
-          style: TextStyles.small.copyWith(color: context.colors.highlight),
+          style: TextStyles.small.copyWith(color: context.colors.live),
         ),
       ],
     );

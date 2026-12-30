@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,7 @@ import 'library/import_dialog.dart';
 import 'look/mode_chooser.dart';
 import 'settings/outputs_page.dart';
 import 'settings/settings_section.dart';
+import 'simple/simple_frame.dart';
 import 'songs/songs_section.dart';
 import 'state/editor.dart';
 import 'state/navigation.dart';
@@ -30,8 +30,6 @@ import 'themes/theme_editor_view.dart';
 import 'themes/theme_picker.dart';
 import 'themes/themes_section.dart';
 import 'update/update_dialog.dart';
-import 'widgets/projection_bar.dart';
-import 'widgets/projection_panel.dart';
 
 /// Le tre sezioni, con ciò che è in proiezione sempre in vista. Le sezioni sono
 /// le stesse con ogni aspetto: cambia dove stanno e come ci si arriva.
@@ -114,7 +112,8 @@ class _ShellState extends ConsumerState<Shell> {
   /// hanno una solo da scrivania.
   bool _goTo(LogicalKeyboardKey key, HardwareKeyboard keyboard) {
     if (!keyboard.isControlPressed || keyboard.isAltPressed) return false;
-    final desk = ref.read(settingsProvider).appearance.look == AppLook.desk;
+    final desk =
+        ref.read(settingsProvider).appearance.look.mode == AppMode.full;
     final section = switch (key) {
       LogicalKeyboardKey.digit1 => Section.songs,
       LogicalKeyboardKey.digit2 => Section.bible,
@@ -147,7 +146,6 @@ class _ShellState extends ConsumerState<Shell> {
   Widget build(BuildContext context) {
     final section = ref.watch(sectionProvider);
     final settings = ref.watch(settingsProvider);
-    final image = ref.watch(wallpaperImageProvider);
     ref
       ..watch(projectorTargetProvider)
       ..watch(projectorAlertsProvider)
@@ -160,7 +158,7 @@ class _ShellState extends ConsumerState<Shell> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            _sections(section, settings, image),
+            _sections(section, settings),
             // Fuori da chi ascolta i tasti della regia.
             const ImportDialog(),
             const CategoryDialog(),
@@ -176,68 +174,42 @@ class _ShellState extends ConsumerState<Shell> {
     );
   }
 
-  Widget _sections(Section section, AppSettings settings, File? image) =>
-      FocusScope(
-        node: _scope,
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // Dal tema e non dalle impostazioni: mentre il tema cambia misure e
-            // disposizione devono restare d’accordo.
-            final look = context.shape.look;
-            final layout = DesktopLayout.of(
-              constraints.biggest,
-              look,
-              settings.deskColumns,
-            );
-            List<Widget> sections(DesktopLayout layout) => [
-              BibleSection(key: _bible, layout: layout),
-              SongsSection(key: _songs, layout: layout),
-              SettingsSection(key: _settings, layout: layout),
-              if (look == AppLook.desk) ThemesSection(layout: layout),
-            ];
-            if (look == AppLook.desk) {
-              return DeskFrame(
-                sections: sections,
-                index: section.index,
-                toast: (bottom) => _ToastArea(bottom: bottom),
-              );
-            }
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                SectionSlider(
-                  index: section.index,
-                  center: Section.songs.index,
-                  parallax: settings.wallpaperMoves,
-                  wallpaper: settings.useImage && image != null
-                      ? Wallpaper.image(FileImage(image))
-                      : Wallpaper(settings.wallpaper),
-                  sections: sections(layout),
-                ),
-                Stack(
-                  children: [
-                    if (layout.projection case final rect?)
-                      MovingPanel(
-                        key: const ValueKey('riquadro'),
-                        rect: rect,
-                        child: const ProjectionPanel(),
-                      )
-                    else
-                      MovingPanel(
-                        key: const ValueKey('barra'),
-                        rect: layout.projectionBar,
-                        child: ProjectionBar(narrow: layout.narrow),
-                      ),
-                    _ToastArea(bottom: layout.toastBottom),
-                  ],
-                ),
-              ],
-            );
-          },
-        ),
-      );
+  Widget _sections(Section section, AppSettings settings) => FocusScope(
+    node: _scope,
+    autofocus: true,
+    onKeyEvent: _onKey,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        // Dal tema e non dalle impostazioni: mentre il tema cambia misure e
+        // disposizione devono restare d’accordo.
+        final look = context.shape.look;
+        final layout = DesktopLayout.of(
+          constraints.biggest,
+          look,
+          settings.deskColumns,
+        );
+        List<Widget> sections(DesktopLayout layout) => [
+          SongsSection(key: _songs, layout: layout),
+          BibleSection(key: _bible, layout: layout),
+          SettingsSection(key: _settings, layout: layout),
+          if (look.mode == AppMode.full) ThemesSection(layout: layout),
+        ];
+        return switch (layout) {
+          SimpleLayout() => SimpleFrame(
+            layout: layout,
+            index: section.index.clamp(0, 2),
+            sections: sections(layout),
+            toast: _ToastArea(bottom: layout.toastBottom),
+          ),
+          DeskLayout() => DeskFrame(
+            sections: sections,
+            index: section.index,
+            toast: (bottom) => _ToastArea(bottom: bottom),
+          ),
+        };
+      },
+    ),
+  );
 }
 
 /// L'ultimo avviso, in basso al centro.

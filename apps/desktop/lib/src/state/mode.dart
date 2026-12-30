@@ -57,7 +57,7 @@ class ModeQuestions extends Notifier<ModeQuestion?> {
         .read(settingsProvider.notifier)
         .change(
           (s) => s.copyWith(
-            appearance: s.appearance.copyWith(look: question.to.look),
+            appearance: s.appearance.copyWith(look: s.lookOf(question.to)),
           ),
         );
     // Si resta dove si era: i temi in Semplice sono una pagina delle

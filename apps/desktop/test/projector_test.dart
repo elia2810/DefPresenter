@@ -15,8 +15,8 @@ const chosen = AppSettings(projectorScreen: 'sala', projectorName: 'EPSON PJ');
 
 void main() {
   Future<void> openPage(WidgetTester tester) async {
-    await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.widgetWithText(NavItem, 'Schermo'));
+    await tester.goTo('Impostazioni');
+    await tester.click(tester.named('Schermo'));
   }
 
   Future<void> project(WidgetTester tester) async {
@@ -158,7 +158,7 @@ void main() {
     tester,
   ) async {
     final engine = await tester.openApp(settings: chosen);
-    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.goTo('Impostazioni');
     await tester.click(find.text('Canti e Bibbia'));
     await tester.click(find.text('Ripristina'));
     await tester.click(find.text('Scegli la copia'));

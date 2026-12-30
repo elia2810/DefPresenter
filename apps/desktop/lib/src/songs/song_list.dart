@@ -36,20 +36,8 @@ class _SongListState extends ConsumerState<SongList> {
   /// scorrendo o cercando sono già al loro posto.
   bool get _entering => _opened.elapsedMilliseconds < 1500;
 
-  /// Sotto questa larghezza la colonna delle categorie diventa un menu.
-  static const _roomForColumn = 620.0;
-  static const _column = 218.0;
-
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => _content(
-      context,
-      column: !context.shape.isDesk && constraints.maxWidth >= _roomForColumn,
-    ),
-  );
-
-  /// [column] dice se le categorie stanno qui, accanto ai canti.
-  Widget _content(BuildContext context, {required bool column}) {
+  Widget build(BuildContext context) {
     final layout = widget.layout;
     final shape = context.shape;
     final category = ref.watch(openCategoryProvider);
@@ -59,99 +47,117 @@ class _SongListState extends ConsumerState<SongList> {
     final setlistHere = layout.under == null;
     final setlist =
         setlistHere && ref.watch(songGroupProvider.select((g) => g.isSetlist));
-    final menu =
-        !column &&
-        layout.categories == null &&
-        (setlistHere || categories.isNotEmpty);
     final picking =
         !layout.fixedList &&
         ref.watch(songPicksProvider.select((picks) => picks != null));
-
-    final search = SearchField(
-      hint: 'Titolo o parole',
-      focusNode: ref.watch(searchFocusProvider(Section.songs)),
-      onChanged: ref.read(songQueryProvider.notifier).set,
+    final songs = Expanded(
+      child: setlist ? const SetlistView() : _songs(context, category),
     );
-    final add = AddSongMenu(
-      anchor: (context, open) => AppButton(
-        icon: IconPaths.add,
-        semanticLabel: 'Aggiungi un canto',
-        height: 52,
-        onTap: open,
-      ),
-    );
+    if (!shape.isDense) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          _groups(context, category, setlist: setlist, here: setlistHere),
+          songs,
+          if (picking) const PicksBar(),
+        ],
+      );
+    }
+    final menu =
+        layout.categories == null && (setlistHere || categories.isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (shape.isDesk)
-          DeskBar(
-            title: setlist ? 'Scaletta' : ref.watch(groupTitleProvider),
-            actions: [if (category != null) _more(category), add],
-          ),
+        DeskBar(
+          title: setlist ? 'Scaletta' : ref.watch(groupTitleProvider),
+          actions: [
+            if (category != null) _more(category),
+            AddSongMenu(
+              anchor: (context, open) => NumberButton(
+                icon: IconPaths.add,
+                semanticLabel: 'Aggiungi un canto',
+                onTap: open,
+              ),
+            ),
+          ],
+        ),
         Padding(
           padding: shape(
-            const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            EdgeInsets.zero,
+            const EdgeInsets.fromLTRB(10, 0, 10, 8),
             const EdgeInsets.all(8),
           ),
-          child: shape.isDesk
-              ? search
-              : Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(child: search),
-                    add,
-                  ],
-                ),
-        ),
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (column)
-                SizedBox(
-                  width: _column,
-                  child: CategoryList(setlist: setlistHere),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (menu)
-                      Padding(
-                        padding: shape(
-                          const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                          const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                        ),
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(child: GroupMenu(setlist: setlistHere)),
-                            if (setlist)
-                              const ClearSetlistButton()
-                            else if (category != null && !shape.isDesk)
-                              _more(category),
-                          ],
-                        ),
-                      ),
-                    if (column)
-                      _heading(
-                        context,
-                        category,
-                        picking: picking,
-                        setlist: setlist,
-                      ),
-                    Expanded(
-                      child: setlist
-                          ? const SetlistView()
-                          : _songs(context, category, wide: column),
-                    ),
-                    if (picking) const PicksBar(),
-                  ],
-                ),
-              ),
-            ],
+          child: SearchField(
+            hint: 'Titolo o parole',
+            focusNode: ref.watch(searchFocusProvider(Section.songs)),
+            onChanged: ref.read(songQueryProvider.notifier).set,
           ),
         ),
+        if (menu)
+          Padding(
+            padding: shape(
+              EdgeInsets.zero,
+              const EdgeInsets.fromLTRB(10, 0, 10, 8),
+              const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            ),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(child: GroupMenu(setlist: setlistHere)),
+                if (setlist) const ClearSetlistButton(),
+              ],
+            ),
+          ),
+        songs,
+        if (picking) const PicksBar(),
+      ],
+    );
+  }
+
+  /// Nella Semplice le categorie sono in fila sopra ai canti, con ciò che si può
+  /// fare a destra.
+  Widget _groups(
+    BuildContext context,
+    CategoryItem? category, {
+    required bool setlist,
+    required bool here,
+  }) {
+    if (ref.watch(songPicksProvider) != null) {
+      return SizedBox(
+        height: Metrics.touch,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Scegli i canti', style: TextStyles.heading),
+        ),
+      );
+    }
+    final actions = [
+      if (setlist)
+        const ClearSetlistButton()
+      else ...[
+        if (category != null) ...[
+          NumberButton(
+            label: 'Aggiungi canti',
+            onTap: () => _fill(category.id),
+          ),
+          _more(category),
+        ],
+        NumberButton(
+          label: 'Seleziona',
+          onTap: ref.read(songPicksProvider.notifier).start,
+        ),
+      ],
+    ];
+    if (widget.layout.narrow) {
+      return CategoryChips(setlist: here, after: actions);
+    }
+    return Row(
+      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: CategoryChips(setlist: here)),
+        ...actions,
       ],
     );
   }
@@ -165,61 +171,11 @@ class _SongListState extends ConsumerState<SongList> {
     ),
   );
 
-  Widget _heading(
-    BuildContext context,
-    CategoryItem? category, {
-    required bool picking,
-    required bool setlist,
-  }) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-    child: Row(
-      spacing: 8,
-      children: [
-        // Alta come i pulsanti anche quando non ci sono.
-        const SizedBox(height: Metrics.touch),
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              picking
-                  ? 'Scegli i canti'
-                  : setlist
-                  ? 'Scaletta'
-                  : ref.watch(groupTitleProvider),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyles.heading,
-            ),
-          ),
-        ),
-        if (setlist)
-          const ClearSetlistButton()
-        else if (!picking) ...[
-          if (category != null) ...[
-            NumberButton(
-              label: 'Aggiungi canti',
-              onTap: () => _fill(category.id),
-            ),
-            _more(category),
-          ],
-          NumberButton(
-            label: 'Seleziona',
-            onTap: ref.read(songPicksProvider.notifier).start,
-          ),
-        ],
-      ],
-    ),
-  );
-
   void _fill(int category) => ref
       .read(categoryRequestProvider.notifier)
       .open(FillingCategory(category));
 
-  Widget _songs(
-    BuildContext context,
-    CategoryItem? category, {
-    required bool wide,
-  }) {
+  Widget _songs(BuildContext context, CategoryItem? category) {
     final shape = context.shape;
     final songs = ref.watch(songsProvider);
     final found = songs.value;
@@ -237,7 +193,7 @@ class _SongListState extends ConsumerState<SongList> {
             'sul nome della categoria.',
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: shape(36, 12)),
+            padding: EdgeInsets.symmetric(horizontal: shape(0, 16, 12)),
             child: Align(
               alignment: Alignment.centerLeft,
               child: AppButton(
@@ -250,21 +206,35 @@ class _SongListState extends ConsumerState<SongList> {
         ],
       );
     }
-    return ListView.separated(
-      padding: shape(const EdgeInsets.fromLTRB(20, 4, 20, 20), EdgeInsets.zero),
-      itemCount: found.length,
-      separatorBuilder: (_, _) => SizedBox(height: shape(4, 0)),
-      itemBuilder: (context, i) => RiseIn(
-        key: ValueKey(found[i].id),
-        index: i,
-        delay: const Duration(milliseconds: 350),
-        animate: _entering,
-        child: _SongRow(
-          song: found[i],
-          listed: found,
-          wide: wide,
-          stays: !widget.layout.fixedList,
+    Widget row(int i) => RiseIn(
+      key: ValueKey(found[i].id),
+      index: i,
+      animate: _entering,
+      child: _SongRow(
+        song: found[i],
+        listed: found,
+        stays: !widget.layout.fixedList,
+      ),
+    );
+    if (shape.isDense) {
+      return ListView.builder(
+        padding: const EdgeInsets.only(bottom: 8),
+        itemCount: found.length,
+        itemBuilder: (context, i) => row(i),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => GridView.builder(
+        padding: const EdgeInsets.only(bottom: 12),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: constraints.maxWidth >= 640 ? 2 : 1,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 10,
+          // Cresce con le scritte ingrandite da Windows.
+          mainAxisExtent: MediaQuery.textScalerOf(context).scale(44) + 24,
         ),
+        itemCount: found.length,
+        itemBuilder: (context, i) => row(i),
       ),
     );
   }
@@ -274,7 +244,6 @@ class _SongRow extends ConsumerWidget {
   const _SongRow({
     required this.song,
     required this.listed,
-    required this.wide,
     required this.stays,
   });
 
@@ -282,9 +251,6 @@ class _SongRow extends ConsumerWidget {
 
   /// Tutto l'elenco, per scegliere più canti di fila.
   final List<SongItem> listed;
-
-  /// C'è posto per i nomi delle categorie.
-  final bool wide;
 
   /// Mentre si scelgono più canti ogni riga ha la sua casella.
   final bool stays;
@@ -331,26 +297,16 @@ class _SongRow extends ConsumerWidget {
         anchor: (context, menu) => ListRow(
           leading: stays && picks != null ? CheckMark(picked) : null,
           title: song.title,
+          wraps: false,
           subtitle: song.author.isEmpty ? null : song.author,
           selected: picks == null || stays
               ? picks == null && ref.watch(openSongProvider) == id
               : picked,
           live: ref.watch(liveProvider.select((l) => l?.songId)) == id,
-          marks: wide
-              ? [
-                  for (final c in categories.take(2)) _CategoryName(c),
-                  if (categories.length > 2)
-                    Text(
-                      '+${categories.length - 2}',
-                      style: TextStyles.small.copyWith(
-                        color: context.colors.muted,
-                      ),
-                    ),
-                ]
-              : [
-                  for (final c in categories.take(4))
-                    Semantics(label: c.name, child: CategoryMark(c.color)),
-                ],
+          marks: [
+            for (final c in categories.take(4))
+              Semantics(label: c.name, child: CategoryMark(c.color)),
+          ],
           action: stays && picks != null
               ? null
               : RowAction(
@@ -368,31 +324,4 @@ class _SongRow extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _CategoryName extends StatelessWidget {
-  const _CategoryName(this.category);
-
-  final CategoryItem category;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(maxWidth: 136),
-    padding: const EdgeInsets.only(left: 6),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        CategoryMark(category.color),
-        Flexible(
-          child: Text(
-            category.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyles.small.copyWith(color: context.colors.muted),
-          ),
-        ),
-      ],
-    ),
-  );
 }

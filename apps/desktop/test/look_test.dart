@@ -18,7 +18,7 @@ void main() {
         matching: find.byType(Pressable),
       ),
     );
-    await tester.click(find.widgetWithText(NavItem, page));
+    await tester.click(tester.named(page));
   }
 
   Finder toggle(String label) =>

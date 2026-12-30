@@ -45,7 +45,7 @@ void main() {
       engine: FakeEngine(songs: [], bibles: []),
     );
     await matches(tester, 'empty_songs');
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await matches(tester, 'empty_bible');
   });
 
@@ -109,12 +109,12 @@ void main() {
 
     await tester.openApp(engine: await full());
     await matches(tester, 'categories');
-    await tester.click(find.widgetWithText(NavItem, 'Santa Cena'));
+    await tester.click(find.widgetWithText(CategoryChip, 'Santa Cena'));
     await matches(tester, 'category_empty');
     await tester.click(find.text('Aggiungi canti').last);
     await matches(tester, 'category_fill');
     await tester.click(find.text('Fatto'));
-    await tester.click(find.widgetWithText(NavItem, 'Tutti i canti'));
+    await tester.click(find.widgetWithText(CategoryChip, 'Tutti'));
     await tester.click(find.text('Seleziona'));
     await tester.click(find.byType(ListRow).first);
     await tester.click(find.byType(ListRow).at(2));
@@ -123,9 +123,7 @@ void main() {
 
     await tester.openApp(
       engine: await full(),
-      settings: const AppSettings(
-        appearance: Appearance(brightness: Brightness.light),
-      ),
+      settings: const AppSettings(appearance: Appearance(ground: Ground.light)),
     );
     await tester.click(find.widgetWithText(ListRow, 'Canto di esempio').first);
     await matches(tester, 'song_with_setlist');
@@ -133,20 +131,20 @@ void main() {
     await matches(tester, 'song_categories');
 
     await tester.openApp(engine: await full(), size: const Size(640, 600));
-    await tester.click(tester.button('Categoria: Tutti i canti'));
+    await tester.pumpAndSettle();
     await matches(tester, 'small_categories');
     await tester.click(find.text('Scaletta'));
     await matches(tester, 'small_setlist');
 
     await tester.openApp(engine: await full());
     await start(tester, FakeImport(songs: songs));
-    await tester.click(find.widgetWithText(CategoryChip, 'Natale'));
+    await tester.click(find.widgetWithText(CategoryChip, 'Natale').last);
     await matches(tester, 'import_categories');
   });
 
   testWidgets('impostazioni, Libreria', (tester) async {
     await tester.openApp();
-    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.goTo('Impostazioni');
     await tester.click(find.text('Canti e Bibbia'));
     await matches(tester, 'settings_library');
     tester.view.physicalSize = const Size(640, 600);

@@ -36,8 +36,8 @@ const allowed = AppSettings(remoteOn: true);
 
 void main() {
   Future<void> openPage(WidgetTester tester) async {
-    await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.widgetWithText(NavItem, 'Telefoni'));
+    await tester.goTo('Impostazioni');
+    await tester.click(tester.named('Telefoni'));
   }
 
   testWidgets('all’inizio è spento, poi mostra QR e codice', (tester) async {

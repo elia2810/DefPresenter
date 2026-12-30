@@ -21,19 +21,19 @@ void main() {
 
   Iterable<String> verses(WidgetTester tester) => tester
       .widgetList<GridCell>(find.byType(GridCell))
-      .where((c) => c.shade == CellShade.verse)
+      .where((c) => c.semanticLabel.startsWith('Versetto'))
       .map((c) => c.label);
 
   testWidgets('libro, capitolo, e doppio clic sul versetto', (tester) async {
     final engine = await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     expect(at(tester, 'Genesi').selected, isTrue);
 
     await tester.click(cell('Giovanni'));
     await tester.click(cell('Capitolo 3'));
-    expect(find.text('Giovanni 3'), findsOneWidget);
+    expect(find.text('GIOVANNI 3'), findsOneWidget);
     await tester.click(cell('Versetto 16'));
-    expect(find.text('Giovanni 3:16'), findsOneWidget);
+    expect(find.text('GIOVANNI 3:16'), findsOneWidget);
     expect(tester.button('Proietta, Giovanni 3:16'), findsOneWidget);
     expect(engine.commands, isEmpty, reason: 'un clic sceglie e basta');
 
@@ -44,7 +44,7 @@ void main() {
 
   testWidgets('un altro doppio clic non toglie il versetto', (tester) async {
     final engine = await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await doubleClick(tester, cell('Versetto 2'));
     await tester.pump(const Duration(seconds: 1));
     await doubleClick(tester, cell('Versetto 2'));
@@ -53,7 +53,7 @@ void main() {
 
   testWidgets('anche dal testo a fianco', (tester) async {
     final engine = await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     final row = find.byWidgetPredicate((w) => w is VerseRow && w.number == '3');
     await tester.click(row);
     expect(at(tester, 'Versetto 3').selected, isTrue);
@@ -65,7 +65,7 @@ void main() {
     tester,
   ) async {
     final engine = await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(cell('Versetto 7'));
     for (var i = 0; i < 2; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
@@ -82,7 +82,7 @@ void main() {
 
   testWidgets('la tavola non si muove quando si proietta', (tester) async {
     await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     final before = tester.getRect(cell('Versetto 16'));
     await doubleClick(tester, cell('Versetto 16'));
     expect(tester.getRect(cell('Versetto 16')), before);
@@ -90,7 +90,7 @@ void main() {
 
   testWidgets('le freccette mostrano gli altri numeri', (tester) async {
     final engine = await tester.openApp(size: const Size(900, 560));
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(cell('Salmi'));
     expect(cell('Capitolo 1'), findsOneWidget);
     expect(cell('Capitolo 119'), findsNothing);
@@ -101,7 +101,7 @@ void main() {
       expect(tester.getRect(forward), place, reason: 'non cambia mai posto');
     }
     await tester.click(cell('Capitolo 119'));
-    expect(find.text('Salmi 119'), findsOneWidget);
+    expect(find.text('SALMI 119'), findsOneWidget);
 
     // Andando avanti la pagina gira da sola.
     final last = int.parse(verses(tester).last);
@@ -117,7 +117,7 @@ void main() {
 
   testWidgets('se ci stanno tutti le freccette non ci sono', (tester) async {
     await tester.openApp(size: const Size(1920, 1080));
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(cell('Salmi'));
     expect(cell('Capitolo 150'), findsOneWidget);
     expect(find.byType(ArrowCell), findsNothing);
@@ -132,16 +132,16 @@ void main() {
       Size(2560, 1400),
     ]) {
       await tester.openApp(size: size);
-      await tester.click(tester.button('Apri la Bibbia'));
+      await tester.goTo('Bibbia');
       expect(cell('Genesi'), findsOneWidget, reason: '$size');
-      expect(find.byType(VerseRow), findsWidgets, reason: '$size');
+      expect(cell('Versetto 1'), findsOneWidget, reason: '$size');
       expect(tester.takeException(), isNull, reason: '$size');
     }
   });
 
   testWidgets('la ricerca spegne gli altri libri', (tester) async {
     await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.enterText(find.byType(TextField).hitTestable(), 'giov');
     await tester.pumpAndSettle();
     expect(at(tester, 'Giovanni').dimmed, isFalse);
@@ -152,7 +152,7 @@ void main() {
     final engine = await tester.openApp(
       settings: const AppSettings(bibleAsList: true),
     );
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.enterText(find.byType(TextField).hitTestable(), 'giu');
     await tester.pumpAndSettle();
     expect(find.text('Genesi'), findsNothing);
@@ -168,7 +168,7 @@ void main() {
   group('versioni', () {
     testWidgets('restano capitolo e versetto', (tester) async {
       final engine = await tester.openApp();
-      await tester.click(tester.button('Apri la Bibbia'));
+      await tester.goTo('Bibbia');
       await tester.click(cell('Giovanni'));
       await tester.click(cell('Capitolo 3'));
       await tester.click(cell('Versetto 16'));
@@ -184,7 +184,7 @@ void main() {
 
     testWidgets('se il libro non c\'è si va al primo', (tester) async {
       await tester.openApp();
-      await tester.click(tester.button('Apri la Bibbia'));
+      await tester.goTo('Bibbia');
       await tester.click(find.text('NTP'));
       expect(at(tester, 'Libro Mt').selected, isTrue);
     });
@@ -198,7 +198,7 @@ void main() {
           ],
         ),
       );
-      await tester.click(tester.button('Apri la Bibbia'));
+      await tester.goTo('Bibbia');
       expect(find.text('B4'), findsNothing);
       await tester.click(tester.button('Cambia B2'));
       await tester.click(find.text('Bibbia 4'));
@@ -217,7 +217,7 @@ void main() {
       await tester.openApp(
         engine: FakeEngine(bibles: [FakeEngine.sampleBibles.first]),
       );
-      await tester.click(tester.button('Apri la Bibbia'));
+      await tester.goTo('Bibbia');
       expect(find.text('ESE'), findsOneWidget);
       expect(tester.button('Cambia ESE'), findsNothing);
     });
@@ -226,7 +226,7 @@ void main() {
       tester,
     ) async {
       final engine = await tester.openApp();
-      await tester.click(tester.button('Apri la Bibbia'));
+      await tester.goTo('Bibbia');
       await doubleClick(tester, cell('Versetto 1'));
       await tester.click(find.text('NTP'));
       expect(engine.state.live!.title, 'Genesi 1');

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
@@ -8,8 +6,8 @@ import '../layout.dart';
 import '../state/mode.dart';
 import '../state/navigation.dart';
 import '../state/settings.dart';
+import '../state/theme_editor.dart';
 import '../themes/simple_themes.dart';
-import '../widgets/section_button.dart';
 import 'idle_page.dart';
 import 'library_page.dart';
 import 'outputs_page.dart';
@@ -17,6 +15,8 @@ import 'page_body.dart';
 import 'remote_page.dart';
 import 'screen_page.dart';
 
+/// Le impostazioni. Con lo stile Metro i nomi delle pagine stanno in alto, sotto a
+/// quelli delle sezioni: qui c'è solo la pagina aperta.
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key, required this.layout});
 
@@ -24,89 +24,56 @@ class SettingsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final desk = context.shape.isDesk;
-    final chosen = ref.watch(settingsPageProvider);
-    final current = chosen.inMode(context.shape.look.mode);
-    final nav = _Nav(current);
+    final flat = context.shape.isFlat;
+    final current = ref
+        .watch(settingsPageProvider)
+        .inMode(context.shape.look.mode);
+    // Gli output hanno un elenco loro, e usano tutto il posto.
+    final whole = current == SettingsPage.outputs;
+    final content = switch (current) {
+      SettingsPage.appearance => const _Appearance(),
+      SettingsPage.library => const LibraryPage(),
+      SettingsPage.screen => const ScreenPage(),
+      SettingsPage.outputs => const OutputsPage(),
+      SettingsPage.themes => const SimpleThemesPage(),
+      SettingsPage.idle => const IdlePage(),
+      SettingsPage.remote => const RemotePage(),
+    };
+    final page = RiseIn(
+      key: ValueKey(current),
+      child: whole
+          ? content
+          : SingleChildScrollView(
+              padding: context.shape(
+                const EdgeInsets.only(bottom: 12),
+                const EdgeInsets.only(bottom: 10),
+                const EdgeInsets.all(18),
+              ),
+              child: Align(
+                alignment: Alignment.topLeft,
+                // Più larghe, nome e comando finirebbero troppo lontani.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: context.shape(980, 1040, 760),
+                  ),
+                  child: content,
+                ),
+              ),
+            ),
+    );
     return Stack(
-      clipBehavior: Clip.none,
       children: [
         MovingPanel(
           rect: layout.settings,
-          child: Panel(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final page = RiseIn(
-                  key: ValueKey(current),
-                  child: switch (current) {
-                    SettingsPage.appearance => const _Appearance(),
-                    SettingsPage.wallpaper => const _Wallpaper(),
-                    SettingsPage.library => const LibraryPage(),
-                    SettingsPage.screen => const ScreenPage(),
-                    SettingsPage.outputs => const OutputsPage(),
-                    SettingsPage.themes => const SimpleThemesPage(),
-                    SettingsPage.idle => const IdlePage(),
-                    SettingsPage.remote => const RemotePage(),
-                  },
-                );
-                if (desk) return _desk(context, nav, current, page);
-                if (constraints.maxWidth < 660) {
-                  return SingleChildScrollView(
-                    key: ValueKey(current),
-                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 28),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        nav,
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 28, 12, 0),
-                          child: page,
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: 240,
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-                        child: nav,
-                      ),
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        key: ValueKey(current),
-                        padding: const EdgeInsets.fromLTRB(16, 30, 28, 28),
-                        child: page,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
+          child: flat
+              ? Panel(child: _flat(context, current, page))
+              : PageArea(child: page),
         ),
-        if (layout.sideButtons)
-          SectionButton(
-            layout: layout,
-            left: true,
-            target: Section.songs,
-            icon: IconPaths.music,
-            label: 'Torna ai canti',
-          ),
       ],
     );
   }
 
-  Widget _desk(
-    BuildContext context,
-    Widget nav,
-    SettingsPage current,
-    Widget page,
-  ) => Row(
+  Widget _flat(BuildContext context, SettingsPage current, Widget page) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SizedBox(
@@ -115,36 +82,22 @@ class SettingsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const DeskBar(title: 'Impostazioni'),
-            Expanded(child: SingleChildScrollView(child: nav)),
+            Expanded(child: SingleChildScrollView(child: _Nav(current))),
           ],
         ),
       ),
       ColoredBox(
-        color: context.colors.sky,
-        child: const SizedBox(width: Splitter.thickness),
+        color: context.colors.page,
+        child: SizedBox(width: Splitter.thicknessOf(context.shape)),
       ),
       Expanded(
-        // Gli output hanno un elenco loro, e usano tutto il posto.
         child: current == SettingsPage.outputs
             ? page
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   DeskBar(title: current.label),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      key: ValueKey(current),
-                      padding: const EdgeInsets.all(18),
-                      child: Align(
-                        alignment: Alignment.topLeft,
-                        // Più larghe, nome e comando finirebbero troppo lontani.
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 760),
-                          child: page,
-                        ),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: page),
                 ],
               ),
       ),
@@ -152,6 +105,7 @@ class SettingsSection extends ConsumerWidget {
   );
 }
 
+/// L'elenco delle pagine, dove i riquadri sono a filo.
 class _Nav extends ConsumerWidget {
   const _Nav(this.current);
 
@@ -160,19 +114,9 @@ class _Nav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: context.shape(4, 0),
     children: [
-      if (!context.shape.isDesk)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-          child: Semantics(
-            header: true,
-            child: Text('Impostazioni', style: TextStyles.title),
-          ),
-        ),
       for (final page in SettingsPage.of(context.shape.look.mode))
         NavItem(
-          icon: page.icon,
           label: page.label,
           selected: page == current,
           onTap: () => ref.read(settingsPageProvider.notifier).open(page),
@@ -187,25 +131,82 @@ class _Appearance extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(settingsProvider.select((s) => s.appearance));
-    final desk = context.shape.isDesk;
+    final shape = context.shape;
     void change(Appearance next) => ref
         .read(settingsProvider.notifier)
         .change((s) => s.copyWith(appearance: next));
     return PageBody(
       title: 'Aspetto',
       children: [
-        Setting(
-          'Tema',
-          SegmentedSelector(
-            options: const {
-              Brightness.dark: 'Scuro',
-              Brightness.light: 'Chiaro',
-            },
-            value: appearance.brightness,
-            onChanged: (v) => change(appearance.copyWith(brightness: v)),
-          ),
+        SettingGroup(
+          'Colore dell’app',
+          children: [
+            CardGrid(
+              minWidth: 170,
+              children: [
+                for (final ground in Ground.values)
+                  _LookCard(
+                    title: ground.label,
+                    appearance: appearance.copyWith(ground: ground),
+                    selected: ground == appearance.ground,
+                    onTap: () => change(appearance.copyWith(ground: ground)),
+                  ),
+              ],
+            ),
+          ],
         ),
-        if (!desk)
+        if (shape.look.mode == AppMode.full)
+          SettingGroup(
+            'Stile',
+            children: [
+              CardGrid(
+                minWidth: 170,
+                children: [
+                  for (final look in const [AppLook.metro, AppLook.desk])
+                    _LookCard(
+                      title: look.label,
+                      detail: look == AppLook.metro
+                          ? 'Nomi grandi e riquadri tondi'
+                          : 'Schede in alto e riquadri a filo',
+                      appearance: appearance.copyWith(look: look),
+                      selected: look == appearance.look,
+                      // Cambiando stile l'editor dei temi si ridisegna.
+                      onTap: () => ref
+                          .read(themeEditorProvider.notifier)
+                          .leave(
+                            () => ref
+                                .read(settingsProvider.notifier)
+                                .change(
+                                  (s) => s.copyWith(
+                                    fullLook: look,
+                                    appearance: s.appearance.copyWith(
+                                      look: look,
+                                    ),
+                                  ),
+                                ),
+                          ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        Setting(
+          'Colore in evidenza',
+          detail: shape.isDense
+              ? 'Quello di ciò che è in proiezione'
+              : 'Quello di ciò che scegli e di ciò che è in proiezione',
+          Swatches([
+            for (final accent in Accent.values)
+              SwatchButton(
+                color: accent.of(appearance.ground.brightness),
+                semanticLabel: accent.label,
+                selected: accent == appearance.accent,
+                onTap: () => change(appearance.copyWith(accent: accent)),
+              ),
+          ]),
+        ),
+        // I riquadri a filo non si muovono.
+        if (!shape.isFlat)
           Setting(
             'Animazioni',
             SegmentedSelector(
@@ -214,115 +215,7 @@ class _Appearance extends ConsumerWidget {
               onChanged: (v) => change(appearance.copyWith(speed: v)),
             ),
           ),
-        if (desk)
-          Setting(
-            'Colore di ciò che è scelto',
-            TintSwatches(
-              value: appearance.tint,
-              onChanged: (tint) => change(appearance.copyWith(tint: tint)),
-            ),
-          )
-        else
-          Setting(
-            'Colore in evidenza',
-            Swatches([
-              for (final accent in Accent.values)
-                SwatchButton(
-                  color: accent.of(appearance.brightness),
-                  semanticLabel: accent.label,
-                  selected: accent == appearance.accent,
-                  onTap: () => change(appearance.copyWith(accent: accent)),
-                ),
-            ]),
-          ),
         const _Mode(),
-      ],
-    );
-  }
-}
-
-class _Wallpaper extends ConsumerWidget {
-  const _Wallpaper();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider);
-    final image = ref.watch(wallpaperImageProvider);
-    final controller = ref.read(settingsProvider.notifier);
-    final appearance = settings.appearance;
-    return PageBody(
-      title: 'Sfondo',
-      children: [
-        CardGrid(
-          minWidth: 170,
-          children: [
-            for (final kind in WallpaperKind.values)
-              OptionCard(
-                compact: true,
-                title: kind.label,
-                selected: !settings.useImage && kind == settings.wallpaper,
-                preview: _WallpaperPreview(child: Wallpaper(kind)),
-                onTap: () => controller.change(
-                  (s) => s.copyWith(wallpaper: kind, useImage: false),
-                ),
-              ),
-            OptionCard(
-              compact: true,
-              title: 'La tua immagine',
-              selected: settings.useImage,
-              // Se è già scelta, un altro clic la cambia.
-              onTap: () => image != null && !settings.useImage
-                  ? controller.change((s) => s.copyWith(useImage: true))
-                  : unawaited(controller.pickImage()),
-              preview: _WallpaperPreview(
-                child: image != null
-                    ? Wallpaper.image(FileImage(image))
-                    : ColoredBox(
-                        color: context.colors.cardHover,
-                        child: const Center(
-                          child: AppIcon(IconPaths.add, strokeWidth: 1.8),
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        ),
-        Setting(
-          'Tinta',
-          Swatches([
-            for (final tint in Tint.values)
-              SwatchButton(
-                color: tint.sample(appearance.brightness),
-                semanticLabel: tint.label,
-                selected: tint == appearance.tint,
-                onTap: () => controller.change(
-                  (s) =>
-                      s.copyWith(appearance: appearance.copyWith(tint: tint)),
-                ),
-              ),
-          ]),
-        ),
-        Setting(
-          'Pannelli',
-          SegmentedSelector(
-            options: const {false: 'Pieni', true: 'Trasparenti'},
-            value: appearance.transparentPanels,
-            onChanged: (v) => controller.change(
-              (s) => s.copyWith(
-                appearance: appearance.copyWith(transparentPanels: v),
-              ),
-            ),
-          ),
-        ),
-        Setting(
-          'Lo sfondo segue lo scorrimento',
-          SegmentedSelector(
-            options: const {true: 'Sì', false: 'No'},
-            value: settings.wallpaperMoves,
-            onChanged: (v) =>
-                controller.change((s) => s.copyWith(wallpaperMoves: v)),
-          ),
-        ),
       ],
     );
   }
@@ -336,31 +229,120 @@ class _Mode extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final full = context.shape.look.mode == AppMode.full;
     final other = full ? AppMode.simple : AppMode.full;
-    return InfoRow(
-      title: 'Modalità ${full ? 'Completa' : 'Semplice'}',
+    return Setting(
+      'Modalità ${full ? 'Completa' : 'Semplice'}',
       detail: full
           ? 'Semplice ha solo l’essenziale. Quello che prepari qui continua a '
-                'funzionare.'
-          : 'Completa ha anche l’editor dei temi, più schermi e la diretta.',
-      stackBelow: 460,
-      trailing: [
-        AppButton(
-          label: 'Passa a ${other.label}',
-          onTap: () => ref.read(modeQuestionProvider.notifier).ask(other),
-        ),
-      ],
+                'funzionare'
+          : 'Completa ha anche l’editor dei temi, più schermi e la diretta',
+      AppButton(
+        label: 'Passa a ${other.label}',
+        onTap: () => ref.read(modeQuestionProvider.notifier).ask(other),
+      ),
     );
   }
 }
 
-class _WallpaperPreview extends StatelessWidget {
-  const _WallpaperPreview({required this.child});
+/// L'app in piccolo con un altro colore o un altro stile.
+class _LookCard extends StatelessWidget {
+  const _LookCard({
+    required this.title,
+    this.detail,
+    required this.appearance,
+    required this.selected,
+    required this.onTap,
+  });
 
-  final Widget child;
+  final String title;
+  final String? detail;
+  final Appearance appearance;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(context.shape.small),
-    child: SizedBox(height: 86, child: child),
+  Widget build(BuildContext context) => OptionCard(
+    compact: true,
+    title: title,
+    subtitle: detail,
+    selected: selected,
+    preview: ClipRRect(
+      borderRadius: BorderRadius.circular(context.shape.picture),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: CustomPaint(painter: _LookPainter(appearance)),
+      ),
+    ),
+    onTap: onTap,
   );
+}
+
+/// Su una tela 160×90, con i colori veri di quell'aspetto.
+class _LookPainter extends CustomPainter {
+  const _LookPainter(this.appearance);
+
+  final Appearance appearance;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 160, size.height / 90);
+    final c = PresenterColors.of(
+      appearance.ground,
+      appearance.accent,
+      appearance.look,
+    );
+    void box(double x, double y, double w, double h, double r, Color color) =>
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, y, w, h),
+            Radius.circular(r),
+          ),
+          Paint()..color = color,
+        );
+    box(0, 0, 160, 90, 0, c.page);
+    final flat = appearance.look == AppLook.desk;
+    final (top, gap, edge, r) = flat
+        ? (9.0, 1.5, 0.0, 0.0)
+        : (20.0, 4.0, 8.0, 5.0);
+    for (var i = 0; i < 3; i++) {
+      if (flat) {
+        box(i * 22, 0, 21, 8, 0, i == 0 ? c.panel : c.page);
+        box(i * 22 + 5, 3, 11, 2, 0.5, i == 0 ? c.ink : c.muted);
+      } else {
+        box(edge + i * 28, 8, 22, 5, 1.5, i == 0 ? c.ink : c.faint);
+      }
+    }
+    final width = 160 - edge * 2;
+    final height = 90 - top - (flat ? 5 : 8);
+    final columns = appearance.look == AppLook.simple
+        ? const [0.68, 0.32]
+        : const [0.2, 0.48, 0.32];
+    var x = edge;
+    for (final (i, share) in columns.indexed) {
+      final w = (width - gap * (columns.length - 1)) * share;
+      final live = i == columns.length - 2;
+      if (appearance.look == AppLook.simple && i == 0) {
+        for (var n = 0; n < 4; n++) {
+          final half = (w - gap) / 2;
+          box(
+            x + n % 2 * (half + gap),
+            top + n ~/ 2 * 18,
+            half,
+            14,
+            r,
+            n == 2 ? c.live : c.panel,
+          );
+        }
+      } else {
+        box(x, top, w, height, r, c.panel);
+        for (var n = 0; n < 4; n++) {
+          final on = live && n == 1;
+          box(x + 4, top + 5 + n * 12, w - 8, 9, r / 2, on ? c.live : c.card);
+        }
+      }
+      x += w + gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LookPainter old) => old.appearance != appearance;
 }

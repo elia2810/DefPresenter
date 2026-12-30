@@ -19,44 +19,42 @@ class ProjectionPanel extends ConsumerWidget {
       projectionProvider.select((s) => s.value?.black ?? false),
     );
     final commands = ref.watch(projectionCommandsProvider);
+    final now = Pressable(
+      onTap: live == null ? null : commands.openLive,
+      radius: shape.picture,
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(shape.picture),
+            child: const AspectRatio(aspectRatio: 16 / 9, child: LivePreview()),
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: shape(6, 6, 10)),
+              child: shape.isFlat ? _Line(live) : _Lines(live),
+            ),
+          ),
+        ],
+      ),
+    );
+    final buttons = _Buttons(live: live, black: black, commands: commands);
     return Semantics(
       container: true,
       label: 'Proiezione',
       child: Panel(
-        padding: EdgeInsets.all(shape(14, 0)),
+        padding: EdgeInsets.all(shape(16, 10, 0)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Pressable(
-                onTap: live == null ? null : commands.openLive,
-                radius: shape.small,
-                builder: (context, state) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(shape(14, 0)),
-                      child: const AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: LivePreview(),
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: shape(4, 10)),
-                        child: shape.isDesk ? _Line(live) : _Lines(live),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            Expanded(child: now),
             Padding(
               padding: shape(
                 EdgeInsets.zero,
+                EdgeInsets.zero,
                 const EdgeInsets.fromLTRB(8, 0, 8, 8),
               ),
-              child: _Buttons(live: live, black: black, commands: commands),
+              child: buttons,
             ),
           ],
         ),
@@ -65,7 +63,7 @@ class ProjectionPanel extends ConsumerWidget {
   }
 }
 
-/// Il nome di ciò che è a schermo, con cosa viene dopo.
+/// Il nome di ciò che è a schermo.
 class _Lines extends ConsumerWidget {
   const _Lines(this.live);
 
@@ -74,45 +72,47 @@ class _Lines extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final (title, detail) = ref.watch(nowProvider);
-    final muted = TextStyles.small.copyWith(color: context.colors.muted);
+    final colors = context.colors;
+    final small = TextStyles.small.copyWith(color: colors.muted);
+    final on = live != null;
+    final name = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyles.heading.copyWith(
+        fontWeight: context.shape(FontWeight.w500, FontWeight.w600),
+        color: colors.ink,
+      ),
+    );
+    final what = Text(
+      detail,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: small,
+    );
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 1,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyles.strong.copyWith(height: 1.35),
-              ),
-            ),
-            if (live case final live?)
-              Expanded(
-                flex: 2,
-                child: Text(
-                  switch (ref.watch(afterInSetlistProvider)) {
-                    final after? => 'Poi ${after.title}',
-                    null => afterLabel(live),
-                  },
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: muted,
-                ),
-              ),
-          ],
+        Eyebrow(
+          on ? 'In proiezione' : 'Schermo',
+          color: on ? null : colors.muted,
         ),
-        Text(
-          detail,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: muted.copyWith(height: 1.35),
-        ),
+        if (context.shape.isDense)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: 8,
+            children: [
+              Flexible(flex: 3, child: name),
+              Flexible(flex: 2, child: what),
+            ],
+          )
+        else ...[
+          name,
+          what,
+        ],
       ],
     );
   }
@@ -158,45 +158,83 @@ class _Buttons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {
       final live = this.live;
-      final next = ref.watch(nextStepProvider);
-      final desk = context.shape.isDesk;
+      final step = ref.watch(nextStepProvider);
+      final shape = context.shape;
       // I tasti si scrivono solo dove ci stanno.
-      final keys = desk && constraints.maxWidth >= 300;
-      return Row(
-        spacing: context.shape(8, 4),
-        children: [
-          AppButton(
-            icon: IconPaths.previous,
-            semanticLabel: 'Indietro',
-            height: 44,
-            onTap: live == null || live.index == 0 ? null : commands.previous,
-          ),
-          Expanded(
-            child: NextButton(
-              title: next.title,
-              detail: next.detail,
-              compact: !desk,
-              height: 44,
-              onTap: next.enabled ? commands.next : null,
-            ),
-          ),
-          AppButton(
-            label: 'Nero',
-            shortcut: keys ? 'N' : null,
-            compact: true,
-            active: black,
-            height: 44,
-            onTap: live == null ? null : commands.toggleBlack,
-          ),
-          AppButton(
-            label: 'Togli',
-            shortcut: keys ? 'Esc' : null,
-            compact: true,
-            height: 44,
-            onTap: live == null ? null : commands.clear,
-          ),
-        ],
+      final keys = shape.isDense && constraints.maxWidth >= 250;
+      final previous = AppButton(
+        icon: IconPaths.previous,
+        semanticLabel: 'Indietro',
+        onTap: live == null || live.index == 0 ? null : commands.previous,
       );
+      final next = NextButton(
+        title: step.title,
+        detail: step.detail,
+        onTap: step.enabled ? commands.next : null,
+      );
+      final nero = AppButton(
+        label: 'Nero',
+        shortcut: keys ? 'N' : null,
+        compact: true,
+        active: black,
+        onTap: live == null ? null : commands.toggleBlack,
+      );
+      final togli = AppButton(
+        label: 'Togli',
+        shortcut: keys ? 'Esc' : null,
+        compact: true,
+        onTap: live == null ? null : commands.clear,
+      );
+      final gap = shape(8.0, 6.0, 4.0);
+      return switch (shape.look) {
+        // Avanti è il pulsante che si usa di più: prende tutta la riga.
+        AppLook.simple => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: gap,
+          children: [
+            next,
+            Row(
+              spacing: gap,
+              children: [
+                previous,
+                Expanded(child: nero),
+                Expanded(child: togli),
+              ],
+            ),
+          ],
+        ),
+        AppLook.metro => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: gap,
+          children: [
+            Row(
+              spacing: gap,
+              children: [
+                previous,
+                Expanded(child: next),
+              ],
+            ),
+            Row(
+              spacing: gap,
+              children: [
+                Expanded(child: nero),
+                Expanded(child: togli),
+              ],
+            ),
+          ],
+        ),
+        AppLook.desk => Row(
+          spacing: gap,
+          children: [
+            previous,
+            Expanded(child: next),
+            nero,
+            togli,
+          ],
+        ),
+      };
     },
   );
 }

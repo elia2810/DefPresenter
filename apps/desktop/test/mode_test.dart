@@ -33,10 +33,8 @@ void main() {
 
   Finder card(String title) =>
       find.byWidgetPredicate((w) => w is OptionCard && w.title == title);
-  Finder page(String name) => find.widgetWithText(NavItem, name);
   Future<void> settings(WidgetTester tester, String name) async {
-    await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(page(name));
+    await tester.goTo('Impostazioni', name);
   }
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
@@ -57,7 +55,7 @@ void main() {
     await settings(tester, 'Schermo');
     expect(find.text('Sono accesi anche 2 altri output'), findsOneWidget);
     await tapVisible(tester, find.text('Aprili in Completa'));
-    await tester.click(find.widgetWithText(AppButton, 'Passa a Completa'));
+    await tester.click(find.widgetWithText(AppButton, 'Passa a Completa').last);
     expect(tester.container.read(settingsPageProvider), SettingsPage.outputs);
     expect(find.textContaining('TV ingresso'), findsWidgets);
     expect(engine.screens, {

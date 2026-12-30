@@ -20,8 +20,8 @@ import '../widgets/live_preview.dart';
 import '../widgets/projection_bar.dart';
 import '../widgets/projection_panel.dart';
 
-/// Il guscio dell'aspetto da scrivania: schede in cima, riquadri a filo e la
-/// riga di stato in fondo.
+/// Il guscio della Completa: i nomi delle sezioni in cima, o le schede se i
+/// riquadri sono a filo, e la riga di stato in fondo.
 class DeskFrame extends ConsumerStatefulWidget {
   const DeskFrame({
     super.key,
@@ -40,6 +40,13 @@ class DeskFrame extends ConsumerStatefulWidget {
 }
 
 class _DeskFrameState extends ConsumerState<DeskFrame> {
+  static const _names = {
+    Section.songs: 'Canti',
+    Section.bible: 'Bibbia',
+    Section.themes: 'Temi',
+    Section.settings: 'Impostazioni',
+  };
+
   /// Le larghezze mentre si trascina una fessura: si salvano solo alla fine.
   DeskColumns? _dragged;
 
@@ -68,9 +75,11 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final flat = context.shape.isFlat;
       final layout = DeskLayout(
         constraints.biggest,
         _dragged ?? ref.watch(settingsProvider.select((s) => s.deskColumns)),
+        flat: flat,
       );
       final section = Section.values[widget.index];
       final list = switch (section) {
@@ -81,6 +90,12 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
         Section.settings || Section.themes => false,
       };
       final themes = section == Section.themes;
+      // L'aspetto di un canto si modifica dal canto.
+      final shown =
+          themes &&
+              ref.watch(themeEditorProvider.select((d) => d?.song != null))
+          ? Section.songs
+          : section;
       final songs = section == Section.songs;
       final splitters = songs ? layout.forSongs : layout;
       final page = ref.watch(settingsPageProvider).inMode(AppMode.full);
@@ -88,37 +103,52 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
           section == Section.bible &&
           !ref.watch(settingsProvider.select((s) => s.bibleAsList));
       return ColoredBox(
-        color: context.colors.sky,
+        color: context.colors.page,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            IndexedStack(
+            SectionStack(
               index: widget.index,
-              sizing: StackFit.expand,
-              children: widget.sections(layout),
+              sections: widget.sections(layout),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: DeskTabs(
-                tabs: const {
-                  Section.songs: 'Canti',
-                  Section.bible: 'Bibbia',
-                  Section.themes: 'Temi',
-                  Section.settings: 'Impostazioni',
-                },
-                // L'aspetto di un canto si modifica dal canto.
-                value:
-                    themes &&
-                        ref.watch(
-                          themeEditorProvider.select((d) => d?.song != null),
-                        )
-                    ? Section.songs
-                    : section,
-                onChanged: ref.read(sectionProvider.notifier).goTo,
+            if (flat)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: DeskTabs(
+                  tabs: _names,
+                  value: shown,
+                  onChanged: ref.read(sectionProvider.notifier).goTo,
+                ),
+              )
+            else ...[
+              Positioned(
+                left: 24,
+                right: 24,
+                top: DeskLayout.namesTop,
+                child: TitleStrip<Section>(
+                  titles: _names,
+                  value: shown,
+                  onChanged: ref.read(sectionProvider.notifier).goTo,
+                ),
               ),
-            ),
+              if (section == Section.settings)
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  top: DeskLayout.namesTop + DeskLayout.names + 2,
+                  child: TitleStrip<SettingsPage>(
+                    second: true,
+                    titles: {
+                      for (final page in SettingsPage.of(AppMode.full))
+                        page: page.label,
+                    },
+                    value: page,
+                    onChanged: ref.read(settingsPageProvider.notifier).open,
+                  ),
+                ),
+            ],
             // L'editor dei temi prende tutto il posto: lo schermo si comanda dalla
             // riga in fondo e con i tasti.
             if (themes)
@@ -275,6 +305,7 @@ class _Status extends ConsumerWidget {
     final remote = ref.watch(remoteProvider).value;
     final devices = remote?.devices.where((d) => d.connected).length ?? 0;
     return DeskStatus(
+      live: live != null,
       main: live == null ? title : 'In proiezione: $title, $detail',
       // Dove manca il riquadro della proiezione si deve poter togliere tutto.
       action: live != null && ref.watch(sectionProvider) == Section.themes
@@ -289,7 +320,7 @@ class _Status extends ConsumerWidget {
                   style: TextStyles.label.copyWith(
                     color: state.hovered
                         ? context.colors.ink
-                        : context.colors.highlight,
+                        : context.colors.live,
                   ),
                 ),
               ),

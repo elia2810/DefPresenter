@@ -6,7 +6,7 @@ import 'package:defpresenter_desktop/src/state/settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:presenter_ui/presenter_ui.dart' show NavItem;
+import 'package:presenter_ui/presenter_ui.dart' show Ground;
 
 import 'fake_engine.dart';
 import 'remote_test.dart' show away, phone, tablet;
@@ -20,18 +20,16 @@ void main() {
     matchesGoldenFile('goldens/$name.png'),
   );
 
-  AppSettings light([AppSettings settings = const AppSettings()]) =>
-      settings.copyWith(
-        appearance: settings.appearance.copyWith(brightness: Brightness.light),
-      );
+  AppSettings light([AppSettings settings = const AppSettings()]) => settings
+      .copyWith(appearance: settings.appearance.copyWith(ground: Ground.light));
 
   Future<void> showSong(WidgetTester tester) async {
-    await tester.click(find.text('Canto di esempio'));
+    await tester.openSong('Canto di esempio');
     await tester.click(tester.block('Ritornello').first);
   }
 
   Future<void> openJohn(WidgetTester tester) async {
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(tester.button('Giovanni'));
     await tester.tap(tester.button('Versetto 2').first);
     await tester.pump(const Duration(milliseconds: 80));
@@ -52,33 +50,33 @@ void main() {
     await tester.openApp(settings: const AppSettings(blocksInGrid: true));
     await showSong(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
-    await tester.click(find.text('Canto di lode'));
-    await check(tester, 'songs_grid_other_open');
+    await tester.pumpAndSettle();
+    await check(tester, 'songs_black');
+    await tester.click(tester.button('Chiudi il canto'));
+    await check(tester, 'songs_live');
   });
 
   testWidgets('Bibbia', (tester) async {
     await tester.openApp();
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await check(tester, 'bible_table');
     await tester.openApp(settings: light());
     await openJohn(tester);
     await check(tester, 'bible_table_light');
     await tester.openApp(size: const Size(900, 560));
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(tester.button('Salmi'));
     await check(tester, 'bible_table_arrows');
     await tester.openApp(settings: const AppSettings(bibleAsList: true));
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(find.text('Genesi'));
     await check(tester, 'bible_list');
   });
 
   testWidgets('impostazioni', (tester) async {
     await tester.openApp();
-    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.goTo('Impostazioni');
     await check(tester, 'settings_appearance');
-    await tester.click(find.text('Sfondo'));
-    await check(tester, 'settings_wallpaper');
     await tester.click(find.text('Canti e Bibbia'));
     await check(tester, 'settings_reading');
   });
@@ -86,13 +84,13 @@ void main() {
   testWidgets('temi e modalità', (tester) async {
     const size = Size(1440, 864);
     await tester.openApp(size: size, still: true);
-    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.goTo('Impostazioni');
     await tester.click(find.text('Temi'));
     await check(tester, 'settings_themes');
     await tester.click(find.text('Chiaro').last);
     await check(tester, 'settings_themes_light');
-    await tester.click(find.widgetWithText(NavItem, 'Aspetto'));
-    await tester.click(find.text('Passa a Completa'));
+    await tester.click(tester.named('Aspetto'));
+    await tester.click(find.text('Passa a Completa').first);
     await check(tester, 'mode_dialog');
   });
 
@@ -102,10 +100,10 @@ void main() {
       projectorName: 'EPSON PJ',
     );
     final engine = await tester.openApp(settings: settings);
-    await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.widgetWithText(NavItem, 'Schermo'));
+    await tester.goTo('Impostazioni');
+    await tester.click(tester.named('Schermo'));
     await check(tester, 'settings_projector');
-    await tester.click(tester.button('Torna ai canti'));
+    await tester.goTo('Canti');
     await showSong(tester);
     engine.setProjector(
       ProjectorStatus.disconnected,
@@ -121,7 +119,7 @@ void main() {
     final engine = await tester.openApp(
       settings: const AppSettings(remoteOn: true),
     );
-    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.goTo('Impostazioni');
     await tester.click(find.text('Telefoni'));
     engine.setRemoteState(
       fakeRemote(enabled: true, devices: [phone, tablet, away]),
@@ -149,8 +147,8 @@ void main() {
     await tester.openApp(size: size);
     await openJohn(tester);
     await check(tester, 'small_bible');
-    await tester.click(tester.button('Torna ai canti'));
-    await tester.click(tester.button('Apri le impostazioni'));
+    await tester.goTo('Canti');
+    await tester.goTo('Impostazioni');
     await check(tester, 'small_settings');
   });
 }

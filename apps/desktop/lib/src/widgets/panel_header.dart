@@ -5,6 +5,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 class PanelHeader extends StatelessWidget {
   const PanelHeader({
     super.key,
+    this.eyebrow = '',
     required this.title,
     this.subtitle,
     this.actions = const [],
@@ -12,6 +13,8 @@ class PanelHeader extends StatelessWidget {
     required this.onClose,
   });
 
+  /// Una riga piccola sopra al titolo.
+  final String eyebrow;
   final String title;
   final Widget? subtitle;
 
@@ -21,13 +24,32 @@ class PanelHeader extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) =>
-      context.shape.isDesk ? _bar() : _title();
+  Widget build(BuildContext context) => switch (context.shape.look) {
+    AppLook.simple => _drill(),
+    AppLook.metro => _title(),
+    AppLook.desk => _bar(),
+  };
 
   Widget _close() => NumberButton(
     icon: IconPaths.close,
     semanticLabel: closeLabel,
     onTap: onClose,
+  );
+
+  Widget _name(TextStyle style) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (eyebrow.isNotEmpty) Eyebrow(eyebrow),
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      ),
+    ],
   );
 
   Widget _bar() => Column(
@@ -43,24 +65,52 @@ class PanelHeader extends StatelessWidget {
   );
 
   Widget _title() => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 24, 24, 14),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+    padding: const EdgeInsets.fromLTRB(18, 12, 10, 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: TextStyles.title),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _name(
+                TextStyles.drill.copyWith(letterSpacing: -0.4, height: 1.25),
               ),
-              ?subtitle,
-            ],
-          ),
+            ),
+            ...actions,
+            _close(),
+          ],
         ),
-        Row(spacing: 8, children: [...actions, _close()]),
+        ?subtitle,
+      ],
+    ),
+  );
+
+  /// Prende il posto dei nomi in alto, con la freccia per tornare indietro.
+  Widget _drill() => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 16,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: AppButton(
+                icon: IconPaths.previous,
+                semanticLabel: closeLabel,
+                height: Metrics.touch,
+                onTap: onClose,
+              ),
+            ),
+            Expanded(child: _name(TextStyles.drill)),
+            ...actions,
+          ],
+        ),
+        ?subtitle,
       ],
     ),
   );
@@ -76,7 +126,8 @@ class EmptyMessage extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     // Allineata al testo delle righe di un elenco.
     padding: context.shape(
-      const EdgeInsets.symmetric(horizontal: 36, vertical: 24),
+      const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
+      const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     ),
     child: Text(

@@ -75,7 +75,7 @@ class ScreenPage extends ConsumerWidget {
               InfoRow(title: title, detail: detail),
           ],
         ),
-        const _OtherOutputs(),
+        const Bare(_OtherOutputs()),
         const _Rest(),
       ],
     );
@@ -163,7 +163,7 @@ class _Rest extends ConsumerWidget {
       title: title,
       selected: selected,
       preview: ClipRRect(
-        borderRadius: BorderRadius.circular(context.shape.small),
+        borderRadius: BorderRadius.circular(context.shape.picture),
         child: AspectRatio(aspectRatio: 16 / 9, child: preview),
       ),
       onTap: tap,

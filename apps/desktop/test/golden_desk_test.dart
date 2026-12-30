@@ -21,8 +21,12 @@ void main() {
     matchesGoldenFile('goldens/$name.png'),
   );
 
-  AppSettings desk([Brightness brightness = Brightness.dark]) => AppSettings(
-    appearance: Appearance(look: AppLook.desk, brightness: brightness),
+  AppSettings desk([
+    Ground ground = Ground.gray,
+    AppLook look = AppLook.metro,
+  ]) => AppSettings(
+    fullLook: look,
+    appearance: Appearance(look: look, ground: ground),
   );
 
   Future<void> showSong(WidgetTester tester) async {
@@ -30,8 +34,10 @@ void main() {
     await tester.click(tester.block('Ritornello').first);
   }
 
-  Finder tab(String label) =>
-      find.ancestor(of: find.text(label), matching: find.byType(Pressable));
+  Finder tab(String label) => find.descendant(
+    of: find.byWidgetPredicate((w) => w is TitleStrip || w is DeskTabs),
+    matching: find.text(label),
+  );
 
   testWidgets('scelta della modalità', (tester) async {
     await tester.openApp(settings: AppSettings.fromMap({}));
@@ -41,10 +47,10 @@ void main() {
   });
 
   testWidgets('canti', (tester) async {
-    for (final brightness in Brightness.values) {
-      await tester.openApp(settings: desk(brightness));
+    for (final ground in Ground.values) {
+      await tester.openApp(settings: desk(ground));
       await showSong(tester);
-      await check(tester, 'desk_song_${brightness.name}');
+      await check(tester, 'desk_song_${ground.name}');
     }
     await tester.openApp(settings: desk().copyWith(songsAsSlides: true));
     await tester.click(find.byType(ListRow).at(4));
@@ -73,6 +79,25 @@ void main() {
     await check(tester, 'desk_bible_list');
   });
 
+  testWidgets('stile Da scrivania', (tester) async {
+    for (final ground in [Ground.gray, Ground.light]) {
+      await tester.openApp(settings: desk(ground, AppLook.desk));
+      await showSong(tester);
+      await check(tester, 'flat_song_${ground.name}');
+    }
+    await tester.click(tab('Bibbia').first);
+    await check(tester, 'flat_bible');
+    await tester.openApp(
+      settings: desk(Ground.gray, AppLook.desk),
+      still: true,
+    );
+    await tester.click(tab('Impostazioni').first);
+    await tester.click(tester.named('Aspetto'));
+    await check(tester, 'flat_settings');
+    await tester.click(tab('Temi').first);
+    await check(tester, 'flat_themes');
+  });
+
   testWidgets('impostazioni', (tester) async {
     await tester.openApp(settings: desk(), still: true);
     await tester.click(tab('Impostazioni').first);
@@ -81,7 +106,7 @@ void main() {
       ('Canti e Bibbia', 'library'),
       ('Telefoni', 'remote'),
     ]) {
-      await tester.click(find.widgetWithText(NavItem, page));
+      await tester.click(tester.named(page));
       await check(tester, 'desk_settings_$name');
     }
   });
@@ -227,20 +252,20 @@ void main() {
       still: true,
     );
     await tester.click(tab('Impostazioni').first);
-    await tester.click(find.widgetWithText(NavItem, 'Schermo d’attesa'));
+    await tester.click(tester.named('Schermo d’attesa'));
     await check(tester, 'desk_free_idle');
   });
 
   testWidgets('categorie e scaletta', (tester) async {
-    for (final brightness in Brightness.values) {
+    for (final ground in Ground.values) {
       final engine = FakeEngine();
       await engine.fillCategories();
-      await tester.openApp(settings: desk(brightness), engine: engine);
+      await tester.openApp(settings: desk(ground), engine: engine);
       await tester.click(
         find.widgetWithText(ListRow, 'Canto di esempio').first,
       );
       await tester.click(tester.block('Ritornello').first);
-      await check(tester, 'desk_categories_${brightness.name}');
+      await check(tester, 'desk_categories_${ground.name}');
     }
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.click(find.byType(ListRow).first);
@@ -250,19 +275,19 @@ void main() {
   });
 
   testWidgets('temi', (tester) async {
-    for (final brightness in Brightness.values) {
+    for (final ground in Ground.values) {
       final engine = FakeEngine();
       await engine.fillCategories();
       await engine.setCategoryTheme(3, 'stelle');
       await tester.openApp(
-        settings: desk(brightness),
+        settings: desk(ground),
         engine: engine,
         still: true,
         size: const Size(1440, 860),
       );
       await tester.click(tab('Temi').first);
       await tester.click(find.text('Notte di stelle'));
-      await check(tester, 'desk_themes_${brightness.name}');
+      await check(tester, 'desk_themes_${ground.name}');
     }
     await tester.click(tab('Canti').first);
     await tester.click(

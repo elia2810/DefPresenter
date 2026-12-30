@@ -133,8 +133,11 @@ class PicksBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ids = ref.watch(songPicksProvider) ?? const [];
     final none = ids.isEmpty;
-    return ColoredBox(
-      color: context.colors.card,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.card,
+        borderRadius: BorderRadius.circular(context.shape(32, 0)),
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: context.shape(20, 8),

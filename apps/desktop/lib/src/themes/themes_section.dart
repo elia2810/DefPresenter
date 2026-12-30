@@ -39,7 +39,12 @@ class ThemesSection extends ConsumerWidget {
           Expanded(
             child: ListView.separated(
               scrollDirection: narrow ? Axis.horizontal : Axis.vertical,
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.fromLTRB(
+                context.shape(10, 10, 8),
+                context.shape(2, 2, 8),
+                context.shape(10, 10, 8),
+                10,
+              ),
               itemCount: themes.length,
               separatorBuilder: (_, _) => const SizedBox.square(dimension: 8),
               itemBuilder: (context, i) => SizedBox(
@@ -74,14 +79,17 @@ class ThemesSection extends ConsumerWidget {
           rect: layout.themes,
           child: narrow
               ? Column(
-                  spacing: Splitter.thickness,
+                  spacing: Splitter.thicknessOf(context.shape),
                   children: [
-                    SizedBox(height: 176, child: gallery),
+                    SizedBox(
+                      height: context.shape(182, 182, 176),
+                      child: gallery,
+                    ),
                     Expanded(child: view),
                   ],
                 )
               : Row(
-                  spacing: Splitter.thickness,
+                  spacing: Splitter.thicknessOf(context.shape),
                   children: [
                     SizedBox(width: 184, child: gallery),
                     Expanded(child: view),

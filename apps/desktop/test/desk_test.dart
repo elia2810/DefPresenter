@@ -12,13 +12,13 @@ import 'support.dart';
 
 /// La scelta dell'aspetto, e le stesse cose fatte da scrivania.
 void main() {
-  const desk = AppSettings(appearance: Appearance(look: AppLook.desk));
+  const desk = AppSettings(appearance: Appearance(look: AppLook.metro));
 
   AppLook look(WidgetTester tester) =>
       PresenterTheme.of(tester.element(find.byType(Scaffold))).shape.look;
 
   Finder tab(String label) => find.descendant(
-    of: find.byType(DeskTabs<Section>),
+    of: find.byWidgetPredicate((w) => w is TitleStrip || w is DeskTabs),
     matching: find.text(label),
   );
 
@@ -42,12 +42,12 @@ void main() {
       expect(look(tester), AppLook.simple);
 
       await tester.click(find.text('Completa'));
-      expect(look(tester), AppLook.desk);
+      expect(look(tester), AppLook.metro);
       expect(engine.saved['look'], isNull, reason: 'non ha ancora confermato');
 
       await tester.click(find.text('Inizia con Completa'));
       expect(find.text('Come userai DefPresenter?'), findsNothing);
-      expect(engine.saved['look'], 'desk');
+      expect(engine.saved['look'], 'metro');
       expect(AppSettings.fromMap(engine.saved).asksLook, isFalse);
     });
 
@@ -63,19 +63,19 @@ void main() {
     testWidgets('poi si cambia nelle impostazioni', (tester) async {
       final engine = await tester.openApp();
       expect(find.text('Come userai DefPresenter?'), findsNothing);
-      await tester.click(tester.button('Apri le impostazioni'));
-      await tester.click(find.text('Passa a Completa'));
+      await tester.goTo('Impostazioni');
+      await tester.click(find.text('Passa a Completa').first);
       expect(look(tester), AppLook.simple, reason: 'prima dice cosa cambia');
       await tester.click(
         find.widgetWithText(AppButton, 'Passa a Completa').last,
       );
-      expect(look(tester), AppLook.desk);
-      expect(engine.saved['look'], 'desk');
+      expect(look(tester), AppLook.metro);
+      expect(engine.saved['look'], 'metro');
       expect(find.text('Ora sei in Completa'), findsOneWidget);
       // La sezione resta quella, e dall'avviso si torna indietro subito.
       await tester.click(find.text('Torna a Semplice'));
       expect(look(tester), AppLook.simple);
-      expect(tester.button('Torna ai canti'), findsOneWidget);
+      expect(tester.container.read(sectionProvider), Section.settings);
     });
 
     testWidgets('cambiarlo non butta il canto che si sta scrivendo', (
@@ -94,7 +94,7 @@ void main() {
           ..ask(other)
           ..go();
         await tester.pumpAndSettle();
-        expect(look(tester), other.look);
+        expect(look(tester).mode, other);
         expect(
           tester.widget<TextField>(tester.field('Testo')).controller!.text,
           'appena scritto',
@@ -123,7 +123,7 @@ void main() {
     final old = AppSettings.fromMap({'theme': 'light'}).withHardwareOf(here);
     expect(old.asksLook, isFalse);
     expect(old.appearance.look, AppLook.desk);
-    expect(old.appearance.brightness, Brightness.light);
+    expect(old.appearance.ground, Ground.light);
     expect(old.deskColumns, here.deskColumns);
 
     final recent = AppSettings.fromMap({'look': 'classic'});
@@ -134,13 +134,12 @@ void main() {
   group('da scrivania', () {
     testWidgets('dal canto allo schermo', (tester) async {
       final engine = await tester.openApp(settings: desk);
-      expect(find.byType(SideButton), findsNothing);
       await tester.click(row('Canto di esempio'));
       await tester.click(tester.block('Ritornello').first);
       expect(engine.commands, ['song 5 1']);
       // Nell'elenco, sul blocco. Nel riquadro c'è il nome della strofa.
-      expect(find.widgetWithText(LiveTag, 'In proiezione'), findsNWidgets(2));
-      expect(find.widgetWithText(LiveTag, 'Ritornello'), findsOneWidget);
+      expect(find.byType(LiveDot), findsNWidgets(2));
+      expect(find.text('IN PROIEZIONE'), findsOneWidget);
       expect(
         find.text('In proiezione: Ritornello, Canto di esempio'),
         findsOneWidget,
@@ -255,7 +254,7 @@ void main() {
           for (final page in SettingsPage.of(AppMode.full)) {
             await tester.ensureVisible(find.text(page.label).first);
             await tester.pumpAndSettle();
-            await tester.click(find.widgetWithText(NavItem, page.label));
+            await tester.click(tester.named(page.label));
             expect(
               tester.takeException(),
               isNull,
