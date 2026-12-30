@@ -1,6 +1,6 @@
 /// La versione di questa app. Un test controlla che sia la stessa dei
 /// `pubspec.yaml` delle due app: si alzano insieme, vedi `docs/rilascio.md`.
-const appVersion = '0.4.0-beta.1';
+const appVersion = '0.4.0-beta.2';
 
 /// Vero se [version] viene dopo [than]. Una beta, come "1.2.3-beta.1", viene
 /// prima della sua versione definitiva. Ciò che non si capisce non è mai più

@@ -63,7 +63,7 @@ jobs:
             echo '<!-- fine novità -->'
             echo
             if [[ $version == *-* ]]; then
-              echo '**Questa è una versione di prova.** Se hai già DefPresenter, prima salva una copia: **Impostazioni**, **Libreria**, **Salva una copia**. Dopo il primo avvio la libreria non si apre più con la versione precedente.'
+              echo '**Questa è una versione di prova.** Se hai già DefPresenter, prima salva una copia: **Impostazioni**, **Canti e Bibbia**, **Salva una copia**. Dopo il primo avvio la libreria non si apre più con la versione precedente.'
               echo
             fi
             echo "- **Windows:** scarica \`DefPresenter-$version.exe\` e aprilo."
