@@ -1,3 +1,4 @@
+import 'package:defpresenter_desktop/src/state/songs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,9 +52,10 @@ void main() {
     await tester.click(find.text('Canto di esempio'));
     await tester.click(tester.block('Strofa 2'));
 
+    await tester.click(tester.button('Chiudi il canto'));
     await tester.click(find.text('Canto di lode'));
     await tester.click(tester.button('Chiudi il canto'));
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     await tester.click(tester.button('Giovanni'));
     await tester.click(tester.button('Capitolo 3'));
     expect(engine.commands, ['song 5 2']);
@@ -75,7 +77,6 @@ void main() {
     await tester.ensureVisible(tester.block('Strofa 3'));
     await tester.pumpAndSettle();
     await tester.click(tester.block('Strofa 3'));
-    expect(find.text('Fine del canto'), findsOneWidget);
     await tester.tap(tester.button('Fine, del canto'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(engine.commands, ['song 5 4']);
@@ -109,6 +110,7 @@ void main() {
       await key(tester, LogicalKeyboardKey.space);
 
       // Mentre si cerca, il primo Esc esce solo dalla ricerca.
+      await tester.click(tester.button('Chiudi il canto'));
       await tester.tap(find.byType(TextField).hitTestable());
       await tester.pumpAndSettle();
       await key(tester, LogicalKeyboardKey.escape);
@@ -116,7 +118,8 @@ void main() {
       await key(tester, LogicalKeyboardKey.escape);
       expect(engine.commands, ['song 5 0', 'clear']);
 
-      // Il canto resta aperto, pronto per ricominciare.
+      // Il canto è pronto per ricominciare.
+      await tester.click(find.text('Canto di esempio'));
       await key(tester, LogicalKeyboardKey.space);
       expect(engine.state.live!.index, 0);
     });
@@ -125,6 +128,7 @@ void main() {
       final engine = await tester.openApp();
       await tester.click(find.text('Canto di esempio'));
       await key(tester, LogicalKeyboardKey.space);
+      await tester.click(tester.button('Chiudi il canto'));
       final before = engine.commands.length;
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -171,19 +175,20 @@ void main() {
       final engine = await tester.openApp();
       await tester.click(find.text('Canto di esempio'));
       await key(tester, LogicalKeyboardKey.space);
-      // Il primo Tab porta alla ricerca, il secondo alla prima riga.
+      await tester.click(tester.button('Chiudi il canto'));
+      // Con Tab si sceglie un pulsante, ma lo spazio resta della regia.
       await key(tester, LogicalKeyboardKey.tab);
       await key(tester, LogicalKeyboardKey.tab);
       await key(tester, LogicalKeyboardKey.space);
       expect(engine.commands, ['song 5 0', 'next']);
-      expect(find.text('Canto di esempio'), findsNWidgets(3));
+      expect(tester.container.read(openSongProvider), isNull);
     });
 
     testWidgets('dopo un clic i tasti funzionano ancora', (tester) async {
       final engine = await tester.openApp();
-      await tester.click(tester.button('Apri le impostazioni'));
-      await tester.click(find.text('Sfondo'));
-      await tester.click(tester.button('Torna ai canti'));
+      await tester.goTo('Impostazioni');
+      await tester.click(find.text('Rapide'));
+      await tester.goTo('Canti');
       await tester.click(find.text('Canto di esempio'));
       await key(tester, LogicalKeyboardKey.space);
       expect(engine.commands, ['song 5 0']);
@@ -225,7 +230,7 @@ void main() {
     await key(tester, LogicalKeyboardKey.space);
     await key(tester, LogicalKeyboardKey.keyN);
     expect(engine.commands, isEmpty);
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     expect(find.text('Ancora nessuna Bibbia'), findsOneWidget);
   });
 }

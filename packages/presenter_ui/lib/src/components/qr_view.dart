@@ -25,7 +25,7 @@ class QrView extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
-        borderRadius: BorderRadius.circular(Metrics.rowRadius),
+        borderRadius: BorderRadius.circular(Metrics.pictureRadius),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -47,7 +47,7 @@ class QrPainter extends CustomPainter {
     if (side == 0) return;
     final module = size.width / side;
     final paint = Paint()
-      ..color = const Color(0xFF10232B)
+      ..color = const Color(0xFF000000)
       ..isAntiAlias = false;
     // Riga per riga, unendo i quadretti vicini: niente fessure in mezzo.
     for (var y = 0; y < side; y++) {

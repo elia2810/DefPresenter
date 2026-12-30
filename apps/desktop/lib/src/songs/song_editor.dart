@@ -5,6 +5,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
 import '../layout.dart';
+import '../widgets/pane.dart';
 import '../state/editor.dart';
 import '../state/look.dart';
 import '../text.dart';
@@ -278,7 +279,7 @@ class _SongEditorPanelsState extends ConsumerState<SongEditorPanels> {
           rect: layout.editor,
           visible: editing,
           hiddenScale: 0.86,
-          child: Panel(child: _draft == null ? const SizedBox() : _form()),
+          child: Pane(child: _draft == null ? const SizedBox() : _form()),
         ),
         MovingPanel(
           // Senza posto resta nascosta, sopra a chi scrive.
@@ -292,17 +293,22 @@ class _SongEditorPanelsState extends ConsumerState<SongEditorPanels> {
   }
 
   Widget _form() {
-    final desk = context.shape.isDesk;
-    final edge = desk ? 12.0 : 24.0;
+    final desk = context.shape.isDense;
+    final edge = context.shape(0.0, 16.0, 12.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (desk) _header(),
         Padding(
-          padding: EdgeInsets.fromLTRB(edge, edge, edge, context.shape(14, 10)),
+          padding: EdgeInsets.fromLTRB(
+            edge,
+            context.shape(0, 4, 12),
+            edge,
+            context.shape(16, 10),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.shape(14, 10),
+            spacing: context.shape(16, 10),
             children: [if (!desk) _header(), _names(), _modes()],
           ),
         ),
@@ -335,14 +341,26 @@ class _SongEditorPanelsState extends ConsumerState<SongEditorPanels> {
         onTap: _saving || _title.text.trim().isEmpty ? null : _save,
       ),
     ];
-    if (context.shape.isDesk) return DeskBar(title: title, actions: buttons);
+    if (context.shape.isDense) return DeskBar(title: title, actions: buttons);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       spacing: 8,
       children: [
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(title, style: TextStyles.title),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Eyebrow('Scrittura'),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.drill,
+                ),
+              ),
+            ],
           ),
         ),
         ...buttons,
@@ -620,13 +638,7 @@ class _Preview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (shape.isDesk)
-          DeskBar(title: count)
-        else
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
-            child: Text(count, style: TextStyles.strong.copyWith(fontSize: 18)),
-          ),
+        DeskBar(title: count),
         Expanded(
           child: ListView.separated(
             padding: shape(
@@ -664,45 +676,44 @@ class _PreviewSlide extends ConsumerWidget {
     );
   }
 
-  Widget _slide(BuildContext context, SlideContent slide, SlideTheme theme) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(context.shape(12, 0)),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: SlideView(slide, theme: theme),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: Text(
-                    slide.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyles.label.copyWith(
-                      color: context.colors.verseMark(
-                        VerseKind.of(slide.label),
-                      ),
-                    ),
-                  ),
+  Widget _slide(
+    BuildContext context,
+    SlideContent slide,
+    SlideTheme theme,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 6,
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(context.shape.picture),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: SlideView(slide, theme: theme),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Text(
+                slide.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyles.label.copyWith(
+                  color: context.colors.verseMark(VerseKind.of(slide.label)),
                 ),
-                if (SlideLayout.of(slide, theme).isSmall)
-                  Text(
-                    'Testo piccolo, meglio dividerla',
-                    style: TextStyles.small.copyWith(
-                      color: context.colors.highlight,
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
-        ],
-      );
+            if (SlideLayout.of(slide, theme).isSmall)
+              Text(
+                'Testo piccolo, meglio dividerla',
+                style: TextStyles.small.copyWith(color: context.colors.live),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
 }

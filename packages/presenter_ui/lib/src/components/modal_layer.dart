@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 
 import '../motion/entrance.dart';
 import '../motion/motion.dart';
-import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'panel.dart';
 
@@ -16,6 +15,7 @@ class ModalLayer extends StatefulWidget {
     super.key,
     required this.label,
     this.maxWidth = 600,
+    this.alignment = Alignment.center,
     this.onDismiss,
     required this.child,
   });
@@ -23,6 +23,9 @@ class ModalLayer extends StatefulWidget {
   /// Per i lettori di schermo.
   final String label;
   final double maxWidth;
+
+  /// Sul telefono in basso, vicino al pollice.
+  final Alignment alignment;
 
   /// Con il tasto Esc. Con `null` non si può chiudere così.
   final VoidCallback? onDismiss;
@@ -73,16 +76,17 @@ class _ModalLayerState extends State<ModalLayer> {
             tween: Tween(begin: 0.0, end: 1.0),
             builder: (context, value, child) =>
                 Opacity(opacity: value, child: child),
-            child: const BlockSemantics(
+            child: BlockSemantics(
               child: AbsorbPointer(
-                child: ColoredBox(color: PresenterColors.veil),
+                child: ColoredBox(color: context.colors.veil),
               ),
             ),
           ),
           FocusScope(
             node: _focus,
             onKeyEvent: _onKey,
-            child: Center(
+            child: Align(
+              alignment: widget.alignment,
               child: Padding(
                 padding: EdgeInsets.all(margin),
                 child: ConstrainedBox(

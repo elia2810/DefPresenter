@@ -68,8 +68,8 @@ sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conos
 |---|---|
 | `id`, `name` | Nome scelto dall'utente |
 | `background` | `color`, `drawing`, `image`, `video` o `none`, cioè trasparente: su uno schermo resta nero |
-| `color` | Il fondo, come `#0f3a4a` |
-| `drawing`, `tint` | `hills`, `arches`, `rays`, `stars`; `petrol`, `night`, `plum`, `graphite` |
+| `color` | Il fondo, come `#252528` |
+| `drawing`, `tint` | `hills`, `arches`, `rays`, `stars`; `graphite`, `night`, `plum`, `dusk` |
 | `image`, `video` | Il nome di un file, mai un percorso |
 | `dim` | Quanto scurire lo sfondo, da 0 a 80 |
 | `elements` | Ciò che c'è sopra, dal più lontano al più vicino |

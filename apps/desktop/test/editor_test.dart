@@ -41,7 +41,7 @@ void main() {
     await write(tester, 'Titolo', ' Canto nuovo ');
     await tester.click(find.text('Salva'));
     expect(find.text('Nuovo canto').hitTestable(), findsNothing);
-    expect(find.text('Canto nuovo').hitTestable(), findsNWidgets(2));
+    expect(find.text('Canto nuovo').hitTestable(), findsOneWidget);
     expect(await engine.songCount(), 9);
   });
 
@@ -270,9 +270,10 @@ void main() {
     await tester.click(tester.block('Strofa 1'));
     await tester.click(tester.button('Altre azioni sul canto'));
     await tester.click(find.text('Duplica'));
-    expect(find.text('Canto di esempio (copia)'), findsNWidgets(2));
+    expect(find.text('Canto di esempio (copia)'), findsWidgets);
 
-    await tester.click(find.text('Canto di esempio').first);
+    await tester.click(tester.button('Chiudi il canto'));
+    await tester.openSong('Canto di esempio');
     await tester.click(tester.button('Altre azioni sul canto'));
     await tester.click(find.text('Elimina…'));
     expect(find.textContaining('finché non lo togli'), findsOneWidget);
@@ -303,6 +304,6 @@ void main() {
     await write(tester, 'Titolo', 'Il primo');
     await tester.click(find.text('Salva'));
     expect(find.text('Ancora nessun canto').hitTestable(), findsNothing);
-    expect(find.text('Il primo').hitTestable(), findsNWidgets(2));
+    expect(find.text('Il primo').hitTestable(), findsOneWidget);
   });
 }

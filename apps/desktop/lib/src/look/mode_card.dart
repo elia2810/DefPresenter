@@ -63,7 +63,7 @@ class _ModePainter extends CustomPainter {
           Paint()..color = color,
         );
     final c = colors;
-    box(0, 0, 320, 180, 0, c.sky);
+    box(0, 0, 320, 180, 0, c.page);
     final names = mode == AppMode.simple ? 3 : 4;
     for (var i = 0; i < names; i++) {
       box(20 + i * 58, 16, 46, 9, 2, i == 0 ? c.ink : c.line);

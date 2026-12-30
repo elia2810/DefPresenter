@@ -1,7 +1,7 @@
 @Tags(['golden'])
 library;
 
-import 'package:flutter/widgets.dart';
+import 'package:defpresenter_remote/src/state/navigation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, TextField;
 import 'package:presenter_protocol/presenter_protocol.dart';
@@ -18,7 +18,7 @@ void main() {
     matchesGoldenFile('goldens/$name.png'),
   );
 
-  Map<String, String> driving([String theme = 'dark']) => {
+  Map<String, String> driving([String theme = 'gray']) => {
     ...known(mode: 'drive', token: true),
     'theme': theme,
   };
@@ -32,7 +32,7 @@ void main() {
     await tester.click(find.text('PC sala'));
     await check(tester, 'phone_mode');
     await tester.openApp(memory: known());
-    await tester.click(find.text('Comando'));
+    await tester.goTo(Section.drive);
     await tester.enterText(find.byType(TextField).hitTestable(), '482931');
     await tester.settle();
     await tester.click(find.text('Sblocca il comando'));
@@ -42,7 +42,10 @@ void main() {
   testWidgets('Specchio', (tester) async {
     for (final (name, size) in [('phone', phoneSize), ('wide', wideTablet)]) {
       final app = await tester.openApp(
-        memory: known(mode: 'mirror'),
+        memory: {
+          ...known(mode: 'mirror'),
+          'mirror': 'full',
+        },
         size: size,
       );
       app.pc.setState(
@@ -62,6 +65,10 @@ void main() {
       await tester.settle();
       await tester.click(find.byType(SlideStage));
       await check(tester, '${name}_mirror');
+      if (size == phoneSize) {
+        await tester.back();
+        await check(tester, 'phone_mirror_page');
+      }
     }
     await tester.openApp(size: wideTablet);
     await tester.click(find.text('PC sala'));
@@ -90,10 +97,10 @@ void main() {
 
   testWidgets('Comando', (tester) async {
     for (final (name, size, theme) in [
-      ('phone', phoneSize, 'dark'),
+      ('phone', phoneSize, 'gray'),
       ('phone_light', phoneSize, 'light'),
-      ('wide', wideTablet, 'dark'),
-      ('tall', tallTablet, 'dark'),
+      ('wide', wideTablet, 'gray'),
+      ('tall', tallTablet, 'black'),
     ]) {
       final app = await tester.openApp(
         pc: FakePc()..allows = true,
@@ -108,11 +115,7 @@ void main() {
       if (size == phoneSize) await tester.back();
       await tester.click(find.text('Bibbia'));
       await check(tester, '${name}_bible');
-      await tester.dragUntilVisible(
-        find.text('Vangeli e Atti'),
-        find.byType(ListView).hitTestable().first,
-        const Offset(0, -80),
-      );
+      await tester.enterText(find.byType(TextField).hitTestable(), 'gio');
       await tester.settle();
       await tester.click(tester.button('Giovanni'));
       await tester.click(find.widgetWithText(TextBlock, 'Versetto 1'));
@@ -126,10 +129,10 @@ void main() {
       memory: driving(),
     );
     await check(tester, 'phone_empty');
-    await tester.click(tester.button('Impostazioni'));
+    await tester.goTo(Section.options);
     await check(tester, 'phone_settings');
     await tester.openApp(memory: known(), size: wideTablet);
-    await tester.click(tester.button('Impostazioni'));
+    await tester.goTo(Section.options);
     await check(tester, 'wide_settings');
   });
 }

@@ -10,8 +10,8 @@ import 'layout.dart';
 import 'link/code_dialog.dart';
 import 'link/link_page.dart';
 import 'link/mode_page.dart';
+import 'mirror/mirror_view.dart';
 import 'platform/phone.dart';
-import 'settings/settings_page.dart';
 import 'state/drive.dart';
 import 'state/link.dart';
 import 'state/navigation.dart';
@@ -19,7 +19,7 @@ import 'state/settings.dart';
 import 'state/update.dart';
 import 'update/update_dialog.dart';
 
-/// Le schermate principali affiancate, e il tasto Indietro di Android.
+/// Le schermate principali, e il tasto Indietro di Android.
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
 
@@ -43,7 +43,7 @@ class _ShellState extends ConsumerState<Shell> {
       (_, _) => _keepScreenOn(),
       fireImmediately: true,
     );
-    ref.listenManual(modeProvider, (_, _) => _keepScreenOn());
+    ref.listenManual(sectionProvider, (_, _) => _keepScreenOn());
   }
 
   @override
@@ -57,7 +57,10 @@ class _ShellState extends ConsumerState<Shell> {
   void _keepScreenOn() {
     final watched =
         ref.read(stageProvider) == Stage.app &&
-        const {Mode.sing, Mode.mirror}.contains(ref.read(modeProvider));
+        const {
+          Section.sing,
+          Section.mirror,
+        }.contains(ref.read(sectionProvider));
     unawaited(ref.read(phoneProvider).keepScreenOn(watched));
   }
 
@@ -91,20 +94,22 @@ class _ShellState extends ConsumerState<Shell> {
       return ref.read(codeRequestProvider.notifier).close;
     }
     switch (ref.watch(stageProvider)) {
-      case Stage.settings:
-        return () => ref.read(settingsOpenProvider.notifier).set(false);
       case Stage.link:
         if (ref.watch(linkWayProvider) != LinkWay.start) {
           return () => ref.read(linkWayProvider.notifier).show(LinkWay.start);
         }
         return null;
       case Stage.app:
-        if (ref.watch(modeProvider) == Mode.mirror) {
-          return ref.read(modeProvider.notifier).choose;
+        final section = ref.watch(sectionProvider);
+        if (section == Section.options) {
+          return () => ref.read(optionsOpenProvider.notifier).set(false);
+        }
+        if (section == Section.mirror && isMirrorFull(context, ref)) {
+          return () => leaveMirror(context, ref);
         }
         // Sul tablet elenco e contenuto si vedono insieme.
         if (FormFactor.of(context).isPhone &&
-            ref.watch(modeProvider) == Mode.drive &&
+            section == Section.drive &&
             ref.watch(openItemProvider) != null) {
           return ref.read(openItemProvider.notifier).close;
         }
@@ -117,7 +122,6 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   Widget build(BuildContext context) {
     final stage = ref.watch(stageProvider);
-    final wallpaper = ref.watch(settingsProvider.select((s) => s.wallpaper));
     final back = _back(context);
     return PopScope(
       canPop: back == null,
@@ -125,19 +129,18 @@ class _ShellState extends ConsumerState<Shell> {
         if (!popped) back?.call();
       },
       child: Scaffold(
+        backgroundColor: context.colors.page,
         resizeToAvoidBottomInset: false,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            SectionSlider(
+            SectionStack(
               index: stage.index,
-              center: 1,
-              wallpaper: Wallpaper(wallpaper),
-              sections: const [
-                LinkPage(),
-                ModePage(),
-                HomePage(),
-                SettingsPage(),
+              sections: [
+                // Cercare i PC in rete serve solo mentre li si sceglie.
+                stage == Stage.link ? const LinkPage() : const SizedBox(),
+                stage == Stage.mode ? const ModePage() : const SizedBox(),
+                stage == Stage.app ? const HomePage() : const SizedBox(),
               ],
             ),
             const CodeDialog(),

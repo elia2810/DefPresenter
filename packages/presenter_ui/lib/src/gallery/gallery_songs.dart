@@ -2,10 +2,7 @@ part of '../../gallery.dart';
 
 /// Elenco che si sposta di lato e blocchi, come nella schermata dei canti.
 class _SongsGallery extends StatefulWidget {
-  const _SongsGallery({required this.onBible, required this.onSettings});
-
-  final VoidCallback onBible;
-  final VoidCallback onSettings;
+  const _SongsGallery();
 
   @override
   State<_SongsGallery> createState() => _SongsGalleryState();
@@ -47,18 +44,6 @@ class _SongsGalleryState extends State<_SongsGallery> {
             visible: open != null,
             hiddenOffset: const Offset(70, 0),
             child: Panel(child: _blocks(open ?? _songs.first, narrow: narrow)),
-          ),
-          _Side(
-            left: true,
-            icon: IconPaths.bible,
-            label: 'Apri la Bibbia',
-            onTap: widget.onBible,
-          ),
-          _Side(
-            left: false,
-            icon: IconPaths.settings,
-            label: 'Apri le impostazioni',
-            onTap: widget.onSettings,
           ),
         ],
       );

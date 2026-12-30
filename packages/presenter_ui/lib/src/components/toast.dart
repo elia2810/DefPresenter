@@ -30,12 +30,10 @@ class Toast extends StatelessWidget {
     final radius = context.shape.popover;
     return CustomPaint(
       painter: PanelShadow(colors.shadow, radius),
-      foregroundPainter: context.shape.isDesk
-          ? PanelBorder(colors.line, radius)
-          : null,
+      foregroundPainter: PanelBorder(colors.line, radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.cardHover,
+          color: colors.card,
           borderRadius: BorderRadius.circular(radius),
         ),
         child: DefaultTextStyle.merge(

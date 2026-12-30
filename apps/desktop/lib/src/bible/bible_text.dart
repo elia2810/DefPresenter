@@ -21,6 +21,7 @@ class BibleText extends ConsumerWidget {
         Padding(
           padding: context.shape(
             const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            const EdgeInsets.fromLTRB(10, 10, 10, 6),
             const EdgeInsets.all(6),
           ),
           child: const _Versions(),
@@ -109,6 +110,7 @@ class _VersesState extends ConsumerState<_Verses> {
     return SingleChildScrollView(
       padding: context.shape(
         const EdgeInsets.fromLTRB(10, 0, 10, 14),
+        const EdgeInsets.fromLTRB(6, 0, 6, 10),
         EdgeInsets.zero,
       ),
       child: Column(

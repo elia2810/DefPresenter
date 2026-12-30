@@ -70,9 +70,9 @@ class MenuButton<T> extends StatelessWidget {
       onTap: open,
       radius: shape.small,
       builder: (context, state) => Surface(
-        color: state.hovered ? colors.card : colors.card.withValues(alpha: 0),
+        color: state.hovered ? colors.cardHover : colors.card,
         radius: shape.small,
-        padding: EdgeInsets.symmetric(horizontal: shape(12, 8)),
+        padding: EdgeInsets.symmetric(horizontal: shape(16, 12, 8)),
         constraints: BoxConstraints(
           minHeight: shape.control,
           maxHeight: shape.control,

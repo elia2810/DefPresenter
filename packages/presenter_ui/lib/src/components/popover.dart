@@ -178,17 +178,19 @@ class _PopoverSurface extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      InPanel(child: Builder(builder: _surface));
+
+  Widget _surface(BuildContext context) {
     final colors = context.colors;
     final radius = context.shape.popover;
     return CustomPaint(
       painter: PanelShadow(colors.shadow, radius),
-      foregroundPainter: context.shape.isDesk
-          ? PanelBorder(colors.line, radius)
-          : null,
+      foregroundPainter: PanelBorder(colors.line, radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: context.shape(colors.cardHover, colors.card),
+          // Come un riquadro: caselle e pulsanti dentro devono vedersi.
+          color: colors.panel,
           borderRadius: BorderRadius.circular(radius),
         ),
         child: DefaultTextStyle.merge(
@@ -208,7 +210,7 @@ class MenuList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.all(context.shape(8, 4)),
+    padding: EdgeInsets.all(context.shape(8, 6, 4)),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,23 +243,20 @@ class MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.shape;
-    final radius = shape(13.0, shape.small);
+    final radius = shape(20.0, 12.0, shape.small);
     return Pressable(
       onTap: onTap,
       radius: radius,
       selected: selected,
       builder: (context, state) => AnimatedContainer(
         duration: context.motion.fixed(Motion.color),
-        constraints: BoxConstraints(minHeight: shape(48, 28)),
+        constraints: BoxConstraints(minHeight: shape(48, 34, 28)),
         padding: EdgeInsets.symmetric(
           horizontal: shape(14, 10),
           vertical: shape(6, 3),
         ),
         decoration: BoxDecoration(
-          color: shape(
-            colors.card,
-            colors.line,
-          ).withValues(alpha: state.hovered ? 1 : 0),
+          color: colors.cardHover.withValues(alpha: state.hovered ? 1 : 0),
           borderRadius: BorderRadius.circular(radius),
         ),
         child: Row(

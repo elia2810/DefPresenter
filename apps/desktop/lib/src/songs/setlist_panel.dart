@@ -20,23 +20,7 @@ class SetlistPanel extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (context.shape.isDesk)
-        const DeskBar(title: 'Scaletta', actions: [ClearSetlistButton()])
-      else
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 10, 2),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text('Scaletta', style: TextStyles.heading),
-                ),
-              ),
-              const ClearSetlistButton(),
-            ],
-          ),
-        ),
+      const DeskBar(title: 'Scaletta', actions: [ClearSetlistButton()]),
       const Expanded(child: SetlistView()),
     ],
   );
@@ -84,25 +68,32 @@ class SetlistView extends ConsumerWidget {
               border: Border(
                 top: BorderSide(
                   width: 2,
-                  color: context.colors.highlight.withValues(
+                  color: context.colors.live.withValues(
                     alpha: dragged.isEmpty ? 0 : 1,
                   ),
                 ),
               ),
             ),
-            child: const EmptyMessage(
-              'Trascina qui i canti, oppure premi + nell’elenco.',
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: shape(16, 0)),
+              child: const EmptyMessage(
+                'Trascina qui i canti, oppure premi + nell’elenco.',
+              ),
             ),
           ),
         ),
         _ => ListView(
           padding: shape(
-            const EdgeInsets.fromLTRB(10, 2, 10, 12),
+            const EdgeInsets.fromLTRB(14, 0, 14, 14),
             EdgeInsets.zero,
           ),
           children: [
             for (final (i, song) in songs.indexed)
-              _SetlistRow(key: ValueKey(song.id), song: song, index: i),
+              Padding(
+                key: ValueKey(song.id),
+                padding: EdgeInsets.only(bottom: shape(6, 0)),
+                child: _SetlistRow(song: song, index: i),
+              ),
           ],
         ),
       },
@@ -111,7 +102,7 @@ class SetlistView extends ConsumerWidget {
 }
 
 class _SetlistRow extends ConsumerWidget {
-  const _SetlistRow({super.key, required this.song, required this.index});
+  const _SetlistRow({required this.song, required this.index});
 
   final SongItem song;
   final int index;
@@ -159,7 +150,7 @@ class _SetlistRow extends ConsumerWidget {
             ref.read(setlistIdsProvider).indexOf(drag.ids.first),
           _ => -1,
         };
-        final line = BorderSide(width: 2, color: context.colors.highlight);
+        final line = BorderSide(width: 2, color: context.colors.live);
         final below = from >= 0 && from < index;
         return DecoratedBox(
           position: DecorationPosition.foreground,

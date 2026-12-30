@@ -7,7 +7,14 @@ import 'package:presenter_protocol/presenter_protocol.dart';
 import 'link.dart';
 import 'navigation.dart';
 
-enum Source { bible, songs }
+enum Source {
+  songs('Canti'),
+  bible('Bibbia');
+
+  const Source(this.label);
+
+  final String label;
+}
 
 final sourceProvider = NotifierProvider<SourceController, Source>(
   SourceController.new,
@@ -237,6 +244,6 @@ class Commands {
 final volumeKeysActiveProvider = Provider<bool>(
   (ref) =>
       ref.watch(stageProvider) == Stage.app &&
-      ref.watch(modeProvider) == Mode.drive &&
+      ref.watch(sectionProvider) == Section.drive &&
       ref.watch(codeRequestProvider) == CodeRequest.closed,
 );

@@ -25,8 +25,13 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - L'app desktop ha due modalità, `AppMode.simple` e `AppMode.full`: Semplice è un sottoinsieme di Completa. La modalità cambia ciò
   che si può modificare, mai ciò che è a schermo: quello che in Semplice manca si dice, con un pulsante per aprirlo in Completa.
   Si passa dall'una all'altra solo da `ModeQuestions`. Una funzione nuova va in Completa; in Semplice solo se serve a tutti.
-- I componenti sono gli stessi e prendono raggi e altezze da `context.shape`: mai due copie di un componente, mai `Metrics` in
-  quelli usati da tutti e due. Diverso è solo il guscio (`shell.dart` e `desk/`).
+- Lo stile è Metro: nomi grandi in alto e schede tonde. `AppLook` è `simple` (Semplice, telefoni e tablet), `metro` (Completa, come
+  nasce) e `desk` (Completa, "Da scrivania"). Sul telefono c'è solo `simple`.
+- I componenti sono gli stessi e prendono raggi e altezze da `context.shape`, con `shape(semplice, completa, [a filo])`: mai due
+  copie di un componente, mai `Metrics` in quelli usati da tutti. `isDense` è la Completa, `isFlat` solo Da scrivania. Diverso è
+  solo il guscio (`shell.dart`, `simple/`, `desk/`).
+- Le schede stanno sulla pagina dentro a una `PageArea`, oppure dentro a un `Panel`: è chi le contiene a decidere il colore.
+- Il petrolio non si usa più, da nessuna parte: i fondi sono grigio scuro, nero o chiaro (`Ground`).
 - Chi scrive un canto vede parti con un'etichetta (`SongBlock`), ma si salva sempre il testo unico con `textOf`. Le parti
   si ricavano dalle slide del motore: `song_blocks.dart` non decide mai dove finisce una slide.
 - Le categorie stanno nell'ordine in cui sono nate, e ne hanno solo un numero di colore: la tinta la dà `colors.category`.
@@ -34,6 +39,7 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Con lo schermo libero la finestra del proiettore resta aperta ma invisibile (`DWMWA_CLOAK`). Mai `SW_HIDE`: Flutter
   smette di disegnare e al ritorno si vede per un attimo la slide di prima.
 - `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. In Semplice sono lo stesso colore.
+- La barra del titolo prende il colore della pagina da `WindowFrame`: da sola Windows la tinge con lo sfondo del desktop.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - Le slide si vedono su più output, ognuno con i suoi temi. Quello `principale` c'è sempre e sta nelle chiavi `projector_*`; gli
   altri in `outputs`. Cosa vede ognuno lo decide solo `rust/server/src/views.rs`: in Dart `themeOn` fa la stessa scelta per le
@@ -120,5 +126,5 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Beta della v0.4 su `release/dev`, fasi 17-19 del piano: output e personalizzazione, modalità Semplice e Completa, stile Metro.
+Beta della v0.4 su `release/dev`, fasi 17-19 del piano: output e personalizzazione, modalità Semplice e Completa, stile Metro. Fatte.
 Poi si unisce in `main` ed esce la 0.4.0.

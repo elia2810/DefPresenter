@@ -18,7 +18,7 @@ class VerseMark extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: context.colors.verseMark(kind),
-      borderRadius: BorderRadius.circular(context.shape(4, 0)),
+      borderRadius: BorderRadius.circular(context.shape(6, 5, 0)),
     ),
     child: SizedBox.square(dimension: context.shape(12, 9)),
   );
@@ -49,11 +49,12 @@ class VerseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.shape;
+    final ink = kind == null ? colors.ink : colors.verseMark(kind);
     final text = Text(
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyles.strong.copyWith(color: colors.bookInk),
+      style: TextStyles.strong.copyWith(color: ink),
     );
     return Pressable(
       onTap: onTap,
@@ -77,7 +78,7 @@ class VerseButton extends StatelessWidget {
                 IconPaths.chevronDown,
                 size: 16,
                 strokeWidth: 2.4,
-                color: colors.bookInk,
+                color: ink,
               ),
           ],
         ),

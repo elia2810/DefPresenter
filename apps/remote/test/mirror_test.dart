@@ -20,6 +20,9 @@ const style = {
 };
 
 void main() {
+  /// Un tablet lasciato a tutto schermo.
+  final full = {...known(mode: 'mirror'), 'mirror': 'full'};
+
   SlideStage stage(WidgetTester tester) =>
       tester.widget(find.byType(SlideStage));
 
@@ -59,8 +62,8 @@ void main() {
   });
 
   testWidgets('un tocco mostra come uscire, poi sparisce', (tester) async {
-    await tester.openApp(memory: known(mode: 'mirror'));
-    expect(find.text('Cambia modalità'), findsNothing);
+    await tester.openApp(memory: full);
+    expect(find.text('Esci'), findsNothing);
     await tester.click(find.byType(SlideStage));
     expect(find.text('Specchio di PC sala'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
@@ -68,18 +71,32 @@ void main() {
     expect(find.text('Specchio di PC sala'), findsNothing);
 
     await tester.click(find.byType(SlideStage));
-    await tester.click(find.text('Cambia modalità'));
-    expect(find.text('Cosa devi fare?').hitTestable(), findsOneWidget);
+    await tester.click(find.text('Esci'));
+    expect(find.text('Gira il telefono').hitTestable(), findsOneWidget);
+    await tester.click(find.text('A tutto schermo'));
+    expect(find.text('Gira il telefono'), findsNothing);
+    // Con Indietro si esce allo stesso modo.
+    expect(await tester.back(), isTrue);
+    expect(find.text('Gira il telefono').hitTestable(), findsOneWidget);
+    expect(await tester.back(), isFalse);
   });
 
-  testWidgets('il tasto Indietro torna alla scelta', (tester) async {
-    await tester.openApp(memory: known(mode: 'mirror'));
+  testWidgets('girando il telefono prende tutto lo schermo', (tester) async {
+    final app = await tester.openApp(memory: known(mode: 'mirror'));
+    app.pc.showSong(1, 0);
+    await tester.settle();
+    expect(find.text('Gira il telefono').hitTestable(), findsOneWidget);
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.settle();
+    expect(find.text('Gira il telefono'), findsNothing);
+    expect(tester.getSize(find.byType(SlideStage)).height, 390);
+    // Da qui, senza una pagina a cui tornare, si sceglie di nuovo.
     expect(await tester.back(), isTrue);
     expect(find.text('Cosa devi fare?').hitTestable(), findsOneWidget);
   });
 
   testWidgets('se il PC non risponde restano le parole', (tester) async {
-    final app = await tester.openApp(memory: known(mode: 'mirror'));
+    final app = await tester.openApp(memory: full);
     app.pc.showSong(1, 0);
     await tester.settle();
     app.pc.turnOff();
@@ -98,10 +115,7 @@ void main() {
       wideTablet,
       tallTablet,
     ]) {
-      final app = await tester.openApp(
-        memory: known(mode: 'mirror'),
-        size: size,
-      );
+      final app = await tester.openApp(memory: full, size: size);
       app.pc.showSong(1, 0);
       await tester.settle();
       final shown = tester.getSize(find.byType(SlideStage));

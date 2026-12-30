@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:defpresenter_desktop/src/songs/category_list.dart';
 import 'package:defpresenter_desktop/src/engine/engine.dart';
 import 'package:defpresenter_desktop/src/state/categories.dart';
 import 'package:defpresenter_desktop/src/state/importer.dart';
@@ -38,7 +39,20 @@ void main() {
   Finder inSetlist(String title) => find.byWidgetPredicate(
     (w) => w is ListRow && w.title == title && w.leading is SizedBox,
   );
-  Finder category(String name) => find.widgetWithText(NavItem, name);
+
+  /// Nella Semplice "Tutti i canti" è solo "Tutti".
+  Finder category(String name) => find.byElementPredicate((element) {
+    final w = element.widget;
+    if (w is NavItem) return w.label == name;
+    return w is CategoryChip &&
+        w.label == (name == 'Tutti i canti' ? 'Tutti' : name) &&
+        element.findAncestorWidgetOfExactType<CategoryChips>() != null;
+  });
+
+  Finder inModal(String category) => find.descendant(
+    of: find.byType(ModalLayer),
+    matching: find.widgetWithText(CategoryChip, category),
+  );
 
   Future<List<int>> setlist(FakeEngine engine) async => [
     for (final song in await engine.setlist()) song.id,
@@ -74,17 +88,12 @@ void main() {
   }
 
   for (final look in AppLook.values) {
-    final desk = look == AppLook.desk;
-    group(look.mode.label, () {
+    group('${look.mode.label}, ${look.label}', () {
       testWidgets('si crea una categoria e ci si mettono i canti', (
         tester,
       ) async {
         final engine = await tester.openApp(settings: settings(look));
-        await tester.click(
-          desk
-              ? tester.button('Nuova categoria')
-              : find.text('Nuova categoria'),
-        );
+        await tester.click(tester.button('Nuova categoria'));
         await tester.enterText(tester.field('Nome'), 'Natale');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
@@ -111,7 +120,9 @@ void main() {
         expect(engine.commands, isEmpty);
         await tester.click(find.text('Fatto'));
         expect(listed(tester), [7]);
-        expect(tester.widget<NavItem>(category('Natale')).trailing, '1');
+        if (look != AppLook.simple) {
+          expect(tester.widget<NavItem>(category('Natale')).trailing, '1');
+        }
         await tester.click(category('Tutti i canti'));
         expect(listed(tester), hasLength(8));
       });
@@ -332,9 +343,8 @@ void main() {
         await tester.click(tester.button('Aggiungi un canto'));
         expect(find.text('In «Natale»'), findsNWidgets(2));
         await tester.click(find.text('Importa file'));
-        CategoryChip chip(String name) => tester.widget<CategoryChip>(
-          find.widgetWithText(CategoryChip, name),
-        );
+        CategoryChip chip(String name) =>
+            tester.widget<CategoryChip>(inModal(name));
         expect(chip('Natale').selected, isTrue);
         expect(chip('Lode').selected, isFalse);
         await tester.enterText(tester.field('Nuova categoria'), 'Dicembre');
@@ -368,7 +378,7 @@ void main() {
         expect(find.text('Li hai già tutti'), findsOneWidget);
         final button = find.widgetWithText(AppButton, 'Metti in categoria');
         expect(tester.widget<AppButton>(button).onTap, isNull);
-        await tester.click(find.widgetWithText(CategoryChip, 'Natale'));
+        await tester.click(inModal('Natale'));
         await tester.click(button);
         expect(import.categories, ['Natale']);
         expect(
@@ -393,13 +403,16 @@ void main() {
         });
         expect(picks(), [3, 4, 5]);
 
-        // Trascinandone uno vanno tutti.
-        await drag(
-          tester,
-          row('Canto di apertura'),
-          tester.getCenter(category('Natale')),
-        );
-        expect(engine.inCategory[3], {7, 3, 4, 5});
+        // Trascinandone uno vanno tutti. Nella Semplice, mentre si sceglie, al
+        // posto delle categorie c'è il pulsante in fondo.
+        if (look != AppLook.simple) {
+          await drag(
+            tester,
+            row('Canto di apertura'),
+            tester.getCenter(category('Natale')),
+          );
+          expect(engine.inCategory[3], {7, 3, 4, 5});
+        }
 
         // Il primo Esc smette di scegliere, lo schermo non cambia.
         await engine.showSong(1, 0);
@@ -475,10 +488,13 @@ void main() {
         size: const Size(620, 600),
       );
       expect(find.byType(NavItem), findsNothing);
-      await tester.click(tester.button('Categoria: Tutti i canti'));
+      final simple = look == AppLook.simple;
+      if (!simple) {
+        await tester.click(tester.button('Categoria: Tutti i canti'));
+      }
       await tester.click(find.text('Natale'));
       expect(listed(tester), [7]);
-      await tester.click(tester.button('Categoria: Natale'));
+      if (!simple) await tester.click(tester.button('Categoria: Natale'));
       await tester.click(find.text('Scaletta'));
       expect(inSetlist('Canto di lode'), findsOneWidget);
       await tester.click(
@@ -488,6 +504,7 @@ void main() {
       await tester.click(inSetlist('Canto di lode'));
       expect(tester.container.read(openSongProvider), 6);
       expect(tester.takeException(), isNull);
+      if (simple) await tester.click(tester.button('Chiudi il canto'));
       // Allargando la finestra torna l'elenco, con la scaletta di fianco.
       tester.view.physicalSize = const Size(1280, 764);
       await tester.pumpAndSettle();
@@ -505,7 +522,7 @@ void main() {
   ) async {
     final engine = await tester.openApp(
       engine: await full(),
-      size: const Size(760, 600),
+      size: const Size(760, 760),
     );
     await drag(
       tester,

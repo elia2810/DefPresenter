@@ -40,7 +40,14 @@ class VersionMenu extends ConsumerWidget {
           ),
       ],
     );
-    // Il testo si allinea al titolo, non il bordo del pulsante.
-    return Transform.translate(offset: const Offset(-12, 0), child: menu);
+    return Align(
+      alignment: Alignment.centerLeft,
+      // Il pulsante della Semplice ha un fondo, gli altri si allineano al titolo
+      // con le parole.
+      child: Transform.translate(
+        offset: Offset(context.shape(0, -12), 0),
+        child: menu,
+      ),
+    );
   }
 }

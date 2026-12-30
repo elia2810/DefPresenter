@@ -69,6 +69,37 @@ extension DesktopTester on WidgetTester {
     await pumpAndSettle();
   }
 
+  /// Un nome in alto, una scheda o una voce dell'elenco delle pagine.
+  Finder named(String name) => find.descendant(
+    of: find.byWidgetPredicate(
+      (w) => w is TitleStrip || w is DeskTabs || w is NavItem,
+    ),
+    matching: find.text(name),
+  );
+
+  /// Apre un canto dall'elenco, scorrendo se serve.
+  Future<void> openSong(String title) async {
+    final row = find.byWidgetPredicate((w) => w is ListRow && w.title == title);
+    if (row.evaluate().isEmpty) {
+      await scrollUntilVisible(
+        row,
+        120,
+        scrollable: find.descendant(
+          of: find.byType(GridView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await pumpAndSettle();
+    }
+    await click(row.first);
+  }
+
+  /// Va a una sezione, e poi a una sua pagina.
+  Future<void> goTo(String section, [String? page]) async {
+    await click(named(section));
+    if (page != null) await click(named(page));
+  }
+
   ProviderContainer get container =>
       ProviderScope.containerOf(element(find.byType(Scaffold)));
 

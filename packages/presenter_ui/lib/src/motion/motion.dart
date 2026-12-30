@@ -22,24 +22,29 @@ abstract final class Motion {
   static const knob = Cubic(0.05, 0.9, 0.1, 1.3);
   static const verseCurve = Cubic(0.05, 0.9, 0.1, 1.02);
 
-  /// Scorrimento tra Bibbia, Canti e Impostazioni.
-  static const section = Duration(milliseconds: 750);
+  /// Ciò che entra sulla pagina: arriva da destra, veloce, e si posa.
+  static const enter = Cubic(0.12, 0.86, 0.22, 1);
+  static const enterFrom = 60.0;
+
+  /// I nomi in alto, quando si cambia sezione.
+  static const names = Duration(milliseconds: 600);
+  static const glide = Cubic(0.32, 0.72, 0, 1);
 
   /// Pannelli che si spostano.
-  static const panel = Duration(milliseconds: 650);
+  static const panel = Duration(milliseconds: 420);
 
   /// Cambio strofa in modalità Canto.
   static const verse = Duration(milliseconds: 700);
 
   /// Pannelli e finestre che si aprono.
-  static const open = Duration(milliseconds: 800);
+  static const open = Duration(milliseconds: 420);
 
-  /// Righe e blocchi che entrano dal basso.
-  static const rise = Duration(milliseconds: 550);
-  static const riseStep = Duration(milliseconds: 50);
+  /// Righe e blocchi che entrano uno dopo l'altro.
+  static const rise = Duration(milliseconds: 420);
+  static const riseStep = Duration(milliseconds: 22);
 
   /// Dopo questo elemento, tutti entrano insieme.
-  static const riseMaxSteps = 14;
+  static const riseMaxSteps = 5;
 
   /// Menu e riquadri accanto a un pulsante.
   static const popover = Duration(milliseconds: 400);
@@ -61,8 +66,6 @@ abstract final class Motion {
 
   /// Dissolvenza tra due sfondi sul proiettore.
   static const backdrop = Duration(milliseconds: 600);
-
-  static const wallpaper = Duration(milliseconds: 700);
 
   /// Colori al passaggio e alla selezione.
   static const color = Duration(milliseconds: 300);

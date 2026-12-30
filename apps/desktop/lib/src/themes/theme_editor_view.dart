@@ -105,7 +105,7 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
       focusNode: _focus,
       onKeyEvent: _onKey,
       child: ColoredBox(
-        color: context.colors.sky,
+        color: context.colors.page,
         child: LayoutBuilder(
           builder: (context, constraints) => constraints.maxWidth < 860
               ? _stacked(context)
@@ -120,7 +120,7 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
     final small = width < 1100;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: shape(0, Splitter.thickness),
+      spacing: Splitter.thicknessOf(shape),
       children: [
         SizedBox(
           width: shape(small ? 230 : 270, small ? 200 : 228),
@@ -188,9 +188,7 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
     ],
   );
 
-  /// Senza angoli: i pannelli dell'editor stanno a filo in tutti e due gli
-  /// aspetti.
-  Widget _surface(Widget child) => Panel(radius: 0, child: child);
+  Widget _surface(Widget child) => Panel(child: child);
 
   Widget _center(BuildContext context) {
     final shape = context.shape;
@@ -208,7 +206,10 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
         ),
       ),
     );
-    return _surface(
+    // Con lo stile Metro la slide sta sulla pagina, senza un riquadro.
+    Widget center(Widget child) =>
+        shape.isFlat ? _surface(child) : PageArea(child: child);
+    return center(
       LayoutBuilder(
         builder: (context, constraints) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -242,26 +243,33 @@ class _Strip extends StatelessWidget {
   final Widget Function(int index) card;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      DeskBar(title: title, actions: actions),
-      SizedBox(
-        height: 148,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.all(8),
-          itemCount: count,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          // Con le scritte ingrandite da Windows la scheda può essere più alta.
-          itemBuilder: (context, i) => SizedBox(
-            width: 144,
-            child: SingleChildScrollView(child: card(i)),
+  Widget build(BuildContext context) => Panel(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DeskBar(title: title, actions: actions),
+        SizedBox(
+          height: 148,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.fromLTRB(
+              context.shape(12, 12, 8),
+              context.shape(0, 0, 8),
+              context.shape(12, 12, 8),
+              8,
+            ),
+            itemCount: count,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            // Con le scritte ingrandite da Windows la scheda può essere più alta.
+            itemBuilder: (context, i) => SizedBox(
+              width: 144,
+              child: SingleChildScrollView(child: card(i)),
+            ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 
@@ -431,13 +439,11 @@ class _Header extends ConsumerWidget {
       ],
     );
     return ColoredBox(
-      color: shape(context.colors.panel, context.colors.card),
-      // Serve al campo del nome.
-      child: Panel(
-        radius: 0,
+      color: shape.isFlat ? context.colors.card : const Color(0x00000000),
+      child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: shape(14, 6),
-          vertical: shape(10, 4),
+          horizontal: shape(6, 6),
+          vertical: shape(8, 8, 4),
         ),
         child: row,
       ),

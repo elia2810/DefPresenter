@@ -32,35 +32,43 @@ class RemotePage extends ConsumerWidget {
         ),
         if (on && remote != null && remote.enabled) ...[
           if (remote.problem case final problem?)
-            InfoRow(title: 'Il collegamento non parte', detail: problem)
+            Bare(InfoRow(title: 'Il collegamento non parte', detail: problem))
           else if (remote.networks.isEmpty)
-            const InfoRow(
-              title: 'Questo PC non è in rete',
-              detail:
-                  'Collegalo allo stesso Wi-Fi dei telefoni, o con un cavo.',
+            const Bare(
+              InfoRow(
+                title: 'Questo PC non è in rete',
+                detail:
+                    'Collegalo allo stesso Wi-Fi dei telefoni, o con un cavo.',
+              ),
             )
           else ...[
-            if (remote.blocked case final reason?) _Blocked(remote, reason),
-            LayoutBuilder(
-              builder: (context, constraints) => constraints.maxWidth < 780
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 12,
-                      children: [
-                        _Pairing(remote),
-                        const _Mirror(beside: false),
-                      ],
-                    )
-                  : IntrinsicHeight(
-                      child: Row(
+            if (remote.blocked case final reason?)
+              Bare(_Blocked(remote, reason)),
+            Bare(
+              LayoutBuilder(
+                builder: (context, constraints) => constraints.maxWidth < 780
+                    ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 12,
                         children: [
-                          Expanded(flex: 8, child: _Pairing(remote)),
-                          const Expanded(flex: 5, child: _Mirror(beside: true)),
+                          _Pairing(remote),
+                          const _Mirror(beside: false),
                         ],
+                      )
+                    : IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 12,
+                          children: [
+                            Expanded(flex: 8, child: _Pairing(remote)),
+                            const Expanded(
+                              flex: 5,
+                              child: _Mirror(beside: true),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+              ),
             ),
           ],
           _Devices(remote.devices),
@@ -231,7 +239,7 @@ class _Mirror extends ConsumerWidget {
           children: [
             ExcludeSemantics(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(context.shape.small),
+                borderRadius: BorderRadius.circular(context.shape.picture),
                 child: SizedBox(
                   width: 142,
                   height: 80,

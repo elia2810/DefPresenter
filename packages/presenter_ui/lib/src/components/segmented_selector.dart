@@ -36,14 +36,16 @@ class SegmentedSelector<T> extends StatelessWidget {
 
   Widget _bar(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: onCard ? context.colors.panel : context.colors.card,
+      color: onCard
+          ? context.colors.panel
+          : context.shape(context.colors.card, context.colors.cardHover),
       borderRadius: BorderRadius.circular(context.shape.field),
-      border: context.shape.isDesk
+      border: context.shape.isFlat
           ? Border.all(color: context.colors.line)
           : null,
     ),
     child: Padding(
-      padding: EdgeInsets.all(context.shape(4, 1)),
+      padding: EdgeInsets.all(context.shape(4, 2, 1)),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         spacing: context.shape(4, 0),
@@ -62,12 +64,23 @@ class SegmentedSelector<T> extends StatelessWidget {
     final colors = context.colors;
     final shape = context.shape;
     final selected = option == value;
+    // Nella Completa il colore è solo di ciò che è in proiezione.
+    final (fill, onFill) = shape(
+      (colors.accent, colors.onAccent),
+      (colors.ink, colors.panel),
+    );
     return Pressable(
       onTap: () => onChanged(option),
       radius: shape.small,
       selected: selected,
       builder: (context, state) => Surface(
-        color: selected ? colors.accent : colors.accent.withValues(alpha: 0),
+        color: fill.withValues(
+          alpha: selected
+              ? 1
+              : state.hovered
+              ? 0.12
+              : 0,
+        ),
         radius: shape.small,
         padding: EdgeInsets.symmetric(
           horizontal: shape(
@@ -76,13 +89,13 @@ class SegmentedSelector<T> extends StatelessWidget {
                 : onCard
                 ? 14
                 : 18,
-            compact ? 8 : 11,
+            compact ? 10 : 14,
           ),
         ),
         constraints: BoxConstraints(
           // Con il bordo resta alto come un pulsante.
-          minHeight: shape.control - shape(0, 2),
-          maxHeight: shape.control - shape(0, 2),
+          minHeight: shape.control - shape(0, 4, 2),
+          maxHeight: shape.control - shape(0, 4, 2),
         ),
         child: Center(
           widthFactor: 1,
@@ -91,9 +104,10 @@ class SegmentedSelector<T> extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: shape(
-              TextStyles.medium,
+              TextStyles.strong,
+              TextStyles.strong,
               TextStyles.body,
-            ).copyWith(color: selected ? colors.onAccent : colors.ink),
+            ).copyWith(color: selected ? onFill : colors.ink),
           ),
         ),
       ),

@@ -15,11 +15,11 @@ class LiveTag extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.live,
-        borderRadius: BorderRadius.circular(shape(8, 2)),
+        borderRadius: BorderRadius.circular(shape(12, 10, 2)),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: shape(10, 6),
+          horizontal: shape(12, 9, 6),
           vertical: shape(3, 1),
         ),
         child: Text(

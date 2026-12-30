@@ -303,7 +303,7 @@ class _SongRow extends StatelessWidget {
       stackBelow: 520,
       trailing: [
         switch (song.status) {
-          ImportStatus.new_ => status('Nuovo', colors.highlight),
+          ImportStatus.new_ => status('Nuovo', colors.live),
           ImportStatus.same => status('Si salta', colors.muted),
           ImportStatus.failed => status('Non entra', colors.muted),
           ImportStatus.different => SegmentedSelector(

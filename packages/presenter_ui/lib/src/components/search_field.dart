@@ -13,7 +13,7 @@ class SearchField extends StatelessWidget {
     this.focusNode,
     this.onChanged,
     this.onSubmitted,
-    this.height = 52,
+    this.height = 48,
   });
 
   final String hint;
@@ -29,16 +29,16 @@ class SearchField extends StatelessWidget {
     final shape = context.shape;
     return Container(
       height: shape(height, shape.control),
-      padding: EdgeInsets.symmetric(horizontal: shape(16, 9)),
+      padding: EdgeInsets.symmetric(horizontal: shape(18, 12, 9)),
       decoration: BoxDecoration(
         color: colors.field,
         borderRadius: BorderRadius.circular(shape.field),
-        border: shape.isDesk ? Border.all(color: colors.line) : null,
+        border: shape.isFlat ? Border.all(color: colors.line) : null,
       ),
       child: Row(
         spacing: shape(12, 8),
         children: [
-          AppIcon(IconPaths.search, color: shape(colors.ink, colors.muted)),
+          AppIcon(IconPaths.search, color: colors.muted),
           Expanded(
             child: TextField(
               controller: controller,

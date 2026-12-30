@@ -99,10 +99,14 @@ void main() {
           settings: settings(look),
           engine: await full(),
           still: true,
-          size: const Size(1400, 860),
+          size: const Size(1400, 1040),
         );
         await openThemes(tester);
-        if (theme != null) await tester.click(card(theme));
+        if (theme != null) {
+          await tester.ensureVisible(card(theme));
+          await tester.pumpAndSettle();
+          await tester.click(card(theme));
+        }
         return engine;
       }
 
@@ -312,7 +316,7 @@ void main() {
           settings: settings(look),
           engine: await full(),
           still: true,
-          size: const Size(1400, 860),
+          size: const Size(1400, 1040),
         );
         Finder row(String title) => find
             .byWidgetPredicate((w) => w is ListRow && w.title == title)

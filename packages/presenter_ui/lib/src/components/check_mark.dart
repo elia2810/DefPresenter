@@ -18,10 +18,10 @@ class CheckMark extends StatelessWidget {
       checked: checked,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: checked ? colors.accent : colors.field,
-          borderRadius: BorderRadius.circular(shape(8, 2)),
+          color: checked ? colors.live : colors.field,
+          borderRadius: BorderRadius.circular(shape(8, 5, 2)),
           border: Border.all(
-            color: checked ? colors.accent : colors.muted,
+            color: checked ? colors.live : colors.muted,
             width: shape(2, 1),
           ),
         ),
@@ -32,7 +32,7 @@ class CheckMark extends StatelessWidget {
                   IconPaths.check,
                   size: shape(16, 12),
                   strokeWidth: 3,
-                  color: colors.onAccent,
+                  color: colors.onLive,
                 )
               : null,
         ),

@@ -39,7 +39,9 @@ class ProjectionBar extends ConsumerWidget {
       container: true,
       label: 'Proiezione',
       child: Panel(
-        padding: EdgeInsets.all(narrow ? 8 : 12),
+        padding: narrow
+            ? EdgeInsets.fromLTRB(context.shape(20, 12, 8), 8, 14, 8)
+            : const EdgeInsets.all(12),
         child: Row(
           spacing: 10,
           children: [

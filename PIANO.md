@@ -84,6 +84,8 @@ I file sono HTML: servono a ricavare misure, colori, tempi e logica. Vanno riscr
 
 ### Valori di design
 
+Valgono fino alla 0.3. Dalla 0.4 lo stile è Metro (fase 19) e i colori sono quelli di `presenter_ui`: niente petrolio.
+
 Font: **Figtree**, incluso nell'app (deve funzionare senza internet).
 
 Tutti i colori neutri derivano da una tinta `h` e da un moltiplicatore di saturazione `m`, in OKLCH. Flutter non ha OKLCH: scrivi in `presenter_ui` una conversione OKLCH → sRGB con test.

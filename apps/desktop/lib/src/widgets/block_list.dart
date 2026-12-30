@@ -62,23 +62,27 @@ class _BlockListState extends State<BlockList> {
   Widget build(BuildContext context) {
     final shape = context.shape;
     final slides = widget.slideOf != null;
-    // Da scrivania i testi stanno a filo, con il fondo che fa da riga.
-    final flush = shape.isDesk && !slides;
-    final gap = flush ? 1.0 : shape(12.0, 10.0);
+    // Con i riquadri a filo anche i testi lo sono, e il fondo fa da riga.
+    final flush = shape.isFlat && !slides;
+    final gap = flush ? 1.0 : shape(12.0, slides ? 10.0 : 6.0, 10.0);
     final minColumn = slides ? 200.0 : 260.0;
     return SingleChildScrollView(
       padding: flush
           ? EdgeInsets.zero
           : shape(
-              const EdgeInsets.fromLTRB(24, 6, 24, 24),
+              const EdgeInsets.only(bottom: 20),
+              const EdgeInsets.fromLTRB(10, 2, 10, 12),
               const EdgeInsets.all(10),
             ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final columns = widget.grid || slides
+          // Nella Semplice, dove c'è posto, le strofe stanno su due colonne.
+          final grid =
+              widget.grid || !shape.isDense && constraints.maxWidth >= 700;
+          final columns = grid || slides
               ? ((constraints.maxWidth + gap) / (minColumn + gap))
                     .floor()
-                    .clamp(1, 8)
+                    .clamp(1, widget.grid || slides ? 8 : 2)
               : 1;
           final count = widget.slides.length;
           final blocks = Column(
@@ -105,7 +109,7 @@ class _BlockListState extends State<BlockList> {
           );
           return flush
               ? ColoredBox(
-                  color: context.colors.sky,
+                  color: context.colors.page,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 1),
                     child: blocks,
@@ -128,13 +132,12 @@ class _BlockListState extends State<BlockList> {
     return RiseIn(
       key: _keys[index],
       index: index,
-      delay: const Duration(milliseconds: 180),
       child: widget.slideOf == null
           ? TextBlock(
               label: slide.label,
               text: slide.text,
               kind: VerseKind.of(slide.label),
-              wide: !widget.grid,
+              wide: !widget.grid && context.shape.isDense,
               status: status,
               onTap: () => widget.onTap(index),
             )

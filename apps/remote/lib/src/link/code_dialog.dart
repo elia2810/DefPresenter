@@ -6,7 +6,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import '../state/link.dart';
 import '../state/navigation.dart';
-import '../widgets/center_panel.dart';
+import '../widgets/page.dart';
 
 /// Il codice a sei cifre, quando si vuole comandare e non si può ancora.
 class CodeDialog extends ConsumerWidget {
@@ -30,7 +30,8 @@ class CodeDialog extends ConsumerWidget {
         ),
         child: ModalLayer(
           label: 'Codice per comandare',
-          maxWidth: 420,
+          maxWidth: 460,
+          alignment: Alignment.bottomCenter,
           child: _Form(taken: request == CodeRequest.taken),
         ),
       ),
@@ -98,37 +99,32 @@ class _FormState extends ConsumerState<_Form> {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Metrics.blockRadius),
+      borderRadius: BorderRadius.circular(28),
       borderSide: BorderSide(color: color, width: 2),
     );
     final edge = _problem == null
         ? colors.card.withValues(alpha: 0)
-        : colors.accent;
+        : colors.live;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Heading(
-              'Serve il codice',
-              widget.taken
-                  ? 'Dal PC ti hanno tolto il permesso di comandare. Il codice '
-                        'è in Impostazioni, Telefoni.'
-                  : 'Lo trovi sul PC, in Impostazioni, Telefoni. Si '
-                        'scrive una volta sola.',
-            ),
+          Heading(
+            'Comando',
+            'Serve il codice',
+            widget.taken
+                ? 'Dal PC ti hanno tolto il permesso di comandare. Il codice '
+                      'è in Impostazioni, Telefoni.'
+                : 'Lo trovi sul PC, in Impostazioni, Telefoni. Si '
+                      'scrive una volta sola.',
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
             children: [
-              ExcludeSemantics(
-                child: Text('Codice a 6 cifre', style: TextStyles.medium),
-              ),
               MergeSemantics(
                 child: Semantics(
                   label: 'Codice a 6 cifre',
@@ -164,7 +160,7 @@ class _FormState extends ConsumerState<_Form> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   problem,
-                  style: TextStyles.medium.copyWith(color: colors.accent),
+                  style: TextStyles.medium.copyWith(color: colors.live),
                 ),
               ),
             ),

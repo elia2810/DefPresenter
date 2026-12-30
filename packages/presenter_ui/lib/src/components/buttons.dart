@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'app_icon.dart';
 import 'icon_paths.dart';
-import 'panel.dart';
 import 'pressable.dart';
 
 /// Pulsante con testo, icona o tutti e due.
@@ -40,7 +38,7 @@ class AppButton extends StatelessWidget {
   /// Per i pulsanti che restano accesi, come "Nero".
   final bool? active;
 
-  /// Solo per l'aspetto classico: da scrivania sono tutti uguali.
+  /// Solo nella Semplice e sul telefono: nella Completa sono tutti uguali.
   final double? height;
   final double? radius;
   final VoidCallback? onTap;
@@ -50,8 +48,8 @@ class AppButton extends StatelessWidget {
     final colors = context.colors;
     final shape = context.shape;
     final height = shape(this.height ?? 48, shape.control);
-    final radius = shape(this.radius ?? shape.field, shape.field);
-    final desk = shape.isDesk;
+    final radius = shape(this.radius ?? height / 2, shape.field);
+    final dense = shape.isDense;
     return Pressable(
       onTap: onTap,
       radius: radius,
@@ -60,8 +58,8 @@ class AppButton extends StatelessWidget {
       builder: (context, state) {
         final (background, foreground) = switch ((active ?? false, primary)) {
           (true, _) => (colors.ink, colors.panel),
-          (_, true) => (colors.accent, colors.onAccent),
-          _ when desk => (
+          (_, true) => (colors.live, colors.onLive),
+          _ when dense => (
             state.hovered ? colors.line : colors.cardHover,
             colors.ink,
           ),
@@ -73,20 +71,21 @@ class AppButton extends StatelessWidget {
           child: AnimatedScale(
             duration: context.motion.fixed(Motion.color),
             curve: Motion.pop,
-            scale: state.pressed && !desk ? 0.97 : 1,
+            scale: state.pressed && !dense ? 0.97 : 1,
             child: Surface(
               color: background,
               radius: radius,
-              ring: desk && !primary ? colors.line : null,
+              ring: shape.isFlat && !primary ? colors.line : null,
               ringWidth: shape(2, 1),
               constraints: BoxConstraints(minHeight: height, minWidth: height),
               padding: EdgeInsets.symmetric(
                 horizontal: label == null
                     ? 0
-                    : shape(compact ? 11 : 18, compact ? 8 : 11),
+                    : shape(compact ? 16 : 20, compact ? 11 : 14, 10),
               ),
               child: DefaultTextStyle.merge(
                 style: shape(
+                  TextStyles.strong,
                   TextStyles.strong,
                   TextStyles.body,
                 ).copyWith(color: foreground),
@@ -106,27 +105,11 @@ class AppButton extends StatelessWidget {
                       ),
                     if (shortcut != null)
                       ExcludeSemantics(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: foreground.withValues(alpha: shape(0.13, 0)),
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: shape(8, 0),
-                              vertical: 3,
-                            ),
-                            child: Text(
-                              shortcut!,
-                              style: TextStyles.strong.copyWith(
-                                fontSize: 13,
-                                height: 1.2,
-                                fontWeight: shape(null, FontWeight.w400),
-                                color: foreground.withValues(
-                                  alpha: shape(1, 0.65),
-                                ),
-                              ),
-                            ),
+                        child: Text(
+                          shortcut!,
+                          style: TextStyles.small.copyWith(
+                            height: 1.2,
+                            color: foreground.withValues(alpha: 0.65),
                           ),
                         ),
                       ),
@@ -162,7 +145,7 @@ class NumberButton extends StatelessWidget {
   /// Si stacca dal fondo di una scheda.
   final bool raised;
 
-  /// Solo per l'aspetto classico.
+  /// Solo nella Semplice e sul telefono.
   final double? height;
   final VoidCallback? onTap;
 
@@ -171,8 +154,8 @@ class NumberButton extends StatelessWidget {
     final colors = context.colors;
     final shape = context.shape;
     final height = shape(this.height ?? shape.control, shape.control);
-    // Da scrivania le icone stanno senza fondo finché non ci si passa sopra.
-    final bare = shape.isDesk && label == null && !selected;
+    // Nella Completa le icone stanno senza fondo finché non ci si passa sopra.
+    final bare = shape.isDense && label == null && !selected;
     return Pressable(
       onTap: onTap,
       radius: shape.small,
@@ -183,7 +166,7 @@ class NumberButton extends StatelessWidget {
             ? colors.accent
             : bare
             ? colors.cardHover.withValues(alpha: state.hovered ? 1 : 0)
-            : shape.isDesk
+            : shape.isDense
             ? (state.hovered ? colors.line : colors.cardHover)
             : state.hovered && raised
             ? Color.lerp(colors.cardHover, colors.ink, 0.1)!
@@ -191,7 +174,7 @@ class NumberButton extends StatelessWidget {
             ? colors.cardHover
             : colors.card,
         radius: shape.small,
-        ring: shape.isDesk && !bare && !selected ? colors.line : null,
+        ring: shape.isFlat && !bare && !selected ? colors.line : null,
         ringWidth: shape(2, 1),
         constraints: BoxConstraints(
           minHeight: height,
@@ -202,14 +185,15 @@ class NumberButton extends StatelessWidget {
           horizontal: label == null
               ? 0
               : raised
-              ? shape(18, 11)
+              ? shape(20, 13)
               : label!.length > 3
-              ? shape(14, 11)
+              ? shape(18, 13)
               : 0,
         ),
         child: DefaultTextStyle.merge(
           style: shape(
-            TextStyles.medium,
+            TextStyles.strong,
+            TextStyles.strong,
             TextStyles.body,
           ).copyWith(color: selected ? colors.onAccent : colors.ink),
           child: Center(
@@ -221,52 +205,6 @@ class NumberButton extends StatelessWidget {
                     strokeWidth: icon == IconPaths.more ? 3.8 : 2,
                   )
                 : Text(label!),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Pulsante ai lati della finestra, per passare da una sezione all'altra.
-class SideButton extends StatelessWidget {
-  const SideButton({
-    super.key,
-    required this.icon,
-    required this.semanticLabel,
-    required this.onTap,
-  });
-
-  final String icon;
-  final String semanticLabel;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Pressable(
-      onTap: onTap,
-      radius: Metrics.sideButtonRadius,
-      semanticLabel: semanticLabel,
-      builder: (context, state) => AnimatedScale(
-        duration: context.motion.fixed(Motion.hover),
-        curve: Motion.pop,
-        scale: state.hovered ? 1.08 : 1,
-        child: CustomPaint(
-          painter: PanelShadow(colors.shadow, Metrics.sideButtonRadius),
-          child: Surface(
-            color: state.hovered ? colors.accent : colors.panel,
-            radius: Metrics.sideButtonRadius,
-            constraints: BoxConstraints.tight(
-              const Size.square(Metrics.sideButton),
-            ),
-            alignment: Alignment.center,
-            child: AppIcon(
-              icon,
-              size: 26,
-              strokeWidth: 1.7,
-              color: state.hovered ? colors.onAccent : colors.ink,
-            ),
           ),
         ),
       ),
@@ -292,12 +230,12 @@ class SwatchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
-    radius: context.shape(24, 3),
+    radius: context.shape(24, 14, 3),
     semanticLabel: semanticLabel,
     selected: selected,
     builder: (context, state) => Surface(
       color: const Color(0x00000000),
-      radius: context.shape(24, 3),
+      radius: context.shape(24, 14, 3),
       ring: selected ? context.colors.ink : null,
       ringWidth: context.shape(3, 2),
       constraints: BoxConstraints.tight(Size.square(context.shape(48, 28))),
@@ -306,7 +244,7 @@ class SwatchButton extends StatelessWidget {
         // Con un bordo si vede anche un colore uguale al fondo.
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(context.shape(15, 1)),
+          borderRadius: BorderRadius.circular(context.shape(15, 9, 1)),
           border: Border.all(color: context.colors.ink.withValues(alpha: 0.3)),
         ),
         child: SizedBox.square(dimension: context.shape(30, 18)),

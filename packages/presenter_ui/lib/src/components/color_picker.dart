@@ -257,18 +257,18 @@ class AnyColorButton extends StatelessWidget {
     alignEnd: true,
     anchor: (context, open) => Pressable(
       onTap: open,
-      radius: context.shape(24, 3),
+      radius: context.shape(24, 14, 3),
       semanticLabel: 'Un altro colore',
       selected: selected,
       builder: (context, state) => Surface(
         color: const Color(0x00000000),
-        radius: context.shape(24, 3),
+        radius: context.shape(24, 14, 3),
         ring: selected ? context.colors.ink : null,
         ringWidth: context.shape(3, 2),
         constraints: BoxConstraints.tight(Size.square(context.shape(48, 28))),
         alignment: Alignment.center,
         child: CustomPaint(
-          painter: _Wheel(context.shape(15, 1)),
+          painter: _Wheel(context.shape(15, 9, 1)),
           child: SizedBox.square(dimension: context.shape(30, 18)),
         ),
       ),

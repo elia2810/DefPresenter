@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import '../motion/motion.dart';
 import '../theme/metrics.dart';
 import '../theme/shape.dart';
 import '../theme/theme.dart';
@@ -38,6 +37,7 @@ class ListRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.twoLines = false,
+    this.wraps = true,
     this.trailing,
     this.marks = const [],
     this.selected = false,
@@ -55,6 +55,10 @@ class ListRow extends StatelessWidget {
   /// Il sottotitolo sta sotto al titolo anche dove le righe sono basse.
   final bool twoLines;
 
+  /// Un titolo lungo va a capo, dove le righe sono alte. In una griglia no: le
+  /// righe sono tutte uguali.
+  final bool wraps;
+
   /// Testo secondario a destra, come "28 capitoli".
   final String? trailing;
 
@@ -71,7 +75,7 @@ class ListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = context.shape;
-    final row = shape.isDesk ? _low(context) : _tall(context);
+    final row = shape.isDense ? _low(context) : _tall(context);
     final action = this.action;
     if (action == null) return row;
     // Accanto alla riga e non dentro, così i lettori di schermo trovano due
@@ -83,10 +87,10 @@ class ListRow extends StatelessWidget {
         Positioned(
           top: 0,
           bottom: 0,
-          right: shape(4, 2),
+          right: shape(12, 8, 2),
           width: _actionWidth(shape),
           child: Center(
-            child: _RowButton(action, onAccent: selected && shape.isDesk),
+            child: _RowButton(action, onAccent: selected && shape.isDense),
           ),
         ),
       ],
@@ -97,7 +101,7 @@ class ListRow extends StatelessWidget {
 
   /// Lo spazio a destra, con il posto per il pulsante.
   double _end(Shape shape) =>
-      action == null ? shape(16, 12) : _actionWidth(shape) + shape(4, 6);
+      action == null ? shape(20, 12) : _actionWidth(shape) + shape(16, 6);
 
   /// Una riga sola, per vederne tante insieme.
   Widget _low(BuildContext context) {
@@ -111,12 +115,23 @@ class ListRow extends StatelessWidget {
       onSecondaryTap: onSecondaryTap,
       radius: context.shape.row,
       selected: selected,
-      builder: (context, state) => ColoredBox(
-        color: selected
-            ? colors.accent
-            : colors.cardHover.withValues(alpha: state.hovered ? 1 : 0),
+      builder: (context, state) => Container(
+        // Tonde e staccate dal bordo, oppure a filo.
+        margin: context.shape(
+          EdgeInsets.zero,
+          const EdgeInsets.fromLTRB(6, 0, 6, 1),
+          EdgeInsets.zero,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? colors.accent
+              : colors.cardHover.withValues(alpha: state.hovered ? 1 : 0),
+          borderRadius: BorderRadius.circular(context.shape.row),
+        ),
         child: SizedBox(
-          height: twoLines ? 46 : 30,
+          height: twoLines
+              ? context.shape(52, 50, 46)
+              : context.shape(34, 34, 30),
           child: Padding(
             padding: EdgeInsets.only(left: 12, right: _end(context.shape)),
             child: Row(
@@ -153,8 +168,10 @@ class ListRow extends StatelessWidget {
                     style: TextStyles.small.copyWith(color: muted),
                   ),
                 // C'è posto per una cosa sola.
-                if (live)
+                if (live && context.shape.isFlat)
                   const LiveTag('In proiezione')
+                else if (live)
+                  const LiveDot(label: 'In proiezione')
                 else if (marks.isNotEmpty)
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -174,24 +191,14 @@ class ListRow extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       onSecondaryTap: onSecondaryTap,
-      radius: Metrics.rowRadius,
+      radius: Metrics.cardRadius,
       selected: selected,
       builder: (context, state) => Surface(
-        color: selected || state.hovered
-            ? colors.card
-            : colors.card.withValues(alpha: 0),
-        ring: selected ? colors.accent : null,
-        radius: Metrics.rowRadius,
-        constraints: const BoxConstraints(minHeight: 60),
-        child: AnimatedPadding(
-          duration: context.motion.fixed(Motion.color),
-          curve: Curves.ease,
-          padding: EdgeInsets.fromLTRB(
-            state.hovered ? 20 : 16,
-            8,
-            _end(context.shape),
-            8,
-          ),
+        color: selected || state.hovered ? colors.cardHover : colors.card,
+        radius: Metrics.cardRadius,
+        constraints: const BoxConstraints(minHeight: 68),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 8, _end(context.shape), 8),
           child: Row(
             spacing: 12,
             children: [
@@ -209,11 +216,15 @@ class ListRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
+                      maxLines: wraps ? null : 1,
+                      overflow: wraps ? null : TextOverflow.ellipsis,
                       style: TextStyles.rowTitle.copyWith(color: colors.ink),
                     ),
                     if (subtitle != null)
                       Text(
                         subtitle!,
+                        maxLines: wraps ? null : 1,
+                        overflow: wraps ? null : TextOverflow.ellipsis,
                         style: TextStyles.small.copyWith(color: colors.muted),
                       ),
                   ],
@@ -271,17 +282,28 @@ class _RowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.shape;
+    // Dove c'è posto il pulsante ha un fondo suo.
+    final filled = !shape.isDense;
     final ink = onAccent
         ? colors.onAccent
         : action.active
-        ? colors.highlight
-        : colors.muted;
+        ? (filled ? colors.onLive : colors.live)
+        : (filled ? colors.ink : colors.muted);
+    final fill = action.active ? colors.live : colors.ink;
     return Pressable(
       onTap: action.onTap,
       radius: shape.small,
       semanticLabel: action.semanticLabel,
       builder: (context, state) => Surface(
-        color: ink.withValues(alpha: state.hovered ? 0.16 : 0),
+        color: filled
+            ? fill.withValues(
+                alpha: action.active
+                    ? 1
+                    : state.hovered
+                    ? 0.18
+                    : 0.08,
+              )
+            : ink.withValues(alpha: state.hovered ? 0.16 : 0),
         radius: shape.small,
         constraints: BoxConstraints.tightFor(
           width: shape(44, 26),

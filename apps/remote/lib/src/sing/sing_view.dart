@@ -15,44 +15,18 @@ class SingView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final form = FormFactor.of(context);
     final live = ref.watch(linkProvider.select((l) => l.live?.live));
-    final name = ref.watch(linkProvider.select((l) => l.pc?.label ?? ''));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: form.gap,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Text(
-                  live?.title ?? name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.strong.copyWith(
-                    fontSize: 20,
-                    height: 1.3,
-                    color: context.colors.ink,
-                  ),
-                ),
-              ),
-              if (live != null)
-                Text(
-                  '${live.index + 1} di ${live.slides.length}',
-                  style: TextStyles.body.copyWith(
-                    fontSize: 15,
-                    color: context.colors.ink,
-                  ),
-                ),
-            ],
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: form.side),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: form.gap,
+        children: [
+          Expanded(
+            child: live == null ? const _Waiting() : _Verses(live, form),
           ),
-        ),
-        Expanded(child: live == null ? const _Waiting() : _Verses(live, form)),
-        const _TextSize(),
-      ],
+          if (live != null) const _TextSize(),
+        ],
+      ),
     );
   }
 }
@@ -80,9 +54,11 @@ class _Verses extends ConsumerWidget {
         sideBySide: form == FormFactor.wide,
         fontSize: form.verseSize * RemoteSettings.textScales[size],
         padding: form.isPhone
-            ? const EdgeInsets.symmetric(horizontal: 22, vertical: 20)
-            : const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-        endText: live.bookId == null ? 'Fine del canto' : 'Fine del brano',
+            ? const EdgeInsets.symmetric(horizontal: 20, vertical: 18)
+            : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        endText: live.bookId == null
+            ? 'Il canto finisce qui.'
+            : 'Il capitolo finisce qui.',
         verses: [
           for (final slide in live.slides)
             Verse(label: slide.label, lines: slide.text.split('\n')),
@@ -96,28 +72,27 @@ class _Waiting extends StatelessWidget {
   const _Waiting();
 
   @override
-  Widget build(BuildContext context) => GrowIn(
-    child: Panel(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              Text(
-                'In attesa del PC',
-                textAlign: TextAlign.center,
-                style: TextStyles.strong.copyWith(fontSize: 24, height: 1.25),
-              ),
-              Text(
-                'Le parole compaiono qui appena parte un canto.',
-                textAlign: TextAlign.center,
-                style: TextStyles.body.copyWith(color: context.colors.muted),
-              ),
-            ],
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Text(
+            'In attesa del PC',
+            style: TextStyles.drill.copyWith(fontSize: 30, height: 36 / 30),
           ),
-        ),
+          Text(
+            'Le parole compaiono qui appena parte un canto. Lo schermo resta '
+            'acceso.',
+            style: TextStyles.body.copyWith(
+              fontSize: 18,
+              color: context.colors.muted,
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -133,36 +108,29 @@ class _TextSize extends ConsumerWidget {
     void set(int size) => ref
         .read(settingsProvider.notifier)
         .change((s) => s.copyWith(textSize: size));
-    return Panel(
-      radius: 22,
-      padding: const EdgeInsets.all(8),
-      child: Row(
-        spacing: 8,
-        children: [
-          _Letter(
-            label: 'Testo più piccolo',
-            size: 16,
-            onTap: size == 0 ? null : () => set(size - 1),
+    return Row(
+      spacing: 8,
+      children: [
+        _Letter(
+          label: 'Testo più piccolo',
+          size: 16,
+          onTap: size == 0 ? null : () => set(size - 1),
+        ),
+        _Letter(
+          label: 'Testo più grande',
+          size: 24,
+          onTap: size == last ? null : () => set(size + 1),
+        ),
+        Expanded(
+          child: Text(
+            'Lo schermo resta acceso',
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyles.small.copyWith(color: context.colors.muted),
           ),
-          _Letter(
-            label: 'Testo più grande',
-            size: 24,
-            onTap: size == last ? null : () => set(size + 1),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: Text(
-                'Dimensione del testo',
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyles.small.copyWith(color: context.colors.muted),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -182,15 +150,15 @@ class _Letter extends StatelessWidget {
       opacity: onTap == null ? 0.4 : 1,
       child: Pressable(
         onTap: onTap,
-        radius: Metrics.blockRadius,
+        radius: Metrics.smallRadius,
         semanticLabel: label,
         builder: (context, state) => AnimatedScale(
           duration: context.motion.fixed(Motion.color),
           scale: state.pressed ? 0.95 : 1,
           child: Surface(
             color: colors.card,
-            radius: Metrics.blockRadius,
-            constraints: BoxConstraints.tight(const Size(56, 52)),
+            radius: Metrics.smallRadius,
+            constraints: BoxConstraints.tight(const Size(60, 48)),
             alignment: Alignment.center,
             child: Text(
               'A',

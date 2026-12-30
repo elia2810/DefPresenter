@@ -1,6 +1,7 @@
 import 'package:defpresenter_remote/src/link/link_page.dart';
 import 'package:defpresenter_remote/src/platform/finder.dart';
 import 'package:defpresenter_remote/src/state/link.dart';
+import 'package:defpresenter_remote/src/state/navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,7 +103,7 @@ void main() {
   group('codice', () {
     Future<App> ask(WidgetTester tester) async {
       final app = await tester.openApp(memory: known());
-      await tester.click(find.text('Comando'));
+      await tester.goTo(Section.drive);
       expect(find.text('Serve il codice'), findsOneWidget);
       return app;
     }
@@ -130,7 +131,7 @@ void main() {
       await ask(tester);
       await tester.click(find.text('Resta in Canto'));
       expect(find.text('In attesa del PC').hitTestable(), findsOneWidget);
-      await tester.click(find.text('Comando'));
+      await tester.goTo(Section.drive);
       expect(await tester.back(), isTrue);
       expect(find.text('Serve il codice'), findsNothing);
       expect(find.text('In attesa del PC').hitTestable(), findsOneWidget);
@@ -259,7 +260,7 @@ void main() {
 
   testWidgets('si può cambiare PC dalle impostazioni', (tester) async {
     final app = await tester.openApp(memory: known());
-    await tester.click(tester.button('Impostazioni'));
+    await tester.goTo(Section.options);
     expect(find.text('192.168.1.20, collegato'), findsOneWidget);
     await tester.click(find.text('Scollega'));
     expect(find.text('Collegati al PC').hitTestable(), findsOneWidget);

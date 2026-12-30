@@ -43,7 +43,9 @@ class ModeChooser extends ConsumerWidget {
                       selected: choice == mode,
                       onTap: () => controller.change(
                         (s) => s.copyWith(
-                          appearance: s.appearance.copyWith(look: choice.look),
+                          appearance: s.appearance.copyWith(
+                            look: s.lookOf(choice),
+                          ),
                         ),
                       ),
                     ),

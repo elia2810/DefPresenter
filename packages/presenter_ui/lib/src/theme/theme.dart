@@ -8,41 +8,33 @@ import 'shape.dart';
 
 const _fontFamily = 'packages/presenter_ui/Figtree';
 
-/// Il carattere di Windows: non va incluso nell'app.
-const _deskFontFamily = 'Segoe UI';
+/// Il carattere di Windows, per i riquadri a filo: non va incluso nell'app.
+const _flatFontFamily = 'Segoe UI';
 
 /// Le scelte di aspetto dell'utente.
 @immutable
 class Appearance {
   const Appearance({
     this.look = AppLook.simple,
-    this.brightness = Brightness.dark,
-    this.tint = Tint.petrol,
+    this.ground = Ground.gray,
     this.accent = Accent.peach,
-    this.transparentPanels = false,
     this.speed = MotionSpeed.normal,
   });
 
   final AppLook look;
-  final Brightness brightness;
-  final Tint tint;
+  final Ground ground;
   final Accent accent;
-  final bool transparentPanels;
   final MotionSpeed speed;
 
   Appearance copyWith({
     AppLook? look,
-    Brightness? brightness,
-    Tint? tint,
+    Ground? ground,
     Accent? accent,
-    bool? transparentPanels,
     MotionSpeed? speed,
   }) => Appearance(
     look: look ?? this.look,
-    brightness: brightness ?? this.brightness,
-    tint: tint ?? this.tint,
+    ground: ground ?? this.ground,
     accent: accent ?? this.accent,
-    transparentPanels: transparentPanels ?? this.transparentPanels,
     speed: speed ?? this.speed,
   );
 
@@ -50,15 +42,12 @@ class Appearance {
   bool operator ==(Object other) =>
       other is Appearance &&
       other.look == look &&
-      other.brightness == brightness &&
-      other.tint == tint &&
+      other.ground == ground &&
       other.accent == accent &&
-      other.transparentPanels == transparentPanels &&
       other.speed == speed;
 
   @override
-  int get hashCode =>
-      Object.hash(look, brightness, tint, accent, transparentPanels, speed);
+  int get hashCode => Object.hash(look, ground, accent, speed);
 }
 
 /// Porta colori e scelte di aspetto dentro il tema di Material.
@@ -67,13 +56,11 @@ class PresenterTheme extends ThemeExtension<PresenterTheme> {
   const PresenterTheme({
     this.shape = const Shape(AppLook.simple),
     required this.colors,
-    required this.transparentPanels,
     required this.speed,
   });
 
   final Shape shape;
   final PresenterColors colors;
-  final bool transparentPanels;
   final MotionSpeed speed;
 
   static PresenterTheme of(BuildContext context) =>
@@ -83,12 +70,10 @@ class PresenterTheme extends ThemeExtension<PresenterTheme> {
   PresenterTheme copyWith({
     Shape? shape,
     PresenterColors? colors,
-    bool? transparentPanels,
     MotionSpeed? speed,
   }) => PresenterTheme(
     shape: shape ?? this.shape,
     colors: colors ?? this.colors,
-    transparentPanels: transparentPanels ?? this.transparentPanels,
     speed: speed ?? this.speed,
   );
 
@@ -98,9 +83,6 @@ class PresenterTheme extends ThemeExtension<PresenterTheme> {
       : PresenterTheme(
           shape: t < 0.5 ? shape : other.shape,
           colors: PresenterColors.lerp(colors, other.colors, t),
-          transparentPanels: t < 0.5
-              ? transparentPanels
-              : other.transparentPanels,
           speed: t < 0.5 ? speed : other.speed,
         );
 }
@@ -109,10 +91,10 @@ extension PresenterContext on BuildContext {
   PresenterColors get colors => PresenterTheme.of(this).colors;
   Shape get shape => PresenterTheme.of(this).shape;
 
-  /// Durate già corrette per la velocità scelta e per "riduci animazioni". Da
-  /// scrivania i riquadri non si muovono: tutto è subito al suo posto.
+  /// Durate già corrette per la velocità scelta e per "riduci animazioni". I
+  /// riquadri a filo non si muovono: tutto è subito al suo posto.
   MotionScale get motion => MotionScale(
-    MediaQuery.disableAnimationsOf(this) || shape.isDesk
+    MediaQuery.disableAnimationsOf(this) || shape.isFlat
         ? 0
         : PresenterTheme.of(this).speed.factor,
   );
@@ -122,23 +104,22 @@ extension PresenterContext on BuildContext {
 ThemeData presenterTheme(Appearance appearance) {
   _registerFontLicense();
   final shape = Shape(appearance.look);
-  final colors = shape.isDesk
-      ? PresenterColors.desk(appearance.brightness, appearance.tint)
-      : PresenterColors.of(
-          appearance.brightness,
-          appearance.tint,
-          appearance.accent,
-        );
+  final brightness = appearance.ground.brightness;
+  final colors = PresenterColors.of(
+    appearance.ground,
+    appearance.accent,
+    appearance.look,
+  );
   return ThemeData(
-    brightness: appearance.brightness,
-    fontFamily: shape(_fontFamily, _deskFontFamily),
-    scaffoldBackgroundColor: colors.sky,
+    brightness: brightness,
+    fontFamily: shape(_fontFamily, _fontFamily, _flatFontFamily),
+    scaffoldBackgroundColor: colors.page,
     splashFactory: NoSplash.splashFactory,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: colors.accent,
-      brightness: appearance.brightness,
-      primary: colors.accent,
-      onPrimary: colors.onAccent,
+      seedColor: colors.live,
+      brightness: brightness,
+      primary: colors.live,
+      onPrimary: colors.onLive,
       surface: colors.panel,
       onSurface: colors.ink,
       onSurfaceVariant: colors.muted,
@@ -148,9 +129,9 @@ ThemeData presenterTheme(Appearance appearance) {
       bodyMedium: TextStyles.body.copyWith(color: colors.ink),
     ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: colors.highlight,
-      selectionColor: colors.highlight.withValues(alpha: 0.35),
-      selectionHandleColor: colors.highlight,
+      cursorColor: colors.live,
+      selectionColor: colors.live.withValues(alpha: 0.35),
+      selectionHandleColor: colors.live,
     ),
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStatePropertyAll(colors.line),
@@ -158,13 +139,7 @@ ThemeData presenterTheme(Appearance appearance) {
       radius: const Radius.circular(3),
     ),
     extensions: [
-      PresenterTheme(
-        shape: shape,
-        colors: colors,
-        // Da scrivania sotto ai riquadri non c'è nulla da far vedere.
-        transparentPanels: appearance.transparentPanels && !shape.isDesk,
-        speed: appearance.speed,
-      ),
+      PresenterTheme(shape: shape, colors: colors, speed: appearance.speed),
     ],
   );
 }
@@ -177,18 +152,73 @@ class LookScope extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => context.shape.isDesk
+  Widget build(BuildContext context) => context.shape.isDense
       ? MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            textScaler: DeskTextScaler(MediaQuery.textScalerOf(context)),
+            textScaler: DenseTextScaler(MediaQuery.textScalerOf(context)),
           ),
           child: child,
         )
       : child;
 }
 
-/// Stili di testo del mockup, senza colore né carattere: quello lo mette il
-/// tema.
+/// Ciò che sta direttamente sulla pagina, senza un riquadro sotto: le schede
+/// prendono il colore giusto per staccarsi dal fondo.
+class PageArea extends StatelessWidget {
+  const PageArea({
+    super.key,
+    this.padding = EdgeInsets.zero,
+    required this.child,
+  });
+
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _Recolored(
+    PresenterTheme.of(context).colors.onPage,
+    child: Padding(
+      padding: padding,
+      // Serve ai campi di testo di Material.
+      child: Material(
+        type: MaterialType.transparency,
+        textStyle: Theme.of(context).textTheme.bodyMedium,
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// Ciò che sta dentro a un riquadro, anche se il riquadro è in una [PageArea].
+class InPanel extends StatelessWidget {
+  const InPanel({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Recolored(PresenterTheme.of(context).colors.inPanel, child: child);
+}
+
+class _Recolored extends StatelessWidget {
+  const _Recolored(this.colors, {required this.child});
+
+  final PresenterColors colors;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final presenter = PresenterTheme.of(context);
+    if (identical(presenter.colors, colors)) return child;
+    return Theme(
+      data: Theme.of(context)
+          .copyWith(extensions: [presenter.copyWith(colors: colors)]),
+      child: child,
+    );
+  }
+}
+
+/// Stili di testo, senza colore né carattere: quello lo mette il tema.
 abstract final class TextStyles {
   static const body = TextStyle(
     fontSize: 16,
@@ -204,6 +234,24 @@ abstract final class TextStyles {
   static final label = small.copyWith(fontWeight: FontWeight.w600);
   static final title = strong.copyWith(fontSize: 28, height: 1.15);
   static final heading = strong.copyWith(fontSize: 22, height: 1.2);
+
+  /// Il nome di ciò che è aperto.
+  static const drill = TextStyle(
+    fontSize: 36,
+    height: 44 / 36,
+    fontWeight: FontWeight.w500,
+    letterSpacing: -0.9,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Una riga piccola sopra a un titolo, tutta maiuscola.
+  static const eyebrow = TextStyle(
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.4,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
 }
 
 bool _licenseRegistered = false;

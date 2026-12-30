@@ -6,33 +6,25 @@ import 'oklch.dart';
 import 'shape.dart';
 import 'verse_kind.dart';
 
-/// Tinta da cui derivano tutti i colori neutri.
-enum Tint {
-  petrol('Petrolio', 218, 1),
-  night('Blu notte', 268, 1.25),
-  plum('Prugna', 345, 1),
-  graphite('Grafite', 218, 0.12);
+/// Il fondo dell'app.
+enum Ground {
+  gray('Grigio scuro', Brightness.dark),
+  black('Nero', Brightness.dark),
+  light('Chiaro', Brightness.light);
 
-  const Tint(this.label, this.hue, this.saturation);
+  const Ground(this.label, this.brightness);
 
   final String label;
-  final double hue;
-  final double saturation;
-
-  /// Il campione mostrato nelle impostazioni.
-  Color sample(Brightness brightness) => oklch(
-    brightness == Brightness.dark ? 0.5 : 0.72,
-    0.075 * saturation,
-    hue,
-  );
+  final Brightness brightness;
 }
 
 /// Colore in evidenza.
 enum Accent {
   peach('Pesca', Color(0xFFFFC9AD), Color(0xFFA8431A)),
-  sky('Cielo', Color(0xFFA9D4FF), Color(0xFF1B5FA8)),
-  mint('Menta', Color(0xFFA8E0C8), Color(0xFF0F6B4C)),
-  lilac('Lilla', Color(0xFFD6C6FF), Color(0xFF5B3FB0));
+  white('Bianco', Color(0xFFF5F5F7), Color(0xFF0B0B10)),
+  lime('Lime', Color(0xFFC5E86C), Color(0xFF4F6B00)),
+  lilac('Lilla', Color(0xFFD6C6FF), Color(0xFF5B3FB0)),
+  pink('Rosa', Color(0xFFFFB3C7), Color(0xFFA82850));
 
   const Accent(this.label, this.dark, this.light);
 
@@ -44,16 +36,69 @@ enum Accent {
       brightness == Brightness.dark ? dark : light;
 }
 
+/// La tinta dei disegni dietro alle slide.
+enum Tint {
+  graphite('Grafite', 268, 0.06),
+  night('Blu notte', 268, 1.25),
+  plum('Prugna', 345, 1),
+  dusk('Tramonto', 45, 1.1);
+
+  const Tint(this.label, this.hue, this.saturation);
+
+  final String label;
+  final double hue;
+  final double saturation;
+
+  Color _tone(double l, double c) => oklch(l, c * saturation, hue);
+
+  /// Il campione mostrato nelle impostazioni.
+  Color get sample => _tone(0.5, 0.075);
+}
+
+/// I colori di un disegno, dal più lontano al più vicino. Non seguono il tema
+/// dell'app: sullo schermo devono essere sempre gli stessi.
+@immutable
+class DrawingColors {
+  const DrawingColors._({
+    required this.sky,
+    required this.far,
+    required this.middle,
+    required this.near,
+  });
+
+  factory DrawingColors.of(Tint tint) => DrawingColors._(
+    sky: tint._tone(0.40, 0.060),
+    far: tint._tone(0.36, 0.052),
+    middle: tint._tone(0.315, 0.043),
+    near: tint._tone(0.265, 0.036),
+  );
+
+  final Color sky;
+  final Color far;
+  final Color middle;
+  final Color near;
+
+  /// La luna e le stelle.
+  static const moon = Color(0xFFF6DCCB);
+
+  @override
+  bool operator ==(Object other) =>
+      other is DrawingColors && other.sky == sky && other.near == near;
+
+  @override
+  int get hashCode => Object.hash(sky, near);
+}
+
 /// Gruppi di libri della Bibbia, ognuno con la sua tinta.
 enum BookGroup {
-  pentateuch('Pentateuco', 200),
-  history('Storici', 245),
-  poetry('Poetici', 290),
+  pentateuch('Pentateuco', 85),
+  history('Storici', 262),
+  poetry('Poetici', 300),
   majorProphets('Profeti maggiori', 335),
   minorProphets('Profeti minori', 15),
-  gospelsAndActs('Vangeli e Atti', 60),
-  paul('Lettere di Paolo', 105),
-  otherLetters('Altre lettere e Apocalisse', 160);
+  gospelsAndActs('Vangeli e Atti', 50),
+  paul('Lettere di Paolo', 115),
+  otherLetters('Altre lettere e Apocalisse', 145);
 
   const BookGroup(this.label, this.hue);
 
@@ -61,131 +106,141 @@ enum BookGroup {
   final double hue;
 }
 
-/// Le caselle della tavola sul PC. Capitoli e versetti hanno la tinta del libro.
-enum CellShade { book, chapter, verse, selected }
-
-/// Tutti i colori dell'interfaccia per una combinazione di tema, tinta e accento.
+/// Tutti i colori dell'interfaccia, per un fondo e un colore in evidenza.
 @immutable
 class PresenterColors {
-  const PresenterColors({
-    this.look = AppLook.simple,
-    required this.brightness,
-    required this.sky,
-    required this.far,
-    required this.middle,
-    required this.near,
-    required this.moon,
+  const PresenterColors._({
+    required this.look,
+    required this.ground,
+    required this.page,
     required this.panel,
     required this.card,
     required this.cardHover,
-    Color? field,
+    required this.field,
     required this.ink,
     required this.muted,
+    required this.faint,
     required this.line,
     required this.accent,
     required this.onAccent,
-    Color? highlight,
-    Color? live,
-    Color? onLive,
-    Color? liveCard,
-    required this.bookInk,
+    required this.live,
+    required this.onLive,
+    required this.liveCard,
     required this.shadow,
-  }) : field = field ?? card,
-       highlight = highlight ?? accent,
-       live = live ?? accent,
-       onLive = onLive ?? onAccent,
-       liveCard = liveCard ?? live ?? accent;
+    required this.veil,
+    this._inPanel,
+  });
 
-  factory PresenterColors.of(Brightness brightness, Tint tint, Accent accent) {
-    final dark = brightness == Brightness.dark;
-    Color tone(double l, double c) => oklch(l, c * tint.saturation, tint.hue);
-    if (dark) {
-      return PresenterColors(
-        brightness: brightness,
-        sky: tone(0.40, 0.060),
-        far: tone(0.36, 0.052),
-        middle: tone(0.315, 0.043),
-        near: tone(0.265, 0.036),
-        moon: const Color(0xFFF6DCCB),
-        panel: tone(0.245, 0.030),
-        card: tone(0.31, 0.036),
-        cardHover: tone(0.375, 0.044),
-        ink: oklch(0.965, 0.006, tint.hue),
-        muted: tone(0.78, 0.026),
-        line: tone(0.38, 0.040),
-        accent: accent.dark,
-        onAccent: const Color(0xFF16252B),
-        bookInk: const Color(0xFFF3F8F8),
-        shadow: const Color(0x73030A0E),
-      );
-    }
-    return PresenterColors(
-      brightness: brightness,
-      sky: tone(0.87, 0.042),
-      far: tone(0.79, 0.050),
-      middle: tone(0.70, 0.060),
-      near: tone(0.60, 0.066),
-      moon: const Color(0xFFFFF6EC),
-      panel: const Color(0xFFFFFFFF),
-      card: tone(0.96, 0.008),
-      cardHover: tone(0.925, 0.014),
-      ink: tone(0.25, 0.030),
-      muted: tone(0.47, 0.030),
-      line: tone(0.89, 0.014),
-      accent: accent.light,
-      onAccent: const Color(0xFFFFFFFF),
-      bookInk: const Color(0xFF10252C),
-      shadow: const Color(0x40102837),
+  factory PresenterColors.of(Ground ground, Accent accent, AppLook look) {
+    final light = ground == Ground.light;
+    final color = accent.of(ground.brightness);
+    final onColor = Color(light ? 0xFFFFFFFF : 0xFF0B0B10);
+    final ink = Color(light ? 0xFF0B0B10 : 0xFFF5F5F7);
+    // Dal fondo a ciò che sta più in alto.
+    final tones = look == AppLook.simple
+        ? switch (ground) {
+            Ground.gray => const (
+              page: 0xFF1A1A1C,
+              panel: 0xFF252528,
+              card: 0xFF303034,
+              hover: 0xFF3E3E43,
+              line: 0xFF3E3E43,
+              muted: 0xFFADADB6,
+              faint: 0xFF85858D,
+            ),
+            Ground.black => const (
+              page: 0xFF000000,
+              panel: 0xFF141416,
+              card: 0xFF1C1C1F,
+              hover: 0xFF2A2A2E,
+              line: 0xFF2A2A2E,
+              muted: 0xFFA1A1AB,
+              faint: 0xFF77777F,
+            ),
+            Ground.light => const (
+              page: 0xFFFFFFFF,
+              panel: 0xFFF2F2F4,
+              card: 0xFFE6E6EA,
+              hover: 0xFFD9D9DE,
+              line: 0xFFD9D9DE,
+              muted: 0xFF5C5C68,
+              faint: 0xFF72727B,
+            ),
+          }
+        : switch (ground) {
+            Ground.gray => const (
+              page: 0xFF1A1A1C,
+              panel: 0xFF252528,
+              card: 0xFF2C2C30,
+              hover: 0xFF333338,
+              line: 0xFF3E3E43,
+              muted: 0xFFADADB6,
+              faint: 0xFF85858D,
+            ),
+            Ground.black => const (
+              page: 0xFF000000,
+              panel: 0xFF141416,
+              card: 0xFF1C1C1F,
+              hover: 0xFF232327,
+              line: 0xFF2F2F34,
+              muted: 0xFFA1A1AB,
+              faint: 0xFF77777F,
+            ),
+            Ground.light => const (
+              page: 0xFFFFFFFF,
+              panel: 0xFFF2F2F4,
+              card: 0xFFE8E8EC,
+              hover: 0xFFDFDFE4,
+              line: 0xFFD0D0D6,
+              muted: 0xFF5C5C68,
+              faint: 0xFF72727B,
+            ),
+          };
+    // Nella Completa il colore è solo di ciò che è in proiezione: ciò che è
+    // scelto resta grigio.
+    final chosen = switch (ground) {
+      Ground.gray => const Color(0xFF4A4A51),
+      Ground.black => const Color(0xFF3A3A40),
+      Ground.light => const Color(0xFFFFFFFF),
+    };
+    final simple = look == AppLook.simple;
+    final panel = Color(tones.panel);
+    return PresenterColors._(
+      look: look,
+      ground: ground,
+      page: Color(tones.page),
+      panel: panel,
+      card: Color(tones.card),
+      cardHover: Color(tones.hover),
+      field: Color(simple ? tones.card : tones.hover),
+      ink: ink,
+      muted: Color(tones.muted),
+      faint: Color(tones.faint),
+      line: Color(tones.line),
+      accent: simple ? color : chosen,
+      onAccent: simple
+          ? onColor
+          : light
+          ? ink
+          : const Color(0xFFFFFFFF),
+      live: color,
+      onLive: onColor,
+      // Nei riquadri a filo il testo in proiezione resta leggibile come prima.
+      liveCard: look == AppLook.desk
+          ? Color.alphaBlend(color.withValues(alpha: 0.16), panel)
+          : color,
+      shadow: Color(light ? 0x33101018 : 0x73000000),
+      veil: Color(light ? 0x66000000 : 0xC2000000),
     );
   }
-
-  /// Da scrivania: grigi neutri, la tinta per ciò che è scelto e la ruggine
-  /// dell'icona solo per ciò che è in proiezione.
-  factory PresenterColors.desk(Brightness brightness, Tint tint) {
-    final dark = brightness == Brightness.dark;
-    Color tone(double l, double c) => oklch(l, c * tint.saturation, tint.hue);
-    final background = Color(dark ? 0xFF0C0E0F : 0xFFC3CACE);
-    return PresenterColors(
-      look: AppLook.desk,
-      brightness: brightness,
-      sky: background,
-      far: Color(dark ? 0xFF15181A : 0xFFB6BEC3),
-      middle: Color(dark ? 0xFF121517 : 0xFFA9B2B8),
-      near: Color(dark ? 0xFF0F1113 : 0xFF9CA6AD),
-      moon: Color(dark ? 0xFF343B3F : 0xFFF0F3F4),
-      panel: Color(dark ? 0xFF1A1D1F : 0xFFFFFFFF),
-      card: Color(dark ? 0xFF22272A : 0xFFF0F3F4),
-      cardHover: Color(dark ? 0xFF2C3336 : 0xFFE4E9EB),
-      field: Color(dark ? 0xFF111314 : 0xFFFFFFFF),
-      ink: Color(dark ? 0xFFE8EBEC : 0xFF192024),
-      muted: Color(dark ? 0xFFA0AAAE : 0xFF55626A),
-      line: Color(dark ? 0xFF3A4246 : 0xFFC9D1D5),
-      accent: dark ? tone(0.40, 0.062) : tone(0.46, 0.070),
-      onAccent: Color(dark ? 0xFFF2F7F8 : 0xFFFFFFFF),
-      highlight: dark ? tone(0.72, 0.080) : tone(0.46, 0.070),
-      live: Color(dark ? 0xFFE2703A : 0xFFBD4A18),
-      onLive: Color(dark ? 0xFF1A0C05 : 0xFFFFFFFF),
-      liveCard: Color(dark ? 0xFF3A2219 : 0xFFFBE5DB),
-      bookInk: Color(dark ? 0xFFE8EBEC : 0xFF192024),
-      shadow: Color(dark ? 0x80000000 : 0x40102837),
-    );
-  }
-
-  /// Copre l'app dietro a una finestra, uguale con ogni tema.
-  static const veil = Color(0x8C030A0E);
 
   final AppLook look;
-  final Brightness brightness;
+  final Ground ground;
 
-  /// Il fondo, dietro alle forme dello sfondo.
-  final Color sky;
+  Brightness get brightness => ground.brightness;
 
-  /// Le tre profondità dello sfondo, dalla più lontana alla più vicina.
-  final Color far;
-  final Color middle;
-  final Color near;
-  final Color moon;
-
+  /// Il fondo della finestra, sotto ai riquadri.
+  final Color page;
   final Color panel;
   final Color card;
   final Color cardHover;
@@ -194,78 +249,85 @@ class PresenterColors {
   final Color field;
   final Color ink;
   final Color muted;
+
+  /// I nomi delle sezioni che non si stanno guardando. Solo per scritte grandi.
+  final Color faint;
   final Color line;
 
-  /// Ciò che è scelto, e il pulsante principale.
+  /// Ciò che è scelto.
   final Color accent;
   final Color onAccent;
 
-  /// Come [accent], per contorni e scritte sopra a un pannello.
-  final Color highlight;
-
-  /// Ciò che è in proiezione, e il fondo del blocco a schermo.
+  /// Il colore in evidenza: ciò che è in proiezione, il pulsante principale, le
+  /// scritte da notare.
   final Color live;
   final Color onLive;
-  final Color liveCard;
 
-  /// Testo sopra il colore di un gruppo di libri.
-  final Color bookInk;
+  /// Il fondo del blocco a schermo.
+  final Color liveCard;
   final Color shadow;
 
-  Color book(BookGroup group) =>
-      oklch(brightness == Brightness.dark ? 0.41 : 0.88, 0.055, group.hue);
+  /// Copre l'app dietro a una finestra.
+  final Color veil;
 
-  /// Una casella della tavola sul PC. Senza [group] è neutra.
-  Color cell(BookGroup? group, CellShade shade, {bool hovered = false}) {
-    final dark = brightness == Brightness.dark;
-    if (look == AppLook.desk) {
-      if (shade == CellShade.selected) return accent;
-      // Solo i libri hanno la tinta del gruppo, appena accennata.
-      if (shade != CellShade.book || group == null) {
-        return hovered ? line : cardHover;
-      }
-      final shift = !hovered
-          ? 0.0
-          : dark
-          ? 0.07
-          : -0.05;
-      return oklch((dark ? 0.315 : 0.905) + shift, 0.04, group.hue);
-    }
-    final (lightness, chroma) = switch (shade) {
-      CellShade.book => dark ? (0.45, 0.085) : (0.85, 0.075),
-      CellShade.chapter => dark ? (0.37, 0.085) : (0.79, 0.085),
-      CellShade.verse => dark ? (0.52, 0.085) : (0.91, 0.055),
-      CellShade.selected => dark ? (0.20, 0.040) : (0.99, 0.010),
-    };
-    final shift = !hovered
-        ? 0.0
-        : dark
-        ? 0.07
-        : -0.05;
-    return oklch(
-      lightness + shift,
-      group == null ? 0.012 : chroma,
-      group?.hue ?? 218,
-    );
-  }
+  /// Gli stessi colori per ciò che sta direttamente sulla pagina, senza un
+  /// riquadro sotto: le schede sono scure quanto un riquadro.
+  PresenterColors get onPage => _inPanel != null
+      ? this
+      : PresenterColors._(
+          inPanel: this,
+          look: look,
+          ground: ground,
+          page: page,
+          panel: panel,
+          card: panel,
+          cardHover: card,
+          field: panel,
+          ink: ink,
+          muted: muted,
+          faint: faint,
+          line: line,
+          accent: accent,
+          onAccent: onAccent,
+          live: live,
+          onLive: onLive,
+          liveCard: liveCard,
+          shadow: shadow,
+          veil: veil,
+        );
+
+  /// Il PC non risponde.
+  Color get lost => _dark ? const Color(0xFFFF453A) : const Color(0xFFD70015);
+
+  final PresenterColors? _inPanel;
+
+  /// Al contrario di [onPage]: ciò che sta dentro a un riquadro.
+  PresenterColors get inPanel => _inPanel ?? this;
+
+  bool get _dark => brightness == Brightness.dark;
+
+  /// Quanto cambia un colore passandoci sopra.
+  double _lift(bool hovered) => !hovered
+      ? 0
+      : _dark
+      ? 0.07
+      : -0.05;
+
+  /// La casella di un libro. Senza [group] è neutra.
+  Color book(BookGroup? group, {bool hovered = false}) => group == null
+      ? (hovered ? cardHover : card)
+      : _dark
+      ? oklch(0.3 + _lift(hovered), 0.07, group.hue)
+      : oklch(0.88 + _lift(hovered), 0.06, group.hue);
 
   /// Il fondo dell'etichetta di una parte del canto. Senza [kind] è neutro.
-  Color verse(VerseKind? kind, {bool hovered = false}) {
-    if (kind == null) return hovered ? line : cardHover;
-    final dark = brightness == Brightness.dark;
-    final shift = !hovered
-        ? 0.0
-        : dark
-        ? 0.07
-        : -0.05;
-    return oklch((dark ? 0.45 : 0.86) + shift, dark ? 0.085 : 0.07, kind.hue);
-  }
+  Color verse(VerseKind? kind, {bool hovered = false}) =>
+      hovered ? cardHover : card;
 
-  /// Lo stesso colore, per un segno piccolo o una scritta su un pannello.
-  Color verseMark(VerseKind? kind) => switch ((kind, brightness)) {
-    (null, _) => muted,
-    (final kind?, Brightness.dark) => oklch(0.78, 0.095, kind.hue),
-    (final kind?, Brightness.light) => oklch(0.48, 0.11, kind.hue),
+  /// Il colore di una parte del canto, per un segno piccolo o una scritta.
+  Color verseMark(VerseKind? kind) => switch (kind) {
+    null => muted,
+    _ => _dark ? oklch(0.79, 0.105, kind.hue) : oklch(0.48, 0.14, kind.hue),
   };
 
   /// Le tinte delle categorie dei canti, abbastanza diverse tra vicine.
@@ -273,48 +335,42 @@ class PresenterColors {
     60.0,
     300.0,
     20.0,
-    160.0,
-    245.0,
+    150.0,
+    262.0,
     105.0,
-    200.0,
     340.0,
+    85.0,
   ];
 
   /// Il segno di una categoria, dato il numero del suo colore.
   Color category(int? number) {
     if (number == null) return muted;
     final hue = _categories[number % _categories.length];
-    return brightness == Brightness.dark
-        ? oklch(0.76, 0.115, hue)
-        : oklch(0.58, 0.13, hue);
+    return _dark ? oklch(0.76, 0.115, hue) : oklch(0.58, 0.13, hue);
   }
 
   static PresenterColors lerp(PresenterColors a, PresenterColors b, double t) {
     Color mix(Color Function(PresenterColors) of) =>
         Color.lerp(of(a), of(b), t)!;
-    return PresenterColors(
+    return PresenterColors._(
       look: t < 0.5 ? a.look : b.look,
-      brightness: t < 0.5 ? a.brightness : b.brightness,
-      sky: mix((c) => c.sky),
-      far: mix((c) => c.far),
-      middle: mix((c) => c.middle),
-      near: mix((c) => c.near),
-      moon: mix((c) => c.moon),
+      ground: t < 0.5 ? a.ground : b.ground,
+      page: mix((c) => c.page),
       panel: mix((c) => c.panel),
       card: mix((c) => c.card),
       cardHover: mix((c) => c.cardHover),
       field: mix((c) => c.field),
       ink: mix((c) => c.ink),
       muted: mix((c) => c.muted),
+      faint: mix((c) => c.faint),
       line: mix((c) => c.line),
       accent: mix((c) => c.accent),
       onAccent: mix((c) => c.onAccent),
-      highlight: mix((c) => c.highlight),
       live: mix((c) => c.live),
       onLive: mix((c) => c.onLive),
       liveCard: mix((c) => c.liveCard),
-      bookInk: mix((c) => c.bookInk),
       shadow: mix((c) => c.shadow),
+      veil: mix((c) => c.veil),
     );
   }
 }

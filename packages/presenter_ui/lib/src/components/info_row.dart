@@ -43,14 +43,14 @@ class InfoRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(shape.card),
-        border: shape.isDesk ? Border.all(color: colors.line) : null,
+        border: shape.isFlat ? Border.all(color: colors.line) : null,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: shape(64, 44)),
         child: Padding(
           padding: shape(
-            const EdgeInsets.fromLTRB(16, 10, 12, 10),
-            const EdgeInsets.fromLTRB(12, 5, 8, 5),
+            const EdgeInsets.fromLTRB(20, 12, 12, 12),
+            const EdgeInsets.fromLTRB(14, 6, 8, 6),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) =>

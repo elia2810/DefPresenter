@@ -40,7 +40,7 @@ class IdlePage extends ConsumerWidget {
         subtitle: detail,
         selected: idle.kind == kind,
         preview: ClipRRect(
-          borderRadius: BorderRadius.circular(context.shape.small),
+          borderRadius: BorderRadius.circular(context.shape.picture),
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: needsFile
@@ -66,18 +66,20 @@ class IdlePage extends ConsumerWidget {
       title: 'Schermo d’attesa',
       children: [
         if (idle.free)
-          InfoRow(
-            title: 'Adesso lo schermo resta libero',
-            detail:
-                'Quando non presenti si vede Windows. Questi sfondi compaiono '
-                'solo su telefoni e tablet in modalità Specchio.',
-            stackBelow: 560,
-            trailing: [
-              AppButton(
-                label: 'Usa lo schermo d’attesa',
-                onTap: () => change(idle.copyWith(free: false)),
-              ),
-            ],
+          Bare(
+            InfoRow(
+              title: 'Adesso lo schermo resta libero',
+              detail:
+                  'Quando non presenti si vede Windows. Questi sfondi compaiono '
+                  'solo su telefoni e tablet in modalità Specchio.',
+              stackBelow: 560,
+              trailing: [
+                AppButton(
+                  label: 'Usa lo schermo d’attesa',
+                  onTap: () => change(idle.copyWith(free: false)),
+                ),
+              ],
+            ),
           )
         else
           Text(

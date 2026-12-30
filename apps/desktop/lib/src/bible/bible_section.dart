@@ -11,7 +11,7 @@ import '../state/projection.dart';
 import '../state/settings.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
-import '../widgets/section_button.dart';
+import '../widgets/pane.dart';
 import 'bible_text.dart';
 import 'book_table.dart';
 import 'version_menu.dart';
@@ -45,27 +45,31 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
           MovingPanel(
             key: const ValueKey('vuoto'),
             rect: layout.welcome,
-            child: const Panel(child: _NoBibles()),
+            child: const Pane(child: _NoBibles()),
           )
         else if (asList)
           MovingPanel(
             key: const ValueKey('elenco'),
             rect: layout.list(open: open),
-            visible: !layout.narrow || !open,
+            visible: !layout.singlePane || !open,
             hiddenOffset: const Offset(-60, 0),
-            child: const Panel(child: _BookList()),
+            child: const Pane(child: _BookList()),
           )
         else ...[
           MovingPanel(
             key: const ValueKey('tavola'),
             rect: layout.table,
-            child: Panel(child: BookTable(visit: _visit)),
+            // Le caselle stanno sulla pagina, senza un riquadro sotto.
+            child: context.shape.isFlat
+                ? Panel(child: BookTable(visit: _visit))
+                : PageArea(child: BookTable(visit: _visit)),
           ),
-          MovingPanel(
-            key: const ValueKey('testo'),
-            rect: layout.text,
-            child: const Panel(child: BibleText()),
-          ),
+          if (layout.text case final rect?)
+            MovingPanel(
+              key: const ValueKey('testo'),
+              rect: rect,
+              child: const Panel(child: BibleText()),
+            ),
         ],
         if (asList && layout.fixedList && !open && !empty)
           MovingPanel(
@@ -79,15 +83,7 @@ class _BibleSectionState extends ConsumerState<BibleSection> {
             rect: layout.detail,
             visible: open,
             hiddenOffset: const Offset(70, 0),
-            child: const Panel(child: _OpenChapter()),
-          ),
-        if (layout.sideButtons)
-          SectionButton(
-            layout: layout,
-            left: false,
-            target: Section.songs,
-            icon: IconPaths.music,
-            label: 'Torna ai canti',
+            child: const Pane(child: _OpenChapter()),
           ),
       ],
     );
@@ -130,29 +126,29 @@ class _BookList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (context.shape.isDesk) const DeskBar(title: 'Libri'),
-        Padding(
-          padding: context.shape(
-            const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            const EdgeInsets.all(8),
+        if (context.shape.isDense) const DeskBar(title: 'Libri'),
+        // Nella Semplice la ricerca sta accanto ai nomi.
+        if (context.shape.isDense)
+          Padding(
+            padding: context.shape(
+              EdgeInsets.zero,
+              const EdgeInsets.fromLTRB(10, 0, 10, 8),
+              const EdgeInsets.all(8),
+            ),
+            child: SearchField(
+              hint: 'Cerca un libro',
+              focusNode: ref.watch(searchFocusProvider(Section.bible)),
+              onChanged: ref.read(bookQueryProvider.notifier).set,
+            ),
           ),
-          child: SearchField(
-            hint: 'Cerca un libro',
-            focusNode: ref.watch(searchFocusProvider(Section.bible)),
-            onChanged: ref.read(bookQueryProvider.notifier).set,
-          ),
-        ),
         Expanded(
           child: shown.isEmpty
               ? const EmptyMessage('Nessun libro trovato.')
               : ListView.separated(
-                  padding: context.shape(
-                    const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                    EdgeInsets.zero,
-                  ),
+                  padding: const EdgeInsets.only(bottom: 12),
                   itemCount: shown.length,
                   separatorBuilder: (_, _) =>
-                      SizedBox(height: context.shape(4, 0)),
+                      SizedBox(height: context.shape(8, 0)),
                   itemBuilder: (context, i) => ListRow(
                     title: shown[i].name,
                     trailing: chapterCount(shown[i]),
@@ -248,7 +244,7 @@ class _OpenChapterState extends ConsumerState<_OpenChapter> {
             child: SingleChildScrollView(
               key: ValueKey(book.id),
               padding: context.shape(
-                const EdgeInsets.fromLTRB(24, 3, 24, 12),
+                const EdgeInsets.only(bottom: 16),
                 const EdgeInsets.fromLTRB(12, 2, 12, 10),
               ),
               child: _Chapters(book: book, selected: open?.number),

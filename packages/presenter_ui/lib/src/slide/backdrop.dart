@@ -23,7 +23,7 @@ class IdleScreen {
   const IdleScreen({
     this.free = false,
     this.kind = IdleKind.hills,
-    this.tint = Tint.petrol,
+    this.tint = Tint.graphite,
     this.moving = true,
     this.image,
     this.video,
@@ -114,7 +114,7 @@ class Backdrop {
     this.kind, {
     this.color = const Color(0xFF000000),
     this.drawing = WallpaperKind.plain,
-    this.tint = Tint.petrol,
+    this.tint = Tint.graphite,
     this.moving = false,
     this.file,
     this.dim = 0,

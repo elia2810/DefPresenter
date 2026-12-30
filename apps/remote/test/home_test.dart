@@ -31,16 +31,17 @@ void main() {
       final app = await tester.openApp(memory: known());
       app.pc.showSong(1, 0);
       await tester.settle();
-      expect(find.text('Canto di esempio'), findsOneWidget);
+      expect(find.text('CANTO DI ESEMPIO'), findsOneWidget);
+      expect(find.text('ORA, STROFA 1'), findsOneWidget);
       expect(find.text('1 di 3'), findsOneWidget);
       app.pc.showSong(1, 2);
       await tester.settle();
       expect(find.text('3 di 3'), findsOneWidget);
-      expect(find.text('Fine del canto').hitTestable(), findsOneWidget);
+      expect(find.text('Il canto finisce qui.').hitTestable(), findsOneWidget);
       // Un altro canto ricomincia dalla sua prima strofa.
       app.pc.showSong(2, 0);
       await tester.settle();
-      expect(find.text('Canto di apertura'), findsOneWidget);
+      expect(find.text('CANTO DI APERTURA'), findsOneWidget);
       expect(find.text('1 di 3'), findsOneWidget);
       // Con lo schermo nero chi canta continua a leggere.
       app.pc.showSong(2, 0, black: true);
@@ -54,10 +55,10 @@ void main() {
       await tester.settle();
       double size() =>
           tester.widget<VerseStage>(find.byType(VerseStage)).fontSize;
-      expect(size(), 21);
+      expect(size(), 28);
       await tester.click(tester.button('Testo più grande'));
       await tester.click(tester.button('Testo più grande'));
-      expect(size(), closeTo(21 * 1.45, 0.01));
+      expect(size(), closeTo(28 * 1.45, 0.01));
       await tester.tap(tester.button('Testo più grande'), warnIfMissed: false);
       await tester.settle();
       expect(app.store.read('text_size'), '3');
@@ -83,7 +84,7 @@ void main() {
       await tester.click(find.text('Canto di apertura'));
       // Aprire non proietta.
       expect(app.pc.state.live, isNull);
-      expect(next(tester).title, 'Inizia');
+      expect(next(tester).title, 'Proietta');
       await tester.click(find.byType(NextButton));
       expect(app.pc.state.live!.title, 'Canto di apertura');
       expect(find.text('In proiezione'), findsOneWidget);
@@ -92,7 +93,7 @@ void main() {
       await tester.click(find.byType(NextButton));
       await tester.click(find.byType(NextButton));
       expect(app.pc.state.live!.index, 2);
-      expect((next(tester).title, next(tester).onTap), ('Non c’è altro', null));
+      expect((next(tester).title, next(tester).onTap), ('Fine', null));
       await tester.click(tester.button('Precedente'));
       expect(app.pc.state.live!.index, 1);
       await tester.click(find.text('Nero'));
@@ -135,7 +136,7 @@ void main() {
     testWidgets('la Bibbia: tavola, capitolo e versetto', (tester) async {
       final app = await drive(tester);
       await tester.click(find.text('Bibbia'));
-      expect(find.text('Pentateuco'), findsOneWidget);
+      expect(find.byType(BookCell), findsWidgets);
       await tester.enterText(find.byType(TextField).hitTestable(), 'giosue');
       await tester.settle();
       expect(find.byType(BookCell), findsOneWidget);
@@ -143,7 +144,7 @@ void main() {
       await tester.settle();
       await tester.click(tester.button('Giovanni'));
       expect(find.text('Giovanni 1'), findsOneWidget);
-      expect(find.text('Bibbia di esempio'), findsOneWidget);
+      expect(find.text('BIBBIA DI ESEMPIO'), findsOneWidget);
       await tester.click(tester.button('Capitolo 3'));
       await tester.click(find.text('Versetto 2'));
       expect(app.pc.state.live!.slide.reference, 'Giovanni 3:2');
@@ -216,18 +217,10 @@ void main() {
       expect(app.pc.state.live!.index, 1);
 
       // Nelle impostazioni e in Canto regolano il volume.
-      await tester.click(tester.button('Impostazioni'));
+      await tester.goTo(Section.options);
       await tester.key(down);
       expect(app.pc.state.live!.index, 1);
-      await tester.click(
-        find.descendant(
-          of: find.ancestor(
-            of: find.text('Cambia con i tasti volume'),
-            matching: find.byType(Wrap),
-          ),
-          matching: find.text('No'),
-        ),
-      );
+      await tester.click(tester.button('Cambia con i tasti volume'));
       expect(await tester.back(), isTrue);
       await tester.key(down);
       expect(app.pc.state.live!.index, 1);
@@ -237,15 +230,11 @@ void main() {
 
   testWidgets('le scelte si ricordano', (tester) async {
     final app = await tester.openApp(memory: known());
-    await tester.click(tester.button('Impostazioni'));
+    await tester.goTo(Section.options);
     await tester.click(find.text('Chiaro'));
-    await tester.click(tester.button('Menta'));
-    await tester.ensureVisible(find.text('Stelle'));
-    await tester.settle();
-    await tester.click(find.text('Stelle'));
+    await tester.click(tester.button('Lime'));
     expect(app.store.read('theme'), 'light');
-    expect(app.store.read('accent'), 'mint');
-    expect(app.store.read('wallpaper'), 'stars');
+    expect(app.store.read('accent'), 'lime');
     expect(await tester.back(), isTrue);
     expect(find.text('In attesa del PC').hitTestable(), findsOneWidget);
     expect(await tester.back(), isFalse);
@@ -254,14 +243,14 @@ void main() {
   testWidgets('tablet: elenco e canto insieme, Indietro esce', (tester) async {
     for (final size in [wideTablet, tallTablet]) {
       final app = await drive(tester, size: size);
-      expect(find.text('Collegato a PC sala'), findsOneWidget);
+      expect(find.text('PC SALA'), findsOneWidget);
       expect(find.text('Scegli un canto o un libro.'), findsOneWidget);
       await tester.click(find.text('Canto di apertura'));
       expect(find.text('Canto di lode').hitTestable(), findsOneWidget);
       await tester.click(find.text('Strofa 2'));
       expect(app.pc.state.live!.index, 1);
       expect(await tester.back(), isFalse);
-      await tester.click(find.text('Canto'));
+      await tester.goTo(Section.sing);
       expect(
         tester.widget<VerseStage>(find.byType(VerseStage)).sideBySide,
         size == wideTablet,
@@ -282,17 +271,15 @@ void main() {
     final app = await drive(tester, size: small);
     await tester.click(find.text('Canto di esempio'));
     await tester.click(find.byType(NextButton));
-    await tester.click(find.text('Canto'));
-    await tester.click(tester.button('Impostazioni'));
+    await tester.back();
+    await tester.goTo(Section.sing);
+    await tester.goTo(Section.options);
     app.pc.revoke();
     await tester.settle();
     expect(tester.takeException(), isNull);
   });
 
   test('i passi sono nell’ordine delle schermate', () {
-    expect(
-      [for (final s in Stage.values) s.name],
-      ['link', 'mode', 'app', 'settings'],
-    );
+    expect([for (final s in Stage.values) s.name], ['link', 'mode', 'app']);
   });
 }

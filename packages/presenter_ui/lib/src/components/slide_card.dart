@@ -42,15 +42,15 @@ class SlideCard extends StatelessWidget {
             ? colors.cardHover
             : colors.card,
         radius: shape.card,
-        ring: shape.isDesk ? (live ? colors.live : colors.line) : null,
+        ring: shape.isFlat ? (live ? colors.live : colors.line) : null,
         ringWidth: live ? 2 : 1,
-        padding: EdgeInsets.all(shape(6, 2)),
+        padding: EdgeInsets.all(shape(8, 5, 2)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(shape(12, 0)),
+              borderRadius: BorderRadius.circular(shape.picture),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: ExcludeSemantics(child: slide),

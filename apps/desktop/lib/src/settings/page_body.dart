@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
-/// Una pagina delle impostazioni: il titolo e ciò che si può scegliere.
+/// Una pagina delle impostazioni: un riquadro per ogni cosa che si può scegliere.
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.title, required this.children});
 
@@ -11,16 +11,35 @@ class PageBody extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 20,
-    children: [
-      // Da scrivania il titolo è già in cima al riquadro.
-      if (!context.shape.isDesk)
-        Semantics(header: true, child: Text(title, style: TextStyles.heading)),
-      ...children,
-    ],
+  Widget build(BuildContext context) => Semantics(
+    // Il titolo si vede già in alto.
+    label: title,
+    explicitChildNodes: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.shape(12, 10, 20),
+      children: [
+        for (final child in children)
+          context.shape.isFlat || child is Text || child is Bare
+              ? child
+              : Panel(
+                  padding: EdgeInsets.all(context.shape(20, 16)),
+                  child: child,
+                ),
+      ],
+    ),
   );
+}
+
+/// Un elemento della pagina che ha già il suo fondo, o che può non esserci: non
+/// va dentro a un riquadro.
+class Bare extends StatelessWidget {
+  const Bare(this.child, {super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// Schede affiancate, quante ne entrano, tutte larghe uguali.
@@ -93,9 +112,12 @@ class SwitchSetting extends StatelessWidget {
 
 /// Una scelta: il nome a sinistra e il comando a destra.
 class Setting extends StatelessWidget {
-  const Setting(this.label, this.control, {super.key});
+  const Setting(this.label, this.control, {super.key, this.detail});
 
   final String label;
+
+  /// Una riga che dice a cosa serve.
+  final String? detail;
   final Widget control;
 
   @override
@@ -105,7 +127,23 @@ class Setting extends StatelessWidget {
     spacing: 12,
     runSpacing: 12,
     children: [
-      Text(label, style: TextStyles.medium),
+      if (detail case final detail?)
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: TextStyles.medium),
+              Text(
+                detail,
+                style: TextStyles.small.copyWith(color: context.colors.muted),
+              ),
+            ],
+          ),
+        )
+      else
+        Text(label, style: TextStyles.medium),
       control,
     ],
   );
@@ -132,7 +170,16 @@ class SettingGroup extends StatelessWidget {
       Row(
         spacing: 12,
         children: [
-          Expanded(child: Text(title, style: TextStyles.medium)),
+          Expanded(
+            child: Text(
+              title,
+              style: context.shape(
+                TextStyles.heading.copyWith(fontWeight: FontWeight.w500),
+                TextStyles.strong,
+                TextStyles.medium,
+              ),
+            ),
+          ),
           ?action,
         ],
       ),
@@ -163,7 +210,7 @@ class TintSwatches extends StatelessWidget {
   Widget build(BuildContext context) => Swatches([
     for (final tint in Tint.values)
       SwatchButton(
-        color: tint.sample(Brightness.dark),
+        color: tint.sample,
         semanticLabel: tint.label,
         selected: tint == value,
         onTap: () => onChanged(tint),

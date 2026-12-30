@@ -39,21 +39,16 @@ class BookTable extends ConsumerWidget {
     final rows = (books.length / _columns).ceil();
     double booksHeight(double cell) => rows * (cell + CellPages.gap);
 
-    final desk = context.shape.isDesk;
-    final edge = context.shape(14.0, 4.0);
+    final flat = context.shape.isFlat;
+    final edge = flat ? 4.0 : 0.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (desk)
-          const _Heading()
-        else
-          const Padding(
-            padding: EdgeInsets.fromLTRB(14, 14, 14, _space),
-            child: _Heading(),
-          ),
+        // Nella Semplice la ricerca sta accanto ai nomi in alto.
+        if (context.shape.isDense) const _Heading(),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(edge, desk ? edge : 0, edge, edge),
+            padding: EdgeInsets.all(edge),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final least = booksHeight(_leastBook) + _space + _leastNumbers;
@@ -110,7 +105,6 @@ class BookTable extends ConsumerWidget {
         name: cell.width >= 62 && cell.height >= 38 ? book.name : null,
         semanticLabel: book.name,
         group: groupOf(book),
-        shade: CellShade.book,
         fontSize: cell.width >= 62 ? 20 : 16,
         selected: ref.watch(
           shownChapterProvider.select((c) => c?.bookId == book.id),
@@ -134,50 +128,18 @@ class _Heading extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final slide = ref.watch(selectedSlideProvider);
     final chapter = ref.watch(shownDetailsProvider);
-    if (context.shape.isDesk) {
-      return DeskBar(
-        title: slide?.reference ?? chapter?.title ?? '',
-        actions: [
-          SizedBox(
-            width: 220,
-            child: SearchField(
-              hint: 'Cerca un libro',
-              focusNode: ref.watch(searchFocusProvider(Section.bible)),
-              onChanged: ref.read(bookQueryProvider.notifier).set,
-            ),
+    return DeskBar(
+      title: slide?.reference ?? chapter?.title ?? '',
+      actions: [
+        SizedBox(
+          width: 220,
+          child: SearchField(
+            hint: 'Cerca un libro',
+            focusNode: ref.watch(searchFocusProvider(Section.bible)),
+            onChanged: ref.read(bookQueryProvider.notifier).set,
           ),
-        ],
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        spacing: 12,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  slide?.reference ?? chapter?.title ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.strong.copyWith(fontSize: 24, height: 1.2),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(
-            width: math.min(270, constraints.maxWidth * 0.45),
-            child: SearchField(
-              hint: 'Cerca un libro',
-              height: 48,
-              focusNode: ref.watch(searchFocusProvider(Section.bible)),
-              onChanged: ref.read(bookQueryProvider.notifier).set,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -193,7 +155,6 @@ class _Numbers extends ConsumerWidget {
     final book = books.where((b) => b.id == shown?.bookId).firstOrNull;
     final chapter = ref.watch(shownDetailsProvider);
     if (shown == null || book == null) return const SizedBox();
-    final group = groupOf(book);
     final slides = chapter?.slides ?? const <SlideData>[];
     final selected = ref.watch(selectedVerseProvider);
     final live = ref.watch(liveProvider);
@@ -206,50 +167,73 @@ class _Numbers extends ConsumerWidget {
       spacing: 10,
       children: [
         Expanded(
-          child: NumberGrid(
-            key: ValueKey(book.id),
-            name: 'Capitoli',
-            count: book.chapters.length,
-            focus: book.chapters.indexOf(shown.number),
-            cell: (i, fontSize) {
-              final number = book.chapters[i];
-              return GridCell(
-                key: ValueKey(number),
-                label: '$number',
-                semanticLabel: 'Capitolo $number',
-                group: group,
-                shade: CellShade.chapter,
-                fontSize: fontSize,
-                selected: number == shown.number,
-                onTap: () => ref
-                    .read(openChapterProvider.notifier)
-                    .openChapter(book.id, number),
-              );
-            },
+          child: _Titled(
+            'Capitolo',
+            NumberGrid(
+              key: ValueKey(book.id),
+              name: 'Capitoli',
+              count: book.chapters.length,
+              focus: book.chapters.indexOf(shown.number),
+              cell: (i, fontSize) {
+                final number = book.chapters[i];
+                return GridCell(
+                  key: ValueKey(number),
+                  label: '$number',
+                  semanticLabel: 'Capitolo $number',
+                  fontSize: fontSize,
+                  selected: number == shown.number,
+                  onTap: () => ref
+                      .read(openChapterProvider.notifier)
+                      .openChapter(book.id, number),
+                );
+              },
+            ),
           ),
         ),
         Expanded(
-          child: NumberGrid(
-            key: ValueKey((chapter?.bookId, chapter?.number)),
-            name: 'Versetti',
-            count: slides.length,
-            focus: liveIndex ?? selected,
-            leastColumns: 6,
-            cell: (i, fontSize) => GridCell(
-              key: ValueKey(i),
-              label: verseNumber(slides[i]),
-              semanticLabel: slides[i].label,
-              group: group,
-              shade: CellShade.verse,
-              fontSize: fontSize,
-              selected: i == selected,
-              live: i == liveIndex,
-              onTap: () => ref.read(selectedVerseProvider.notifier).select(i),
-              onDoubleTap: () => commands.showVerse(chapter!, i),
+          child: _Titled(
+            // Nella Completa c'è posto per dire come si proietta.
+            context.shape('Versetto', 'Versetto, doppio clic proietta'),
+            NumberGrid(
+              key: ValueKey((chapter?.bookId, chapter?.number)),
+              name: 'Versetti',
+              count: slides.length,
+              focus: liveIndex ?? selected,
+              leastColumns: 6,
+              cell: (i, fontSize) => GridCell(
+                key: ValueKey(i),
+                label: verseNumber(slides[i]),
+                semanticLabel: slides[i].label,
+                fontSize: fontSize,
+                selected: i == selected,
+                live: i == liveIndex,
+                onTap: () => ref.read(selectedVerseProvider.notifier).select(i),
+                onDoubleTap: () => commands.showVerse(chapter!, i),
+              ),
             ),
           ),
         ),
       ],
     );
   }
+}
+
+/// I numeri con il loro nome sopra. Con i riquadri a filo il nome non serve.
+class _Titled extends StatelessWidget {
+  const _Titled(this.title, this.child);
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => context.shape.isFlat
+      ? child
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            Eyebrow(title),
+            Expanded(child: child),
+          ],
+        );
 }

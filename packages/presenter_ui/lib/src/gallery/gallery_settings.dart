@@ -5,20 +5,10 @@ class _SettingsGallery extends StatefulWidget {
   const _SettingsGallery({
     required this.appearance,
     required this.onAppearance,
-    required this.wallpaper,
-    required this.onWallpaper,
-    required this.parallax,
-    required this.onParallax,
-    required this.onSongs,
   });
 
   final Appearance appearance;
   final ValueChanged<Appearance> onAppearance;
-  final WallpaperKind wallpaper;
-  final ValueChanged<WallpaperKind> onWallpaper;
-  final bool parallax;
-  final ValueChanged<bool> onParallax;
-  final VoidCallback onSongs;
 
   @override
   State<_SettingsGallery> createState() => _SettingsGalleryState();
@@ -64,22 +54,19 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                     'App sul PC',
                     SegmentedSelector(
                       options: {
-                        for (final l in AppLook.values) l: l.mode.label,
+                        for (final l in AppLook.values)
+                          l: '${l.mode.label}, ${l.label}',
                       },
                       value: appearance.look,
                       onChanged: (v) => change(appearance.copyWith(look: v)),
                     ),
                   ),
                   _Setting(
-                    'Tema',
+                    'Fondo',
                     SegmentedSelector(
-                      options: const {
-                        Brightness.dark: 'Scuro',
-                        Brightness.light: 'Chiaro',
-                      },
-                      value: appearance.brightness,
-                      onChanged: (v) =>
-                          change(appearance.copyWith(brightness: v)),
+                      options: {for (final g in Ground.values) g: g.label},
+                      value: appearance.ground,
+                      onChanged: (v) => change(appearance.copyWith(ground: v)),
                     ),
                   ),
                   _Setting(
@@ -98,58 +85,12 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                       children: [
                         for (final a in Accent.values)
                           SwatchButton(
-                            color: a.of(appearance.brightness),
+                            color: a.of(appearance.ground.brightness),
                             semanticLabel: a.label,
                             selected: a == appearance.accent,
                             onTap: () => change(appearance.copyWith(accent: a)),
                           ),
                       ],
-                    ),
-                  ),
-                  _Setting(
-                    'Tinta',
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 4,
-                      children: [
-                        for (final t in Tint.values)
-                          SwatchButton(
-                            color: t.sample(appearance.brightness),
-                            semanticLabel: t.label,
-                            selected: t == appearance.tint,
-                            onTap: () => change(appearance.copyWith(tint: t)),
-                          ),
-                      ],
-                    ),
-                  ),
-                  _Setting(
-                    'Pannelli',
-                    SegmentedSelector(
-                      options: const {false: 'Pieni', true: 'Trasparenti'},
-                      value: appearance.transparentPanels,
-                      onChanged: (v) =>
-                          change(appearance.copyWith(transparentPanels: v)),
-                    ),
-                  ),
-                  _Setting(
-                    'Sfondo',
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: SegmentedSelector(
-                        options: {
-                          for (final w in WallpaperKind.values) w: w.label,
-                        },
-                        value: widget.wallpaper,
-                        onChanged: widget.onWallpaper,
-                      ),
-                    ),
-                  ),
-                  _Setting(
-                    'Lo sfondo segue lo scorrimento',
-                    AppSwitch(
-                      value: widget.parallax,
-                      semanticLabel: 'Lo sfondo segue lo scorrimento',
-                      onChanged: widget.onParallax,
                     ),
                   ),
                   _Setting(
@@ -171,21 +112,24 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                   Row(
                     spacing: 12,
                     children: [
-                      for (final kind in WallpaperKind.values.take(2))
+                      for (final (i, tint) in Tint.values.take(2).indexed)
                         SizedBox(
                           width: narrow ? 140 : 180,
                           child: OptionCard(
                             compact: true,
-                            title: kind.label,
-                            selected: kind == widget.wallpaper,
-                            onTap: () => widget.onWallpaper(kind),
+                            title: tint.label,
+                            selected: i == _choice,
+                            onTap: () => setState(() => _choice = i),
                             preview: ClipRRect(
                               borderRadius: BorderRadius.circular(
-                                Metrics.smallRadius,
+                                context.shape.picture,
                               ),
-                              child: SizedBox(
-                                height: 86,
-                                child: Wallpaper(kind),
+                              child: AspectRatio(
+                                aspectRatio: 16 / 9,
+                                child: BackdropView(
+                                  Backdrop.drawing(WallpaperKind.hills, tint),
+                                  still: true,
+                                ),
                               ),
                             ),
                           ),
@@ -308,7 +252,7 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
                           child: const Center(child: LiveTag('In proiezione')),
                         ),
                         SizedBox(
-                          width: Splitter.thickness,
+                          width: Splitter.thicknessOf(context.shape),
                           child: Splitter(
                             semanticLabel: 'Larghezza',
                             onDrag: (dx) => setState(
@@ -398,12 +342,6 @@ class _SettingsGalleryState extends State<_SettingsGallery> {
               ),
             ),
           ),
-        ),
-        _Side(
-          left: true,
-          icon: IconPaths.music,
-          label: 'Torna ai canti',
-          onTap: widget.onSongs,
         ),
       ],
     );

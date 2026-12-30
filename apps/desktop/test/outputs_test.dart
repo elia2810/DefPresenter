@@ -437,9 +437,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const SizedBox());
-    final clear = SlideTheme.samples[4].copyWith(
-      background: SlideBackground.none,
-    );
+    final clear = SlideTheme.samples
+        .firstWhere((t) => t.name == 'Fascia in basso')
+        .copyWith(background: SlideBackground.none);
     final pixels = await tester.runAsync(() async {
       final png = await pictureOf(
         SlideView(SlideContent.sample, theme: clear, transparent: true),

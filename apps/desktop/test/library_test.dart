@@ -42,8 +42,7 @@ void main() {
       tester.container.read(importerProvider.notifier);
 
   Future<void> openLibrary(WidgetTester tester) async {
-    await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Canti e Bibbia'));
+    await tester.goTo('Impostazioni', 'Canti e Bibbia');
   }
 
   testWidgets('canti: riepilogo, doppioni ed elenco di cosa non entra', (
@@ -159,7 +158,7 @@ void main() {
     final engine = FakeEngine(bibles: [])
       ..nextImport = FakeImport(bibles: [importBible, importBible]);
     await tester.openApp(engine: engine);
-    await tester.click(tester.button('Apri la Bibbia'));
+    await tester.goTo('Bibbia');
     expect(find.text('Ancora nessuna Bibbia').hitTestable(), findsOneWidget);
     await tester.click(find.text('Importa una Bibbia').hitTestable());
     expect(find.text('bibbia.xml, formato Zefania'), findsOneWidget);
@@ -244,11 +243,14 @@ void main() {
   testWidgets('copia di sicurezza e ripristino', (tester) async {
     final engine = await tester.openApp();
     await tester.click(find.text('Canto di esempio'));
+    await tester.click(tester.button('Chiudi il canto'));
     await openLibrary(tester);
     await tester.click(find.text('Salva una copia'));
     expect(engine.commands.single, startsWith(r'export C:\20'));
     expect(find.text('Copia salvata'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Ripristina'));
+    await tester.pumpAndSettle();
     await tester.click(find.text('Ripristina'));
     expect(engine.commands, hasLength(1), reason: 'prima chiede conferma');
     await tester.click(find.text('Scegli la copia'));
@@ -260,7 +262,7 @@ void main() {
       tester.element(find.byType(Toast)).colors.brightness,
       Brightness.light,
     );
-    await tester.click(tester.button('Torna ai canti'));
+    await tester.goTo('Canti');
     expect(find.text('Scrivi un canto').hitTestable(), findsOneWidget);
   });
 

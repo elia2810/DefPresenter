@@ -1,11 +1,8 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 
-/// Il pannello arrotondato con ombra, pieno o trasparente secondo il tema. Da
-/// scrivania è un riquadro piatto.
+/// Un riquadro sulla pagina. Con [floating] ci sta sopra, come una finestra.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -18,7 +15,7 @@ class Panel extends StatelessWidget {
   final EdgeInsets padding;
   final double? radius;
 
-  /// Sta sopra al resto, come una finestra: ha sempre l'ombra.
+  /// Sta sopra al resto: ha l'ombra e un bordo.
   final bool floating;
   final Widget child;
 
@@ -27,37 +24,33 @@ class Panel extends StatelessWidget {
     final colors = context.colors;
     final shape = context.shape;
     final radius = this.radius ?? (floating ? shape.dialog : shape.panel);
-    final transparent = PresenterTheme.of(context).transparentPanels;
     final content = ColoredBox(
-      color: transparent ? colors.panel.withValues(alpha: 0.74) : colors.panel,
+      color: colors.panel,
       child: Padding(
         padding: padding,
         // Serve ai campi di testo di Material.
         child: Material(
           type: MaterialType.transparency,
           textStyle: Theme.of(context).textTheme.bodyMedium,
-          child: child,
+          child: InPanel(child: child),
         ),
       ),
     );
-    if (shape.isDesk && !floating) return content;
+    if (radius == 0) return content;
+    final rounded = ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: content,
+    );
+    if (!floating) return rounded;
     return CustomPaint(
       painter: PanelShadow(colors.shadow, radius),
-      foregroundPainter: shape.isDesk ? PanelBorder(colors.line, radius) : null,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: transparent
-            ? BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                child: content,
-              )
-            : content,
-      ),
+      foregroundPainter: PanelBorder(colors.line, radius),
+      child: rounded,
     );
   }
 }
 
-/// Il bordo di ciò che da scrivania sta sopra al resto.
+/// Il bordo di ciò che sta sopra al resto.
 class PanelBorder extends CustomPainter {
   const PanelBorder(this.color, this.radius);
 
@@ -80,8 +73,7 @@ class PanelBorder extends CustomPainter {
       old.color != color || old.radius != radius;
 }
 
-/// L'ombra `0 24px 60px` del mockup. Resta solo fuori dal pannello, così non
-/// scurisce quelli trasparenti.
+/// L'ombra di ciò che sta sopra al resto, solo fuori dal riquadro.
 class PanelShadow extends CustomPainter {
   const PanelShadow(this.color, this.radius);
 
