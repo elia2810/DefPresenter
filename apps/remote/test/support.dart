@@ -4,12 +4,14 @@ import 'package:defpresenter_remote/src/platform/finder.dart';
 import 'package:defpresenter_remote/src/platform/phone.dart';
 import 'package:defpresenter_remote/src/state/link.dart';
 import 'package:defpresenter_remote/src/state/media.dart';
+import 'package:defpresenter_remote/src/state/navigation.dart';
 import 'package:defpresenter_remote/src/state/store.dart';
 import 'package:defpresenter_remote/src/state/update.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:presenter_ui/presenter_ui.dart';
 import 'package:presenter_update/presenter_update.dart';
 
 import 'fake_pc.dart';
@@ -93,6 +95,22 @@ extension RemoteTester on WidgetTester {
   Future<void> click(Finder finder) async {
     await tap(finder.hitTestable());
     await settle();
+  }
+
+  /// Tocca un nome in alto. Sul telefono la fila si ripete: vale quello in vista.
+  Future<void> goTo(Section section) async {
+    final name = find
+        .descendant(
+          of: find.byType(TitleStrip<Section>),
+          matching: find.text(section.label),
+        )
+        .hitTestable();
+    // Sul telefono i nomi che non ci stanno si trascinano in vista.
+    for (var i = 0; i < 6 && name.evaluate().isEmpty; i++) {
+      await drag(find.byType(TitleStrip<Section>), const Offset(-160, 0));
+      await settle();
+    }
+    await click(name.first);
   }
 
   /// Il tasto Indietro di Android. Falso se l'app si chiude.

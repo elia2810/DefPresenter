@@ -12,7 +12,7 @@ class RemoteApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(settingsProvider.select((s) => s.appearance));
-    final dark = appearance.brightness == Brightness.dark;
+    final dark = appearance.ground.brightness == Brightness.dark;
     return MaterialApp(
       title: 'DefPresenter',
       debugShowCheckedModeBanner: false,

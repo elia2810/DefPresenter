@@ -9,7 +9,6 @@ import 'store.dart';
 class RemoteSettings {
   const RemoteSettings({
     this.appearance = const Appearance(),
-    this.wallpaper = WallpaperKind.hills,
     this.twoVerses = true,
     this.volumeKeys = true,
     this.bibleAsList = false,
@@ -22,16 +21,11 @@ class RemoteSettings {
         values.asNameMap()[store.read(key)] ?? otherwise;
     return RemoteSettings(
       appearance: Appearance(
-        brightness: choice(
-          'theme',
-          Brightness.values,
-          usual.appearance.brightness,
-        ),
-        tint: choice('tint', Tint.values, usual.appearance.tint),
+        // Fino alla 0.3 c'era solo "dark".
+        ground: choice('theme', Ground.values, usual.appearance.ground),
         accent: choice('accent', Accent.values, usual.appearance.accent),
         speed: choice('motion', MotionSpeed.values, usual.appearance.speed),
       ),
-      wallpaper: choice('wallpaper', WallpaperKind.values, usual.wallpaper),
       twoVerses: store.read('verses') != 'one',
       volumeKeys: store.read('volume_keys') != 'no',
       bibleAsList: store.read('bible_view') == 'list',
@@ -46,7 +40,6 @@ class RemoteSettings {
   static const textScales = [0.82, 1.0, 1.2, 1.45];
 
   final Appearance appearance;
-  final WallpaperKind wallpaper;
 
   /// Mostra anche la strofa dopo.
   final bool twoVerses;
@@ -59,11 +52,9 @@ class RemoteSettings {
   final int textSize;
 
   Map<String, String> _toMap() => {
-    'theme': appearance.brightness.name,
-    'tint': appearance.tint.name,
+    'theme': appearance.ground.name,
     'accent': appearance.accent.name,
     'motion': appearance.speed.name,
-    'wallpaper': wallpaper.name,
     'verses': twoVerses ? 'two' : 'one',
     'volume_keys': volumeKeys ? 'yes' : 'no',
     'bible_view': bibleAsList ? 'list' : 'table',
@@ -72,14 +63,12 @@ class RemoteSettings {
 
   RemoteSettings copyWith({
     Appearance? appearance,
-    WallpaperKind? wallpaper,
     bool? twoVerses,
     bool? volumeKeys,
     bool? bibleAsList,
     int? textSize,
   }) => RemoteSettings(
     appearance: appearance ?? this.appearance,
-    wallpaper: wallpaper ?? this.wallpaper,
     twoVerses: twoVerses ?? this.twoVerses,
     volumeKeys: volumeKeys ?? this.volumeKeys,
     bibleAsList: bibleAsList ?? this.bibleAsList,

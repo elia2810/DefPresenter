@@ -19,18 +19,19 @@ enum FormFactor {
 
   bool get isPhone => this == phone;
 
-  /// Lo spazio tra i pannelli.
-  double get gap => isPhone ? 12 : 16;
+  /// Lo spazio tra le parti di una sezione.
+  double get gap => isPhone ? 14 : 18;
 
-  EdgeInsets get padding => isPhone
-      ? const EdgeInsets.fromLTRB(12, 14, 12, 12)
-      : const EdgeInsets.all(20);
+  /// Lo spazio ai lati della pagina.
+  double get side => isPhone ? 20 : 36;
+  double get top => isPhone ? 12 : 24;
+  double get bottom => isPhone ? 14 : 24;
 
   /// Le parole in modalità Canto, prima dell'ingrandimento scelto.
   double get verseSize => switch (this) {
-    phone => 21,
-    wide => 33,
-    tall => 38,
+    phone => 28,
+    wide => 40,
+    tall => 44,
   };
 
   /// L'elenco accanto al contenuto, sul tablet.

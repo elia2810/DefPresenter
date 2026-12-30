@@ -72,11 +72,11 @@ class _QrBoxState extends ConsumerState<QrBox>
     final colors = context.colors;
     final scanning = widget.scanning;
     final box = ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(Metrics.panelRadius),
       child: SizedBox(
-        height: 230,
+        height: 252,
         child: ColoredBox(
-          color: colors.near,
+          color: colors.card,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -84,14 +84,14 @@ class _QrBoxState extends ConsumerState<QrBox>
               FittedBox(
                 fit: BoxFit.cover,
                 child: CustomPaint(
-                  size: const Size(340, 230),
+                  size: const Size(340, 252),
                   painter: _QrPainter(colors, _line, drawing: !scanning),
                 ),
               ),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 14),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: scanning
@@ -105,10 +105,7 @@ class _QrBoxState extends ConsumerState<QrBox>
                         _foreign
                             ? 'Questo QR non è di DefPresenter'
                             : 'Inquadra il QR sul PC',
-                        style: TextStyles.small.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: colors.ink,
-                        ),
+                        style: TextStyles.strong.copyWith(color: colors.ink),
                       ),
                     ),
                   ),
@@ -122,7 +119,7 @@ class _QrBoxState extends ConsumerState<QrBox>
     if (scanning) return box;
     return Pressable(
       onTap: widget.onStart,
-      radius: 20,
+      radius: Metrics.panelRadius,
       semanticLabel: 'Inquadra il QR mostrato dal PC',
       builder: (context, state) => box,
     );
@@ -157,7 +154,7 @@ class _Camera extends StatelessWidget {
   );
 }
 
-/// Il monitor con il suo QR, preso dal mockup su una tela 340×230. Con la
+/// Un QR tra i quattro angoli da inquadrare, su una tela 340×252. Con la
 /// fotocamera accesa restano solo gli angoli e la riga che scorre.
 class _QrPainter extends CustomPainter {
   _QrPainter(this.colors, this.line, {required this.drawing})
@@ -169,17 +166,17 @@ class _QrPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (drawing) _monitor(canvas);
+    if (drawing) _code(canvas);
     final corners = Path()
-      ..addPath(_corner(98, 54, 1, 1), Offset.zero)
-      ..addPath(_corner(242, 54, -1, 1), Offset.zero)
-      ..addPath(_corner(242, 146, -1, -1), Offset.zero)
-      ..addPath(_corner(98, 146, 1, -1), Offset.zero);
+      ..addPath(_corner(80, 62, 1, 1), Offset.zero)
+      ..addPath(_corner(260, 62, -1, 1), Offset.zero)
+      ..addPath(_corner(260, 154, -1, -1), Offset.zero)
+      ..addPath(_corner(80, 154, 1, -1), Offset.zero);
     canvas
       ..drawPath(
         corners,
         Paint()
-          ..color = colors.accent
+          ..color = colors.live
           ..style = PaintingStyle.stroke
           ..strokeWidth = 5
           ..strokeCap = StrokeCap.round,
@@ -187,67 +184,49 @@ class _QrPainter extends CustomPainter {
       ..drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
-            106,
-            38 + 122 * Curves.easeInOut.transform(line.value),
-            128,
+            92,
+            30 + 156 * Curves.easeInOut.transform(line.value),
+            156,
             3,
           ),
           const Radius.circular(2),
         ),
-        Paint()..color = colors.accent,
+        Paint()..color = colors.live,
       );
   }
 
   /// Un angolo arrotondato, da [x] e [y] verso l'esterno.
   static Path _corner(double x, double y, double right, double down) => Path()
     ..moveTo(x, y)
-    ..relativeLineTo(0, -14 * down)
+    ..relativeLineTo(0, -18 * down)
     ..relativeArcToPoint(
-      Offset(14 * right, -14 * down),
-      radius: const Radius.circular(14),
+      Offset(26 * right, -26 * down),
+      radius: const Radius.circular(26),
       clockwise: right * down > 0,
     )
-    ..relativeLineTo(14 * right, 0);
+    ..relativeLineTo(18 * right, 0);
 
-  void _monitor(Canvas canvas) {
-    final screen = Paint()..color = colors.cardHover;
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(38, 6, 264, 190),
-          const Radius.circular(12),
-        ),
-        screen,
-      )
-      ..drawPath(
-        Path()..addPolygon(const [
-          Offset(140, 196),
-          Offset(200, 196),
-          Offset(210, 230),
-          Offset(130, 230),
-        ], true),
-        screen,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(118, 48, 104, 104),
-          const Radius.circular(10),
-        ),
-        Paint()..color = const Color(0xFFFFFFFF),
-      );
+  void _code(Canvas canvas) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(92, 30, 156, 156),
+        const Radius.circular(Metrics.pictureRadius),
+      ),
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
     // Solo i tre riquadri e qualche quadretto: è un disegno, non un QR.
-    final ink = Paint()..color = const Color(0xFF16252B);
+    final ink = Paint()..color = const Color(0xFF000000);
     void square(double x, double y, double side) => canvas.drawRect(
-      Rect.fromLTWH(128 + x * 4, 58 + y * 4, side * 4, side * 4),
+      Rect.fromLTWH(107 + x * 6, 45 + y * 6, side * 6, side * 6),
       ink,
     );
     for (final (x, y) in const [(0.0, 0.0), (14.0, 0.0), (0.0, 14.0)]) {
       canvas.drawRect(
-        Rect.fromLTWH(128 + x * 4 + 2, 58 + y * 4 + 2, 24, 24),
+        Rect.fromLTWH(107 + x * 6 + 3, 45 + y * 6 + 3, 36, 36),
         Paint()
           ..color = ink.color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 4,
+          ..strokeWidth = 6,
       );
       square(x + 2, y + 2, 3);
     }

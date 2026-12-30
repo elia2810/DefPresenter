@@ -6,6 +6,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 import '../layout.dart';
 import '../state/drive.dart';
 import '../state/link.dart';
+import '../widgets/page.dart';
 
 /// Il canto o il capitolo aperto, con i blocchi da proiettare.
 class OpenView extends ConsumerStatefulWidget {
@@ -23,7 +24,6 @@ class _OpenViewState extends ConsumerState<OpenView> {
   Widget build(BuildContext context) {
     final item = _item = ref.watch(openItemProvider) ?? _item;
     if (item == null) return const _Nothing();
-    final colors = context.colors;
     final phone = FormFactor.of(context).isPhone;
     final (title, subtitle) = switch (item) {
       OpenSong(:final title, :final author) => (title, author),
@@ -36,33 +36,34 @@ class _OpenViewState extends ConsumerState<OpenView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 16, 10),
+          padding: const EdgeInsets.only(bottom: 14),
           child: Row(
-            spacing: 12,
+            spacing: 14,
             children: [
               if (phone)
-                AppButton(
-                  icon: IconPaths.previous,
+                BackPill(
                   semanticLabel: 'Torna all’elenco',
                   onTap: ref.read(openItemProvider.notifier).close,
                 ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(title, style: TextStyles.heading),
-                      ),
-                      if (subtitle.isNotEmpty)
-                        Text(
-                          subtitle,
-                          style: TextStyles.small.copyWith(color: colors.muted),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (subtitle.isNotEmpty) Eyebrow(subtitle),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles.drill.copyWith(
+                          fontSize: 30,
+                          height: 36 / 30,
+                          letterSpacing: -0.7,
                         ),
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -106,7 +107,7 @@ class _Chapters extends ConsumerStatefulWidget {
 class _ChaptersState extends ConsumerState<_Chapters> {
   static const _width = 48.0;
   static const _gap = 6.0;
-  static const _side = 14.0;
+  static const _side = 0.0;
 
   ScrollController? _scroll;
 
@@ -150,11 +151,11 @@ class _ChaptersState extends ConsumerState<_Chapters> {
       );
       final book = widget.item.book;
       return SizedBox(
-        height: 58,
+        height: 56,
         child: ListView.separated(
           controller: scroll,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(_side, 4, _side, 10),
+          padding: const EdgeInsets.only(bottom: 12),
           itemCount: book.chapters.length,
           separatorBuilder: (_, _) => const SizedBox(width: _gap),
           itemBuilder: (context, i) => SizedBox(
@@ -228,7 +229,7 @@ class _BlocksState extends ConsumerState<_Blocks> {
     }
     final commands = ref.read(commandsProvider);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
@@ -241,6 +242,7 @@ class _BlocksState extends ConsumerState<_Blocks> {
               child: TextBlock(
                 label: slide.label,
                 text: slide.text,
+                kind: item is OpenSong ? VerseKind.of(slide.label) : null,
                 wide: false,
                 status: i != index
                     ? BlockStatus.idle

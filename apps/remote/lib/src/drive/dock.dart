@@ -27,7 +27,7 @@ class Dock extends ConsumerWidget {
       children: [
         ExcludeSemantics(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(Metrics.cellRadius),
             child: SizedBox(
               width: 92,
               height: 52,
@@ -46,7 +46,7 @@ class Dock extends ConsumerWidget {
         AppButton(
           label: 'Nero',
           active: black,
-          radius: Metrics.blockRadius,
+          height: 52,
           onTap: connected && live != null ? commands.toggleBlack : null,
         ),
       ],
@@ -54,19 +54,18 @@ class Dock extends ConsumerWidget {
     final steps = Row(
       spacing: 10,
       children: [
-        Expanded(
+        SizedBox(
+          width: 60,
           child: AppButton(
             icon: IconPaths.previous,
             semanticLabel: 'Precedente',
-            height: 68,
-            radius: Metrics.blockRadius,
+            height: 60,
             onTap: connected && live != null && live.index > 0
                 ? commands.previous
                 : null,
           ),
         ),
         Expanded(
-          flex: 3,
           child: _Next(live: live, connected: connected),
         ),
       ],
@@ -75,7 +74,7 @@ class Dock extends ConsumerWidget {
       container: true,
       label: 'In proiezione',
       child: Panel(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: phone
             ? Column(spacing: 10, children: [now, steps])
             : Row(
@@ -120,7 +119,7 @@ class _Now extends ConsumerWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyles.strong.copyWith(height: 1.3),
+          style: TextStyles.rowTitle.copyWith(fontSize: 18),
         ),
         Text(
           detail,
@@ -156,19 +155,17 @@ class _Next extends ConsumerWidget {
         true,
       ),
       (final live?, _) => (
-        'Non c’è altro',
-        live.bookId == null ? 'Fine del canto' : 'Fine del capitolo',
+        'Fine',
+        live.bookId == null ? 'del canto' : 'del capitolo',
         false,
       ),
-      (null, final first?) => ('Inizia', first.label, true),
-      (null, null) => ('Inizia', 'Scegli un canto', false),
+      (null, final first?) => ('Proietta', first.label, true),
+      (null, null) => ('Proietta', 'Scegli un canto', false),
     };
     return NextButton(
       title: title,
       detail: detail,
-      height: 68,
-      radius: Metrics.blockRadius,
-      large: true,
+      height: 60,
       onTap: connected && active ? ref.read(commandsProvider).next : null,
     );
   }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_protocol/presenter_protocol.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
-import '../layout.dart';
 import '../state/drive.dart';
 import '../state/link.dart';
 import '../state/settings.dart';
@@ -19,51 +18,49 @@ class Lists extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              SegmentedSelector(
-                expand: true,
-                options: const {Source.bible: 'Bibbia', Source.songs: 'Canti'},
-                value: source,
-                onChanged: (to) {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  ref.read(sourceProvider.notifier).show(to);
-                },
-              ),
-              // Ogni elenco tiene la sua ricerca.
-              IndexedStack(
-                index: source.index,
-                children: [
-                  ExcludeFocus(
-                    excluding: songs,
-                    child: SearchField(
-                      hint: 'Cerca un libro',
-                      height: 50,
-                      onChanged: ref.read(bookQueryProvider.notifier).set,
-                    ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            TitleStrip<Source>(
+              second: true,
+              titles: {for (final s in Source.values) s: s.label},
+              value: source,
+              onChanged: (to) {
+                FocusManager.instance.primaryFocus?.unfocus();
+                ref.read(sourceProvider.notifier).show(to);
+              },
+            ),
+            // Ogni elenco tiene la sua ricerca.
+            IndexedStack(
+              index: source.index,
+              children: [
+                ExcludeFocus(
+                  excluding: !songs,
+                  child: SearchField(
+                    hint: 'Titolo o parole',
+                    height: 50,
+                    onChanged: ref.read(songQueryProvider.notifier).set,
                   ),
-                  ExcludeFocus(
-                    excluding: !songs,
-                    child: SearchField(
-                      hint: 'Titolo o parole',
-                      height: 50,
-                      onChanged: ref.read(songQueryProvider.notifier).set,
-                    ),
+                ),
+                ExcludeFocus(
+                  excluding: songs,
+                  child: SearchField(
+                    hint: 'Cerca un libro',
+                    height: 50,
+                    onChanged: ref.read(bookQueryProvider.notifier).set,
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
+        const SizedBox(height: 10),
         Expanded(
           child: ClipRect(
             child: PageSlide(
               index: source.index,
-              pages: const [_Books(), _Songs()],
+              pages: const [_Songs(), _Books()],
             ),
           ),
         ),
@@ -72,7 +69,7 @@ class Lists extends ConsumerWidget {
   }
 }
 
-const _listPadding = EdgeInsets.fromLTRB(14, 4, 14, 16);
+const _listPadding = EdgeInsets.only(bottom: 14);
 
 class _Songs extends ConsumerWidget {
   const _Songs();
@@ -96,7 +93,7 @@ class _Songs extends ConsumerWidget {
       padding: _listPadding,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: songs.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 4),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) {
         final song = songs[i];
         final item = OpenSong(song.id, song.title, song.author);
@@ -126,7 +123,7 @@ class _Books extends ConsumerWidget {
     if (all.isEmpty) {
       return const _Empty(
         'Sul PC non c’è ancora una Bibbia',
-        'Si importa dal PC, in Impostazioni, Libreria.',
+        'Si importa dal PC, in Impostazioni, Canti e Bibbia.',
       );
     }
     if (found.isEmpty) return const _NotFound('Nessun libro trovato.');
@@ -157,7 +154,7 @@ class _BookList extends ConsumerWidget {
       padding: _listPadding,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: books.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 4),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) {
         final book = books[i];
         final chapters = book.chapters.length;
@@ -173,8 +170,7 @@ class _BookList extends ConsumerWidget {
   }
 }
 
-/// I libri raggruppati, con i colori dei gruppi. Quelli non riconosciuti
-/// stanno in fondo.
+/// I libri con i colori dei gruppi, nell'ordine della Bibbia.
 class _BookTable extends ConsumerWidget {
   const _BookTable(this.books);
 
@@ -182,54 +178,25 @@ class _BookTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final columns = FormFactor.of(context).isPhone ? 6 : 5;
     final open = _openBookId(ref);
-    final groups = [
-      for (final group in [...BookGroup.values, null])
-        (group, books.where((b) => bookGroup(b.group) == group).toList()),
-    ].where((g) => g.$2.isNotEmpty).toList();
-    return ListView.separated(
+    return GridView.builder(
       padding: _listPadding,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: groups.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
-      itemBuilder: (context, i) {
-        final (group, books) = groups[i];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                group?.label ?? 'Altri libri',
-                style: TextStyles.small.copyWith(color: context.colors.muted),
-              ),
-            ),
-            for (var row = 0; row < books.length; row += columns)
-              SizedBox(
-                height: 50,
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    for (var c = row; c < row + columns; c++)
-                      Expanded(
-                        child: c >= books.length
-                            ? const SizedBox()
-                            : BookCell(
-                                abbreviation: books[c].abbreviation,
-                                name: books[c].name,
-                                group: group,
-                                selected: books[c].id == open,
-                                onTap: () => _openBook(ref, books[c]),
-                              ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 5,
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
+        mainAxisExtent: MediaQuery.textScalerOf(context).scale(36) + 22,
+      ),
+      itemCount: books.length,
+      itemBuilder: (context, i) => BookCell(
+        abbreviation: books[i].abbreviation,
+        name: books[i].name,
+        showName: true,
+        group: bookGroup(books[i].group),
+        selected: books[i].id == open,
+        onTap: () => _openBook(ref, books[i]),
+      ),
     );
   }
 }
@@ -284,7 +251,7 @@ class _NotFound extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 24),
+    padding: const EdgeInsets.symmetric(vertical: 20),
     child: Text(
       text,
       style: TextStyles.body.copyWith(color: context.colors.muted),

@@ -10,7 +10,7 @@ import '../platform/finder.dart';
 import '../platform/phone.dart';
 import '../state/link.dart';
 import '../state/store.dart';
-import '../widgets/center_panel.dart';
+import '../widgets/page.dart';
 import 'qr_box.dart';
 
 /// Cosa mostra la schermata per collegarsi.
@@ -62,27 +62,33 @@ class LinkPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final problem = ref.watch(linkProvider.select((l) => l.problem));
-    return CenterPanel(
+    if (ref.watch(linkWayProvider) == LinkWay.address) {
+      return BigPage(
+        eyebrow: 'A mano',
+        title: 'Indirizzo del PC',
+        text: 'Lo trovi sul PC, in Impostazioni, Telefoni.',
+        backLabel: 'Torna al QR',
+        onBack: () => ref.read(linkWayProvider.notifier).show(LinkWay.start),
+        children: [
+          if (problem != null) _Problem(problem),
+          const RiseIn(key: ValueKey('indirizzo'), child: _AddressForm()),
+        ],
+      );
+    }
+    return BigPage(
+      eyebrow: 'Per iniziare',
       title: 'Collegati al PC',
       text:
           'Telefono e PC devono stare sulla stessa rete Wi-Fi. Internet non '
           'serve.',
+      bottom: WideButton(
+        label: 'Scrivi l’indirizzo a mano',
+        onTap: () => ref.read(linkWayProvider.notifier).show(LinkWay.address),
+      ),
       children: [
         if (problem != null) _Problem(problem),
-        if (ref.watch(linkWayProvider) == LinkWay.address)
-          const RiseIn(key: ValueKey('indirizzo'), child: _AddressForm())
-        else ...[
-          const RiseIn(delay: Duration(milliseconds: 150), child: _Qr()),
-          const RiseIn(delay: Duration(milliseconds: 250), child: _Found()),
-          RiseIn(
-            delay: const Duration(milliseconds: 350),
-            child: WideButton(
-              label: 'Scrivi l’indirizzo a mano',
-              onTap: () =>
-                  ref.read(linkWayProvider.notifier).show(LinkWay.address),
-            ),
-          ),
-        ],
+        const RiseIn(delay: Duration(milliseconds: 150), child: _Qr()),
+        const RiseIn(delay: Duration(milliseconds: 250), child: _Found()),
       ],
     );
   }
@@ -112,15 +118,17 @@ Future<bool> askLocalNetwork(BuildContext context, WidgetRef ref) async {
     barrierColor: const Color(0x00000000),
     pageBuilder: (context, _, _) => ModalLayer(
       label: 'Permesso per il Wi-Fi',
-      maxWidth: 420,
+      maxWidth: 460,
+      alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
             const Heading(
+              'Wi-Fi',
               'Serve un permesso',
               'Android ti chiederà di trovare i dispositivi vicini. DefPresenter '
                   'lo usa solo per parlare con il PC sulla stessa rete Wi-Fi.',
@@ -234,7 +242,6 @@ class _Found extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
     final canSearch = ref.watch(canSearchProvider).value;
     final found = ref.watch(foundPcsProvider).value ?? const [];
     final link = ref.watch(linkProvider);
@@ -255,13 +262,7 @@ class _Found extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            'Oppure scegli un PC trovato in rete',
-            style: TextStyles.small.copyWith(color: colors.muted),
-          ),
-        ),
+        const Eyebrow('Trovati in rete'),
         if (other != null)
           _PcRow(name: other.label, host: other.host, busy: true),
         for (final pc in found)
@@ -309,12 +310,12 @@ class _PcRow extends StatelessWidget {
     final colors = context.colors;
     return Pressable(
       onTap: busy ? null : onTap,
-      radius: Metrics.rowRadius,
+      radius: Metrics.cardRadius,
       builder: (context, state) => Surface(
         color: state.pressed ? colors.cardHover : colors.card,
-        radius: Metrics.rowRadius,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        constraints: const BoxConstraints(minHeight: 60),
+        radius: Metrics.cardRadius,
+        padding: const EdgeInsets.fromLTRB(20, 8, 16, 8),
+        constraints: const BoxConstraints(minHeight: 68),
         child: Row(
           spacing: 12,
           children: [
@@ -323,7 +324,7 @@ class _PcRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: TextStyles.rowTitle),
+                  Text(name, style: TextStyles.rowTitle.copyWith(fontSize: 18)),
                   if (host != name)
                     Text(
                       host,
@@ -332,10 +333,13 @@ class _PcRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
-              busy ? 'Collego…' : 'Collega',
-              style: TextStyles.label.copyWith(color: colors.accent),
-            ),
+            if (busy)
+              Text(
+                'Collego…',
+                style: TextStyles.label.copyWith(color: colors.live),
+              )
+            else
+              const AppIcon(IconPaths.next, size: 22, strokeWidth: 2.2),
           ],
         ),
       ),
@@ -402,10 +406,6 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
                     },
             );
           },
-        ),
-        WideButton(
-          label: 'Torna al QR',
-          onTap: () => ref.read(linkWayProvider.notifier).show(LinkWay.start),
         ),
       ],
     );

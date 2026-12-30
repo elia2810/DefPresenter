@@ -21,28 +21,31 @@ class DriveView extends ConsumerWidget {
       spacing: form.gap,
       children: [
         Expanded(
-          child: form.isPhone
-              ? PageSlide(
-                  index: open == null ? 0 : 1,
-                  pages: const [
-                    Panel(child: Lists()),
-                    Panel(child: OpenView()),
-                  ],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 16,
-                  children: [
-                    SizedBox(
-                      width: form.listWidth,
-                      child: const Panel(child: Lists()),
-                    ),
-                    const Expanded(child: Panel(child: OpenView())),
-                  ],
-                ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: form.side),
+            child: form.isPhone
+                ? PageSlide(
+                    index: open == null ? 0 : 1,
+                    pages: const [Lists(), OpenView()],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 28,
+                    children: [
+                      SizedBox(width: form.listWidth, child: const Lists()),
+                      const Expanded(child: OpenView()),
+                    ],
+                  ),
+          ),
         ),
         // Mentre si cerca la tastiera lascia poco posto.
-        if (MediaQuery.viewInsetsOf(context).bottom == 0) const Dock(),
+        if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: form.isPhone ? 12 : form.side,
+            ),
+            child: const Dock(),
+          ),
       ],
     );
   }
