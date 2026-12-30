@@ -62,8 +62,8 @@ void main() {
       await settle();
     }
 
-    // La libreria è nuova: prima si sceglie l'aspetto.
-    await click(find.text('Usa questo'));
+    // La libreria è nuova: prima si sceglie la modalità.
+    await click(find.text('Inizia con Semplice'));
 
     Finder field(String label) => find.descendant(
       of: find.byWidgetPredicate((w) => w is AppField && w.label == label),

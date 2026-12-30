@@ -96,8 +96,12 @@ void main() {
     expect(settings['theme'], 'dark');
     expect(settings['active_bible'], '2');
 
-    // Le stesse cose da scrivania, senza riaprire l'app.
-    await click(find.text('Da scrivania'));
+    // Le stesse cose nella Completa, senza riaprire l'app.
+    final full = find.text('Passa a Completa');
+    await tester.ensureVisible(full.first);
+    await tester.pumpAndSettle();
+    await click(full.first);
+    await click(find.widgetWithText(AppButton, 'Passa a Completa').last);
     expect((await engine.settings())['look'], 'desk');
     expect((await state()).live, isNotNull, reason: 'resta a schermo');
     await click(find.widgetWithText(Pressable, 'Canti').first);
