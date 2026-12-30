@@ -19,7 +19,8 @@ indirizzo scritto a mano. Il QR contiene `defpresenter://pair?h=<ip>&p=<porta>&i
 
 | Messaggio | Campi | Note |
 |---|---|---|
-| `hello` | `v`, `device_id`, `name`, `form`, `token` | Sempre il primo, entro 10 secondi. `form` è `phone`, `tablet` o `projector`. `token` solo se se ne ha uno |
+| `hello` | `v`, `device_id`, `name`, `form`, `token`, `output` | Sempre il primo, entro 10 secondi. `form` è `phone`, `tablet` o `projector`. `token` solo se se ne ha uno. `output` lo mandano solo le finestre del proiettore: dalla rete non conta |
+| `mirroring` | `on` | Il dispositivo fa vedere le slide a tutto schermo, o ha smesso. Non ha risposta: arriva uno `state` con i temi scelti per lui |
 | `claim_control` | `id`, `code` | Il codice a sei cifre letto sul PC |
 | `command` | `id`, `action`, altri secondo l'azione | Cambia ciò che è in proiezione |
 | `query` | `id`, `what`, altri secondo la richiesta | Chiede dei dati |
@@ -66,7 +67,7 @@ sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conos
 | Campo di `style` | Valori |
 |---|---|
 | `id`, `name` | Nome scelto dall'utente |
-| `background` | `color`, `drawing`, `image` o `video` |
+| `background` | `color`, `drawing`, `image`, `video` o `none`, cioè trasparente: su uno schermo resta nero |
 | `color` | Il fondo, come `#0f3a4a` |
 | `drawing`, `tint` | `hills`, `arches`, `rays`, `stars`; `petrol`, `night`, `plum`, `graphite` |
 | `image`, `video` | Il nome di un file, mai un percorso |
@@ -81,15 +82,20 @@ sono quelli soliti: testo bianco su nero, e le colline animate. Chi non li conos
 | `size` | Grandezza massima del testo, in percento della larghezza |
 | `font` | `figtree`, `serif` o `condensed` |
 | `align`, `vertical` | `left`, `center`, `right`; `top`, `middle`, `bottom` |
-| `ink`, `opacity`, `box` | Colore, opacità (10-100) e riquadro scuro dietro (0-90) |
+| `ink`, `opacity` | Colore e opacità (10-100) |
+| `line`, `spacing` | Spazio tra le righe (0.9-2) e tra le lettere, in percento della loro grandezza (-5-30) |
+| `box`, `box_ink`, `box_lines` | Quanto si vede lo sfondo dietro alla scritta (0-100), il suo colore, e se sta dietro a ogni riga invece che a tutto il riquadro |
+| `round`, `edge`, `edge_ink` | Angoli tondi in percento del lato corto (0-50); bordo delle forme in percento della larghezza (0-2) e il suo colore |
+| `cover` | L'immagine o il video riempie il riquadro |
 | `shadow`, `outline`, `uppercase` | Vero o falso |
 | `shape` | `line`, `rectangle`, `circle`, `star`, `cross` |
-| `text`, `code`, `image` | Il testo libero, l'indirizzo del QR o l'ora del conto; i quadretti del QR; il nome di un file |
+| `text`, `code` | Il testo libero, l'indirizzo del QR o l'ora del conto; i quadretti del QR |
+| `image`, `video` | Il nome di un file |
 | `verses_only`, `hidden`, `locked` | Titolo solo con la Bibbia; elemento nascosto; bloccato nell'editor |
 
 Un elemento con un `kind` sconosciuto si salta. Mancano i campi che valgono come al solito.
 
-`idle` ha `kind` (un disegno, `image`, `video` o `black`), `tint`, `moving`, `image` e `video`. Con `free` vero lo schermo del
+`idle` ha `kind` (un disegno, `image`, `video`, `black` o `transparent`), `tint`, `moving`, `image` e `video`. Con `free` vero lo schermo del
 proiettore resta libero e si vede Windows: vale solo per lui, chi lo rispecchia mostra `kind`.
 
 Un valore sconosciuto vale come quello solito: chi disegna non deve mai fermarsi per un tema che non capisce.
@@ -102,6 +108,22 @@ prima che servano. Manca se non ce ne sono.
 Si prendono dalla stessa porta dei telefoni, con `GET /media/<nome>`. Come per le parole non serve il permesso di comandare,
 ma il PC dà **solo i file che sono in `media` in quel momento**: per tutto il resto, libreria compresa, risponde 404. La
 finestra del proiettore non li scarica, perché sta sullo stesso PC e legge la cartella.
+
+### Output
+
+Le parole sono uguali per tutti, ma `style`, `idle` e `media` dipendono da chi guarda:
+
+- una finestra del proiettore riceve quelli del suo output;
+- un telefono o un tablet in Specchio quelli scelti per lui sul PC, o quelli dell'output che segue;
+- tutti gli altri quelli dell'output principale.
+
+Un canto può avere un aspetto fatto apposta, anche diverso da una slide all'altra: in `style` arriva già quello della slide a
+schermo.
+
+### Pagina web
+
+Non usa questi messaggi. `GET /live/<chiave>` dà la pagina e `/live/<chiave>/ws` le manda le slide come immagini PNG, una per ogni
+cambio. Vedi la [decisione 005](decisioni/005-piu-output.md).
 
 ## Errori
 
@@ -137,4 +159,4 @@ finestra del proiettore non li scarica, perché sta sullo stesso PC e legge la c
 - Se il collegamento cade il client lascia a schermo ciò che c'era e riprova da solo, con attese crescenti. Se arriva
   `error` non riprova.
 - Le richieste con l'intestazione `Origin` sono rifiutate: la mandano solo i browser, e una pagina web non deve poter
-  leggere cosa è in proiezione né provare i codici.
+  leggere cosa è in proiezione né provare i codici. Fa eccezione la pagina web delle slide, che accetta solo se stessa.

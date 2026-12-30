@@ -75,17 +75,18 @@ La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una
 ## Collegare il proiettore
 
 1. Collega il proiettore al PC. In Windows premi `Win + P` e scegli **Estendi**.
-2. In **Impostazioni**, **Proiettore**, scegli lo schermo. **Mostra i numeri sugli schermi** ti dice qual è.
+2. In **Impostazioni**, **Proiettore**, scegli lo schermo. Da scrivania la pagina si chiama **Output**. **Mostra i numeri sugli schermi** ti dice qual è.
 3. Premi una strofa: va sul proiettore. Aprire un altro canto non toglie quello proiettato. Con **Testo** e **Slide**
    scegli se vedere solo le parole o le slide come sono sullo schermo.
 4. Nella Bibbia premi libro, capitolo e versetto, poi fai **doppio clic** sul versetto per proiettarlo. Se i numeri non ci
    stanno tutti, le frecce in fondo mostrano gli altri.
 
-**Tra un canto e l'altro** scegli cosa si vede, in **Impostazioni**, **Proiettore**:
+**Tra un canto e l'altro** scegli cosa si vede, nella stessa pagina:
 
 - **Schermo d'attesa:** il tuo sfondo copre sempre lo schermo.
 - **Schermo libero:** si vede Windows, come se DefPresenter non ci fosse. La slide compare quando proietti e se ne va con
   `Esc`.
+- **Nero** (Da scrivania): lo schermo resta nero.
 
 | Tasto | Cosa fa |
 |---|---|
@@ -101,6 +102,21 @@ La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una
 In alto a destra vedi sempre ciò che è sul proiettore, con i pulsanti per andare avanti, indietro e togliere. In una
 finestra piccola gli stessi pulsanti stanno in basso.
 
+## Più schermi e diretta
+
+Nell'aspetto **Da scrivania**, in **Impostazioni**, **Output**, decidi dove si vedono le slide. **TV 1** c'è sempre: è lo schermo
+che vedi nell'anteprima. Con **Aggiungi** ne metti altri:
+
+- **Un altro schermo** collegato al PC, per esempio una TV all'ingresso o un monitor sul palco.
+- **Una pagina web**, per la diretta. In OBS aggiungi una sorgente **Browser** con l'indirizzo che trovi lì, 1920 × 1080. Con un
+  tema dallo sfondo **Trasparente** dietro alle parole si vede la telecamera. Gli sfondi animati restano fermi e i video non si
+  vedono.
+- **Un telefono o un tablet** in Specchio: compare da solo quando si collega. Può mostrare le stesse cose di uno schermo oppure
+  avere dei temi scelti per lui.
+
+Ogni output ha il suo tema per i canti e per la Bibbia. Se spegni **Se un canto o la sua categoria ha un aspetto suo, usa
+quello**, lì si vede sempre lo stesso tema: comodo per la diretta. A destra, **Adesso su ogni output** mostra cosa vede ognuno.
+
 ## Sfondi e temi
 
 **Impostazioni**, **Schermo d'attesa:** cosa si vede quando non presenti nulla. Un disegno animato, una tua immagine, un
@@ -111,15 +127,21 @@ scrivania.
 
 - Apri un tema, o creane uno. Trascina gli elementi per spostarli e tira i pallini per ingrandirli. Il testo si adatta da
   solo al suo riquadro.
-- Puoi aggiungere titolo o riferimento, autore, nome della strofa, testi, logo, forme, codice QR, orologio, data e conto
-  alla rovescia. In **Sfondo** scegli colore, disegno, immagine o video.
+- Con **Testo**, **Forma** e **Altro** aggiungi titolo o riferimento, autore, nome della strofa, testi, forme, logo, video, codice
+  QR, orologio, data e conto alla rovescia. In **Livelli** vedi tutto ciò che c'è: l'occhio lo nasconde, **Sfondo** cambia il
+  fondo.
+- Di una scritta scegli carattere, grandezza, spazio tra righe e lettere, colore, ombra, contorno, e lo **Sfondo dietro le
+  parole**: a ogni riga o a tutto il riquadro.
 - Prova il tema con **Strofa lunga** e **Versetto** prima di usarlo.
 - Con **Usa per** scegli se vale per tutti i canti, per la Bibbia o per una categoria. Per un canto solo, aprilo e premi
   **Tema**. Vince il tema del canto, poi quello della categoria, poi quello di tutti i canti. Se due categorie hanno temi
   diversi, vale quella più in alto nell'elenco.
-- Nel Classico le modifiche si tengono con **Salva**. Da scrivania si salvano subito, e si vedono subito anche sul
-  proiettore se il tema è in uso.
+- Le modifiche si tengono con **Salva**. Finché non salvi, sugli schermi resta la versione di prima.
 - Annulla con `Ctrl + Z`, rifai con `Ctrl + Y`, duplica con `Ctrl + D`, togli con `Canc`, sposta di poco con le frecce.
+
+**Un canto diverso dagli altri** (Da scrivania): apri il canto, premi **Tema** e poi **Personalizza solo questo canto**. Sotto
+vedi le sue slide: le modifiche valgono per tutte, oppure solo per quella che stai guardando. Una strofa ripetuta, come il
+ritornello, cambia ogni volta che torna. Se poi correggi le sue parole, quella strofa torna come le altre.
 
 I video vanno in MP4 e si vedono senza audio. Meglio brevi e non più grandi di 1920 × 1080: ricominciano da soli.
 Le copie della libreria non contengono immagini e video.
