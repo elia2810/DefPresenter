@@ -27,11 +27,11 @@ class AppSwitch extends StatelessWidget {
       semanticLabel: semanticLabel,
       toggled: value,
       builder: (context, state) => Surface(
-        color: value ? shape(colors.accent, colors.highlight) : colors.line,
+        color: value ? colors.live : shape(colors.cardHover, colors.line),
         radius: 16,
-        padding: EdgeInsets.all(shape(4, 3)),
+        padding: EdgeInsets.all(shape(4, 4, 3)),
         constraints: BoxConstraints.tight(
-          shape(const Size(56, 32), const Size(34, 20)),
+          shape(const Size(56, 32), const Size(40, 24), const Size(34, 20)),
         ),
         child: AnimatedSlide(
           duration: motion.fixed(Motion.hover),
@@ -41,12 +41,10 @@ class AppSwitch extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AnimatedContainer(
               duration: motion.fixed(Motion.color),
-              width: shape(24, 14),
-              height: shape(24, 14),
+              width: shape(24, 16, 14),
+              height: shape(24, 16, 14),
               decoration: BoxDecoration(
-                color: value
-                    ? shape(colors.onAccent, colors.panel)
-                    : colors.ink,
+                color: value ? colors.onLive : colors.ink,
                 shape: BoxShape.circle,
               ),
             ),

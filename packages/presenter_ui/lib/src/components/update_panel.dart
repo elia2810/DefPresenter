@@ -143,7 +143,7 @@ class _Bar extends StatelessWidget {
             widthFactor: value.clamp(0, 1),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.highlight,
+                color: colors.live,
                 borderRadius: radius,
               ),
             ),

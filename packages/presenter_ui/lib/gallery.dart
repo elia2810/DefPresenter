@@ -16,15 +16,13 @@ class GalleryApp extends StatefulWidget {
   const GalleryApp({
     super.key,
     this.initial = const Appearance(),
-    this.section = 1,
-    this.wallpaper = WallpaperKind.hills,
+    this.section = 0,
   });
 
   final Appearance initial;
 
-  /// 0 Bibbia, 1 canti, 2 impostazioni e il resto.
+  /// 0 canti, 1 Bibbia, 2 impostazioni e il resto.
   final int section;
-  final WallpaperKind wallpaper;
 
   @override
   State<GalleryApp> createState() => _GalleryAppState();
@@ -32,9 +30,7 @@ class GalleryApp extends StatefulWidget {
 
 class _GalleryAppState extends State<GalleryApp> {
   late Appearance _appearance = widget.initial;
-  late WallpaperKind _wallpaper = widget.wallpaper;
   late int _section = widget.section;
-  bool _parallax = true;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -43,66 +39,46 @@ class _GalleryAppState extends State<GalleryApp> {
     theme: presenterTheme(_appearance),
     builder: (context, child) => LookScope(child: child!),
     home: Scaffold(
-      body: SectionSlider(
-        index: _section,
-        center: 1,
-        parallax: _parallax,
-        wallpaper: Wallpaper(_wallpaper),
-        sections: <Widget>[
-          _BibleGallery(onSongs: () => setState(() => _section = 1)),
-          _SongsGallery(
-            onBible: () => setState(() => _section = 0),
-            onSettings: () => setState(() => _section = 2),
+      body: SafeArea(
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+                child: TitleStrip<int>(
+                  titles: const {0: 'Canti', 1: 'Bibbia', 2: 'Impostazioni'},
+                  value: _section,
+                  // Come sul telefono, dove non ci stanno tutti.
+                  slides: MediaQuery.sizeOf(context).width < 560,
+                  onChanged: (section) => setState(() => _section = section),
+                ),
+              ),
+              Expanded(
+                child: SectionStack(
+                  index: _section,
+                  sections: [
+                    const _SongsGallery(),
+                    const _BibleGallery(),
+                    _SettingsGallery(
+                      appearance: _appearance,
+                      onAppearance: (value) =>
+                          setState(() => _appearance = value),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          _SettingsGallery(
-            appearance: _appearance,
-            onAppearance: (value) => setState(() => _appearance = value),
-            wallpaper: _wallpaper,
-            onWallpaper: (value) => setState(() => _wallpaper = value),
-            parallax: _parallax,
-            onParallax: (value) => setState(() => _parallax = value),
-            onSongs: () => setState(() => _section = 1),
-          ),
-        ].map((section) => SafeArea(child: section)).toList(),
+        ),
       ),
     ),
   );
 }
 
-/// Sotto questa larghezza i pannelli riempiono la finestra, uno alla volta, e i
-/// pulsanti laterali scendono in basso.
+/// Sotto questa larghezza i pannelli riempiono la finestra, uno alla volta.
 const _narrowWidth = 900.0;
 
 /// Lo spazio di un pannello a tutta finestra.
-Rect _fullPanel(Size size) => size.width < _narrowWidth
-    ? Rect.fromLTRB(14, 14, size.width - 14, size.height - 92)
-    : Rect.fromLTRB(92, 28, size.width - 92, size.height - 28);
-
-/// Un pulsante laterale, a metà altezza o in basso.
-class _Side extends StatelessWidget {
-  const _Side({
-    required this.left,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final bool left;
-  final String icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < _narrowWidth;
-    return Positioned(
-      left: left ? 16 : null,
-      right: left ? null : 16,
-      top: narrow ? null : 0,
-      bottom: narrow ? 16 : 0,
-      child: Center(
-        child: SideButton(icon: icon, semanticLabel: label, onTap: onTap),
-      ),
-    );
-  }
-}
+Rect _fullPanel(Size size) =>
+    Rect.fromLTRB(14, 0, size.width - 14, size.height - 14);

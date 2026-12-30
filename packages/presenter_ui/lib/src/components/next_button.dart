@@ -38,7 +38,7 @@ class NextButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.shape;
-    final radius = shape(this.radius ?? shape.field, shape.field);
+    final radius = shape(this.radius ?? height / 2, shape.field);
     return AnimatedOpacity(
       duration: context.motion.fixed(Motion.color),
       opacity: onTap == null ? 0.4 : 1,
@@ -49,28 +49,29 @@ class NextButton extends StatelessWidget {
         builder: (context, state) => AnimatedScale(
           duration: context.motion.fixed(Motion.color),
           curve: Motion.pop,
-          scale: state.pressed && !shape.isDesk ? 0.97 : 1,
+          scale: state.pressed && !shape.isDense ? 0.97 : 1,
           child: Surface(
-            color: colors.accent,
+            color: colors.live,
             radius: radius,
             padding: EdgeInsets.symmetric(
-              horizontal: shape(compact ? 10 : 18, 8),
+              horizontal: shape(compact ? 10 : 26, 8),
             ),
             constraints: BoxConstraints(
-              minHeight: shape(height, shape.control),
+              minHeight: shape(height, 38, shape.control),
             ),
             child: DefaultTextStyle.merge(
-              style: TextStyle(color: colors.onAccent),
+              style: TextStyle(color: colors.onLive),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  if (!compact && shape.isDesk)
+                  if (!compact && shape.isDense)
                     Flexible(
                       child: Text(
                         detail,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: shape(null, TextStyles.strong, TextStyles.body),
                       ),
                     )
                   else if (!compact)
@@ -83,8 +84,8 @@ class NextButton extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyles.medium.copyWith(
-                              fontSize: large ? 14 : 13,
+                            style: TextStyles.strong.copyWith(
+                              fontSize: large ? 20 : 18,
                               height: 1.25,
                             ),
                           ),
@@ -92,8 +93,8 @@ class NextButton extends StatelessWidget {
                             detail,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyles.strong.copyWith(
-                              fontSize: large ? 18 : 16,
+                            style: TextStyles.body.copyWith(
+                              fontSize: large ? 16 : 14,
                               height: 1.25,
                             ),
                           ),

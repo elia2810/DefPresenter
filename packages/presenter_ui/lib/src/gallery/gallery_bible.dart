@@ -2,9 +2,7 @@ part of '../../gallery.dart';
 
 /// La tavola della Bibbia, con capitoli, versetti e la colonna del testo.
 class _BibleGallery extends StatefulWidget {
-  const _BibleGallery({required this.onSongs});
-
-  final VoidCallback onSongs;
+  const _BibleGallery();
 
   @override
   State<_BibleGallery> createState() => _BibleGalleryState();
@@ -47,12 +45,6 @@ class _BibleGalleryState extends State<_BibleGallery> {
             ],
           ),
         ),
-        _Side(
-          left: false,
-          icon: IconPaths.music,
-          label: 'Torna ai canti',
-          onTap: widget.onSongs,
-        ),
       ],
     );
   }
@@ -62,7 +54,6 @@ class _BibleGalleryState extends State<_BibleGallery> {
       for (final (group, names) in _table)
         for (final name in names.split(' ')) (group, name),
     ];
-    final group = books.firstWhere((b) => b.$2 == _book).$1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -98,7 +89,6 @@ class _BibleGalleryState extends State<_BibleGallery> {
                   name: roomy ? 'Libro $name' : null,
                   semanticLabel: name,
                   group: group,
-                  shade: CellShade.book,
                   fontSize: roomy ? 20 : 15,
                   selected: name == _book,
                   dimmed: !name.toLowerCase().startsWith(_query),
@@ -119,8 +109,6 @@ class _BibleGalleryState extends State<_BibleGallery> {
                     GridCell(
                       label: '$c',
                       semanticLabel: 'Capitolo $c',
-                      group: group,
-                      shade: CellShade.chapter,
                       fontSize: 18,
                       selected: c == _chapter,
                       onTap: () => setState(() => _chapter = c),
@@ -133,8 +121,6 @@ class _BibleGalleryState extends State<_BibleGallery> {
                     GridCell(
                       label: '$v',
                       semanticLabel: 'Versetto $v',
-                      group: group,
-                      shade: CellShade.verse,
                       fontSize: 18,
                       selected: v == _verse,
                       live: v == _live,

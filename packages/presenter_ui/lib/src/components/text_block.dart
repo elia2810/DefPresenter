@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../motion/motion.dart';
-import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import '../theme/verse_kind.dart';
 import 'live_tag.dart';
@@ -44,7 +43,7 @@ class TextBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      context.shape.isDesk ? _flat(context) : _card(context);
+      context.shape.isFlat ? _flat(context) : _card(context);
 
   /// Un riquadro a filo con gli altri. A schermo si tinge appena, con il bordo:
   /// il testo resta leggibile come prima.
@@ -119,73 +118,71 @@ class TextBlock extends StatelessWidget {
   Widget _card(BuildContext context) {
     final colors = context.colors;
     final live = status != BlockStatus.idle;
+    final shape = context.shape;
     final labelStyle = TextStyles.label.copyWith(
       color: live ? colors.onLive : colors.verseMark(kind),
       height: wide ? 1.72 : null,
     );
     final body = Text(
       text,
-      style: TextStyles.body.copyWith(color: live ? colors.onLive : colors.ink),
+      style: TextStyles.body.copyWith(
+        fontSize: shape(18, 18),
+        color: live ? colors.onLive : colors.ink,
+      ),
     );
     return Pressable(
       onTap: onTap,
-      radius: Metrics.blockRadius,
+      radius: shape.block,
       selected: live,
-      builder: (context, state) {
-        final motion = context.motion;
-        final lift = state.hovered && !state.pressed ? (wide ? -2.0 : -3.0) : 0;
-        return AnimatedContainer(
-          duration: motion.fixed(Motion.hover),
-          curve: Motion.pop,
-          transform: Matrix4.translationValues(0, lift.toDouble(), 0),
-          child: AnimatedScale(
-            duration: motion.fixed(Motion.color),
-            scale: state.pressed ? 0.98 : 1,
-            child: Surface(
-              color: live
-                  ? colors.live
-                  : state.hovered
-                  ? colors.cardHover
-                  : colors.card,
-              radius: Metrics.blockRadius,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-              child: wide
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 20,
+      builder: (context, state) => AnimatedScale(
+        duration: context.motion.fixed(Motion.color),
+        scale: state.pressed && !shape.isDense ? 0.98 : 1,
+        child: Surface(
+          color: live
+              ? colors.live
+              : state.hovered
+              ? colors.cardHover
+              : colors.card,
+          radius: shape.block,
+          padding: shape(
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
+          child: wide
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 20,
+                  children: [
+                    SizedBox(
+                      width: 104,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          Text(label, style: labelStyle),
+                          if (live) Text(status.label, style: labelStyle),
+                        ],
+                      ),
+                    ),
+                    Expanded(child: body),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    Row(
+                      spacing: 8,
                       children: [
-                        SizedBox(
-                          width: 104,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 2,
-                            children: [
-                              Text(label, style: labelStyle),
-                              if (live) Text(status.label, style: labelStyle),
-                            ],
-                          ),
-                        ),
-                        Expanded(child: body),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
-                      children: [
-                        Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(child: Text(label, style: labelStyle)),
-                            if (live) Text(status.label, style: labelStyle),
-                          ],
-                        ),
-                        body,
+                        Expanded(child: Text(label, style: labelStyle)),
+                        if (live) Text(status.label, style: labelStyle),
                       ],
                     ),
-            ),
-          ),
-        );
-      },
+                    body,
+                  ],
+                ),
+        ),
+      ),
     );
   }
 }

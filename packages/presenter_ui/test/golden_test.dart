@@ -16,7 +16,8 @@ void main() {
       tester.setWindow(size);
       for (final (suffix, appearance) in const [
         ('dark', Appearance()),
-        ('light', Appearance(brightness: Brightness.light)),
+        ('light', Appearance(ground: Ground.light)),
+        ('metro', Appearance(look: AppLook.metro)),
         ('desk', Appearance(look: AppLook.desk)),
       ]) {
         await tester.pumpWidget(
@@ -25,8 +26,12 @@ void main() {
             appearance: appearance,
             Builder(
               builder: (context) => ColoredBox(
-                color: context.colors.panel,
-                child: Padding(padding: const EdgeInsets.all(16), child: child),
+                color: context.colors.page,
+                child: Panel(
+                  radius: 0,
+                  padding: const EdgeInsets.all(16),
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -42,7 +47,7 @@ void main() {
 
   golden(
     'categories',
-    const Size(420, 360),
+    const Size(420, 420),
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -161,7 +166,7 @@ void main() {
 
   golden(
     'frame',
-    const Size(560, 190),
+    const Size(560, 260),
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -280,25 +285,10 @@ void main() {
         Row(
           spacing: 10,
           children: [
-            SideButton(
-              icon: IconPaths.bible,
-              semanticLabel: 'Bibbia',
-              onTap: () {},
-            ),
-            SideButton(
-              icon: IconPaths.music,
-              semanticLabel: 'Canti',
-              onTap: () {},
-            ),
-            SideButton(
-              icon: IconPaths.settings,
-              semanticLabel: 'Impostazioni',
-              onTap: () {},
-            ),
             NumberButton(label: '1', selected: true, onTap: () {}),
             NumberButton(label: '2', onTap: () {}),
             SwatchButton(
-              color: Accent.mint.dark,
+              color: Accent.lime.dark,
               semanticLabel: 'Menta',
               selected: true,
               onTap: () {},
@@ -498,7 +488,10 @@ void main() {
                 borderRadius: BorderRadius.circular(12),
                 child: const SizedBox(
                   height: 86,
-                  child: Wallpaper(WallpaperKind.hills),
+                  child: BackdropView(
+                    Backdrop.drawing(WallpaperKind.hills, Tint.graphite),
+                    still: true,
+                  ),
                 ),
               ),
             ),
@@ -509,11 +502,11 @@ void main() {
 
   testWidgets('menu aperto', (tester) async {
     tester.setWindow(const Size(360, 280));
-    for (final brightness in Brightness.values) {
+    for (final ground in Ground.values) {
       await tester.pumpWidget(
         themed(
-          key: ValueKey(brightness),
-          appearance: Appearance(brightness: brightness),
+          key: ValueKey(ground),
+          appearance: Appearance(ground: ground),
           Builder(
             builder: (context) => ColoredBox(
               color: context.colors.panel,
@@ -541,7 +534,7 @@ void main() {
       await tester.pumpAndSettle();
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('goldens/menu_${brightness.name}.png'),
+        matchesGoldenFile('goldens/menu_${ground.name}.png'),
       );
     }
   });
@@ -583,23 +576,17 @@ void main() {
       crossAxisSpacing: 4,
       childAspectRatio: 1.3,
       children: [
-        for (final shade in [
-          CellShade.book,
-          CellShade.chapter,
-          CellShade.verse,
-        ])
+        for (final books in [true, false])
           for (final group in [...BookGroup.values, null])
             GridCell(
-              label: shade == CellShade.book ? '1Sam' : '16',
-              name: shade == CellShade.book ? '1 Samuele' : null,
+              label: books ? '1Sam' : '16',
+              name: books ? '1 Samuele' : null,
               semanticLabel: '',
-              group: group,
-              shade: shade,
+              group: books ? group : null,
               fontSize: 18,
-              dimmed: shade == CellShade.book && group == BookGroup.paul,
+              dimmed: books && group == BookGroup.paul,
               selected: group == BookGroup.poetry,
-              live:
-                  shade == CellShade.verse && group == BookGroup.majorProphets,
+              live: !books && group == BookGroup.majorProphets,
               onTap: () {},
             ),
         ArrowCell(forward: false, semanticLabel: 'Prima', onTap: () {}),
@@ -722,7 +709,7 @@ void main() {
         key: ValueKey(name),
         Builder(
           builder: (context) => ColoredBox(
-            color: context.colors.sky,
+            color: context.colors.page,
             child: VerseStage(
               verses: verses,
               index: index,
@@ -840,50 +827,88 @@ void main() {
     );
   });
 
-  testWidgets('sfondi', (tester) async {
-    tester.setWindow(const Size(800, 382));
-    for (final kind in WallpaperKind.values) {
-      await tester.pumpWidget(themed(Wallpaper(kind, key: ValueKey(kind))));
-      await tester.pumpAndSettle();
+  testWidgets('disegni dietro alle slide', (tester) async {
+    tester.setWindow(const Size(800, 450));
+    final looks = [
+      for (final kind in WallpaperKind.values) (kind, Tint.graphite),
+      (WallpaperKind.hills, Tint.dusk),
+      (WallpaperKind.stars, Tint.night),
+      (WallpaperKind.arches, Tint.plum),
+    ];
+    for (final (kind, tint) in looks) {
+      await tester.pumpWidget(
+        themed(BackdropView(Backdrop.drawing(kind, tint), still: true)),
+      );
       await expectLater(
-        find.byType(Wallpaper),
-        matchesGoldenFile('goldens/wallpaper_${kind.name}.png'),
+        find.byType(BackdropView),
+        matchesGoldenFile('goldens/drawing_${kind.name}_${tint.name}.png'),
       );
     }
   });
 
+  testWidgets('nomi in alto', (tester) async {
+    tester.setWindow(const Size(900, 330));
+    await tester.pumpWidget(
+      themed(
+        Builder(
+          builder: (context) => ColoredBox(
+            color: context.colors.page,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: [
+                  const Eyebrow('8 canti'),
+                  for (final slides in [false, true])
+                    TitleStrip<int>(
+                      titles: const {0: 'Canti', 1: 'Bibbia', 2: 'Opzioni'},
+                      value: 1,
+                      slides: slides,
+                      onChanged: (_) {},
+                    ),
+                  TitleStrip<int>(
+                    second: true,
+                    titles: const {0: 'Aspetto', 1: 'Schermo', 2: 'Temi'},
+                    value: 0,
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/titles.png'),
+    );
+  });
+
   testWidgets('pagina di prova', (tester) async {
     tester.setWindow(const Size(1280, 764));
-    for (final brightness in Brightness.values) {
-      for (final (section, name) in ['bible', 'songs', 'settings'].indexed) {
+    for (final (name, appearance) in const [
+      ('gray', Appearance()),
+      ('light', Appearance(ground: Ground.light, accent: Accent.lilac)),
+      ('metro', Appearance(look: AppLook.metro)),
+      ('desk', Appearance(look: AppLook.desk)),
+    ]) {
+      for (final (section, title) in ['songs', 'bible', 'settings'].indexed) {
         await tester.pumpWidget(
           GalleryApp(
-            key: ValueKey((brightness, section)),
-            initial: Appearance(brightness: brightness),
+            key: ValueKey((name, section)),
+            initial: appearance,
             section: section,
           ),
         );
         await tester.pumpAndSettle();
         await expectLater(
           find.byType(GalleryApp),
-          matchesGoldenFile('goldens/gallery_${name}_${brightness.name}.png'),
+          matchesGoldenFile('goldens/gallery_${title}_$name.png'),
         );
       }
     }
-  });
-
-  testWidgets('pannelli trasparenti', (tester) async {
-    tester.setWindow(const Size(1280, 764));
-    await tester.pumpWidget(
-      const GalleryApp(
-        initial: Appearance(transparentPanels: true, tint: Tint.plum),
-        wallpaper: WallpaperKind.arches,
-      ),
-    );
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(GalleryApp),
-      matchesGoldenFile('goldens/gallery_transparent.png'),
-    );
   });
 }

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../components/panel.dart';
+import '../components/title_strip.dart';
 import '../theme/metrics.dart';
 import '../theme/theme.dart';
 import 'motion.dart';
@@ -15,8 +15,9 @@ class Verse {
   final List<String> lines;
 }
 
-/// "Ora" e "Dopo" della modalità Canto. Al cambio, la strofa dopo sale e si
-/// ingrandisce fino a prendere il posto di quella attuale.
+/// "Ora" e "Dopo" della modalità Canto: quella di adesso sulla pagina, quella dopo
+/// in un riquadro. Al cambio, la strofa dopo sale e si ingrandisce fino a prendere
+/// il posto di quella attuale.
 class VerseStage extends StatelessWidget {
   const VerseStage({
     super.key,
@@ -25,7 +26,7 @@ class VerseStage extends StatelessWidget {
     this.showNext = true,
     this.sideBySide = false,
     this.fontSize = 21,
-    this.padding = const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+    this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
     this.endText = 'Fine del canto',
   });
 
@@ -36,6 +37,8 @@ class VerseStage extends StatelessWidget {
   /// Affiancate, per il tablet in orizzontale.
   final bool sideBySide;
   final double fontSize;
+
+  /// Dentro al riquadro di "Dopo".
   final EdgeInsets padding;
 
   /// Mostrato in "Dopo" quando non c'è altro.
@@ -51,8 +54,7 @@ class VerseStage extends StatelessWidget {
       ];
       final first = math.max(0, index - 1);
       final last = math.min(items.length - 1, index + 2);
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(Metrics.panelRadius),
+      return ClipRect(
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -68,8 +70,8 @@ class VerseStage extends StatelessWidget {
                 },
                 rect: _rect(i - index, size),
                 visible: i == index || (i == index + 1 && showNext),
-                smallScale: sideBySide ? 0.68 : 0.8,
-                centered: sideBySide,
+                count: '${index + 1} di ${verses.length}',
+                smallScale: sideBySide ? 0.64 : 0.68,
                 fontSize: fontSize,
                 padding: padding,
               ),
@@ -109,8 +111,8 @@ class _VerseCard extends StatelessWidget {
     required this.place,
     required this.rect,
     required this.visible,
+    required this.count,
     required this.smallScale,
-    required this.centered,
     required this.fontSize,
     required this.padding,
   });
@@ -119,8 +121,10 @@ class _VerseCard extends StatelessWidget {
   final _Place place;
   final Rect rect;
   final bool visible;
+
+  /// A che punto si è, accanto a "Ora".
+  final String count;
   final double smallScale;
-  final bool centered;
   final double fontSize;
   final EdgeInsets padding;
 
@@ -143,30 +147,40 @@ class _VerseCard extends StatelessWidget {
         child: AnimatedOpacity(
           opacity: visible ? 1 : 0,
           duration: duration,
-          child: Panel(
-            padding: padding,
+          child: AnimatedContainer(
+            duration: duration,
+            // Senza rimbalzo: uno spazio non può scendere sotto lo zero.
+            curve: Curves.easeOutCubic,
+            padding: large ? const EdgeInsets.only(top: 4) : padding,
+            decoration: BoxDecoration(
+              color: colors.panel.withValues(alpha: large ? 0 : 1),
+              borderRadius: BorderRadius.circular(Metrics.panelRadius),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: when,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: place == _Place.now ? colors.accent : null,
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Eyebrow(
+                        [
+                          when,
+                          verse.label,
+                        ].where((t) => t.isNotEmpty).join(', '),
+                        color: large ? null : colors.muted,
+                      ),
+                    ),
+                    if (place == _Place.now)
+                      Text(
+                        count,
+                        style: TextStyles.small.copyWith(
+                          height: 1.15,
+                          color: colors.muted,
                         ),
                       ),
-                      if (when.isNotEmpty) const TextSpan(text: ' '),
-                      TextSpan(text: verse.label),
-                    ],
-                  ),
-                  style: TextStyles.label.copyWith(
-                    fontSize: 15,
-                    color: colors.muted,
-                  ),
+                  ],
                 ),
                 Expanded(
                   child: TweenAnimationBuilder<double>(
@@ -182,7 +196,6 @@ class _VerseCard extends StatelessWidget {
                         colors.ink,
                         size.clamp(0.0, 1.0),
                       )!,
-                      centered: centered,
                     ),
                   ),
                 ),
@@ -200,13 +213,11 @@ class _VerseText extends StatelessWidget {
     required this.lines,
     required this.fontSize,
     required this.color,
-    required this.centered,
   });
 
   final List<String> lines;
   final double fontSize;
   final Color color;
-  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -215,21 +226,10 @@ class _VerseText extends StatelessWidget {
       height: 1.36,
       color: color,
     );
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: centered ? constraints.maxHeight : 0,
-            minWidth: constraints.maxWidth,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final line in lines) HangingLine(line, style: style),
-            ],
-          ),
-        ),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final line in lines) HangingLine(line, style: style)],
       ),
     );
   }

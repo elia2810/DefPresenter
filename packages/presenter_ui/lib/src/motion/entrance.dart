@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../theme/theme.dart';
 import 'motion.dart';
 
-/// Fa entrare [child] dal basso. Con [index] crescente, gli elementi di un
+/// Fa entrare [child] da destra. Con [index] crescente, gli elementi di un
 /// elenco entrano uno dopo l'altro.
 ///
 /// Per rifare l'entrata, cambia la `key`. Con [animate] falso l'elemento è già
@@ -27,9 +27,11 @@ class RiseIn extends StatelessWidget {
     animate: animate,
     delay: delay + Motion.riseStep * index.clamp(0, Motion.riseMaxSteps),
     duration: Motion.rise,
-    curve: Curves.ease,
-    builder: (value, child) =>
-        Transform.translate(offset: Offset(0, 22 * (1 - value)), child: child),
+    curve: Motion.enter,
+    builder: (value, child) => Transform.translate(
+      offset: Offset(Motion.enterFrom * (1 - value), 0),
+      child: child,
+    ),
     child: child,
   );
 }
@@ -53,7 +55,7 @@ class GrowIn extends StatelessWidget {
     duration: duration,
     curve: Motion.standard,
     builder: (value, child) => Transform.scale(
-      scale: 0.86 + 0.14 * value,
+      scale: 0.94 + 0.06 * value,
       alignment: alignment,
       child: child,
     ),

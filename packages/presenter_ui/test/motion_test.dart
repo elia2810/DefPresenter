@@ -14,7 +14,11 @@ void main() {
   const rows = Column(
     children: [
       RiseIn(child: Text('prima')),
-      RiseIn(index: 4, child: Text('quinta')),
+      RiseIn(
+        index: 4,
+        delay: Duration(milliseconds: 200),
+        child: Text('quinta'),
+      ),
     ],
   );
 
@@ -82,52 +86,68 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  group('SectionSlider', () {
-    Widget slider(int index) => themed(
-      SectionSlider(
+  testWidgets('la sezione nuova entra da destra, le altre restano vive', (
+    tester,
+  ) async {
+    Widget stack(int index) => themed(
+      SectionStack(
         index: index,
-        center: 1,
-        wallpaper: const ColoredBox(
-          key: ValueKey('sfondo'),
-          color: Color(0xFF000000),
-        ),
         sections: [
-          for (final name in ['Bibbia', 'Canti', 'Impostazioni'])
-            Center(
-              child: TextButton(onPressed: () {}, child: Text(name)),
+          for (final name in ['Canti', 'Bibbia'])
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 200,
+                child: AppField(label: name, showLabel: false),
+              ),
             ),
         ],
       ),
     );
+    await tester.pumpWidget(stack(0));
+    await tester.enterText(find.byType(TextField), 'a metà');
+    await tester.pumpWidget(stack(1));
+    await tester.pump(const Duration(milliseconds: 30));
+    final field = find.byType(TextField);
+    expect(tester.getTopLeft(field).dx, greaterThan(5));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(field).dx, 0);
+    await tester.pumpWidget(stack(0));
+    await tester.pumpAndSettle();
+    expect(find.text('a metà'), findsOneWidget);
+  });
 
-    testWidgets('lo sfondo si muove meno dell\'interfaccia', (tester) async {
-      tester.setWindow(const Size(1000, 600));
-      double wallpaper() =>
-          tester.getCenter(find.byKey(const ValueKey('sfondo'))).dx;
-
-      await tester.pumpWidget(slider(1));
-      expect(wallpaper(), closeTo(500, 0.01));
-      expect(tester.getCenter(find.text('Canti')).dx, closeTo(500, 0.01));
-      expect(find.text('Bibbia'), findsNothing);
-
-      await tester.pumpWidget(slider(2));
-      await tester.pumpAndSettle();
-      expect(wallpaper(), closeTo(500 - 65, 0.01));
-      expect(
-        tester.getCenter(find.text('Impostazioni')).dx,
-        closeTo(500, 0.01),
-      );
-      expect(find.text('Canti'), findsNothing);
-    });
-
-    testWidgets('durante lo scorrimento si vedono due sezioni', (tester) async {
-      await tester.pumpWidget(slider(1));
-      await tester.pumpWidget(slider(0));
-      await tester.pump(const Duration(milliseconds: 40));
-      expect(find.text('Canti'), findsOneWidget);
-      expect(find.text('Bibbia'), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
+  testWidgets('sul telefono il nome scelto va a sinistra', (tester) async {
+    tester.setWindow(const Size(360, 600));
+    var chosen = 0;
+    Widget strip() => themed(
+      Align(
+        alignment: Alignment.topLeft,
+        child: TitleStrip<int>(
+          titles: const {0: 'Canto', 1: 'Comando', 2: 'Specchio'},
+          value: chosen,
+          slides: true,
+          onChanged: (value) => chosen = value,
+        ),
+      ),
+    );
+    await tester.pumpWidget(strip());
+    expect(tester.getTopLeft(find.text('Canto').first).dx, 0);
+    await tester.tapAt(
+      tester.getTopLeft(find.text('Comando').first) + const Offset(20, 20),
+    );
+    await tester.pumpWidget(strip());
+    await tester.pumpAndSettle();
+    expect(chosen, 1);
+    expect(tester.getTopLeft(find.text('Comando').first).dx, closeTo(0, 1));
+    // Dopo l'ultimo la fila ricomincia, e si può trascinare.
+    await tester.drag(find.byType(TitleStrip<int>), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Canto').last);
+    await tester.pumpWidget(strip());
+    await tester.pumpAndSettle();
+    expect(chosen, 0);
+    expect(tester.getTopLeft(find.text('Canto').first).dx, closeTo(0, 1));
   });
 
   testWidgets('un pannello nascosto non riceve tocchi', (tester) async {
@@ -172,7 +192,7 @@ void main() {
       await tester.pumpWidget(stage(0));
       final below = tester.getTopLeft(find.text('due')).dy;
       expect(size(tester, 'uno'), 20);
-      expect(size(tester, 'due'), closeTo(16, 0.01));
+      expect(size(tester, 'due'), closeTo(13.6, 0.01));
 
       await tester.pumpWidget(stage(1));
       await tester.pumpAndSettle();

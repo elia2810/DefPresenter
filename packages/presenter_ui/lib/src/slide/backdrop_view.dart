@@ -29,11 +29,7 @@ class BackdropView extends StatelessWidget {
               backdrop.drawing,
               // Sullo schermo i disegni sono sempre quelli scuri, qualunque sia
               // il tema della regia.
-              colors: PresenterColors.of(
-                Brightness.dark,
-                backdrop.tint,
-                Accent.peach,
-              ),
+              colors: DrawingColors.of(backdrop.tint),
               moving: backdrop.moving && !still,
             ),
             _ when file == null => const SizedBox(),

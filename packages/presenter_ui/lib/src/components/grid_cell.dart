@@ -16,7 +16,6 @@ class GridCell extends StatelessWidget {
     this.name,
     required this.semanticLabel,
     this.group,
-    required this.shade,
     required this.fontSize,
     this.selected = false,
     this.live = false,
@@ -33,7 +32,6 @@ class GridCell extends StatelessWidget {
 
   /// Senza gruppo la casella è neutra.
   final BookGroup? group;
-  final CellShade shade;
   final double fontSize;
   final bool selected;
 
@@ -49,12 +47,11 @@ class GridCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final name = this.name;
-    final shape = context.shape;
     final ink = live
         ? colors.onLive
-        : selected && shape.isDesk
-        ? colors.onAccent
-        : colors.bookInk;
+        : selected
+        ? colors.page
+        : colors.ink;
     return Pressable(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
@@ -67,14 +64,10 @@ class GridCell extends StatelessWidget {
         child: Surface(
           color: live
               ? colors.live
-              : colors.cell(
-                  group,
-                  selected ? CellShade.selected : shade,
-                  hovered: state.hovered && !selected,
-                ),
+              : selected
+              ? colors.ink
+              : colors.book(group, hovered: state.hovered),
           radius: context.shape.cell,
-          ring: selected && !shape.isDesk ? colors.bookInk : null,
-          ringWidth: 2.5,
           constraints: const BoxConstraints.expand(),
           padding: const EdgeInsets.symmetric(horizontal: 3),
           child: Column(
@@ -139,7 +132,7 @@ class ArrowCell extends StatelessWidget {
         duration: context.motion.fixed(Motion.color),
         opacity: onTap == null ? 0.3 : 1,
         child: Surface(
-          color: state.hovered ? colors.accent : colors.cardHover,
+          color: state.hovered ? colors.cardHover : colors.card,
           radius: context.shape.cell,
           constraints: const BoxConstraints.expand(),
           alignment: Alignment.center,
@@ -147,7 +140,7 @@ class ArrowCell extends StatelessWidget {
             forward ? IconPaths.next : IconPaths.previous,
             size: 18,
             strokeWidth: 2.6,
-            color: state.hovered ? colors.onAccent : colors.ink,
+            color: colors.ink,
           ),
         ),
       ),

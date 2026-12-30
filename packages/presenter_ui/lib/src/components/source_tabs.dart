@@ -33,12 +33,12 @@ class SourceTabs<T> extends StatelessWidget {
     decoration: BoxDecoration(
       color: context.colors.card,
       borderRadius: BorderRadius.circular(context.shape.field),
-      border: context.shape.isDesk
+      border: context.shape.isFlat
           ? Border.all(color: context.colors.line)
           : null,
     ),
     child: Padding(
-      padding: EdgeInsets.all(context.shape(4, 1)),
+      padding: EdgeInsets.all(context.shape(4, 2, 1)),
       child: Row(
         spacing: context.shape(4, 0),
         children: [
@@ -53,14 +53,15 @@ class SourceTabs<T> extends StatelessWidget {
     final colors = context.colors;
     final selected = tab == value;
     final shape = context.shape;
-    final height = shape.control - shape(0, 2);
-    final ink = !selected ? colors.ink : shape(colors.panel, colors.onAccent);
+    final height = shape.control - shape(0, 4, 2);
+    final (fill, onFill) = shape(
+      (colors.accent, colors.onAccent),
+      (colors.ink, colors.panel),
+    );
+    final ink = selected ? onFill : colors.ink;
     final choice = options.isNotEmpty;
     return Surface(
-      color: shape(
-        colors.ink,
-        colors.accent,
-      ).withValues(alpha: selected ? 1 : 0),
+      color: fill.withValues(alpha: selected ? 1 : 0),
       radius: shape.small,
       constraints: BoxConstraints(minHeight: height, maxHeight: height),
       child: Row(
@@ -79,6 +80,7 @@ class SourceTabs<T> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: shape(
+                    TextStyles.strong,
                     TextStyles.strong,
                     TextStyles.body,
                   ).copyWith(color: ink),

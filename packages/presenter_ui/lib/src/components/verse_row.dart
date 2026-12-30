@@ -29,8 +29,8 @@ class VerseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.shape;
-    final desk = shape.isDesk;
-    final ink = live && !desk ? colors.onLive : colors.ink;
+    final flat = shape.isFlat;
+    final ink = live && !flat ? colors.onLive : colors.ink;
     return Pressable(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
@@ -40,14 +40,10 @@ class VerseRow extends StatelessWidget {
         color: live
             ? colors.liveCard
             : selected || state.hovered
-            ? shape(colors.card, colors.cardHover)
+            ? colors.cardHover
             : colors.card.withValues(alpha: 0),
         radius: shape.row,
-        ring: desk
-            ? (live ? colors.live : null)
-            : selected && !live
-            ? colors.ink
-            : null,
+        ring: flat && live ? colors.live : null,
         padding: EdgeInsets.symmetric(
           horizontal: shape(14, 10),
           vertical: shape(11, 6),

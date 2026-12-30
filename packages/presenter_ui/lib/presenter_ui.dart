@@ -39,6 +39,7 @@ export 'src/components/segmented_selector.dart';
 export 'src/components/slide_card.dart';
 export 'src/components/source_tabs.dart';
 export 'src/components/text_block.dart';
+export 'src/components/title_strip.dart';
 export 'src/components/toast.dart';
 export 'src/components/update_panel.dart';
 export 'src/components/verse_row.dart';
@@ -47,7 +48,7 @@ export 'src/motion/entrance.dart';
 export 'src/motion/motion.dart';
 export 'src/motion/moving_panel.dart';
 export 'src/motion/page_slide.dart';
-export 'src/motion/section_slider.dart';
+export 'src/motion/section_stack.dart';
 export 'src/motion/verse_stage.dart';
 export 'src/slide/backdrop.dart'
     show Backdrop, BackdropKind, IdleKind, IdleScreen, mediaName;

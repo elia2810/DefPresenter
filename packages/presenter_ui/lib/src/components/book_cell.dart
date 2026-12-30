@@ -15,6 +15,7 @@ class BookCell extends StatelessWidget {
     this.group,
     this.selected = false,
     this.dimmed = false,
+    this.showName = false,
     required this.onTap,
   });
 
@@ -27,19 +28,21 @@ class BookCell extends StatelessWidget {
 
   /// Vero quando la ricerca esclude questo libro.
   final bool dimmed;
+
+  /// Il nome scritto piccolo sotto alla sigla.
+  final bool showName;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final group = this.group;
     final ink = TextStyles.strong.copyWith(
-      color: group == null ? colors.ink : colors.bookInk,
+      color: selected ? colors.page : colors.ink,
       height: 1,
     );
     return Pressable(
       onTap: onTap,
-      radius: Metrics.smallRadius,
+      radius: Metrics.cellRadius,
       semanticLabel: name,
       selected: selected,
       builder: (context, state) => AnimatedOpacity(
@@ -48,19 +51,38 @@ class BookCell extends StatelessWidget {
         child: AnimatedScale(
           duration: context.motion.fixed(Motion.color),
           curve: Motion.pop,
-          scale: state.pressed
-              ? 0.92
-              : state.hovered
-              ? 1.1
-              : 1,
+          scale: state.pressed ? 0.94 : 1,
           child: Surface(
-            color: group == null ? colors.cardHover : colors.book(group),
-            radius: Metrics.smallRadius,
-            ring: selected ? colors.ink : null,
-            ringWidth: 3,
+            color: selected
+                ? colors.ink
+                : colors.book(group, hovered: state.hovered),
+            radius: Metrics.cellRadius,
             constraints: const BoxConstraints.expand(),
             child: Center(
-              child: Text(abbreviation, style: ink.copyWith(fontSize: 16)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 5,
+                children: [
+                  Text(
+                    abbreviation,
+                    maxLines: 1,
+                    style: ink.copyWith(fontSize: showName ? 17 : 16),
+                  ),
+                  if (showName)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ink.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

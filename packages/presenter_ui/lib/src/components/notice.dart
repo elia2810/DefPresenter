@@ -26,10 +26,7 @@ class Notice extends StatelessWidget {
         padding: EdgeInsets.all(context.shape(16, 12)),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(context.shape.card),
-          border: Border.all(
-            color: colors.highlight,
-            width: context.shape(2, 1),
-          ),
+          border: Border.all(color: colors.live, width: context.shape(2, 1)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

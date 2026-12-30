@@ -1,12 +1,12 @@
 /// Che cos'è una parte di un canto. Nel testo resta un nome come `[Ritornello]`:
 /// qui c'è solo il modo di riconoscerlo e di dargli un colore.
 enum VerseKind {
-  verse('Strofa', 245),
-  chorus('Ritornello', 45),
+  verse('Strofa', 262),
+  chorus('Ritornello', 55),
   preChorus('Pre-ritornello', 160),
   bridge('Bridge', 305),
-  intro('Intro', 200),
-  ending('Finale', 10);
+  intro('Intro', 105),
+  ending('Finale', 15);
 
   const VerseKind(this.label, this.hue);
 

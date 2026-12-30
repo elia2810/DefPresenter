@@ -29,8 +29,8 @@ class OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shape = context.shape;
-    // Da scrivania la scheda scelta è piena, come le righe degli elenchi.
-    final filled = selected && shape.isDesk;
+    // Nei riquadri a filo la scheda scelta è piena, come le righe degli elenchi.
+    final filled = selected && shape.isFlat;
     return Pressable(
       onTap: onTap,
       radius: shape.card,
@@ -43,14 +43,15 @@ class OptionCard extends StatelessWidget {
             : colors.card,
         radius: shape.card,
         ring: selected
-            ? colors.accent
-            : shape.isDesk
+            ? shape(colors.accent, colors.ink, colors.accent)
+            : shape.isFlat
             ? colors.line
             : null,
-        ringWidth: shape(2, selected ? 2 : 1),
+        ringWidth: shape(2.5, 2, selected ? 2 : 1),
         padding: compact
             ? shape(
                 const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                const EdgeInsets.fromLTRB(5, 5, 5, 8),
                 const EdgeInsets.fromLTRB(4, 4, 4, 6),
               )
             : EdgeInsets.all(shape(16, 10)),
@@ -101,7 +102,7 @@ class NavItem extends StatelessWidget {
     this.onSecondaryTap,
   });
 
-  /// Da scrivania non c'è.
+  /// Nella Completa non c'è.
   final String? icon;
 
   /// Un segno che si vede sempre, al posto dell'icona.
@@ -128,24 +129,24 @@ class NavItem extends StatelessWidget {
       radius: shape.row,
       selected: selected,
       builder: (context, state) => Surface(
-        ring: receiving ? colors.highlight : null,
+        ring: receiving ? colors.live : null,
         color: selected
             ? colors.accent
             : state.hovered || receiving
-            ? colors.card
-            : colors.card.withValues(alpha: 0),
+            ? colors.cardHover
+            : colors.cardHover.withValues(alpha: 0),
         radius: shape.row,
-        padding: EdgeInsets.symmetric(horizontal: shape(14, 12)),
+        padding: EdgeInsets.symmetric(horizontal: shape(16, 12)),
         constraints: BoxConstraints(
-          minHeight: shape(48, 30),
-          maxHeight: shape(48, 30),
+          minHeight: shape(52, 34, 30),
+          maxHeight: shape(52, 34, 30),
         ),
         child: Row(
           spacing: 12,
           children: [
             if (leading case final leading?)
               leading
-            else if (icon case final icon? when !shape.isDesk)
+            else if (icon case final icon? when !shape.isDense)
               AppIcon(icon, strokeWidth: 1.8, color: ink),
             Expanded(
               child: Text(

@@ -4,13 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import '../motion/motion.dart';
 import '../svg_path.dart';
 import '../theme/colors.dart';
-import '../theme/theme.dart';
 import 'wallpaper_paths.dart';
 
-/// Gli sfondi disegnati. "La tua immagine" si aggiunge con [Wallpaper.image].
+/// Gli sfondi disegnati.
 enum WallpaperKind {
   hills('Colline'),
   arches('Arcate'),
@@ -21,49 +19,6 @@ enum WallpaperKind {
   const WallpaperKind(this.label);
 
   final String label;
-}
-
-/// Lo sfondo dell'app. Riempie lo spazio e sfuma quando cambia.
-class Wallpaper extends StatelessWidget {
-  const Wallpaper(this.kind, {super.key}) : image = null;
-
-  /// L'immagine scelta dall'utente, ritagliata per riempire.
-  const Wallpaper.image(ImageProvider this.image, {super.key})
-    : kind = WallpaperKind.plain;
-
-  final WallpaperKind kind;
-  final ImageProvider? image;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final image = this.image;
-    return ColoredBox(
-      color: colors.sky,
-      child: AnimatedSwitcher(
-        duration: context.motion.fixed(Motion.wallpaper),
-        layoutBuilder: (current, previous) =>
-            Stack(fit: StackFit.expand, children: [...previous, ?current]),
-        child: image != null
-            ? Image(
-                key: ValueKey(image),
-                image: image,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-                gaplessPlayback: true,
-                // Se il file non c'è più resta il colore di fondo.
-                errorBuilder: (_, _, _) => const SizedBox.expand(),
-              )
-            : RepaintBoundary(
-                key: ValueKey(kind),
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: _WallpaperPainter(kind, colors),
-                ),
-              ),
-      ),
-    );
-  }
 }
 
 /// Un disegno che si muove piano, per il proiettore. I colori non vengono dal
@@ -77,7 +32,7 @@ class LivingWallpaper extends StatefulWidget {
   });
 
   final WallpaperKind kind;
-  final PresenterColors colors;
+  final DrawingColors colors;
   final bool moving;
 
   @override
@@ -139,7 +94,7 @@ class _WallpaperPainter extends CustomPainter {
     : super(repaint: time);
 
   final WallpaperKind kind;
-  final PresenterColors colors;
+  final DrawingColors colors;
 
   /// Da quanti secondi si muove. All'inizio il disegno è quello fermo.
   final ValueListenable<double>? time;
@@ -193,8 +148,8 @@ class _WallpaperPainter extends CustomPainter {
         _shapes(canvas, WallpaperPaths.rays.skip(1));
       case WallpaperKind.stars:
         _shapes(canvas, WallpaperPaths.stars.take(1));
-        _stars(canvas, WallpaperPaths.smallStars, 13, colors.muted);
-        _stars(canvas, WallpaperPaths.bigStars, 26, colors.moon);
+        _stars(canvas, WallpaperPaths.smallStars, 13, const Color(0xFFB6BBCB));
+        _stars(canvas, WallpaperPaths.bigStars, 26, DrawingColors.moon);
         _shapes(canvas, WallpaperPaths.stars.skip(1));
       case WallpaperKind.plain:
         break;
@@ -251,7 +206,7 @@ class _WallpaperPainter extends CustomPainter {
     WallpaperTone.far => colors.far,
     WallpaperTone.middle => colors.middle,
     WallpaperTone.near => colors.near,
-    WallpaperTone.moon => colors.moon,
+    WallpaperTone.moon => DrawingColors.moon,
   };
 
   @override

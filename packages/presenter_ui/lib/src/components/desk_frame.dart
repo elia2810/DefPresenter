@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import '../motion/motion.dart';
+import '../theme/shape.dart';
 import '../theme/theme.dart';
+import 'list_row.dart';
 import 'pressable.dart';
 
-/// Le schede in cima alla finestra, per passare da una sezione all'altra.
+/// Le schede in cima alla finestra, dove i riquadri sono a filo.
 class DeskTabs<T> extends StatelessWidget {
   const DeskTabs({
     super.key,
@@ -22,7 +25,7 @@ class DeskTabs<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ColoredBox(
-      color: colors.sky,
+      color: colors.page,
       child: SizedBox(
         height: height,
         child: Row(
@@ -46,8 +49,8 @@ class DeskTabs<T> extends StatelessWidget {
                       top: BorderSide(
                         width: 2,
                         color: tab == value
-                            ? colors.highlight
-                            : colors.highlight.withValues(alpha: 0),
+                            ? colors.live
+                            : colors.live.withValues(alpha: 0),
                       ),
                     ),
                   ),
@@ -75,20 +78,27 @@ class DeskBar extends StatelessWidget {
   final String title;
   final List<Widget> actions;
 
-  static const height = 36.0;
+  static double heightOf(Shape shape) => shape(52, 46, 36);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final shape = context.shape;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.card,
-        border: Border(bottom: BorderSide(color: colors.sky)),
-      ),
+      decoration: shape.isFlat
+          ? BoxDecoration(
+              color: colors.card,
+              border: Border(bottom: BorderSide(color: colors.page)),
+            )
+          : const BoxDecoration(),
       child: SizedBox(
-        height: height,
+        height: heightOf(shape),
         child: Padding(
-          padding: const EdgeInsets.only(left: 12, right: 4),
+          padding: shape(
+            const EdgeInsets.only(left: 20, right: 10),
+            const EdgeInsets.only(left: 16, right: 8),
+            const EdgeInsets.only(left: 12, right: 4),
+          ),
           child: Row(
             spacing: 4,
             children: [
@@ -99,7 +109,10 @@ class DeskBar extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyles.strong.copyWith(color: colors.ink),
+                    style: TextStyles.strong.copyWith(
+                      fontSize: shape(20, 18, 16),
+                      color: colors.ink,
+                    ),
                   ),
                 ),
               ),
@@ -117,12 +130,16 @@ class DeskStatus extends StatelessWidget {
   const DeskStatus({
     super.key,
     required this.main,
+    this.live = false,
     this.action,
     this.details = const [],
     this.trailing,
   });
 
   final String main;
+
+  /// Mette il punto di ciò che è in proiezione.
+  final bool live;
 
   /// L'unico comando che può servire anche da qui.
   final Widget? action;
@@ -131,21 +148,23 @@ class DeskStatus extends StatelessWidget {
   /// In fondo a destra, dopo tutto il resto.
   final Widget? trailing;
 
-  static const height = 26.0;
+  static double heightOf(Shape shape) => shape(34, 34, 26);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final style = TextStyles.small.copyWith(height: 1.2, color: colors.muted);
     return ColoredBox(
-      color: colors.sky,
+      color: colors.page,
       child: SizedBox(
-        height: height,
+        height: heightOf(context.shape),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: context.shape(28, 28, 12)),
           child: Row(
             spacing: 18,
             children: [
+              if (live && !context.shape.isFlat)
+                const ExcludeSemantics(child: LiveDot(label: '')),
               Expanded(
                 child: Text(
                   main,
@@ -179,7 +198,7 @@ class Splitter extends StatefulWidget {
   });
 
   /// Lo spazio tra due riquadri.
-  static const thickness = 4.0;
+  static double thicknessOf(Shape shape) => shape(10, 10, 4);
 
   final String semanticLabel;
 
@@ -206,8 +225,17 @@ class _SplitterState extends State<Splitter> {
         onHorizontalDragUpdate: (details) => widget.onDrag(details.delta.dx),
         onHorizontalDragEnd: (_) => widget.onEnd(),
         onHorizontalDragCancel: widget.onEnd,
-        child: ColoredBox(
-          color: _active ? context.colors.highlight : context.colors.sky,
+        child: Center(
+          child: AnimatedContainer(
+            duration: context.motion.fixed(Motion.color),
+            width: context.shape(4, 4, double.infinity),
+            decoration: BoxDecoration(
+              color: _active
+                  ? context.colors.live
+                  : context.colors.live.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(context.shape(2, 2, 0)),
+            ),
+          ),
         ),
       ),
     ),

@@ -6,72 +6,92 @@ import 'metrics.dart';
 /// schermo.
 enum AppMode {
   /// Per chi vuole cercare, aprire e proiettare.
-  simple('Semplice', AppLook.simple),
+  simple('Semplice'),
 
   /// Con l'editor dei temi, l'aspetto del singolo canto e più schermi.
-  full('Completa', AppLook.desk);
+  full('Completa');
 
-  const AppMode(this.label, this.look);
+  const AppMode(this.label);
 
   final String label;
-
-  /// L'aspetto con cui si comincia.
-  final AppLook look;
 }
 
 /// L'aspetto dell'app sul PC. Telefoni e tablet usano sempre [simple].
 enum AppLook {
-  simple,
-  desk;
+  /// La Semplice: nomi grandi, schede tonde e tanto spazio.
+  simple('Metro', AppMode.simple),
 
-  AppMode get mode => this == simple ? AppMode.simple : AppMode.full;
+  /// La Completa: le stesse forme, più fitte.
+  metro('Metro', AppMode.full),
+
+  /// La Completa con i riquadri a filo e le schede in alto.
+  desk('Da scrivania', AppMode.full);
+
+  const AppLook(this.label, this.mode);
+
+  final String label;
+  final AppMode mode;
 }
 
 /// Raggi e misure dei componenti, secondo l'aspetto.
 ///
 /// Dove serve una misura che riguarda un solo componente la si chiede sul posto
-/// con [call]: prima quella di [AppLook.simple], poi quella di [AppLook.desk].
+/// con [call].
 @immutable
 class Shape {
   const Shape(this.look);
 
   final AppLook look;
 
-  /// Righe basse e bordi al posto delle ombre.
-  bool get isDesk => look == AppLook.desk;
+  /// Righe basse e scritte piccole, per vedere tante cose insieme.
+  bool get isDense => look != AppLook.simple;
 
-  T call<T>(T classic, T desk) => isDesk ? desk : classic;
+  /// Riquadri a filo, con i bordi al posto degli angoli tondi.
+  bool get isFlat => look == AppLook.desk;
 
-  double get panel => this(Metrics.panelRadius, 0);
-  double get block => this(Metrics.blockRadius, 0);
-  double get card => this(Metrics.blockRadius, _small);
-  double get input => this(Metrics.rowRadius, _small);
-  double get field => this(Metrics.fieldRadius, _small);
-  double get row => this(Metrics.rowRadius, 0);
-  double get small => this(Metrics.smallRadius, _small);
-  double get cell => this(Metrics.cellRadius, 0);
+  /// La misura della Semplice, quella della Completa e, se è diversa, quella dei
+  /// riquadri a filo.
+  T call<T>(T simple, T dense, [T? flat]) => switch (look) {
+    AppLook.simple => simple,
+    AppLook.metro => dense,
+    AppLook.desk => flat ?? dense,
+  };
+
+  double get panel => this(Metrics.panelRadius, 20, 0);
+  double get block => this(Metrics.panelRadius, 16, 0);
+  double get card => this(Metrics.cardRadius, 16, _flat);
+  double get input => this(Metrics.cardRadius, 15, _flat);
+
+  /// Pulsanti e campi: tondi del tutto.
+  double get field => this(Metrics.buttonRadius, 15, _flat);
+  double get row => this(Metrics.cardRadius, 12, 0);
+  double get small => this(Metrics.smallRadius, 15, _flat);
+  double get cell => this(Metrics.cellRadius, 9, 0);
+
+  /// Le slide piccole e i disegni dentro a una scheda.
+  double get picture => this(Metrics.pictureRadius, 12, 0);
 
   /// I riquadri che si aprono sopra al resto.
-  double get popover => this(20, 5);
-  double get dialog => this(Metrics.panelRadius, 7);
+  double get popover => this(28, 18, 5);
+  double get dialog => this(40, 28, 7);
 
   /// Altezza di pulsanti, selettori e campi.
-  double get control => this(Metrics.touch, 28);
+  double get control => this(Metrics.touch, 30, 28);
 
-  static const _small = 3.0;
+  static const _flat = 3.0;
 }
 
-/// Le scritte dell'aspetto da scrivania: più piccole, con meno differenza tra
-/// una misura e l'altra. Si somma alla scala scelta in Windows.
+/// Le scritte della Completa: più piccole, con meno differenza tra una misura e
+/// l'altra. Si somma alla scala scelta in Windows.
 @immutable
-class DeskTextScaler extends TextScaler {
-  const DeskTextScaler(this.system);
+class DenseTextScaler extends TextScaler {
+  const DenseTextScaler(this.system);
 
   final TextScaler system;
 
   @override
   double scale(double fontSize) => system.scale(
-    fontSize <= 12 ? fontSize : 12 + (fontSize - 14).clamp(0, 200) * 0.45,
+    fontSize <= 12 ? fontSize : 12 + (fontSize - 12).clamp(0, 200) * 0.5,
   );
 
   @override
@@ -81,8 +101,8 @@ class DeskTextScaler extends TextScaler {
 
   @override
   bool operator ==(Object other) =>
-      other is DeskTextScaler && other.system == system;
+      other is DenseTextScaler && other.system == system;
 
   @override
-  int get hashCode => Object.hash(DeskTextScaler, system);
+  int get hashCode => Object.hash(DenseTextScaler, system);
 }

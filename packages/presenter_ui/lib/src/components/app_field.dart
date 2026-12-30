@@ -50,7 +50,13 @@ class AppField extends StatelessWidget {
     );
     final size = large ? 20.0 : null;
     final many = expands || grows;
-    final none = border(shape(colors.card.withValues(alpha: 0), colors.line));
+    final none = border(
+      shape(
+        colors.card.withValues(alpha: 0),
+        colors.card.withValues(alpha: 0),
+        colors.line,
+      ),
+    );
     final field = MergeSemantics(
       child: Semantics(
         label: label,
@@ -75,7 +81,7 @@ class AppField extends StatelessWidget {
             fillColor: colors.field,
             hoverColor: colors.field,
             contentPadding: EdgeInsets.symmetric(
-              horizontal: shape(16, 9),
+              horizontal: shape(20, 13, 9),
               vertical: many || large ? shape(14, 9) : shape(12, 6),
             ),
             hintText: hint,
@@ -86,7 +92,7 @@ class AppField extends StatelessWidget {
             ),
             border: none,
             enabledBorder: none,
-            focusedBorder: border(colors.highlight),
+            focusedBorder: border(colors.live),
           ),
         ),
       ),

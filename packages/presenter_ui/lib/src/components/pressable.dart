@@ -112,10 +112,10 @@ class _PressableState extends State<Pressable> {
           child: CustomPaint(
             foregroundPainter: _focused
                 ? _FocusRing(
-                    context.colors.highlight,
+                    context.colors.live,
                     widget.radius,
                     // Tra riquadri a filo un contorno esterno non si vede.
-                    inside: context.shape.isDesk,
+                    inside: context.shape.isDense,
                   )
                 : null,
             child: widget.builder(

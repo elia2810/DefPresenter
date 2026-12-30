@@ -31,12 +31,7 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(
-                icon,
-                size: 64,
-                strokeWidth: 1.2,
-                color: colors.highlight,
-              ),
+              AppIcon(icon, size: 64, strokeWidth: 1.2, color: colors.live),
               const SizedBox(height: 22),
               Semantics(
                 header: true,

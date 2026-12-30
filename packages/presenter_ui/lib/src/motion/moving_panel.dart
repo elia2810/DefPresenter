@@ -29,11 +29,11 @@ class MovingPanel extends StatelessWidget {
     return AnimatedPositioned.fromRect(
       rect: rect,
       duration: duration,
-      curve: Motion.standard,
+      curve: Motion.enter,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: visible ? 1 : 0),
         duration: duration,
-        curve: Motion.standard,
+        curve: Motion.enter,
         builder: (context, presence, child) => Visibility(
           visible: visible || presence > 0.001,
           maintainState: true,
