@@ -62,8 +62,8 @@ void main() {
       await settle();
     }
 
-    // La libreria è nuova: prima si sceglie l'aspetto.
-    await click(find.text('Usa questo'));
+    // La libreria è nuova: prima si sceglie la modalità.
+    await click(find.text('Inizia con Semplice'));
 
     Finder field(String label) => find.descendant(
       of: find.byWidgetPredicate((w) => w is AppField && w.label == label),
@@ -103,15 +103,16 @@ void main() {
     expect(find.text('2 slide'), findsOneWidget);
     expect(find.byType(VerseTag), findsNWidgets(2));
     await click(find.text('Salva'));
-    await tester.enterText(find.byType(TextField).hitTestable(), 'citta');
-    await settle();
-    expect(find.byType(ListRow).hitTestable(), findsOneWidget);
+    // Il canto appena salvato è aperto, al posto dell'elenco.
     await click(find.text('Strofa 2'));
     var state = await engine.states().first;
     expect(state.live!.slides[state.live!.index].text, 'seconda slide');
 
     // Una categoria dalla cartella già importata, e la scaletta.
     await click(find.bySemanticsLabel('Chiudi il canto'));
+    await tester.enterText(find.byType(TextField).hitTestable(), 'citta');
+    await settle();
+    expect(find.byType(ListRow).hitTestable(), findsOneWidget);
     await tester.enterText(find.byType(TextField).hitTestable(), '');
     await settle();
     await importer.start([songs.path]);
@@ -180,7 +181,13 @@ void main() {
     expect(await engine.setlist(), hasLength(1));
 
     // Una Bibbia, mentre il canto resta a schermo.
-    await click(find.bySemanticsLabel('Apri la Bibbia'));
+    await click(find.bySemanticsLabel('Chiudi il canto'));
+    await click(
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is TitleStrip),
+        matching: find.text('Bibbia'),
+      ),
+    );
     expect(find.text('Ancora nessuna Bibbia').hitTestable(), findsOneWidget);
     await importer.start([bible]);
     await settle();

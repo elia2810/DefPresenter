@@ -104,11 +104,14 @@ void main() {
 
     // Le stesse cose nella Completa, senza riaprire l'app e con tutti e due gli
     // stili.
-    await click(find.text('Passa a Completa').first);
+    // In una finestra piccola la riga in fondo è fuori vista.
+    await click(find.text('Passa a Completa').hitTestable().first);
     await click(find.widgetWithText(AppButton, 'Passa a Completa').last);
     expect((await engine.settings())['look'], 'metro');
     expect((await state()).live, isNotNull, reason: 'resta a schermo');
     await click(named('Aspetto'));
+    await tester.ensureVisible(find.text('Da scrivania'));
+    await tester.pumpAndSettle();
     await click(find.text('Da scrivania'));
     expect((await engine.settings())['look'], 'desk');
     expect(find.byType(DeskTabs<Section>), findsOneWidget);
