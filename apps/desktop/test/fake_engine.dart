@@ -126,6 +126,9 @@ class FakeEngine implements Engine {
   final songThemes = <int, String>{};
   final categoryThemes = <int, String>{};
 
+  /// Gli aspetti fatti apposta per i canti.
+  final looks = <int, String>{};
+
   /// Suo, o della prima categoria che ne ha uno.
   String? _themeOf(int song) =>
       songThemes[song] ??
@@ -155,6 +158,19 @@ class FakeEngine implements Engine {
     theme == null ? categoryThemes.remove(id) : categoryThemes[id] = theme;
     _restyle();
   }
+
+  @override
+  Future<void> setSongLook(int song, String? look) async {
+    _check();
+    look == null ? looks.remove(song) : looks[song] = look;
+    final live = state.live;
+    if (live?.songId == song) {
+      _set(live: _at(live!, live.index), black: state.black);
+    }
+  }
+
+  @override
+  Future<List<String>> songLooks() async => looks.values.toList();
 
   @override
   Future<void> forgetTheme(String theme) async {
@@ -256,6 +272,7 @@ class FakeEngine implements Engine {
             categories: _categoriesOf(id),
             ownTheme: songThemes[id],
             theme: _themeOf(id),
+            look: looks[id],
           );
   }
 
@@ -344,23 +361,33 @@ class FakeEngine implements Engine {
 
   ProjectorState projector = const ProjectorState(
     screens: twoScreens,
-    status: ProjectorStatus.showing,
+    outputs: [OutputState(id: main, status: ProjectorStatus.showing)],
   );
+
+  /// L'id dell'output principale.
+  static const main = 'principale';
   final _projectorChanges = StreamController<ProjectorState>.broadcast();
 
-  /// Dove si è chiesto di proiettare, in ordine.
+  /// Dove si è chiesto di proiettare, in ordine: lo schermo dell'output
+  /// principale, e tutti gli ultimi.
   final projectorTargets = <String?>[];
+  Map<String, String> screens = const {};
   int numbersShown = 0;
 
   void setProjector(
     ProjectorStatus status, {
     List<ScreenItem>? screens,
     String? problem,
+    Map<String, ProjectorStatus> others = const {},
   }) {
     projector = ProjectorState(
       screens: screens ?? projector.screens,
-      status: status,
-      problem: problem,
+      outputs: [
+        if (status != ProjectorStatus.off)
+          OutputState(id: main, status: status, problem: problem),
+        for (final MapEntry(:key, :value) in others.entries)
+          OutputState(id: key, status: value),
+      ],
     );
     _projectorChanges.add(projector);
   }
@@ -372,8 +399,35 @@ class FakeEngine implements Engine {
   }
 
   @override
-  Future<void> showProjectorOn(String? screenId) async =>
-      projectorTargets.add(screenId);
+  Future<void> showOutputs(Map<String, String> screens) async {
+    this.screens = screens;
+    projectorTargets.add(screens[main]);
+  }
+
+  WebPages web = const WebPages(port: 47490, viewers: {});
+  final _webChanges = StreamController<WebPages>.broadcast();
+
+  /// Le immagini arrivate a ogni pagina web, in ordine.
+  final webFrames = <String, List<Uint8List>>{};
+
+  void setWeb(Map<String, int> viewers, {int? port = 47490}) {
+    web = WebPages(port: port, viewers: viewers);
+    _webChanges.add(web);
+  }
+
+  @override
+  Stream<WebPages> webStates() async* {
+    yield web;
+    yield* _webChanges.stream;
+  }
+
+  @override
+  Future<void> setWebPages(List<String> keys) async =>
+      setWeb({for (final key in keys) key: web.viewers[key] ?? 0});
+
+  @override
+  Future<void> showOnWeb(String key, Uint8List png) async =>
+      (webFrames[key] ??= []).add(png);
 
   @override
   void showScreenNumbers() => numbersShown++;
@@ -517,6 +571,7 @@ class FakeEngine implements Engine {
         slides: live.slides,
         index: index,
         theme: live.songId == null ? null : _themeOf(live.songId!),
+        look: looks[live.songId],
       );
 
   @override
@@ -531,6 +586,7 @@ class FakeEngine implements Engine {
         slides: s.slides,
         index: index,
         theme: _themeOf(songId),
+        look: looks[songId],
       ),
     );
   }
@@ -732,6 +788,7 @@ RemoteState fakeRemote({
     ],
   ],
   networkId: enabled && online ? 'wifi' : null,
+  port: enabled && online ? 47470 : null,
   qr: [
     if (enabled && online)
       for (var i = 0; i < 29 * 29; i++) (i * 7 + i ~/ 29 * 3) % 5 < 2,

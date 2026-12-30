@@ -13,6 +13,7 @@ import 'library/category_dialog.dart';
 import 'library/drop_area.dart';
 import 'library/import_dialog.dart';
 import 'look/look_chooser.dart';
+import 'settings/outputs_page.dart';
 import 'settings/settings_section.dart';
 import 'songs/songs_section.dart';
 import 'state/editor.dart';
@@ -25,6 +26,7 @@ import 'state/settings.dart';
 import 'state/songs.dart';
 import 'state/theme_editor.dart';
 import 'state/toast.dart';
+import 'state/web_output.dart';
 import 'themes/theme_editor_view.dart';
 import 'themes/theme_picker.dart';
 import 'themes/themes_section.dart';
@@ -150,6 +152,7 @@ class _ShellState extends ConsumerState<Shell> {
     ref
       ..watch(projectorTargetProvider)
       ..watch(projectorAlertsProvider)
+      ..watch(webOutputsProvider)
       ..watch(remoteTargetProvider)
       ..watch(windowTitleProvider);
 
@@ -168,7 +171,9 @@ class _ShellState extends ConsumerState<Shell> {
             const ImportDialog(),
             const CategoryDialog(),
             const ThemePicker(),
+            const AddOutputDialog(),
             const ThemeEditorLayer(),
+            const LeaveThemeDialog(),
             const LookChooser(),
             const UpdateDialog(),
           ],

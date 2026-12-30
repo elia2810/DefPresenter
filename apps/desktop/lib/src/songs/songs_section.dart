@@ -13,7 +13,6 @@ import '../state/picks.dart';
 import '../state/projection.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
-import '../state/theme_editor.dart';
 import '../widgets/block_list.dart';
 import '../widgets/panel_header.dart';
 import '../widgets/section_button.dart';
@@ -23,6 +22,7 @@ import 'picked_songs.dart';
 import 'setlist_panel.dart';
 import 'song_editor.dart';
 import 'song_list.dart';
+import 'song_look_menu.dart';
 import 'song_menu.dart';
 
 /// L'elenco dei canti, che si sposta di lato quando se ne apre uno.
@@ -218,7 +218,9 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
     if (song == null) return const SizedBox();
     final live = ref.watch(liveProvider);
     final slides = ref.watch(settingsProvider.select((s) => s.songsAsSlides));
-    final theme = ref.watch(songThemeProvider(song.theme));
+    final style = ref.watch(
+      songStyleProvider((theme: song.theme, look: song.look)),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -260,7 +262,7 @@ class _OpenSongState extends ConsumerState<_OpenSong> {
                             title: song.title,
                             author: song.author,
                           ),
-                          theme: theme,
+                          theme: style.of(song.slides[index].text),
                         )
                       : null,
                   onTap: (index) => ref
@@ -315,14 +317,7 @@ class _Subtitle extends ConsumerWidget {
             ),
           ),
         ),
-        AppButton(
-          label: 'Tema: ${ref.watch(songThemeProvider(song.theme)).name}',
-          compact: true,
-          height: 44,
-          onTap: () => ref
-              .read(themeTargetProvider.notifier)
-              .open(SongThemeTarget([song.id])),
-        ),
+        SongLookButton(song),
         if (song.author.isNotEmpty)
           Text(
             song.author,

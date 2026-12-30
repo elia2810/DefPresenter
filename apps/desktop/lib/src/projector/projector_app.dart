@@ -16,18 +16,20 @@ class ProjectorApp extends StatefulWidget {
   });
 
   /// Quella vera, aperta dalla regia con
-  /// `--projector --port=<porta> --media=<cartella>`.
+  /// `--projector --output=<id> --port=<porta> --media=<cartella>`.
   factory ProjectorApp.fromArguments(List<String> arguments) {
     String value(String flag) => arguments
         .firstWhere((a) => a.startsWith(flag), orElse: () => flag)
         .substring(flag.length);
     final port = value('--port=');
+    final output = value('--output=');
     final client = PresenterClient(
       Uri.parse('ws://127.0.0.1:$port/ws'),
-      hello: const Hello(
+      hello: Hello(
         deviceId: 'proiettore',
         name: 'Proiettore',
         form: 'projector',
+        output: output.isEmpty ? null : output,
       ),
       // È sullo stesso PC: non serve aspettare a lungo.
       firstWait: const Duration(milliseconds: 100),

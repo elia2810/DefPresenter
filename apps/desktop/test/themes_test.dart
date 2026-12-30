@@ -111,8 +111,13 @@ void main() {
         return engine;
       }
 
-      Future<void> save(WidgetTester tester) async {
-        if (!desk) await tester.click(find.widgetWithText(AppButton, 'Salva'));
+      Future<void> save(WidgetTester tester) =>
+          tester.click(find.widgetWithText(AppButton, 'Salva'));
+
+      /// Una voce di uno dei tre menu di ciò che si può aggiungere.
+      Future<void> add(WidgetTester tester, String menu, String what) async {
+        await tester.click(find.widgetWithText(NavItem, menu));
+        await tester.click(find.widgetWithText(MenuRow, what));
       }
 
       testWidgets('un tema nuovo con un testo, spostato e salvato', (
@@ -126,7 +131,7 @@ void main() {
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
 
-        await tester.click(find.widgetWithText(NavItem, 'Testo libero'));
+        await add(tester, 'Testo', 'Testo libero');
         expect(draft(tester).element!.kind, ElementKind.free);
         await tester.enterText(tester.field('Testo'), 'Benvenuti');
         await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -236,12 +241,14 @@ void main() {
         await mouse.up();
         await tester.pumpAndSettle();
         expect(draft(tester).past, hasLength(1));
-        expect(engine.saved.containsKey('slide_styles'), desk);
+        expect(engine.saved, isNot(contains('slide_styles')));
+        await save(tester);
+        expect(saved(engine)[2].words.size, greaterThan(5.4));
       });
 
       testWidgets('QR, conto alla rovescia e livelli', (tester) async {
         await open(tester, theme: 'Carta');
-        await tester.click(find.widgetWithText(NavItem, 'Codice QR'));
+        await add(tester, 'Altro', 'Codice QR');
         await tester.enterText(
           tester.field('Indirizzo o testo'),
           'https://example.org',
@@ -256,10 +263,7 @@ void main() {
         expect(find.text('È troppo lungo per un QR'), findsOneWidget);
         expect(element(tester, ElementKind.qr), qr);
 
-        final count = find.widgetWithText(NavItem, 'Conto alla rovescia');
-        await tester.ensureVisible(count);
-        await tester.pumpAndSettle();
-        await tester.click(count);
+        await add(tester, 'Altro', 'Conto alla rovescia');
         await tester.enterText(tester.field('Fino alle'), 'presto');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
@@ -269,11 +273,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(element(tester, ElementKind.count).text, '18:45');
 
-        await tester.click(find.text('Livelli'));
         await tester.click(tester.button('Nascondi: Codice QR'));
         expect(element(tester, ElementKind.qr).hidden, isTrue);
         // Un numero scritto a mano.
-        await tester.click(find.widgetWithText(ListRow, 'Parole'));
+        await tester.click(find.widgetWithText(ListRow, 'Strofa o versetto'));
         final x = tester.field('Da sinistra');
         await tester.ensureVisible(x);
         await tester.enterText(x, '12,5');
@@ -350,6 +353,7 @@ void main() {
 
         // Il canto ne sceglie uno suo, poi torna a quello della categoria.
         await tester.click(find.text('Tema: Carta'));
+        if (desk) await tester.click(find.text('Un altro tema…'));
         expect(card('Come «Natale»'), findsOneWidget);
         await tester.click(card('Bambini'));
         expect(engine.songThemes, {7: 'bambini'});
@@ -377,8 +381,9 @@ void main() {
               .show(SlideTheme.samples[1]);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: '$size');
-          for (final tab in ['Sfondo', 'Livelli', 'Elementi']) {
-            await tester.click(find.text(tab).first);
+          for (final tab in ['Proprietà', 'Aggiungi e livelli']) {
+            if (find.text(tab).evaluate().isEmpty) continue;
+            await tester.click(find.text(tab));
             expect(tester.takeException(), isNull, reason: '$size $tab');
           }
         }
@@ -392,8 +397,11 @@ void main() {
     await tester.click(card('Colline'));
     await tester.click(tester.button('In alto'));
     await tester.click(tester.button('Chiudi'));
-    expect(find.text('Chiudere senza salvare?'), findsOneWidget);
-    await tester.click(find.widgetWithText(AppButton, 'Chiudi'));
+    expect(find.text('Salvare le modifiche a «Colline»?'), findsOneWidget);
+    await tester.click(find.text('Annulla'));
+    expect(find.byType(ThemeEditorView), findsOneWidget);
+    await tester.click(tester.button('Chiudi'));
+    await tester.click(find.text('Non salvare'));
     expect(find.byType(ThemeEditorView), findsNothing);
     expect(engine.saved, isNot(contains('slide_styles')));
     // Senza modifiche si chiude e basta.
@@ -427,6 +435,7 @@ void main() {
     await openThemes(tester, AppLook.desk);
     tester.container.read(sectionProvider.notifier).goTo(Section.settings);
     await tester.pumpAndSettle();
+    await tester.click(find.widgetWithText(NavItem, 'Aspetto'));
     await tester.click(find.text('Classico'));
     expect(tester.container.read(themeEditorProvider), isNull);
     expect(find.byType(ThemeEditorView), findsNothing);
@@ -459,7 +468,7 @@ void main() {
     await openThemes(tester, AppLook.desk);
     final editor = tester.container.read(themeEditorProvider.notifier)
       ..add(ElementKind.image);
-    await tester.runAsync(() => editor.pickImage(draft(tester).element!));
+    await tester.runAsync(() => editor.pickFile(draft(tester).element!));
     await tester.pumpAndSettle();
     final name = draft(tester).element!.image!;
     final copy = File('${folder.path}/$name');

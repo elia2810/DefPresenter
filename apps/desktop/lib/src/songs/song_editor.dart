@@ -660,7 +660,7 @@ class _PreviewSlide extends ConsumerWidget {
         title: draft?.title ?? '',
         author: draft?.author ?? '',
       ),
-      ref.watch(draftThemeProvider),
+      ref.watch(draftStyleProvider).of(slides[index].text),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show Int64List;
 
@@ -52,6 +54,13 @@ class RustEngine implements Engine {
   @override
   Future<void> setCategoryTheme(int id, String? theme) =>
       _presenter.setCategoryTheme(id: id, theme: theme);
+
+  @override
+  Future<void> setSongLook(int song, String? look) =>
+      _presenter.setSongLook(song: song, look: look);
+
+  @override
+  Future<List<String>> songLooks() => _presenter.songLooks();
 
   @override
   Future<void> forgetTheme(String theme) =>
@@ -131,8 +140,19 @@ class RustEngine implements Engine {
   Stream<ProjectorState> projectorStates() => _presenter.projectorStates();
 
   @override
-  Future<void> showProjectorOn(String? screenId) =>
-      _presenter.showProjectorOn(screenId: screenId);
+  Future<void> showOutputs(Map<String, String> screens) =>
+      _presenter.showOutputs(screens: screens);
+
+  @override
+  Stream<WebPages> webStates() => _presenter.webStates();
+
+  @override
+  Future<void> setWebPages(List<String> keys) =>
+      _presenter.setWebPages(keys: keys);
+
+  @override
+  Future<void> showOnWeb(String key, Uint8List png) =>
+      _presenter.showOnWeb(key: key, png: png);
 
   @override
   void showScreenNumbers() => _presenter.showScreenNumbers();

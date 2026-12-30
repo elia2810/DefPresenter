@@ -13,6 +13,7 @@ const phone = DeviceItem(
   tablet: false,
   canCommand: true,
   connected: true,
+  mirroring: false,
 );
 const tablet = DeviceItem(
   id: 'b',
@@ -20,6 +21,7 @@ const tablet = DeviceItem(
   tablet: true,
   canCommand: false,
   connected: true,
+  mirroring: false,
 );
 const away = DeviceItem(
   id: 'c',
@@ -27,6 +29,7 @@ const away = DeviceItem(
   tablet: false,
   canCommand: true,
   connected: false,
+  mirroring: false,
 );
 
 const allowed = AppSettings(remoteOn: true);

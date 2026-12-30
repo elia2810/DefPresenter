@@ -16,6 +16,7 @@ String elementIcon(ElementKind kind) => switch (kind) {
   ElementKind.dots => IconPaths.dots,
   ElementKind.free => IconPaths.letter,
   ElementKind.image => IconPaths.picture,
+  ElementKind.video => IconPaths.waiting,
   ElementKind.shape => IconPaths.shapes,
   ElementKind.qr => IconPaths.qr,
   ElementKind.clock => IconPaths.clock,
@@ -23,44 +24,112 @@ String elementIcon(ElementKind kind) => switch (kind) {
   ElementKind.count => IconPaths.hourglass,
 };
 
+/// I colori già pronti per scritte e forme.
+const _inks = {
+  'Bianco': Color(0xFFFFFFFF),
+  'Giallo': Color(0xFFFFE08A),
+  'Pesca': Color(0xFFFFC9AD),
+  'Grafite': Color(0xFF252528),
+  'Nero': Color(0xFF000000),
+};
+
+/// Quanto si vede lo sfondo dietro alle parole quando lo si accende.
+const _usualBox = 65;
+
+/// "1,35".
+String _decimal(double value) =>
+    '${(value * 100).round() / 100}'.replaceAll('.', ',');
+
 EdgeInsets _edge(BuildContext context) => EdgeInsets.all(context.shape(16, 10));
 
-/// Gli elementi che si possono aggiungere.
-class ElementsPanel extends ConsumerWidget {
-  const ElementsPanel({super.key});
+/// Ciò che si può aggiungere, in tre menu.
+class AddPanel extends ConsumerWidget {
+  const AddPanel({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.read(themeEditorProvider.notifier);
-    return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.shape(8, 0),
-        vertical: context.shape(8, 4),
-      ),
-      children: [
-        for (final (title, fromContent) in const [
-          ('Dal canto o dalla Bibbia', true),
-          ('Uguali su ogni slide', false),
-        ]) ...[
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              context.shape(14, 12),
-              context.shape(12, 10),
-              12,
-              4,
-            ),
-            child: Text(title, style: TextStyles.label),
+    MenuAction kind(ElementKind kind) => MenuAction(
+      leading: AppIcon(elementIcon(kind), strokeWidth: 1.8),
+      label: kind.caption,
+      onSelected: () =>
+          kind.isFile ? unawaited(editor.addFile(kind)) : editor.add(kind),
+    );
+    final menus = <(String, String, List<MenuAction>)>[
+      (
+        'Testo',
+        IconPaths.lines,
+        [
+          // Le parole ci sono già: si scelgono e basta.
+          MenuAction(
+            leading: const AppIcon(IconPaths.text, strokeWidth: 1.8),
+            label: ElementKind.words.caption,
+            detail: 'C’è sempre: la sceglie',
+            onSelected: () {
+              final words = ref.read(themeEditorProvider)?.theme.words;
+              if (words != null) editor.select(words.id);
+            },
           ),
-          for (final kind in ElementKind.values)
-            // Le parole ci sono già.
-            if (kind.fromContent == fromContent && kind != ElementKind.words)
-              NavItem(
-                leading: AppIcon(elementIcon(kind), strokeWidth: 1.8),
-                label: kind.caption,
-                selected: false,
-                onTap: () => editor.add(kind),
-              ),
+          for (final k in const [
+            ElementKind.title,
+            ElementKind.author,
+            ElementKind.label,
+            ElementKind.free,
+          ])
+            kind(k),
         ],
+      ),
+      (
+        'Forma',
+        IconPaths.shapes,
+        [
+          for (final shape in const [
+            ElementShape.rectangle,
+            ElementShape.circle,
+            ElementShape.line,
+            ElementShape.star,
+            ElementShape.cross,
+          ])
+            MenuAction(
+              label: shape.label,
+              onSelected: () => editor.add(ElementKind.shape, shape: shape),
+            ),
+        ],
+      ),
+      (
+        'Altro',
+        IconPaths.clock,
+        [
+          for (final k in const [
+            ElementKind.clock,
+            ElementKind.date,
+            ElementKind.count,
+            ElementKind.image,
+            ElementKind.video,
+            ElementKind.qr,
+            ElementKind.dots,
+          ])
+            kind(k),
+        ],
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (title, icon, actions) in menus)
+          ActionMenu(
+            width: context.shape(280, 230),
+            alignEnd: false,
+            anchor: (context, open) => NavItem(
+              leading: AppIcon(icon, strokeWidth: 1.8),
+              label: title,
+              trailing: '›',
+              selected: false,
+              onTap: open,
+            ),
+            actions: actions,
+          ),
       ],
     );
   }
@@ -122,6 +191,12 @@ class BackgroundPanel extends ConsumerWidget {
                 )
               : editor.change(theme.copyWith(background: kind)),
         ),
+      (
+        'Trasparente',
+        theme.background == SlideBackground.none,
+        theme.copyWith(background: SlideBackground.none),
+        () => editor.change(theme.copyWith(background: SlideBackground.none)),
+      ),
     ];
     final file =
         theme.background == SlideBackground.image ||
@@ -148,6 +223,8 @@ class BackgroundPanel extends ConsumerWidget {
                               child: AppIcon(IconPaths.add, strokeWidth: 1.8),
                             ),
                           )
+                        : preview.background == SlideBackground.none
+                        ? const ClearGround(child: SizedBox.expand())
                         : BackdropView(only(preview).backdrop, still: true),
                   ),
                 ),
@@ -161,13 +238,14 @@ class BackgroundPanel extends ConsumerWidget {
             title: 'Colore',
             colors: const {
               'Nero': Color(0xFF000000),
-              'Petrolio': Color(0xFF0F3A4A),
+              'Grafite': Color(0xFF252528),
               'Blu notte': Color(0xFF1B2350),
               'Prugna': Color(0xFF47203A),
               'Carta': Color(0xFFF6F1E7),
               'Bianco': Color(0xFFFFFFFF),
             },
             value: theme.color,
+            onDrag: (c) => editor.drag(theme.copyWith(color: c)),
             onChanged: (c) => editor.change(theme.copyWith(color: c)),
           ),
         if (theme.background == SlideBackground.drawing) ...[
@@ -190,7 +268,13 @@ class BackgroundPanel extends ConsumerWidget {
               ),
             ),
           ),
-        if (theme.background != SlideBackground.color)
+        if (theme.background == SlideBackground.none)
+          Text(
+            'Per una diretta: dietro alle parole si vede la telecamera. Su uno '
+            'schermo o un telefono resta nero.',
+            style: TextStyles.small.copyWith(color: context.colors.muted),
+          )
+        else if (theme.background != SlideBackground.color)
           _Amount(
             'Scurisci',
             value: theme.dim,
@@ -213,11 +297,8 @@ class LayersPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final editor = ref.read(themeEditorProvider.notifier);
-    return ListView(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.shape(8, 0),
-        vertical: context.shape(8, 0),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final element in draft.theme.elements.reversed)
           ListRow(
@@ -242,6 +323,12 @@ class LayersPanel extends ConsumerWidget {
                   ),
             onTap: () => editor.select(element.id),
           ),
+        ListRow(
+          leading: const AppIcon(IconPaths.picture, strokeWidth: 1.8),
+          title: 'Sfondo',
+          selected: draft.isBackground,
+          onTap: () => editor.select(ThemeDraft.background),
+        ),
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
@@ -309,8 +396,25 @@ class ElementPanel extends ConsumerWidget {
             min: (SlideElement.leastSize * 10).round(),
             max: (SlideElement.mostSize * 10).round(),
             step: 1,
-            describe: (v) => '${v / 10}',
+            describe: (v) => _decimal(v / 10),
             onDrag: (v) => drag(e.copyWith(size: v / 10)),
+          ),
+          _Amount(
+            'Spazio righe',
+            value: (e.lineHeight * 100).round(),
+            min: (SlideElement.leastLine * 100).round(),
+            max: (SlideElement.mostLine * 100).round(),
+            step: 5,
+            describe: (v) => _decimal(v / 100),
+            onDrag: (v) => drag(e.copyWith(line: v / 100)),
+          ),
+          _Amount(
+            'Spazio lettere',
+            value: e.spacing,
+            min: SlideElement.leastSpacing,
+            max: SlideElement.mostSpacing,
+            step: 1,
+            onDrag: (v) => drag(e.copyWith(spacing: v)),
           ),
           _Line(
             'Allinea',
@@ -331,20 +435,63 @@ class ElementPanel extends ConsumerWidget {
             ),
           ),
         ],
-        if (e.kind != ElementKind.image && e.kind != ElementKind.qr)
+        if (!e.kind.isFile && e.kind != ElementKind.qr)
           _Colors(
             title: 'Colore',
-            colors: const {
-              'Bianco': Color(0xFFFFFFFF),
-              'Giallo': Color(0xFFFFE08A),
-              'Pesca': Color(0xFFFFC9AD),
-              'Cielo': Color(0xFFA9D4FF),
-              'Menta': Color(0xFFA8E0C8),
-              'Scuro': Color(0xFF1D2A30),
-            },
+            colors: _inks,
             value: e.ink,
+            onDrag: (ink) => drag(e.copyWith(ink: ink)),
             onChanged: (ink) => change(e.copyWith(ink: ink)),
           ),
+        if (e.kind == ElementKind.shape) ...[
+          if (e.shape == ElementShape.rectangle)
+            _Amount(
+              'Angoli tondi',
+              value: e.round,
+              min: 0,
+              max: SlideElement.mostRound,
+              step: 2,
+              onDrag: (v) => drag(e.copyWith(round: v)),
+            ),
+          if (e.shape != ElementShape.line)
+            _Amount(
+              'Bordo',
+              value: (e.edge * 10).round(),
+              min: 0,
+              max: (SlideElement.mostEdge * 10).round(),
+              step: 1,
+              describe: (v) => _decimal(v / 10),
+              onDrag: (v) => drag(e.copyWith(edge: v / 10)),
+            ),
+          if (e.edge > 0)
+            _Colors(
+              title: 'Colore del bordo',
+              colors: _inks,
+              value: e.edgeInk,
+              onDrag: (ink) => drag(e.copyWith(edgeInk: ink)),
+              onChanged: (ink) => change(e.copyWith(edgeInk: ink)),
+            ),
+        ],
+        if (e.kind.isFile) ...[
+          _Line(
+            'Nel riquadro',
+            SegmentedSelector(
+              compact: true,
+              options: const {false: 'Intera', true: 'Riempie'},
+              value: e.cover,
+              onChanged: (cover) => change(e.copyWith(cover: cover)),
+            ),
+          ),
+          if (e.cover)
+            _Amount(
+              'Angoli tondi',
+              value: e.round,
+              min: 0,
+              max: SlideElement.mostRound,
+              step: 2,
+              onDrag: (v) => drag(e.copyWith(round: v)),
+            ),
+        ],
         if (e.kind.isText) ...[
           for (final (label, value, turn) in [
             ('Ombra', e.shadow, () => e.copyWith(shadow: !e.shadow)),
@@ -363,14 +510,46 @@ class ElementPanel extends ConsumerWidget {
                 onChanged: (_) => change(turn()),
               ),
             ),
-          _Amount(
-            'Riquadro',
-            value: e.box,
-            min: 0,
-            max: SlideElement.mostBox,
-            step: 5,
-            onDrag: (v) => drag(e.copyWith(box: v)),
+          _Line(
+            'Sfondo dietro le parole',
+            AppSwitch(
+              value: e.box > 0,
+              semanticLabel: 'Sfondo dietro le parole',
+              onChanged: (on) => change(e.copyWith(box: on ? _usualBox : 0)),
+            ),
           ),
+          if (e.box > 0) ...[
+            _Line(
+              'Copre',
+              SegmentedSelector(
+                compact: true,
+                options: const {true: 'Ogni riga', false: 'Tutto il riquadro'},
+                value: e.boxLines,
+                onChanged: (lines) => change(e.copyWith(boxLines: lines)),
+              ),
+            ),
+            _Colors(
+              title: 'Colore dello sfondo',
+              colors: const {
+                'Nero': Color(0xFF000000),
+                'Grafite': Color(0xFF252528),
+                'Bianco': Color(0xFFFFFFFF),
+                'Pesca': Color(0xFFFFC9AD),
+                'Blu notte': Color(0xFF1B2350),
+              },
+              value: e.boxInk,
+              onDrag: (ink) => drag(e.copyWith(boxInk: ink)),
+              onChanged: (ink) => change(e.copyWith(boxInk: ink)),
+            ),
+            _Amount(
+              'Intensità',
+              value: e.box,
+              min: 5,
+              max: SlideElement.mostBox,
+              step: 5,
+              onDrag: (v) => drag(e.copyWith(box: v)),
+            ),
+          ],
         ],
         _Amount(
           'Opacità',
@@ -461,14 +640,17 @@ class ElementPanel extends ConsumerWidget {
           ),
         ),
       ],
-      ElementKind.image => [
+      ElementKind.image || ElementKind.video => [
         Align(
           alignment: Alignment.centerLeft,
           child: NumberButton(
-            label: e.image == null
-                ? 'Scegli un’immagine'
-                : 'Scegli un’altra immagine',
-            onTap: () => editor.pickImage(e),
+            label: switch ((e.kind, e.file)) {
+              (ElementKind.video, null) => 'Scegli un video',
+              (ElementKind.video, _) => 'Scegli un altro video',
+              (_, null) => 'Scegli un’immagine',
+              _ => 'Scegli un’altra immagine',
+            },
+            onTap: () => editor.pickFile(e),
           ),
         ),
       ],
@@ -569,12 +751,16 @@ class _Colors extends StatelessWidget {
     required this.title,
     required this.colors,
     required this.value,
+    required this.onDrag,
     required this.onChanged,
   });
 
   final String title;
   final Map<String, Color> colors;
   final Color value;
+
+  /// Mentre si cerca un colore: conta come una modifica sola.
+  final ValueChanged<Color> onDrag;
   final ValueChanged<Color> onChanged;
 
   @override
@@ -593,6 +779,17 @@ class _Colors extends StatelessWidget {
                 selected: color == value,
                 onTap: () => onChanged(color),
               ),
+            Consumer(
+              builder: (context, ref, _) => AnyColorButton(
+                value: value,
+                selected: !colors.containsValue(value),
+                onDrag: onDrag,
+                onChanged: (color) {
+                  onDrag(color);
+                  ref.read(themeEditorProvider.notifier).drop();
+                },
+              ),
+            ),
           ],
         ),
       ],

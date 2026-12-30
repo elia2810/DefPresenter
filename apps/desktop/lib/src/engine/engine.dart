@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../rust/api/import.dart' hide ImportJob;
@@ -45,6 +47,12 @@ abstract interface class Engine {
   Future<void> setSongTheme(List<int> songs, String? theme);
   Future<void> setCategoryTheme(int id, String? theme);
 
+  /// Dà a un canto un aspetto fatto apposta. Con `null` torna al suo tema.
+  Future<void> setSongLook(int song, String? look);
+
+  /// Gli aspetti fatti apposta per i canti.
+  Future<List<String>> songLooks();
+
   /// Il tema è stato eliminato: chi lo usava torna a quello solito.
   Future<void> forgetTheme(String theme);
 
@@ -74,12 +82,21 @@ abstract interface class Engine {
   Future<Map<String, String>> settings();
   Future<void> setSetting(String key, String value);
 
-  /// Gli schermi e la finestra del proiettore: lo stato attuale, poi ogni
+  /// Gli schermi e le finestre del proiettore: lo stato attuale, poi ogni
   /// cambio.
   Stream<ProjectorState> projectorStates();
 
-  /// Mostra le slide su uno schermo, o su nessuno.
-  Future<void> showProjectorOn(String? screenId);
+  /// Lo schermo di ogni output acceso, dato il suo id. Gli altri si chiudono.
+  Future<void> showOutputs(Map<String, String> screens);
+
+  /// Le pagine web con le slide: lo stato attuale, poi ogni cambio.
+  Stream<WebPages> webStates();
+
+  /// Le pagine web che esistono, date le chiavi nei loro indirizzi.
+  Future<void> setWebPages(List<String> keys);
+
+  /// Fa vedere un'immagine PNG a chi guarda una pagina web.
+  Future<void> showOnWeb(String key, Uint8List png);
 
   /// Fa comparire per poco un numero su ogni schermo.
   void showScreenNumbers();

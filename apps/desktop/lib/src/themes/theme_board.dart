@@ -5,13 +5,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
+import '../state/look.dart';
 import '../state/theme_editor.dart';
 
 /// Con quale testo si prova il tema.
 enum ThemeSample {
   short('Strofa corta', SlideContent.sample),
   long('Strofa lunga', SlideContent.longSample),
-  verse('Versetto', SlideContent.verseSample);
+  verse('Versetto', SlideContent.verseSample),
+  longVerse('Versetto lungo', SlideContent.longVerseSample);
 
   const ThemeSample(this.label, this.content);
 
@@ -135,7 +137,15 @@ class _ThemeBoardState extends ConsumerState<ThemeBoard> {
 
   @override
   Widget build(BuildContext context) {
-    final sample = ref.watch(themeSampleProvider).content;
+    final sample = switch (widget.draft.song) {
+      final song? => songContent(
+        song.slides,
+        widget.draft.slide,
+        title: song.title,
+        author: song.author,
+      ),
+      null => ref.watch(themeSampleProvider).content,
+    };
     return Center(
       child: AspectRatio(
         aspectRatio: SlideLayout.canvas.aspectRatio,
@@ -166,7 +176,11 @@ class _ThemeBoardState extends ConsumerState<ThemeBoard> {
             decoration: BoxDecoration(
               border: Border.all(color: context.colors.line),
             ),
-            child: ClipRect(child: SlideView(sample, theme: theme)),
+            child: ClipRect(
+              child: ClearGround(
+                child: SlideView(sample, theme: theme, transparent: true),
+              ),
+            ),
           ),
         ),
         for (final element in theme.elements)
@@ -233,7 +247,7 @@ class _ThemeBoardState extends ConsumerState<ThemeBoard> {
     selected: selected,
     locked: element.locked,
     empty:
-        element.kind == ElementKind.image && element.image == null ||
+        element.kind.isFile && element.file == null ||
         element.kind == ElementKind.qr && element.code.isEmpty,
     wrap: (child) => _draggable(element, size, child: child),
   );
@@ -275,7 +289,7 @@ class _ThemeBoardState extends ConsumerState<ThemeBoard> {
 }
 
 /// Si deve vedere su ogni sfondo: è lo stesso con tutti i temi dell'app.
-const _frameColor = Color(0xFF2F8FA8);
+const _frameColor = Color(0xFF6E7BFF);
 
 /// Il riquadro di un elemento, che si nota passandoci sopra.
 class _HoverFrame extends StatefulWidget {
