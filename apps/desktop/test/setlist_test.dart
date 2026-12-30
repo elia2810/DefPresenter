@@ -75,7 +75,7 @@ void main() {
 
   for (final look in AppLook.values) {
     final desk = look == AppLook.desk;
-    group(look.label, () {
+    group(look.mode.label, () {
       testWidgets('si crea una categoria e ci si mettono i canti', (
         tester,
       ) async {

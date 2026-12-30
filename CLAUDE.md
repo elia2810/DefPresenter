@@ -22,16 +22,18 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Colori, raggi, durate e curve stanno in packages/presenter_ui, mai scritti a mano nelle app.
 - Prima di creare un componente guarda la pagina di prova (`main_gallery.dart`): forse c'è già.
   Se ne aggiungi uno, mettilo anche lì e tra le immagini di riferimento.
-- L'app desktop ha due aspetti, `AppLook.classic` e `AppLook.desk`. I componenti sono gli stessi e prendono raggi e altezze
-  da `context.shape`: mai due copie di un componente, mai `Metrics` in quelli usati da tutti e due. Diverso è solo il guscio
-  (`shell.dart` e `desk/`). Ogni funzione nuova va fatta e provata in tutti e due.
+- L'app desktop ha due modalità, `AppMode.simple` e `AppMode.full`: Semplice è un sottoinsieme di Completa. La modalità cambia ciò
+  che si può modificare, mai ciò che è a schermo: quello che in Semplice manca si dice, con un pulsante per aprirlo in Completa.
+  Si passa dall'una all'altra solo da `ModeQuestions`. Una funzione nuova va in Completa; in Semplice solo se serve a tutti.
+- I componenti sono gli stessi e prendono raggi e altezze da `context.shape`: mai due copie di un componente, mai `Metrics` in
+  quelli usati da tutti e due. Diverso è solo il guscio (`shell.dart` e `desk/`).
 - Chi scrive un canto vede parti con un'etichetta (`SongBlock`), ma si salva sempre il testo unico con `textOf`. Le parti
   si ricavano dalle slide del motore: `song_blocks.dart` non decide mai dove finisce una slide.
 - Le categorie stanno nell'ordine in cui sono nate, e ne hanno solo un numero di colore: la tinta la dà `colors.category`.
 - La scaletta sta nel motore, ma aprire il canto dopo è dell'app: "Avanti" a fine canto apre, non proietta mai da solo.
 - Con lo schermo libero la finestra del proiettore resta aperta ma invisibile (`DWMWA_CLOAK`). Mai `SW_HIDE`: Flutter
   smette di disegnare e al ritorno si vede per un attimo la slide di prima.
-- `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. Nel Classico sono lo stesso colore.
+- `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. In Semplice sono lo stesso colore.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - Le slide si vedono su più output, ognuno con i suoi temi. Quello `principale` c'è sempre e sta nelle chiavi `projector_*`; gli
   altri in `outputs`. Cosa vede ognuno lo decide solo `rust/server/src/views.rs`: in Dart `themeOn` fa la stessa scelta per le

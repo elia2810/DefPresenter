@@ -5,19 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../layout.dart';
+import '../state/mode.dart';
 import '../state/navigation.dart';
-import '../look/look_card.dart';
 import '../state/settings.dart';
-import '../state/theme_editor.dart';
-import '../themes/theme_gallery.dart';
+import '../themes/simple_themes.dart';
 import '../widgets/section_button.dart';
 import 'idle_page.dart';
 import 'library_page.dart';
 import 'outputs_page.dart';
 import 'page_body.dart';
-import 'previews.dart';
-import 'projector_page.dart';
 import 'remote_page.dart';
+import 'screen_page.dart';
 
 class SettingsSection extends ConsumerWidget {
   const SettingsSection({super.key, required this.layout});
@@ -28,7 +26,7 @@ class SettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final desk = context.shape.isDesk;
     final chosen = ref.watch(settingsPageProvider);
-    final current = SettingsPages.shown(chosen, context.shape.look);
+    final current = chosen.inMode(context.shape.look.mode);
     final nav = _Nav(current);
     return Stack(
       clipBehavior: Clip.none,
@@ -43,11 +41,10 @@ class SettingsSection extends ConsumerWidget {
                   child: switch (current) {
                     SettingsPage.appearance => const _Appearance(),
                     SettingsPage.wallpaper => const _Wallpaper(),
-                    SettingsPage.reading => const _Reading(),
                     SettingsPage.library => const LibraryPage(),
-                    SettingsPage.projector => const ProjectorPage(),
+                    SettingsPage.screen => const ScreenPage(),
                     SettingsPage.outputs => const OutputsPage(),
-                    SettingsPage.themes => const ThemesPage(),
+                    SettingsPage.themes => const SimpleThemesPage(),
                     SettingsPage.idle => const IdlePage(),
                     SettingsPage.remote => const RemotePage(),
                   },
@@ -173,7 +170,7 @@ class _Nav extends ConsumerWidget {
             child: Text('Impostazioni', style: TextStyles.title),
           ),
         ),
-      for (final page in SettingsPage.of(context.shape.look))
+      for (final page in SettingsPage.of(context.shape.look.mode))
         NavItem(
           icon: page.icon,
           label: page.label,
@@ -197,20 +194,6 @@ class _Appearance extends ConsumerWidget {
     return PageBody(
       title: 'Aspetto',
       children: [
-        CardGrid(
-          minWidth: 200,
-          children: [
-            for (final look in AppLook.values)
-              LookCard(
-                look: look,
-                selected: look == appearance.look,
-                // Cambiando aspetto l'editor dei temi si chiude.
-                onTap: () => ref
-                    .read(themeEditorProvider.notifier)
-                    .leave(() => change(appearance.copyWith(look: look))),
-              ),
-          ],
-        ),
         Setting(
           'Tema',
           SegmentedSelector(
@@ -252,6 +235,7 @@ class _Appearance extends ConsumerWidget {
                 ),
             ]),
           ),
+        const _Mode(),
       ],
     );
   }
@@ -344,72 +328,29 @@ class _Wallpaper extends ConsumerWidget {
   }
 }
 
-class _Reading extends ConsumerWidget {
-  const _Reading();
+/// In che modalità si è, e il pulsante per l'altra.
+class _Mode extends ConsumerWidget {
+  const _Mode();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(settingsProvider);
-    final controller = ref.read(settingsProvider.notifier);
-    return PageBody(
-      title: 'Canti e Bibbia',
-      children: [
-        _Choice('Strofe e versetti', [
-          OptionCard(
-            title: 'Verticale',
-            subtitle: "Uno sotto l'altro",
-            selected: !settings.blocksInGrid,
-            preview: const LayoutPreview(LayoutPreviewKind.vertical),
-            onTap: () =>
-                controller.change((s) => s.copyWith(blocksInGrid: false)),
-          ),
-          OptionCard(
-            title: 'Griglia',
-            subtitle: 'Affiancati su più colonne',
-            selected: settings.blocksInGrid,
-            preview: const LayoutPreview(LayoutPreviewKind.grid),
-            onTap: () =>
-                controller.change((s) => s.copyWith(blocksInGrid: true)),
-          ),
-        ]),
-        _Choice('Vista della Bibbia', [
-          OptionCard(
-            title: 'Tavola',
-            subtitle: "Tutti i libri a colpo d'occhio",
-            selected: !settings.bibleAsList,
-            preview: const LayoutPreview(LayoutPreviewKind.table),
-            onTap: () =>
-                controller.change((s) => s.copyWith(bibleAsList: false)),
-          ),
-          OptionCard(
-            title: 'Elenco',
-            subtitle: 'Uguale ai canti',
-            selected: settings.bibleAsList,
-            preview: const LayoutPreview(LayoutPreviewKind.list),
-            onTap: () =>
-                controller.change((s) => s.copyWith(bibleAsList: true)),
-          ),
-        ]),
+    final full = context.shape.look.mode == AppMode.full;
+    final other = full ? AppMode.simple : AppMode.full;
+    return InfoRow(
+      title: 'Modalità ${full ? 'Completa' : 'Semplice'}',
+      detail: full
+          ? 'Semplice ha solo l’essenziale. Quello che prepari qui continua a '
+                'funzionare.'
+          : 'Completa ha anche l’editor dei temi, più schermi e la diretta.',
+      stackBelow: 460,
+      trailing: [
+        AppButton(
+          label: 'Passa a ${other.label}',
+          onTap: () => ref.read(modeQuestionProvider.notifier).ask(other),
+        ),
       ],
     );
   }
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice(this.label, this.cards);
-
-  final String label;
-  final List<Widget> cards;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
-    children: [
-      Text(label, style: TextStyles.medium),
-      CardGrid(minWidth: 200, children: cards),
-    ],
-  );
 }
 
 class _WallpaperPreview extends StatelessWidget {

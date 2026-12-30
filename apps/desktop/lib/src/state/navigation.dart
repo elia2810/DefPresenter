@@ -6,8 +6,8 @@ import 'look.dart';
 import 'settings.dart';
 import 'theme_editor.dart';
 
-/// Le sezioni, nell'ordine in cui stanno affiancate. I temi ne hanno una solo da
-/// scrivania: nel Classico sono una pagina delle impostazioni.
+/// Le sezioni, nell'ordine in cui stanno affiancate. I temi ne hanno una solo in
+/// Completa: in Semplice sono una pagina delle impostazioni.
 enum Section { bible, songs, settings, themes }
 
 final sectionProvider = NotifierProvider<SectionController, Section>(
@@ -50,38 +50,45 @@ final searchFocusProvider = Provider.family<FocusNode, Section>((ref, section) {
 enum SettingsPage {
   appearance('Aspetto', IconPaths.appearance),
   wallpaper('Sfondo', IconPaths.picture),
-  reading('Canti e Bibbia', IconPaths.lines),
-  library('Libreria', IconPaths.library),
-  projector('Proiettore', IconPaths.projector),
+  library('Canti e Bibbia', IconPaths.library),
+  screen('Schermo', IconPaths.projector),
   outputs('Output', IconPaths.projector),
   themes('Temi', IconPaths.text),
   idle('Schermo d’attesa', IconPaths.waiting),
-  remote('Telefono e tablet', IconPaths.devices);
+  remote('Telefoni', IconPaths.devices);
 
   const SettingsPage(this.label, this.icon);
 
   final String label;
   final String icon;
 
-  /// Le pagine dell'aspetto [look]. Da scrivania non c'è uno sfondo da scegliere, i
-  /// temi hanno la loro scheda e gli schermi possono essere più di uno.
-  static List<SettingsPage> of(AppLook look) => switch (look) {
-    AppLook.desk => const [outputs, appearance, idle, reading, library, remote],
-    AppLook.classic => const [
+  /// Le pagine di una modalità.
+  static List<SettingsPage> of(AppMode mode) => switch (mode) {
+    AppMode.simple => const [
       appearance,
       wallpaper,
-      reading,
-      library,
-      projector,
+      screen,
       themes,
-      idle,
+      library,
       remote,
     ],
+    AppMode.full => const [outputs, appearance, idle, library, remote],
   };
+
+  /// La pagina che fa le stesse cose in [mode], se lì questa non c'è.
+  SettingsPage inMode(AppMode mode) {
+    final pages = of(mode);
+    if (pages.contains(this)) return this;
+    return switch (this) {
+      outputs || idle => screen,
+      screen => outputs,
+      _ => pages.first,
+    };
+  }
 
   /// Dove si sceglie lo schermo.
   static SettingsPage whereToProject(AppSettings settings) =>
-      of(settings.appearance.look).contains(outputs) ? outputs : projector;
+      screen.inMode(settings.appearance.look.mode);
 }
 
 final settingsPageProvider = NotifierProvider<SettingsPages, SettingsPage>(
@@ -91,13 +98,7 @@ final settingsPageProvider = NotifierProvider<SettingsPages, SettingsPage>(
 class SettingsPages extends Notifier<SettingsPage> {
   @override
   SettingsPage build() =>
-      SettingsPage.of(ref.read(settingsProvider).appearance.look).first;
-
-  /// La pagina aperta, o la prima se in questo aspetto non c'è.
-  static SettingsPage shown(SettingsPage page, AppLook look) {
-    final pages = SettingsPage.of(look);
-    return pages.contains(page) ? page : pages.first;
-  }
+      SettingsPage.of(ref.read(settingsProvider).appearance.look.mode).first;
 
   void open(SettingsPage page) => state = page;
 }

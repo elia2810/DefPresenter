@@ -5,7 +5,7 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 
 ## 0.4.0
 
-- Due aspetti tra cui scegliere: Classico, oppure Da scrivania con riquadri a filo e righe compatte.
+- Due modalità: Semplice, con l'essenziale, e Completa, con temi, più schermi e diretta. Si cambia quando vuoi.
 - L'anteprima di ciò che è sul proiettore è più grande, sempre in alto a destra, con i comandi sotto.
 - Il canto aperto si può vedere come testo o come slide vere.
 - Schermo libero: quando non presenti si vede Windows, e la slide compare solo mentre serve.
@@ -13,7 +13,7 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 - Scaletta accanto ai canti: alla fine di uno, Avanti apre il successivo senza proiettarlo.
 - Temi da comporre: sposti e ingrandisci sulla slide parole, titolo, logo, forme, QR, orologio e conto alla rovescia.
 - Più schermi insieme, ognuno con i suoi temi: TV, monitor del palco, tablet in Specchio e una pagina web per la diretta con
-  OBS. Nell'aspetto Da scrivania.
+  OBS. In Completa.
 - Un canto può avere un aspetto solo suo, anche solo per il ritornello.
 - Un tema può valere per tutti i canti, per una categoria, per un canto solo o per la Bibbia. I tuoi stili diventano temi.
 - Strofe, ritornelli e bridge si scelgono da un'etichetta colorata, senza più parentesi quadre.

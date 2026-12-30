@@ -111,6 +111,36 @@ class Setting extends StatelessWidget {
   );
 }
 
+/// Più scelte sullo stesso argomento, con il nome sopra.
+class SettingGroup extends StatelessWidget {
+  const SettingGroup(
+    this.title, {
+    super.key,
+    this.action,
+    required this.children,
+  });
+
+  final String title;
+  final Widget? action;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 10,
+    children: [
+      Row(
+        spacing: 12,
+        children: [
+          Expanded(child: Text(title, style: TextStyles.medium)),
+          ?action,
+        ],
+      ),
+      ...children,
+    ],
+  );
+}
+
 /// Colori tra cui scegliere, in fila.
 class Swatches extends StatelessWidget {
   const Swatches(this.children, {super.key});

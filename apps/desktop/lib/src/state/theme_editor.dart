@@ -8,7 +8,6 @@ import '../engine/engine.dart';
 import 'look.dart';
 import 'navigation.dart';
 import 'output.dart';
-import 'settings.dart';
 import 'song_look.dart';
 
 /// Il canto di cui si sta cambiando l'aspetto, con le sue slide.
@@ -140,7 +139,6 @@ class ThemeEditor extends Notifier<ThemeDraft?> {
   ThemeDraft? build() => null;
 
   LookActions get _look => ref.read(lookProvider);
-  bool get _desk => ref.read(settingsProvider).appearance.look == AppLook.desk;
 
   /// Apre un tema, con le parole già scelte: sono ciò che si cambia più spesso.
   void open(SlideTheme theme) => _start(ThemeDraft.of(theme));
@@ -154,10 +152,10 @@ class ThemeEditor extends Notifier<ThemeDraft?> {
     state = draft;
   }
 
-  /// Apre [theme] dove si modificano i temi, secondo l'aspetto dell'app.
+  /// Apre [theme] nella sezione dei temi.
   void show(SlideTheme theme) => leave(() {
     open(theme);
-    if (_desk) ref.read(sectionProvider.notifier).toEditor();
+    ref.read(sectionProvider.notifier).toEditor();
   });
 
   /// Apre l'aspetto di un canto, con le sue slide.

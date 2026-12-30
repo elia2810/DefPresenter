@@ -124,7 +124,7 @@ void main() {
     }
 
     for (final look in AppLook.values) {
-      testWidgets('si scrive e si dice che cos’è, ${look.label}', (
+      testWidgets('si scrive e si dice che cos’è, ${look.mode.label}', (
         tester,
       ) async {
         final engine = await create(tester, look);
@@ -152,7 +152,7 @@ void main() {
     }
 
     testWidgets('incollando tutto si dividono da sole', (tester) async {
-      await create(tester, AppLook.classic);
+      await create(tester, AppLook.simple);
       await type(tester, 0, 'uno\n\nrit\n\ndue\n\nrit');
       expect(labels(tester), [
         'Strofa 1',
@@ -168,7 +168,7 @@ void main() {
     testWidgets('un nome a piacere, e quello tra parentesi quadre', (
       tester,
     ) async {
-      final engine = await create(tester, AppLook.classic);
+      final engine = await create(tester, AppLook.simple);
       await type(tester, 0, '[Finale]\nciao');
       expect(labels(tester), ['Finale']);
       expect(controller(tester, 0).text, 'ciao');

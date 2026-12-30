@@ -6,6 +6,7 @@ import '../engine/engine.dart';
 import '../settings/page_body.dart';
 import '../state/categories.dart';
 import '../state/look.dart';
+import '../state/mode.dart';
 import '../state/outputs.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
@@ -71,7 +72,9 @@ class _Choices extends ConsumerWidget {
           song?.ownTheme,
           from?.theme,
           from != null ? 'Come «${from.name}»' : 'Come gli altri canti',
-          (String? id) => look.useForSong(songs, id),
+          (String? id) => song != null && id == null
+              ? look.useUsual(song.id)
+              : look.useForSong(songs, id),
         );
       }(),
       CategoryThemeTarget(:final id) => () {
@@ -112,6 +115,15 @@ class _Choices extends ConsumerWidget {
     final known = settings.slideThemes.any((t) => t.id == chosen);
     final current = known ? themeOf(settings, chosen) : base;
     final edge = context.shape(24.0, 14.0);
+    final full = context.shape.look.mode == AppMode.full;
+    // Un aspetto fatto apposta in Completa: qui lo si vede e basta.
+    final made = switch (target) {
+      SongThemeTarget(songs: [final id]) =>
+        ref.watch(songProvider(id)).value?.look == null
+            ? null
+            : ref.watch(songProvider(id)).value,
+      _ => null,
+    };
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,6 +146,11 @@ class _Choices extends ConsumerWidget {
             ],
           ),
         ),
+        if (made != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(edge, 0, edge, 12),
+            child: _Made(made, close: close),
+          ),
         Flexible(
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: edge, vertical: 2),
@@ -145,13 +162,13 @@ class _Choices extends ConsumerWidget {
                     theme: base,
                     title: usualName,
                     subtitle: base.name,
-                    selected: !known,
+                    selected: !known && made == null,
                     onTap: () => choose(null),
                   ),
                 for (final theme in settings.slideThemes)
                   ThemeCard(
                     theme: theme,
-                    selected: theme.id == chosen,
+                    selected: theme.id == chosen && made == null,
                     onTap: () => choose(theme.id),
                   ),
               ],
@@ -165,16 +182,56 @@ class _Choices extends ConsumerWidget {
             spacing: 10,
             runSpacing: 10,
             children: [
-              AppButton(
-                label: 'Modifica questo tema',
-                onTap: () {
-                  close();
-                  ref.read(themeEditorProvider.notifier).show(current);
-                },
-              ),
+              if (full && made == null)
+                AppButton(
+                  label: 'Modifica questo tema',
+                  onTap: () {
+                    close();
+                    ref.read(themeEditorProvider.notifier).show(current);
+                  },
+                ),
               AppButton(label: 'Fatto', primary: true, onTap: close),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Il canto ha un aspetto fatto apposta, che si cambia solo in Completa.
+class _Made extends ConsumerWidget {
+  const _Made(this.song, {required this.close});
+
+  final SongDetails song;
+  final VoidCallback close;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(
+      songStyleProvider((theme: song.theme, look: song.look)),
+    );
+    final full = context.shape.look.mode == AppMode.full;
+    return InfoRow(
+      leading: SizedBox(
+        width: 120,
+        child: ThemePreview.of(style.of(song.slides.firstOrNull?.text ?? '')),
+      ),
+      title: 'Ha un aspetto tutto suo',
+      detail: 'Se scegli un tema qui sotto, prende il suo posto.',
+      stackBelow: 520,
+      trailing: [
+        NumberButton(
+          label: full ? 'Cambialo' : 'Cambialo in Completa',
+          raised: true,
+          onTap: () {
+            // Chiudendo questa finestra `ref` non vale più.
+            final editor = ref.read(themeEditorProvider.notifier);
+            ref
+                .read(modeQuestionProvider.notifier)
+                .ask(AppMode.full, then: () => editor.showSong(song));
+            close();
+          },
         ),
       ],
     );

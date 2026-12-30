@@ -117,8 +117,8 @@ class _FormState extends ConsumerState<_Form> {
               'Serve il codice',
               widget.taken
                   ? 'Dal PC ti hanno tolto il permesso di comandare. Il codice '
-                        'è in Impostazioni, Telefono e tablet.'
-                  : 'Lo trovi sul PC, in Impostazioni, Telefono e tablet. Si '
+                        'è in Impostazioni, Telefoni.'
+                  : 'Lo trovi sul PC, in Impostazioni, Telefoni. Si '
                         'scrive una volta sola.',
             ),
           ),

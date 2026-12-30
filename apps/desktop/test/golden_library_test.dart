@@ -147,7 +147,7 @@ void main() {
   testWidgets('impostazioni, Libreria', (tester) async {
     await tester.openApp();
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Libreria'));
+    await tester.click(find.text('Canti e Bibbia'));
     await matches(tester, 'settings_library');
     tester.view.physicalSize = const Size(640, 600);
     await tester.pumpAndSettle();

@@ -1,15 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:defpresenter_desktop/src/state/settings.dart';
+import 'package:defpresenter_desktop/src/widgets/live_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import 'support.dart';
 
 void main() {
+  const full = AppSettings(appearance: Appearance(look: AppLook.desk));
+
   Future<void> openPage(WidgetTester tester, String page) async {
-    await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text(page));
+    await tester.click(
+      find.ancestor(
+        of: find.text('Impostazioni'),
+        matching: find.byType(Pressable),
+      ),
+    );
+    await tester.click(find.widgetWithText(NavItem, page));
   }
 
   Finder toggle(String label) =>
@@ -22,8 +31,9 @@ void main() {
   }
 
   testWidgets('schermo d’attesa', (tester) async {
-    final engine = await tester.openApp(still: true);
-    expect(find.text('Sul proiettore c’è lo sfondo'), findsOneWidget);
+    final engine = await tester.openApp(settings: full, still: true);
+    String now() => tester.container.read(nowProvider).$2;
+    expect(now(), 'Sul proiettore c’è lo sfondo');
     await openPage(tester, 'Schermo d’attesa');
     await tester.click(find.text('Stelle'));
     await tapVisible(tester, tester.button('Prugna'));
@@ -34,7 +44,7 @@ void main() {
       'moving': false,
     });
     await tapVisible(tester, find.text('Nero').first);
-    expect(find.text('Lo schermo è nero'), findsOneWidget);
+    expect(now(), 'Lo schermo è nero');
   });
 
   testWidgets('un’immagine si copia, e quella di prima si toglie', (
@@ -58,6 +68,7 @@ void main() {
       );
     String? answer = photo.path;
     final engine = await tester.openApp(
+      settings: full,
       still: true,
       folder: folder.path,
       pickImage: () async => answer,

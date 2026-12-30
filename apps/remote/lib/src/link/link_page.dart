@@ -158,7 +158,7 @@ class _Problem extends ConsumerWidget {
       LinkProblem.unreachable => (
         '${pc?.label ?? 'Il PC'} non risponde',
         'Controlla che il telefono sia sulla stessa rete e che sul PC, in '
-            'Impostazioni, Telefono e tablet, il collegamento sia acceso e '
+            'Impostazioni, Telefoni, il collegamento sia acceso e '
             'senza avvisi. Alcune reti Wi-Fi non lasciano parlare i '
             'dispositivi tra loro.',
       ),

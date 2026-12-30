@@ -58,7 +58,7 @@ class SongMenu extends ConsumerWidget {
             onSelected: () => library.duplicateSong(id),
           ),
         ],
-        if (id != null && context.shape.isDesk)
+        if (id != null && context.shape.look.mode == AppMode.full)
           MenuAction(
             label: 'Personalizza l’aspetto…',
             onSelected: () async {

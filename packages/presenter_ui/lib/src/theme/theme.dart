@@ -15,7 +15,7 @@ const _deskFontFamily = 'Segoe UI';
 @immutable
 class Appearance {
   const Appearance({
-    this.look = AppLook.classic,
+    this.look = AppLook.simple,
     this.brightness = Brightness.dark,
     this.tint = Tint.petrol,
     this.accent = Accent.peach,
@@ -65,7 +65,7 @@ class Appearance {
 @immutable
 class PresenterTheme extends ThemeExtension<PresenterTheme> {
   const PresenterTheme({
-    this.shape = const Shape(AppLook.classic),
+    this.shape = const Shape(AppLook.simple),
     required this.colors,
     required this.transparentPanels,
     required this.speed,

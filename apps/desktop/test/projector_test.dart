@@ -16,7 +16,7 @@ const chosen = AppSettings(projectorScreen: 'sala', projectorName: 'EPSON PJ');
 void main() {
   Future<void> openPage(WidgetTester tester) async {
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Proiettore'));
+    await tester.click(find.widgetWithText(NavItem, 'Schermo'));
   }
 
   Future<void> project(WidgetTester tester) async {
@@ -46,10 +46,10 @@ void main() {
       reason: 'al prossimo avvio',
     );
 
-    await tester.click(tester.button('Mostra le slide sul proiettore'));
+    await tester.click(tester.button('Mostra le slide'));
     expect(engine.projectorTargets.last, isNull);
     expect(engine.saved['projector_on'], 'no');
-    await tester.click(tester.button('Mostra le slide sul proiettore'));
+    await tester.click(tester.button('Mostra le slide'));
     expect(engine.projectorTargets.last, 'sala');
 
     await tester.ensureVisible(find.text('Mostra i numeri sugli schermi'));
@@ -61,6 +61,8 @@ void main() {
   testWidgets('schermo libero quando non si presenta', (tester) async {
     final engine = await tester.openApp(settings: chosen, still: true);
     await openPage(tester);
+    await tester.ensureVisible(find.text('Schermo libero'));
+    await tester.pumpAndSettle();
     await tester.click(find.text('Schermo libero'));
     expect(
       AppSettings.fromMap(engine.saved).idle,
@@ -71,9 +73,10 @@ void main() {
     expect(find.text('Sul proiettore c’è Windows'), findsOneWidget);
     expect(engine.projectorTargets, ['sala'], reason: 'resta acceso');
 
-    // Nella pagina degli sfondi lo dice, e si può tornare indietro.
-    await tester.click(find.widgetWithText(NavItem, 'Schermo d’attesa'));
-    await tester.click(find.text('Usa lo schermo d’attesa'));
+    // Scegliendo uno sfondo si torna indietro.
+    await tester.ensureVisible(find.text('Colline'));
+    await tester.pumpAndSettle();
+    await tester.click(find.text('Colline'));
     expect(AppSettings.fromMap(engine.saved).idle.free, isFalse);
     expect(find.text('Sul proiettore c’è lo sfondo'), findsOneWidget);
   });
@@ -156,7 +159,7 @@ void main() {
   ) async {
     final engine = await tester.openApp(settings: chosen);
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Libreria'));
+    await tester.click(find.text('Canti e Bibbia'));
     await tester.click(find.text('Ripristina'));
     await tester.click(find.text('Scegli la copia'));
     expect(engine.saved['theme'], 'light');

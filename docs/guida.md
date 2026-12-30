@@ -24,19 +24,20 @@ Anche qui l'app propone gli aggiornamenti all'avvio. La prima volta Android chie
 installare app, poi premi **Aggiorna** e **Apri**. Google Play Protect può proporre un controllo dell'app: è normale per
 le app che non vengono dal Play Store.
 
-## Scegliere l'aspetto
+## Semplice o Completa
 
-La prima volta l'app chiede come la vuoi. Le funzioni sono le stesse:
+La prima volta l'app chiede come la userai:
 
-- **Classico:** pannelli sospesi sopra a uno sfondo, scritte e pulsanti grandi.
-- **Da scrivania:** riquadri a filo, righe compatte e schede in alto. Trascinando la fessura tra due riquadri ne cambi la
-  larghezza, e con il clic destro su un canto si aprono le azioni.
+- **Semplice:** cerchi, apri e proietti. Ha solo le scelte di base.
+- **Completa:** prepari anche temi, più schermi, la diretta e l'aspetto dei singoli canti. Trascinando la fessura tra due
+  riquadri ne cambi la larghezza, e con il clic destro su un canto si aprono le azioni.
 
-Cambi idea quando vuoi in **Impostazioni**, **Aspetto**.
+Si passa dall'una all'altra quando vuoi, in **Impostazioni**, **Aspetto**. Sugli schermi non cambia nulla: ciò che hai preparato
+in Completa continua a funzionare anche in Semplice.
 
 ## Importare Bibbie e canti
 
-- **Bibbie:** **Impostazioni**, **Libreria**, **Importa una Bibbia**. Legge Zefania, OSIS, OpenSong, Beblia e USFX.
+- **Bibbie:** **Impostazioni**, **Canti e Bibbia**, **Importa una Bibbia**. Legge Zefania, OSIS, OpenSong, Beblia e USFX.
 - **Canti:** nello stesso posto, con **Importa file** o **Importa cartella**. Legge TXT, OpenLyrics, OpenSong e ChordPro.
 - Puoi anche trascinare i file sulla finestra.
 
@@ -64,7 +65,7 @@ Le **categorie** dividono i canti, per esempio Natale o Santa Cena. Un canto pu�
 - Per crearne una premi **Nuova categoria**. Con il clic destro sul nome la rinomini o la elimini: i canti restano.
 - Per riempirla premi **Aggiungi canti**, oppure trascina un canto sul suo nome.
 - Per importare direttamente lì, apri la categoria e premi **+**. Nella finestra d'importazione puoi sceglierne altre.
-- Per spostarne molti insieme: **Seleziona** nell'aspetto Classico, `Ctrl` e `Maiusc` con il clic in quello Da scrivania.
+- Per spostarne molti insieme: **Seleziona** in Semplice, `Ctrl` e `Maiusc` con il clic in Completa.
 
 La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una finestra piccola è nel menu delle categorie.
 
@@ -75,7 +76,7 @@ La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una
 ## Collegare il proiettore
 
 1. Collega il proiettore al PC. In Windows premi `Win + P` e scegli **Estendi**.
-2. In **Impostazioni**, **Proiettore**, scegli lo schermo. Da scrivania la pagina si chiama **Output**. **Mostra i numeri sugli schermi** ti dice qual è.
+2. In **Impostazioni**, **Schermo**, scegli dove proiettare. In Completa la pagina si chiama **Output**. **Mostra i numeri sugli schermi** ti dice qual è.
 3. Premi una strofa: va sul proiettore. Aprire un altro canto non toglie quello proiettato. Con **Testo** e **Slide**
    scegli se vedere solo le parole o le slide come sono sullo schermo.
 4. Nella Bibbia premi libro, capitolo e versetto, poi fai **doppio clic** sul versetto per proiettarlo. Se i numeri non ci
@@ -86,7 +87,7 @@ La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una
 - **Schermo d'attesa:** il tuo sfondo copre sempre lo schermo.
 - **Schermo libero:** si vede Windows, come se DefPresenter non ci fosse. La slide compare quando proietti e se ne va con
   `Esc`.
-- **Nero** (Da scrivania): lo schermo resta nero.
+- **Nero:** lo schermo resta nero.
 
 | Tasto | Cosa fa |
 |---|---|
@@ -97,14 +98,14 @@ La **scaletta** è l'elenco dei canti dell'incontro, sotto all'anteprima. In una
 | `Esc` | Finisce la presentazione. Mentre cerchi o scegli più canti, esce prima da lì |
 | `F2` | Modifica il canto aperto |
 | `Alt + ↑`, `↓` | Sposta un canto in scaletta |
-| `Ctrl + 1`, `2`, `3` | Canti, Bibbia, Impostazioni. Da scrivania il `3` apre i Temi e il `4` le Impostazioni |
+| `Ctrl + 1`, `2`, `3` | Canti, Bibbia, Impostazioni. In Completa il `3` apre i Temi e il `4` le Impostazioni |
 
 In alto a destra vedi sempre ciò che è sul proiettore, con i pulsanti per andare avanti, indietro e togliere. In una
 finestra piccola gli stessi pulsanti stanno in basso.
 
 ## Più schermi e diretta
 
-Nell'aspetto **Da scrivania**, in **Impostazioni**, **Output**, decidi dove si vedono le slide. **TV 1** c'è sempre: è lo schermo
+In **Completa**, in **Impostazioni**, **Output**, decidi dove si vedono le slide. **TV 1** c'è sempre: è lo schermo
 che vedi nell'anteprima. Con **Aggiungi** ne metti altri:
 
 - **Un altro schermo** collegato al PC, per esempio una TV all'ingresso o un monitor sul palco.
@@ -119,11 +120,15 @@ quello**, lì si vede sempre lo stesso tema: comodo per la diretta. A destra, **
 
 ## Sfondi e temi
 
-**Impostazioni**, **Schermo d'attesa:** cosa si vede quando non presenti nulla. Un disegno animato, una tua immagine, un
-tuo video o il nero. `Esc` torna lì.
+Cosa si vede quando non presenti nulla si sceglie in **Impostazioni**, **Schermo**, o in Completa in **Schermo d'attesa**: un
+disegno animato, una tua immagine, un tuo video o il nero. `Esc` torna lì.
 
-I **temi** decidono come sono le slide. Li trovi in **Impostazioni**, **Temi**, o nella scheda **Temi** dell'aspetto Da
-scrivania.
+I **temi** decidono come sono le slide.
+
+**In Semplice**, in **Impostazioni**, **Temi**, scegli **Scuro** o **Chiaro**, i colori, il carattere e la grandezza, oppure un tema già
+pronto. Puoi farlo per i canti e per la Bibbia.
+
+**In Completa** c'è la sezione **Temi**:
 
 - Apri un tema, o creane uno. Trascina gli elementi per spostarli e tira i pallini per ingrandirli. Il testo si adatta da
   solo al suo riquadro.
@@ -139,7 +144,7 @@ scrivania.
 - Le modifiche si tengono con **Salva**. Finché non salvi, sugli schermi resta la versione di prima.
 - Annulla con `Ctrl + Z`, rifai con `Ctrl + Y`, duplica con `Ctrl + D`, togli con `Canc`, sposta di poco con le frecce.
 
-**Un canto diverso dagli altri** (Da scrivania): apri il canto, premi **Tema** e poi **Personalizza solo questo canto**. Sotto
+**Un canto diverso dagli altri** (in Completa): apri il canto, premi **Tema** e poi **Personalizza solo questo canto**. Sotto
 vedi le sue slide: le modifiche valgono per tutte, oppure solo per quella che stai guardando. Una strofa ripetuta, come il
 ritornello, cambia ogni volta che torna. Se poi correggi le sue parole, quella strofa torna come le altre.
 
@@ -150,7 +155,7 @@ Le copie della libreria non contengono immagini e video.
 
 PC e telefoni devono stare sulla stessa rete. Internet non serve.
 
-1. Sul PC: **Impostazioni**, **Telefono e tablet**, accendi **Consenti il collegamento a questo PC**.
+1. Sul PC: **Impostazioni**, **Telefoni**, accendi **Consenti il collegamento a questo PC**.
 2. Sul telefono apri l'app e inquadra il QR. In alternativa scegli il PC dall'elenco o scrivi il suo indirizzo.
 3. Scegli cosa fare:
    - **Canto:** leggi le parole mentre canti. Non serve nessun codice.
@@ -173,7 +178,7 @@ Dal PC puoi togliere il permesso a un telefono, o scollegarlo, in ogni momento.
 | Il PC dice che i telefoni non riescono a collegarsi | Se Windows considera pubblica la rete della chiesa, impostala come **privata**. L'avviso ha un pulsante che apre la pagina giusta |
 | Il telefono chiede il permesso per i dispositivi vicini | Premi **Consenti**: serve solo a parlare con il PC |
 | Compare "Connessione persa" | Non toccare nulla: le parole restano e il telefono si ricollega da solo |
-| Sul proiettore non c'è niente | Guarda in **Impostazioni**, **Proiettore** se lo schermo è acceso e scelto. Premi `N` se è nero |
-| Devo cambiare PC | **Impostazioni**, **Libreria**, **Salva una copia**. Sul PC nuovo, **Ripristina** |
+| Sul proiettore non c'è niente | Guarda in **Impostazioni**, **Schermo** (o **Output**) se lo schermo è acceso e scelto. Premi `N` se è nero |
+| Devo cambiare PC | **Impostazioni**, **Canti e Bibbia**, **Salva una copia**. Sul PC nuovo, **Ripristina** |
 
 Prima di un incontro importante salva una copia della libreria su una chiavetta.

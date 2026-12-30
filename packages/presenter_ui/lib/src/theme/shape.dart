@@ -2,21 +2,35 @@ import 'package:flutter/widgets.dart';
 
 import 'metrics.dart';
 
-/// L'aspetto dell'app sul PC. Le funzioni sono le stesse, cambiano misure,
-/// colori e disposizione. Telefoni e tablet usano sempre [classic].
-enum AppLook {
-  classic('Classico'),
-  desk('Da scrivania');
+/// Quante cose si possono fare. Cambia ciò che si può modificare, mai ciò che è a
+/// schermo.
+enum AppMode {
+  /// Per chi vuole cercare, aprire e proiettare.
+  simple('Semplice', AppLook.simple),
 
-  const AppLook(this.label);
+  /// Con l'editor dei temi, l'aspetto del singolo canto e più schermi.
+  full('Completa', AppLook.desk);
+
+  const AppMode(this.label, this.look);
 
   final String label;
+
+  /// L'aspetto con cui si comincia.
+  final AppLook look;
+}
+
+/// L'aspetto dell'app sul PC. Telefoni e tablet usano sempre [simple].
+enum AppLook {
+  simple,
+  desk;
+
+  AppMode get mode => this == simple ? AppMode.simple : AppMode.full;
 }
 
 /// Raggi e misure dei componenti, secondo l'aspetto.
 ///
 /// Dove serve una misura che riguarda un solo componente la si chiede sul posto
-/// con [call]: prima quella di [AppLook.classic], poi quella di [AppLook.desk].
+/// con [call]: prima quella di [AppLook.simple], poi quella di [AppLook.desk].
 @immutable
 class Shape {
   const Shape(this.look);

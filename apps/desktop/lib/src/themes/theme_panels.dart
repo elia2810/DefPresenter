@@ -368,17 +368,11 @@ class ElementPanel extends ConsumerWidget {
       if (theme != null) editor.drag(theme.withElement(element));
     }
 
-    final desk = context.shape.isDesk;
     return ListView(
       // Cambiando elemento si riparte dall'alto.
       key: ValueKey(e.id),
       padding: _edge(context),
       children: [
-        if (!desk)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(e.kind.caption, style: TextStyles.heading),
-          ),
         ..._own(context, ref, e, change),
         if (e.kind.isText) ...[
           _Line(

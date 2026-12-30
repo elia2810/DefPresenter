@@ -33,11 +33,11 @@ void main() {
   Finder tab(String label) =>
       find.ancestor(of: find.text(label), matching: find.byType(Pressable));
 
-  testWidgets('scelta dell’aspetto', (tester) async {
+  testWidgets('scelta della modalità', (tester) async {
     await tester.openApp(settings: AppSettings.fromMap({}));
-    await check(tester, 'look_classic');
-    await tester.click(find.text('Da scrivania'));
-    await check(tester, 'look_desk');
+    await check(tester, 'mode_simple');
+    await tester.click(find.text('Completa'));
+    await check(tester, 'mode_full');
   });
 
   testWidgets('canti', (tester) async {
@@ -78,8 +78,8 @@ void main() {
     await tester.click(tab('Impostazioni').first);
     for (final (page, name) in const [
       ('Aspetto', 'appearance'),
-      ('Libreria', 'library'),
-      ('Telefono e tablet', 'remote'),
+      ('Canti e Bibbia', 'library'),
+      ('Telefoni', 'remote'),
     ]) {
       await tester.click(find.widgetWithText(NavItem, page));
       await check(tester, 'desk_settings_$name');
@@ -201,6 +201,24 @@ void main() {
     await tester.click(tab('Temi').first);
     await check(tester, 'desk_unsaved');
     expect(engine.looks, isEmpty);
+  });
+
+  testWidgets('sfondo del tema', (tester) async {
+    await tester.openApp(
+      settings: desk(),
+      still: true,
+      size: const Size(1440, 860),
+    );
+    await tester.click(tab('Temi').first);
+    await tester.click(find.text('Colline'));
+    await tester.click(find.widgetWithText(ListRow, 'Sfondo'));
+    await tester.click(find.text('Usa per…'));
+    await check(tester, 'desk_theme_background');
+    await tester.tapAt(const Offset(5, 500));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(700, 640);
+    await tester.pumpAndSettle();
+    await check(tester, 'desk_small_theme');
   });
 
   testWidgets('schermo libero', (tester) async {

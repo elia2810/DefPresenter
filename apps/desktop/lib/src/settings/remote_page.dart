@@ -19,7 +19,7 @@ class RemotePage extends ConsumerWidget {
     final on = ref.watch(settingsProvider.select((s) => s.remoteOn));
     final remote = ref.watch(remoteProvider).value;
     return PageBody(
-      title: 'Telefono e tablet',
+      title: 'Telefoni',
       children: [
         SwitchSetting(
           title: 'Consenti il collegamento a questo PC',

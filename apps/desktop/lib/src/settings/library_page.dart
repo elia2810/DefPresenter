@@ -6,6 +6,7 @@ import '../engine/engine.dart';
 import '../state/bible.dart';
 import '../state/importer.dart';
 import '../state/library.dart';
+import '../state/settings.dart';
 import '../state/songs.dart';
 import '../text.dart';
 import 'page_body.dart';
@@ -22,9 +23,9 @@ class LibraryPage extends ConsumerWidget {
     final active = ref.watch(activeBibleProvider).value?.id;
     final songs = ref.watch(songCountProvider).value ?? 0;
     return PageBody(
-      title: 'Libreria',
+      title: 'Canti e Bibbia',
       children: [
-        _Group(
+        SettingGroup(
           'Bibbie',
           action: AppButton(
             label: 'Importa una Bibbia',
@@ -40,7 +41,7 @@ class LibraryPage extends ConsumerWidget {
               _BibleRow(bible, active: bible.id == active),
           ],
         ),
-        _Group(
+        SettingGroup(
           'Canti',
           children: [
             InfoRow(
@@ -64,7 +65,7 @@ class LibraryPage extends ConsumerWidget {
             ),
           ],
         ),
-        _Group(
+        SettingGroup(
           'Copia di sicurezza',
           children: [
             InfoRow(
@@ -97,33 +98,44 @@ class LibraryPage extends ConsumerWidget {
             ),
           ],
         ),
+        const _Reading(),
       ],
     );
   }
 }
 
-class _Group extends StatelessWidget {
-  const _Group(this.title, {this.action, required this.children});
-
-  final String title;
-  final Widget? action;
-  final List<Widget> children;
+/// Come si vedono strofe, versetti e libri.
+class _Reading extends ConsumerWidget {
+  const _Reading();
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [
-      Row(
-        spacing: 12,
-        children: [
-          Expanded(child: Text(title, style: TextStyles.medium)),
-          ?action,
-        ],
-      ),
-      ...children,
-    ],
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final controller = ref.read(settingsProvider.notifier);
+    return SettingGroup(
+      'Come si vedono',
+      children: [
+        Setting(
+          'Strofe e versetti',
+          SegmentedSelector(
+            options: const {false: 'Uno sotto l’altro', true: 'Affiancati'},
+            value: settings.blocksInGrid,
+            onChanged: (grid) =>
+                controller.change((s) => s.copyWith(blocksInGrid: grid)),
+          ),
+        ),
+        Setting(
+          'Libri della Bibbia',
+          SegmentedSelector(
+            options: const {false: 'Tavola', true: 'Elenco'},
+            value: settings.bibleAsList,
+            onChanged: (list) =>
+                controller.change((s) => s.copyWith(bibleAsList: list)),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _BibleRow extends ConsumerWidget {

@@ -56,10 +56,12 @@ class AppSettings {
         .whereType<Map<String, dynamic>>()
         .where((o) => o['id'] == Output.main)
         .firstOrNull;
+    // Fino alla prima beta della 0.4 Semplice era un aspetto, "classic".
+    final look = map['look'] == 'classic' ? 'simple' : map['look'];
     return AppSettings(
-      asksLook: !AppLook.values.asNameMap().containsKey(map['look']),
+      asksLook: !AppLook.values.asNameMap().containsKey(look),
       appearance: Appearance(
-        look: choice('look', AppLook.values, usual.appearance.look),
+        look: AppLook.values.asNameMap()[look] ?? usual.appearance.look,
         brightness: choice(
           'theme',
           Brightness.values,
@@ -129,8 +131,7 @@ class AppSettings {
     return themes.isEmpty ? null : themes;
   }
 
-  /// Vero finché non si è mai scelto l'aspetto dell'app: lo si chiede
-  /// all'avvio.
+  /// Vero finché non si è mai scelto come usare l'app: lo si chiede all'avvio.
   final bool asksLook;
   final Appearance appearance;
 

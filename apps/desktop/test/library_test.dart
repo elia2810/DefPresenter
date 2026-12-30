@@ -43,7 +43,7 @@ void main() {
 
   Future<void> openLibrary(WidgetTester tester) async {
     await tester.click(tester.button('Apri le impostazioni'));
-    await tester.click(find.text('Libreria'));
+    await tester.click(find.text('Canti e Bibbia'));
   }
 
   testWidgets('canti: riepilogo, doppioni ed elenco di cosa non entra', (
