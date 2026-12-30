@@ -14,8 +14,8 @@ usa l'app. La release non parte se manca la sezione della sua versione.
 - Categorie per i canti: si creano, si riempiono trascinando i canti, e si può importare direttamente lì.
 - Scaletta accanto ai canti: alla fine di uno, Avanti apre il successivo senza proiettarlo.
 - Temi da comporre: sposti e ingrandisci sulla slide parole, titolo, logo, forme, QR, orologio e conto alla rovescia.
-- Più schermi insieme, ognuno con i suoi temi: TV, monitor del palco, tablet in Specchio e una pagina web per la diretta con
-  OBS. In Completa.
+- Più schermi insieme, ognuno con i suoi temi: TV, monitor del palco, tablet in Specchio, e per la diretta una pagina web o
+  NDI®. In Completa.
 - Un canto può avere un aspetto solo suo, anche solo per il ritornello.
 - Un tema può valere per tutti i canti, per una categoria, per un canto solo o per la Bibbia. I tuoi stili diventano temi.
 - Strofe, ritornelli e bridge si scelgono da un'etichetta colorata, senza più parentesi quadre.

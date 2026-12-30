@@ -184,6 +184,11 @@ void main() {
         find.byWidgetPredicate((w) => w is ListRow && w.title == name);
     await tester.click(output('Diretta'));
     await check(tester, 'desk_outputs_web');
+    await tester.click(find.text('NDI®'));
+    await check(tester, 'desk_outputs_ndi_missing');
+    engine.setNdi({'live': 1});
+    await tester.pumpAndSettle();
+    await check(tester, 'desk_outputs_ndi');
     await tester.click(output('Tablet palco'));
     await check(tester, 'desk_outputs_tablet');
     await tester.click(find.text('Aggiungi'));

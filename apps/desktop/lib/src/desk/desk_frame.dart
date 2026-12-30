@@ -285,12 +285,15 @@ class _Status extends ConsumerWidget {
           break;
       }
     }
-    final pages = settings.moreOutputs
-        .where((o) => o.kind == OutputKind.web && o.on)
-        .length;
+    final drawn = settings.moreOutputs.where((o) => o.kind.isDrawn && o.on);
+    final pages = drawn.length;
     final on = windows.length + pages;
     if (on > 1) return '$on output accesi';
-    if (pages == 1) return 'Pagina web accesa';
+    if (pages == 1) {
+      return drawn.single.kind == OutputKind.ndi
+          ? 'NDI acceso'
+          : 'Pagina web accesa';
+    }
     if (windows.isEmpty) return 'Proiettore spento';
     final name = settings.output(windows.single.id).screenName;
     return name.isEmpty ? 'Proiettore acceso' : name;

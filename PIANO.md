@@ -575,6 +575,11 @@ colori e disposizione. Valgono anche per le fasi 14, 15 e 16: ogni funzione nuov
 - Nomi delle sezioni in alto, grigio scuro per cominciare, nero e chiaro da scegliere. Niente petrolio.
 - App Android e modalità Semplice solo così. Completa nasce così, e può tornare all'aspetto Da scrivania.
 
+### Fase 20: NDI
+
+- Un output in più, in Completa: le slide in rete con NDI, per OBS e i mixer video, con lo sfondo trasparente.
+- L'app non contiene NDI: usa quello installato sul PC, e dice dove trovarlo (decisione 006).
+
 Qui esce la **v0.4**.
 
 ### Dopo, solo su richiesta

@@ -159,6 +159,20 @@ pub(crate) fn web(state: presenter_server::WebState) -> WebPages {
     WebPages { port: state.port, viewers: state.viewers.into_iter().collect() }
 }
 
+/// Le slide in rete con NDI.
+pub struct NdiStatus {
+    /// NDI è installato su questo PC.
+    pub installed: bool,
+    /// Quanti guardano ogni output acceso, dato il suo id. Uno che non è
+    /// partito non c'è.
+    pub viewers: std::collections::HashMap<String, u32>,
+}
+
+#[frb(ignore)]
+pub(crate) fn ndi(state: presenter_ndi::State) -> NdiStatus {
+    NdiStatus { installed: state.installed, viewers: state.viewers.into_iter().collect() }
+}
+
 /// Com'è andato un comando. Solo `Done` cambia qualcosa.
 pub enum CommandOutcome {
     Done,

@@ -98,6 +98,15 @@ abstract interface class Engine {
   /// Fa vedere un'immagine PNG a chi guarda una pagina web.
   Future<void> showOnWeb(String key, Uint8List png);
 
+  /// Le slide in rete con NDI: lo stato attuale, poi ogni cambio.
+  Stream<NdiStatus> ndiStates();
+
+  /// Gli output NDI accesi: il nome in rete, dato il loro id.
+  Future<void> setNdiSources(Map<String, String> sources);
+
+  /// Fa vedere un'immagine in NDI: rosso, verde, blu e trasparenza.
+  Future<void> showOnNdi(String id, int width, int height, Uint8List rgba);
+
   /// Fa comparire per poco un numero su ogni schermo.
   void showScreenNumbers();
 

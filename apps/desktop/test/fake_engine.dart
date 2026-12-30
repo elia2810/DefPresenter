@@ -429,6 +429,40 @@ class FakeEngine implements Engine {
   Future<void> showOnWeb(String key, Uint8List png) async =>
       (webFrames[key] ??= []).add(png);
 
+  NdiStatus ndi = const NdiStatus(installed: false, viewers: {});
+  final _ndiChanges = StreamController<NdiStatus>.broadcast();
+  Map<String, String> ndiSources = const {};
+
+  /// Le immagini arrivate a ogni output NDI, in ordine.
+  final ndiFrames = <String, List<Uint8List>>{};
+
+  void setNdi(Map<String, int> viewers, {bool installed = true}) {
+    ndi = NdiStatus(installed: installed, viewers: viewers);
+    _ndiChanges.add(ndi);
+  }
+
+  @override
+  Stream<NdiStatus> ndiStates() async* {
+    yield ndi;
+    yield* _ndiChanges.stream;
+  }
+
+  @override
+  Future<void> setNdiSources(Map<String, String> sources) async {
+    ndiSources = sources;
+    if (ndi.installed) {
+      setNdi({for (final id in sources.keys) id: ndi.viewers[id] ?? 0});
+    }
+  }
+
+  @override
+  Future<void> showOnNdi(
+    String id,
+    int width,
+    int height,
+    Uint8List rgba,
+  ) async => (ndiFrames[id] ??= []).add(rgba);
+
   @override
   void showScreenNumbers() => numbersShown++;
 

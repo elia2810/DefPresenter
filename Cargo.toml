@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["rust/core", "rust/import", "rust/server", "rust/projector", "rust/bridge"]
+members = ["rust/core", "rust/import", "rust/server", "rust/projector", "rust/ndi", "rust/bridge"]
 
 [workspace.package]
 version = "0.2.0"
@@ -12,6 +12,7 @@ publish = false
 presenter_core = { path = "rust/core" }
 presenter_import = { path = "rust/import" }
 presenter_projector = { path = "rust/projector" }
+presenter_ndi = { path = "rust/ndi" }
 presenter_server = { path = "rust/server" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 encoding_rs = "0.8.44"

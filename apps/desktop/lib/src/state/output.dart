@@ -11,12 +11,18 @@ enum OutputKind {
   /// Una pagina web, per esempio per la diretta con OBS.
   web('Pagina web'),
 
+  /// In rete con NDI, per OBS e i mixer video.
+  ndi('NDI®'),
+
   /// Un telefono o un tablet che fa da specchio.
   mirror('Specchio');
 
   const OutputKind(this.label);
 
   final String label;
+
+  /// Le immagini le disegna la regia, e possono essere trasparenti.
+  bool get isDrawn => this == web || this == ndi;
 }
 
 /// Cosa si vede quando non si presenta nulla.
@@ -34,7 +40,7 @@ enum OutputRest {
 
   static List<OutputRest> of(OutputKind kind) => switch (kind) {
     OutputKind.screen => const [idle, free, black],
-    OutputKind.web => const [transparent, idle, black],
+    OutputKind.web || OutputKind.ndi => const [transparent, idle, black],
     OutputKind.mirror => const [idle, black],
   };
 }

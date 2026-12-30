@@ -39,6 +39,7 @@ final outputsProvider = Provider<List<OutputNow>>((ref) {
   final settings = ref.watch(settingsProvider);
   final projector = ref.watch(projectorProvider).value;
   final web = ref.watch(webProvider).value;
+  final ndi = ref.watch(ndiProvider).value;
   final devices = {
     for (final device in ref.watch(remoteProvider).value?.devices ?? const [])
       device.id: device as DeviceItem,
@@ -63,6 +64,22 @@ final outputsProvider = Provider<List<OutputNow>>((ref) {
                 ? 'Pagina web, nessuno la guarda'
                 : 'Pagina web',
             live: output.on && viewers > 0,
+          );
+        }(),
+        OutputKind.ndi => () {
+          final viewers = ndi?.viewers[output.id];
+          return OutputNow(
+            output,
+            !output.on
+                ? 'NDI, spento'
+                : ndi != null && !ndi.installed
+                ? 'NDI da installare'
+                : ndi != null && viewers == null
+                ? 'NDI, non parte'
+                : (viewers ?? 0) == 0
+                ? 'NDI, nessuno lo guarda'
+                : 'NDI',
+            live: output.on && (viewers ?? 0) > 0,
           );
         }(),
         OutputKind.mirror => () {
@@ -199,8 +216,8 @@ class OutputActions {
               .firstOrNull
         : null;
     final names = {for (final o in settings.outputs) o.name};
-    final base = kind == OutputKind.web ? 'Diretta' : 'TV';
-    var number = kind == OutputKind.web ? 1 : 2;
+    final base = kind.isDrawn ? 'Diretta' : 'TV';
+    var number = kind.isDrawn ? 1 : 2;
     String name() => number == 1 ? base : '$base $number';
     while (names.contains(name())) {
       number++;
@@ -220,7 +237,7 @@ class OutputActions {
     _ref.read(openOutputProvider.notifier).open(output.id);
   }
 
-  /// Passa da uno schermo a una pagina web, o al contrario.
+  /// Passa da uno schermo a una pagina web o a NDI, o al contrario.
   void changeKind(Output output, OutputKind kind) => save(
     output.copyWith(
       kind: kind,
