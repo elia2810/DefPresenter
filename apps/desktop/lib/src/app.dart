@@ -4,6 +4,7 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import 'shell.dart';
 import 'state/settings.dart';
+import 'window_frame.dart';
 
 class DesktopApp extends ConsumerWidget {
   const DesktopApp({super.key});
@@ -15,7 +16,7 @@ class DesktopApp extends ConsumerWidget {
     theme: presenterTheme(
       ref.watch(settingsProvider.select((s) => s.appearance)),
     ),
-    builder: (context, child) => LookScope(child: child!),
+    builder: (context, child) => WindowFrame(child: LookScope(child: child!)),
     home: SlideMedia(
       folder: ref.watch(libraryFolderProvider),
       child: const Shell(),

@@ -39,6 +39,7 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
 - Con lo schermo libero la finestra del proiettore resta aperta ma invisibile (`DWMWA_CLOAK`). Mai `SW_HIDE`: Flutter
   smette di disegnare e al ritorno si vede per un attimo la slide di prima.
 - `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. In Semplice sono lo stesso colore.
+- La barra del titolo prende il colore della pagina da `WindowFrame`: da sola Windows la tinge con lo sfondo del desktop.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
 - Le slide si vedono su più output, ognuno con i suoi temi. Quello `principale` c'è sempre e sta nelle chiavi `projector_*`; gli
   altri in `outputs`. Cosa vede ognuno lo decide solo `rust/server/src/views.rs`: in Dart `themeOn` fa la stessa scelta per le

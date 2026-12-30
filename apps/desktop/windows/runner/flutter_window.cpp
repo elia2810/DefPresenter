@@ -1,5 +1,6 @@
 #include "flutter_window.h"
 
+#include <dwmapi.h>
 #include <flutter/standard_method_codec.h>
 #include <video_player_win/video_player_win_plugin_c_api.h>
 
@@ -50,6 +51,31 @@ bool FlutterWindow::OnCreate() {
         });
   } else {
     RegisterPlugins(flutter_controller_->engine());
+    frame_channel_ =
+        std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+            flutter_controller_->engine()->messenger(), "defpresenter/frame",
+            &flutter::StandardMethodCodec::GetInstance());
+    frame_channel_->SetMethodCallHandler(
+        [this](const auto& call, auto result) {
+          const auto* page =
+              std::get_if<std::vector<int32_t>>(call.arguments());
+          if (call.method_name() != "color" || !page || page->size() != 3) {
+            result->NotImplemented();
+            return;
+          }
+          const COLORREF color =
+              RGB((*page)[0], (*page)[1], (*page)[2]);
+          // Windows 10 non conosce questo attributo e lascia la sua barra.
+          DwmSetWindowAttribute(GetHandle(), 35 /* DWMWA_CAPTION_COLOR */,
+                                &color, sizeof(color));
+          // Titolo e pulsanti chiari su una barra scura, e il contrario.
+          const BOOL dark =
+              (*page)[0] + (*page)[1] + (*page)[2] < 3 * 128;
+          DwmSetWindowAttribute(GetHandle(),
+                                20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark,
+                                sizeof(dark));
+          result->Success();
+        });
   }
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
@@ -67,6 +93,7 @@ bool FlutterWindow::OnCreate() {
 
 void FlutterWindow::OnDestroy() {
   projector_channel_ = nullptr;
+  frame_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

@@ -34,6 +34,10 @@ class FlutterWindow : public Win32Window {
   /// Solo nel proiettore: dice quando coprire lo schermo.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       projector_channel_;
+
+  /// Solo nella regia: di che colore è la barra del titolo.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      frame_channel_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
