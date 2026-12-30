@@ -16,6 +16,8 @@ pub struct Song {
     pub updated_at: i64,
     /// L'id del tema scelto per lui, se ne ha uno.
     pub theme: Option<String>,
+    /// L'aspetto fatto apposta per lui, com'è scritto dall'interfaccia.
+    pub look: Option<String>,
 }
 
 impl Song {
@@ -68,8 +70,8 @@ impl Library {
         })
     }
 
-    /// Una copia del canto, con le stesse categorie, lo stesso tema e con un titolo che non c'è
-    /// ancora.
+    /// Una copia del canto, con le stesse categorie, lo stesso aspetto e con un titolo che non
+    /// c'è ancora.
     pub fn duplicate_song(&mut self, id: i64) -> Result<i64> {
         self.write(|t| {
             let original = song(t, id)?;
@@ -87,7 +89,10 @@ impl Library {
                  SELECT ?2, category_id FROM song_categories WHERE song_id = ?1",
                 [id, copy],
             )?;
-            t.execute("UPDATE songs SET theme = ?2 WHERE id = ?1", params![copy, original.theme])?;
+            t.execute(
+                "UPDATE songs SET theme = ?2, look = ?3 WHERE id = ?1",
+                params![copy, original.theme, original.look],
+            )?;
             Ok(copy)
         })
     }
@@ -172,7 +177,7 @@ impl Transaction<'_> {
 
 fn songs_titled(connection: &Connection, title: &str) -> Result<Vec<Song>> {
     let mut statement = connection.prepare_cached(
-        "SELECT id, title, author, text, created_at, updated_at, theme
+        "SELECT id, title, author, text, created_at, updated_at, theme, look
          FROM songs WHERE title_key = ?1 ORDER BY id",
     )?;
     let songs = statement.query_map([fold(title)], read_song)?;
@@ -182,7 +187,7 @@ fn songs_titled(connection: &Connection, title: &str) -> Result<Vec<Song>> {
 fn song(connection: &Connection, id: i64) -> Result<Song> {
     connection
         .prepare_cached(
-            "SELECT id, title, author, text, created_at, updated_at, theme
+            "SELECT id, title, author, text, created_at, updated_at, theme, look
              FROM songs WHERE id = ?1",
         )?
         .query_row([id], read_song)
@@ -199,6 +204,7 @@ fn read_song(r: &Row) -> rusqlite::Result<Song> {
         created_at: r.get(4)?,
         updated_at: r.get(5)?,
         theme: r.get(6)?,
+        look: r.get(7)?,
     })
 }
 

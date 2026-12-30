@@ -34,6 +34,8 @@ pub struct SongDetails {
     /// L'id di quello con cui si proietta, suo o di una categoria. `None` se
     /// vale il tema dei canti.
     pub theme: Option<String>,
+    /// L'aspetto fatto apposta per lui.
+    pub look: Option<String>,
 }
 
 pub struct SlideData {
@@ -101,6 +103,8 @@ pub struct LiveContent {
     /// L'id del tema del canto o di una sua categoria. `None` se vale quello dei
     /// canti o della Bibbia.
     pub theme: Option<String>,
+    /// L'aspetto fatto apposta per il canto.
+    pub look: Option<String>,
 }
 
 /// Uno schermo collegato al PC.
@@ -115,9 +119,9 @@ pub struct ScreenItem {
     pub control: bool,
 }
 
-/// Dove si trova la finestra del proiettore.
+/// Dove si trova la finestra di un output.
 pub enum ProjectorStatus {
-    /// Nessuno schermo scelto, o proiettore spento.
+    /// Nessuno schermo scelto, o output spento.
     Off,
     Opening,
     Showing,
@@ -125,15 +129,34 @@ pub enum ProjectorStatus {
     Disconnected,
     /// Sullo schermo scelto c'è la regia.
     OnControlScreen,
-    /// Il motivo è in `ProjectorState::problem`.
+    /// Il motivo è in `OutputState::problem`.
     Failed,
 }
 
 pub struct ProjectorState {
     /// Da sinistra a destra.
     pub screens: Vec<ScreenItem>,
+    /// Gli output accesi.
+    pub outputs: Vec<OutputState>,
+}
+
+pub struct OutputState {
+    pub id: String,
     pub status: ProjectorStatus,
     pub problem: Option<String>,
+}
+
+/// Le pagine web con le slide.
+pub struct WebPages {
+    /// La porta su questo PC. `None` se non se ne è trovata una libera.
+    pub port: Option<u16>,
+    /// Quanti stanno guardando ogni pagina, data la sua chiave.
+    pub viewers: std::collections::HashMap<String, u32>,
+}
+
+#[frb(ignore)]
+pub(crate) fn web(state: presenter_server::WebState) -> WebPages {
+    WebPages { port: state.port, viewers: state.viewers.into_iter().collect() }
 }
 
 /// Com'è andato un comando. Solo `Done` cambia qualcosa.
@@ -216,6 +239,7 @@ pub(crate) fn state(state: &core::State) -> ProjectionState {
                 slides: slides(&live.slides),
                 index: live.index as u32,
                 theme: live.theme.clone(),
+                look: live.look.clone(),
             }
         }),
     }
@@ -224,13 +248,15 @@ pub(crate) fn state(state: &core::State) -> ProjectionState {
 #[frb(ignore)]
 pub(crate) fn projector(state: presenter_projector::State) -> ProjectorState {
     use presenter_projector::Status;
-    let (status, problem) = match state.status {
-        Status::Off => (ProjectorStatus::Off, None),
-        Status::Opening => (ProjectorStatus::Opening, None),
-        Status::Showing => (ProjectorStatus::Showing, None),
-        Status::Disconnected => (ProjectorStatus::Disconnected, None),
-        Status::OnControlScreen => (ProjectorStatus::OnControlScreen, None),
-        Status::Failed(problem) => (ProjectorStatus::Failed, Some(problem)),
+    let output = |(id, status)| {
+        let (status, problem) = match status {
+            Status::Opening => (ProjectorStatus::Opening, None),
+            Status::Showing => (ProjectorStatus::Showing, None),
+            Status::Disconnected => (ProjectorStatus::Disconnected, None),
+            Status::OnControlScreen => (ProjectorStatus::OnControlScreen, None),
+            Status::Failed(problem) => (ProjectorStatus::Failed, Some(problem)),
+        };
+        OutputState { id, status, problem }
     };
     ProjectorState {
         screens: state
@@ -244,8 +270,7 @@ pub(crate) fn projector(state: presenter_projector::State) -> ProjectorState {
                 control: s.control,
             })
             .collect(),
-        status,
-        problem,
+        outputs: state.outputs.into_iter().map(output).collect(),
     }
 }
 
@@ -265,6 +290,8 @@ pub struct DeviceItem {
     pub tablet: bool,
     pub can_command: bool,
     pub connected: bool,
+    /// Adesso fa vedere le slide a tutto schermo.
+    pub mirroring: bool,
 }
 
 /// Perché Windows non lascia passare i telefoni.
@@ -282,6 +309,8 @@ pub struct RemoteState {
     pub networks: Vec<NetworkItem>,
     /// Quella nel QR.
     pub network_id: Option<String>,
+    /// La porta su cui si ascolta.
+    pub port: Option<u16>,
     /// Il QR, una riga dopo l'altra: `true` dove è scuro. Vuoto se non c'è.
     pub qr: Vec<bool>,
     /// Perché il collegamento non parte.
@@ -303,6 +332,7 @@ pub(crate) fn remote(state: presenter_server::RemoteState) -> RemoteState {
             .map(|n| NetworkItem { id: n.id, name: n.name, address: n.address.to_string() })
             .collect(),
         network_id: state.network,
+        port: state.port,
         qr: state.qr.map(|qr| qr.dark).unwrap_or_default(),
         problem: state.problem,
         blocked: state.blocked.map(|b| match b {
@@ -318,6 +348,7 @@ pub(crate) fn remote(state: presenter_server::RemoteState) -> RemoteState {
                 tablet: d.tablet,
                 can_command: d.can_command,
                 connected: d.connected,
+                mirroring: d.mirroring,
             })
             .collect(),
     }

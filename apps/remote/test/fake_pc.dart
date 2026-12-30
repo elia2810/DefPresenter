@@ -126,6 +126,10 @@ class FakeClient implements PresenterClient {
   Hello hello;
   bool connected = false;
   int retries = 0;
+
+  /// Ha detto di fare da specchio.
+  @override
+  bool mirroring = false;
   final _events = StreamController<ClientEvent>();
 
   @override

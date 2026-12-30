@@ -36,6 +36,7 @@ class PresenterClient {
   WebSocketChannel? _channel;
   Completer<void>? _pause;
   int _lastId = 0;
+  bool _mirroring = false;
   bool _started = false;
   bool _closed = false;
 
@@ -58,6 +59,14 @@ class PresenterClient {
       _ => const [],
     },
   );
+
+  /// Dice al PC se questo dispositivo sta facendo da specchio. Vale anche dopo una
+  /// caduta.
+  set mirroring(bool on) {
+    if (_mirroring == on) return;
+    _mirroring = on;
+    _channel?.sink.add(Hello.mirroring(on: on));
+  }
 
   /// Manda una richiesta e aspetta la risposta. Se non ha effetto lancia
   /// [RequestFailed].
@@ -146,6 +155,7 @@ class PresenterClient {
           case final Welcome welcome:
             welcomed = true;
             _channel = channel;
+            if (_mirroring) channel.sink.add(Hello.mirroring(on: true));
             _events.add(Connected(welcome));
           case StateChanged(:final state):
             _events.add(StateReceived(state));

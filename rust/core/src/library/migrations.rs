@@ -14,6 +14,7 @@ pub(super) const ALL: &[&str] = &[
     include_str!("../../migrations/001_library.sql"),
     include_str!("../../migrations/002_categories.sql"),
     include_str!("../../migrations/003_themes.sql"),
+    include_str!("../../migrations/004_song_look.sql"),
 ];
 
 pub(super) fn version(connection: &Connection) -> Result<usize> {

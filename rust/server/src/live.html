@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<title>DefPresenter</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  img {
+    position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    opacity: 0; transition: opacity .25s linear;
+  }
+  img.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { img { transition: none; } }
+</style>
+<script>
+  'use strict';
+  let shown = null;
+  let newest = 0;
+  let wait = 250;
+
+  async function show(blob) {
+    const mine = ++newest;
+    const image = new Image();
+    image.src = URL.createObjectURL(blob);
+    try {
+      await image.decode();
+    } catch {
+      URL.revokeObjectURL(image.src);
+      return;
+    }
+    // Intanto ne è arrivata un'altra: conta solo l'ultima.
+    if (mine !== newest) return URL.revokeObjectURL(image.src);
+    const before = shown;
+    shown = image;
+    document.body.append(image);
+    image.getBoundingClientRect();
+    image.className = 'on';
+    if (!before) return;
+    before.className = '';
+    setTimeout(() => {
+      before.remove();
+      URL.revokeObjectURL(before.src);
+    }, 400);
+  }
+
+  // Se il collegamento cade resta l'ultima slide, e si riprova.
+  function connect() {
+    const address = location.href.split(/[?#]/)[0].replace(/^http/, 'ws').replace(/\/$/, '');
+    const socket = new WebSocket(address + '/ws');
+    socket.binaryType = 'blob';
+    socket.onmessage = (event) => {
+      wait = 250;
+      show(event.data);
+    };
+    socket.onclose = () => {
+      setTimeout(connect, wait);
+      wait = Math.min(wait * 2, 4000);
+    };
+  }
+
+  addEventListener('DOMContentLoaded', connect);
+</script>
+<body></body>
+</html>

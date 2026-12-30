@@ -49,6 +49,8 @@ pub struct RemoteDevice {
     pub can_command: bool,
     /// Chi può comandare resta in elenco anche quando non è collegato.
     pub connected: bool,
+    /// Adesso fa vedere le slide a tutto schermo.
+    pub mirroring: bool,
 }
 
 /// Cosa mandare a un client oltre allo stato.
@@ -72,6 +74,7 @@ struct Client {
     name: String,
     kind: &'static str,
     controller: bool,
+    mirroring: bool,
     address: IpAddr,
     outgoing: UnboundedSender<Outgoing>,
 }
@@ -182,6 +185,7 @@ impl Hub {
             name: name.clone(),
             kind,
             controller,
+            mirroring: false,
             address,
             outgoing,
         };
@@ -194,6 +198,14 @@ impl Hub {
     pub fn leave(&self, seat: u64) {
         let mut inner = self.lock();
         if inner.clients.remove(&seat).is_some() {
+            inner.publish();
+        }
+    }
+
+    pub fn set_mirroring(&self, seat: u64, on: bool) {
+        let mut inner = self.lock();
+        if let Some(client) = inner.clients.get_mut(&seat) {
+            client.mirroring = on;
             inner.publish();
         }
     }
@@ -338,13 +350,17 @@ impl Inner {
         let mut devices: Vec<RemoteDevice> = Vec::new();
         for client in self.clients.values() {
             match devices.iter_mut().find(|d| d.id == client.device_id) {
-                Some(same) => same.can_command |= client.controller,
+                Some(same) => {
+                    same.can_command |= client.controller;
+                    same.mirroring |= client.mirroring;
+                }
                 None => devices.push(RemoteDevice {
                     id: client.device_id.clone(),
                     name: client.name.clone(),
                     tablet: client.kind == "tablet",
                     can_command: client.controller,
                     connected: true,
+                    mirroring: client.mirroring,
                 }),
             }
         }
@@ -356,6 +372,7 @@ impl Inner {
                     tablet: device.kind == "tablet",
                     can_command: true,
                     connected: false,
+                    mirroring: false,
                 });
             }
         }

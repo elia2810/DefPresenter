@@ -314,6 +314,17 @@ fn the_theme_of_a_song_comes_first_then_its_categories() {
     assert!(matches!(engine.set_category_theme(99, None), Err(Error::NotFound)));
     assert!(matches!(engine.library().theme_of(99), Err(Error::NotFound)));
 
+    // L'aspetto fatto apposta arriva subito, e passa anche alle copie.
+    let look = |engine: &Engine| engine.state().live.as_ref().unwrap().look.clone();
+    engine.set_song_look(song_id, Some("{}")).unwrap();
+    assert_eq!(look(&engine).as_deref(), Some("{}"));
+    let copy = engine.library().duplicate_song(song_id).unwrap();
+    assert_eq!(engine.library().song(copy).unwrap().look.as_deref(), Some("{}"));
+    assert_eq!(engine.library().song_looks().unwrap().len(), 2);
+    engine.set_song_look(song_id, None).unwrap();
+    assert_eq!(look(&engine), None);
+    assert!(matches!(engine.set_song_look(99, None), Err(Error::NotFound)));
+
     // Un canto eliminato resta a schermo com'era.
     engine.set_song_theme(&[song_id], Some("carta")).unwrap();
     engine.delete_song(song_id).unwrap();

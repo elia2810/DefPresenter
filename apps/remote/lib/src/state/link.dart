@@ -101,6 +101,7 @@ final linkProvider = NotifierProvider<LinkController, LinkState>(
 /// Il collegamento con il PC: lo tiene, lo riprende e ricorda il permesso.
 class LinkController extends Notifier<LinkState> {
   PresenterClient? _client;
+  bool _mirroring = false;
   StreamSubscription<ClientEvent>? _events;
   StreamSubscription<List<FoundPc>>? _search;
   Timer? _patience;
@@ -163,6 +164,13 @@ class LinkController extends Notifier<LinkState> {
     if (state.problem != null) state = const LinkState();
   }
 
+  /// Dice al PC se qui si vede lo specchio: può esserci un aspetto scelto per
+  /// questo dispositivo.
+  set mirroring(bool on) {
+    _mirroring = on;
+    _client?.mirroring = on;
+  }
+
   /// Riprova subito, per esempio quando si riapre l'app.
   void retryNow() => _client?.retryNow();
 
@@ -196,7 +204,7 @@ class LinkController extends Notifier<LinkState> {
         form: ref.read(formProvider),
         token: token,
       ),
-    );
+    )..mirroring = _mirroring;
     _events = client.events.listen((event) {
       switch (event) {
         case Connected(:final welcome):

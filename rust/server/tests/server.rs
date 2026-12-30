@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
 use presenter_core::{Action, Engine, Item, Library, NewBible, NewBook, NewVerse, SongDraft};
-use presenter_server::{Options, RemoteState, Server};
+use presenter_server::{Options, RemoteState, Server, WebState};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -41,6 +41,7 @@ impl Pc {
             address: Ipv4Addr::LOCALHOST,
             // Una porta libera qualsiasi.
             first_port: 0,
+            web_port: 0,
             announce: false,
             name: "PC di prova".into(),
         };
@@ -471,8 +472,13 @@ async fn fifty_phones_follow_quickly() {
 async fn a_busy_port_is_skipped() {
     let busy = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     let first_port = busy.local_addr().unwrap().port();
-    let options =
-        Options { address: Ipv4Addr::LOCALHOST, first_port, announce: false, name: "PC".into() };
+    let options = Options {
+        address: Ipv4Addr::LOCALHOST,
+        first_port,
+        web_port: 0,
+        announce: false,
+        name: "PC".into(),
+    };
     let engine = Arc::new(Engine::new(Library::in_memory().unwrap()));
     let server = Some(block_in_place(|| Server::start(engine.clone(), options)).unwrap());
     server.as_ref().unwrap().set_remote(true, None);
@@ -524,4 +530,70 @@ async fn only_the_backgrounds_in_use_can_be_downloaded() {
     // Una pagina web non deve poterlo leggere.
     let browser = "Origin: http://sito.example\r\n";
     assert_eq!(download(pc.port, "/media/slide-1.mp4", browser).await.0, 403);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_mirror_gets_the_look_chosen_for_it() {
+    let pc = Pc::start();
+    let themes = r#"[{"id":"classico"},{"id":"palco"}]"#;
+    pc.engine.set_setting("slide_styles", themes).unwrap();
+    let mut phone = pc.join("specchio", None).await;
+    let outputs = r#"[{"id":"m","device":"specchio","songs":"palco"}]"#;
+    pc.engine.set_setting("outputs", outputs).unwrap();
+    assert_eq!(phone.receive_type("state").await["style"]["id"], "classico");
+
+    phone.send(json!({ "type": "mirroring", "on": true })).await;
+    assert_eq!(phone.receive_type("state").await["style"]["id"], "palco");
+    pc.wait(|r| r.devices.iter().any(|d| d.mirroring));
+    phone.send(json!({ "type": "mirroring", "on": false })).await;
+    assert_eq!(phone.receive_type("state").await["style"]["id"], "classico");
+    pc.wait(|r| r.devices.iter().all(|d| !d.mirroring));
+}
+
+/// Lo stato delle pagine web, quando è quello giusto.
+fn wait_web(server: &Server, right: impl Fn(&WebState) -> bool) -> WebState {
+    let states = server.subscribe_web();
+    loop {
+        let state = states.recv_timeout(Duration::from_secs(5)).expect("non succede");
+        if right(&state) {
+            return state;
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_web_page_shows_the_frames_of_its_output() {
+    let pc = Pc::start();
+    let port = wait_web(pc.server(), |w| w.port.is_some()).port.unwrap();
+    assert_eq!(download(port, "/live/chiave", "").await.0, 404);
+    pc.server().set_web_pages(&["chiave".into()]);
+    pc.server().show_on_web("chiave", b"prima".into());
+    let (status, page) = download(port, "/live/chiave", "").await;
+    assert_eq!(status, 200);
+    assert!(String::from_utf8(page).unwrap().contains("WebSocket"));
+    assert_eq!(download(port, "/live/altra", "").await.0, 404);
+    // Con i telefoni accesi si apre anche da un altro PC.
+    assert_eq!(download(pc.port, "/live/chiave", "").await.0, 200);
+
+    let open = |origin: &str| {
+        let address = format!("ws://127.0.0.1:{port}/live/chiave/ws");
+        let mut request = address.into_client_request().unwrap();
+        request.headers_mut().insert("Origin", origin.parse().unwrap());
+        connect_async(request)
+    };
+    assert!(open("http://sito.example").await.is_err(), "un altro sito non legge nulla");
+    let (mut socket, _) = open(&format!("http://127.0.0.1:{port}")).await.unwrap();
+    let mut frame = async || loop {
+        match socket.next().await {
+            Some(Ok(Message::Binary(frame))) => return Some(frame.to_vec()),
+            Some(Ok(Message::Ping(_))) => {}
+            _ => return None,
+        }
+    };
+    assert_eq!(frame().await.unwrap(), b"prima");
+    wait_web(pc.server(), |w| w.viewers["chiave"] == 1);
+    pc.server().show_on_web("chiave", b"seconda".into());
+    assert_eq!(frame().await.unwrap(), b"seconda");
+    pc.server().set_web_pages(&[]);
+    assert!(frame().await.is_none(), "tolta la pagina si chiude");
 }

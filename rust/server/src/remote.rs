@@ -13,6 +13,7 @@ use tokio::task::{JoinHandle, spawn_blocking};
 use crate::hub::Hub;
 use crate::network::{Network, blocked, networks};
 use crate::pairing::{self, Qr};
+use crate::web::Web;
 use crate::{Latest, Options, router};
 
 /// Il nome con cui i telefoni cercano i PC.
@@ -47,6 +48,7 @@ impl Drop for Listening {
 pub async fn run(
     hub: Arc<Hub>,
     latest: Latest,
+    web: Arc<Web>,
     mut wanted: watch::Receiver<Wanted>,
     options: Options,
 ) {
@@ -56,7 +58,7 @@ pub async fn run(
         let now = wanted.borrow_and_update().clone();
         if now.enabled {
             if listening.as_ref().is_none_or(|l| l.task.is_finished()) {
-                listening = listen(&hub, &latest, &options).await;
+                listening = listen(&hub, &latest, &web, &options).await;
             }
             let port = listening.as_ref().map(|l| l.port);
             let found = spawn_blocking(move || (networks(), port.and_then(blocked)));
@@ -108,11 +110,18 @@ pub async fn run(
     }
 }
 
-async fn listen(hub: &Arc<Hub>, latest: &Latest, options: &Options) -> Option<Listening> {
+async fn listen(
+    hub: &Arc<Hub>,
+    latest: &Latest,
+    web: &Arc<Web>,
+    options: &Options,
+) -> Option<Listening> {
     for port in options.first_port..options.first_port.saturating_add(ATTEMPTS) {
         let Ok(listener) = TcpListener::bind((options.address, port)).await else { continue };
         let Ok(address) = listener.local_addr() else { continue };
         let service = router::network(hub.clone(), latest.clone())
+            // Così OBS può stare anche su un altro PC.
+            .merge(router::pages(web.clone()))
             .into_make_service_with_connect_info::<SocketAddr>();
         let task = tokio::spawn(async move {
             let _ = axum::serve(listener, service).await;

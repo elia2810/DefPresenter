@@ -18,6 +18,7 @@ use crate::protocol::{
     ClientMessage, ErrorCode, Hello, Role, ServerMessage, StateMessage, VERSION,
 };
 use crate::requests::{self, Reply};
+use crate::views::{MAIN, Viewer};
 
 /// Chi si collega e non si presenta non deve restare lì per sempre.
 const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
@@ -53,8 +54,12 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
     let Ok(Some(Ok(Message::Text(first)))) = first else { return };
     let (sender, mut outgoing) = mpsc::unbounded_channel();
     let joined = read_hello(&first).and_then(|hello| match from {
-        From::Projector => Ok((None, Role::Viewer)),
+        From::Projector => {
+            let output = hello.output.unwrap_or_else(|| MAIN.into());
+            Ok((None, Role::Viewer, Viewer::Output(output)))
+        }
         From::Network(address) => hub.join(&hello, address, sender).map(|joined| {
+            let viewer = Viewer::Device { id: hello.device_id.clone(), mirroring: false };
             if let Some(name) = joined.new_name {
                 let hub = hub.clone();
                 // Serve solo all'elenco: se non si salva non è un problema.
@@ -62,10 +67,10 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
                     hub.engine.library().device_seen(&hello.device_id, &name)
                 }));
             }
-            (Some(Seat { hub: hub.clone(), number: joined.seat }), joined.role)
+            (Some(Seat { hub: hub.clone(), number: joined.seat }), joined.role, viewer)
         }),
     });
-    let (seat, role) = match joined {
+    let (seat, role, mut viewer) = match joined {
         Ok(joined) => joined,
         Err(error) => {
             let _ = socket.send(text(&ServerMessage::refusal(error))).await;
@@ -79,7 +84,7 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
         server_id: hub.server_id.clone(),
         name: hub.name.clone(),
         role,
-        state: StateMessage::clone(&latest.borrow_and_update()),
+        state: view(&mut latest, &viewer),
     };
     if socket.send(text(&welcome)).await.is_err() {
         return;
@@ -94,7 +99,7 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
                 if changed.is_err() {
                     break;
                 }
-                text(&ServerMessage::State(StateMessage::clone(&latest.borrow_and_update())))
+                text(&ServerMessage::State(view(&mut latest, &viewer)))
             }
             Some(message) = outgoing.recv() => match message {
                 Outgoing::Message(message) => text(&message),
@@ -114,10 +119,16 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
                 heard = Instant::now();
                 match message {
                     Some(Ok(Message::Text(message))) => {
-                        if answer(&message, &hub, seat.as_ref(), &mut output).await.is_err() {
+                        let before = viewer.clone();
+                        let answered =
+                            answer(&message, &hub, seat.as_ref(), &mut viewer, &mut output).await;
+                        if answered.is_err() {
                             break;
                         }
-                        continue;
+                        if viewer == before {
+                            continue;
+                        }
+                        text(&ServerMessage::State(view(&mut latest, &viewer)))
                     }
                     Some(Ok(Message::Close(_)) | Err(_)) | None => break,
                     Some(Ok(_)) => continue,
@@ -131,6 +142,11 @@ pub async fn serve(mut socket: WebSocket, hub: Arc<Hub>, mut latest: Latest, fro
     // Il posto si libera prima di salutare: chi guarda l'elenco non aspetta.
     drop(seat);
     close(output, input).await;
+}
+
+/// Ciò che vede chi guarda, adesso.
+fn view(latest: &mut Latest, viewer: &Viewer) -> StateMessage {
+    StateMessage::clone(latest.borrow_and_update().of(viewer))
 }
 
 /// Saluta e legge fino alla risposta. Chiudendo con dei messaggi ancora da
@@ -167,6 +183,7 @@ async fn answer(
     message: &str,
     hub: &Arc<Hub>,
     seat: Option<&Seat>,
+    viewer: &mut Viewer,
     output: &mut Output,
 ) -> Result<(), axum::Error> {
     let Ok(message) = serde_json::from_str::<Value>(message) else { return Ok(()) };
@@ -199,6 +216,13 @@ async fn answer(
             let hub = hub.clone();
             let run = move || requests::query(&hub.engine, query);
             (id, if allowed(seat) { blocking(run).await } else { Err(ErrorCode::Forbidden) })
+        }
+        (Ok(ClientMessage::Mirroring { on }), _) => {
+            if let (Viewer::Device { mirroring, .. }, Some(seat)) = (viewer, seat) {
+                *mirroring = on;
+                hub.set_mirroring(seat.number, on);
+            }
+            return Ok(());
         }
         (Ok(ClientMessage::Hello(_) | ClientMessage::Unknown), _) | (Err(_), None) => {
             return Ok(());

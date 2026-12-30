@@ -50,9 +50,13 @@ fn messages_from_clients() {
             name: name.into(),
             form: form.into(),
             token: token.map(str::to_owned),
+            output: None,
         })
     };
     assert_eq!(read("hello_projector"), hello("proiettore", "Proiettore", "projector", None));
+    let ClientMessage::Hello(second) = read("hello_output") else { panic!("non è un hello") };
+    assert_eq!(second.output.as_deref(), Some("tv-2"));
+    assert_eq!(read("mirroring"), ClientMessage::Mirroring { on: true });
     let phone = hello("telefono-1", "Telefono regia", "phone", Some(TOKEN));
     assert_eq!(read("hello_phone"), phone);
     let claim = ClientMessage::ClaimControl { id: 1, code: "482913".into() };
@@ -213,6 +217,7 @@ fn the_theme_depends_on_what_is_live() {
             slides: vec![slide].into(),
             index: 0,
             theme: theme.map(str::to_owned),
+            look: None,
         };
         StateMessage::from(&State { live: Some(live), look: look.into(), ..Default::default() })
     };
@@ -223,6 +228,7 @@ fn the_theme_depends_on_what_is_live() {
         bible: Some("b".into()),
         idle: Some(r#"{"kind":"black"}"#.into()),
         used: vec![],
+        ..Look::default()
     };
     let song = state(None, look.clone());
     assert_eq!(song.style.unwrap()["size"], 90);
