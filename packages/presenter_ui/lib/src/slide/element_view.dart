@@ -51,21 +51,53 @@ class ElementView extends StatelessWidget {
       ElementKind.dots => CustomPaint(
         painter: _Dots(content.index, content.total, e.ink),
       ),
-      ElementKind.shape => CustomPaint(painter: _Shape(e.shape, e.ink)),
+      ElementKind.shape => CustomPaint(painter: _Shape(e)),
       ElementKind.qr => _Qr(e.code),
       ElementKind.image => switch (SlideMedia.file(context, e.image)) {
-        final file? => Image.file(
-          file,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-          gaplessPlayback: true,
-          errorBuilder: (_, _, _) => const SizedBox(),
+        final file? => _Rounded(
+          e.round,
+          child: Image.file(
+            file,
+            fit: e.cover ? BoxFit.cover : BoxFit.contain,
+            excludeFromSemantics: true,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => const SizedBox(),
+          ),
+        ),
+        null => const SizedBox(),
+      },
+      ElementKind.video => switch (SlideMedia.file(context, e.video)) {
+        final file? => _Rounded(
+          e.round,
+          child: LoopingVideo(
+            file: file,
+            fit: e.cover ? BoxFit.cover : BoxFit.contain,
+            playing: !still,
+          ),
         ),
         null => const SizedBox(),
       },
     };
     return Opacity(opacity: e.opacity / 100, child: child);
   }
+}
+
+/// Con gli angoli tondi, in percento del lato corto.
+class _Rounded extends StatelessWidget {
+  const _Rounded(this.round, {required this.child});
+
+  final int round;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => ClipRRect(
+      borderRadius: BorderRadius.circular(
+        constraints.biggest.shortestSide * round / 100,
+      ),
+      child: SizedBox.fromSize(size: constraints.biggest, child: child),
+    ),
+  );
 }
 
 /// L'ora sulle slide. I test la possono fermare.
@@ -246,9 +278,22 @@ class _Words extends StatelessWidget {
           ],
         );
       }
+      final behind = e.boxInk.withValues(alpha: e.box / 100);
+      final lines = e.box > 0 && e.boxLines;
+      if (lines) {
+        child = CustomPaint(
+          painter: _LineBoxes(
+            TextSpan(text: e.shown(text), style: style),
+            align: e.align.text,
+            wraps: wraps,
+            color: behind,
+          ),
+          child: child,
+        );
+      }
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: Color.fromRGBO(0, 0, 0, e.box / 100),
+          color: lines ? null : behind,
           borderRadius: BorderRadius.circular(e.box > 0 ? 19 : 0),
         ),
         child: Padding(
@@ -266,6 +311,60 @@ class _Words extends StatelessWidget {
       );
     },
   );
+}
+
+/// Lo sfondo dietro a ogni riga, largo quanto le sue parole.
+class _LineBoxes extends CustomPainter {
+  const _LineBoxes(
+    this.text, {
+    required this.align,
+    required this.wraps,
+    required this.color,
+  });
+
+  final TextSpan text;
+  final TextAlign align;
+  final bool wraps;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final painter = TextPainter(
+      text: text,
+      textAlign: align,
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    )..layout(minWidth: wraps ? size.width : 0, maxWidth: _width(size));
+    final em = text.style!.fontSize!;
+    // Tutte insieme: dove due righe si toccano il colore non raddoppia.
+    final path = Path();
+    for (final line in painter.computeLineMetrics()) {
+      if (line.width == 0) continue;
+      final middle = line.baseline + (line.descent - line.ascent) / 2;
+      path.addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            line.left - em * 0.28,
+            middle - em * 0.64,
+            line.width + em * 0.56,
+            em * 1.28,
+          ),
+          Radius.circular(em * 0.16),
+        ),
+      );
+    }
+    painter.dispose();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  double _width(Size size) => wraps ? size.width : double.infinity;
+
+  @override
+  bool shouldRepaint(_LineBoxes old) =>
+      old.text != text ||
+      old.align != align ||
+      old.wraps != wraps ||
+      old.color != color;
 }
 
 /// Un pallino per slide, più grande quello di adesso.
@@ -299,10 +398,9 @@ class _Dots extends CustomPainter {
 }
 
 class _Shape extends CustomPainter {
-  const _Shape(this.shape, this.color);
+  const _Shape(this.element);
 
-  final ElementShape shape;
-  final Color color;
+  final SlideElement element;
 
   /// Su una griglia 100×100.
   static const _star = 'M50 0Q50 50 100 50Q50 50 50 100Q50 50 0 50Q50 50 50 0Z';
@@ -310,26 +408,43 @@ class _Shape extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
+    final fill = Paint()..color = element.ink;
+    final width = SlideLayout.canvas.width * element.edge / 100;
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = element.edgeInk;
     final side = size.shortestSide;
-    switch (shape) {
+    // Il bordo resta dentro al riquadro.
+    final box = (Offset.zero & size).deflate(math.min(width, side) / 2);
+    switch (element.shape) {
       case ElementShape.line || ElementShape.rectangle:
-        canvas.drawRect(Offset.zero & size, paint);
+        final rect = RRect.fromRectAndRadius(
+          box,
+          Radius.circular(side * element.round / 100),
+        );
+        canvas.drawRRect(rect, fill);
+        if (width > 0) canvas.drawRRect(rect, edge);
       case ElementShape.circle:
-        canvas.drawCircle(size.center(Offset.zero), side / 2, paint);
+        final radius = box.shortestSide / 2;
+        canvas.drawCircle(box.center, radius, fill);
+        if (width > 0) canvas.drawCircle(box.center, radius, edge);
       case ElementShape.star || ElementShape.cross:
+        final path = svgPath(
+          element.shape == ElementShape.star ? _star : _cross,
+        );
         canvas
           ..translate((size.width - side) / 2, (size.height - side) / 2)
           ..scale(side / 100)
-          ..drawPath(
-            svgPath(shape == ElementShape.star ? _star : _cross),
-            paint,
-          );
+          ..drawPath(path, fill);
+        if (width > 0) {
+          canvas.drawPath(path, edge..strokeWidth = width * 100 / side);
+        }
     }
   }
 
   @override
-  bool shouldRepaint(_Shape old) => old.shape != shape || old.color != color;
+  bool shouldRepaint(_Shape old) => old.element != element;
 }
 
 /// Sempre scuro su bianco, altrimenti un telefono non lo legge.

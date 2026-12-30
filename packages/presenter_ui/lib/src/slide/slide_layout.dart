@@ -33,7 +33,15 @@ class SlideLayout {
   factory SlideLayout.text(String text, SlideElement element, Size area) {
     final shown = element.shown(text);
     // Solo ciò che cambia lo spazio occupato: il colore no.
-    final key = (shown, element.kind, element.font, element.size, area);
+    final key = (
+      shown,
+      element.kind,
+      element.font,
+      element.size,
+      element.lineHeight,
+      element.spacing,
+      area,
+    );
     final known = _cache.remove(key);
     final layout =
         known ??
@@ -58,7 +66,10 @@ class SlideLayout {
 
   static const _cacheSize = 512;
   static final _cache =
-      <(String, ElementKind, SlideFont, double, Size), SlideLayout>{};
+      <
+        (String, ElementKind, SlideFont, double, double, int, Size),
+        SlideLayout
+      >{};
 
   static double _pixels(double percent) => canvas.width * percent / 100;
 
@@ -119,7 +130,10 @@ class SlideLayout {
       fontFamily: element.font.family,
       fontWeight: light ? null : element.font.weight,
       fontSize: fontSize,
-      height: element.kind == ElementKind.words ? 1.35 : 1.2,
+      height: element.lineHeight,
+      letterSpacing: element.spacing == 0
+          ? null
+          : fontSize * element.spacing / 100,
       color: element.ink,
     );
   }

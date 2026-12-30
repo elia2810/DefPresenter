@@ -32,7 +32,7 @@ class ThemesSection extends ConsumerWidget {
               if (themes.length < LookActions.mostThemes)
                 NumberButton(
                   label: 'Nuovo',
-                  onTap: () => editor.create(draft.theme),
+                  onTap: () => editor.leave(() => editor.create(draft.theme)),
                 ),
             ],
           ),
@@ -47,7 +47,10 @@ class ThemesSection extends ConsumerWidget {
                 child: ThemeCard(
                   theme: themes[i],
                   selected: themes[i].id == draft.theme.id,
-                  onTap: () => editor.open(themes[i]),
+                  onTap: () {
+                    if (themes[i].id == draft.theme.id) return;
+                    editor.leave(() => editor.open(themes[i]));
+                  },
                 ),
               ),
             ),
@@ -59,6 +62,12 @@ class ThemesSection extends ConsumerWidget {
       // Aprendo un altro tema l'editor resta com'è, scheda compresa.
       draft: draft,
     );
+    // L'aspetto di un canto non sta nell'elenco dei temi.
+    if (draft.song != null) {
+      return Stack(
+        children: [Positioned.fromRect(rect: layout.themes, child: view)],
+      );
+    }
     return Stack(
       children: [
         Positioned.fromRect(

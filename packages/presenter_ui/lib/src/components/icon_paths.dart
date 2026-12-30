@@ -34,6 +34,9 @@ abstract final class IconPaths {
   static const tablet =
       'M6.5 2.5h11a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 19V5a2.5 2.5 0 0 1 2.5-2.5Z'
       'M10.5 18.5h3';
+  static const web =
+      'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM3 12h18'
+      'M12 3a13 13 0 0 1 0 18a13 13 0 0 1 0-18Z';
   static const devices =
       'M15 10V5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v11A2.5 2.5 0 0 0 5.5 19H13'
       'M15 10h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z';

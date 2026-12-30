@@ -557,6 +557,22 @@ colori e disposizione. Valgono anche per le fasi 14, 15 e 16: ogni funzione nuov
 - Un tema vale per un canto, per una categoria, per tutti i canti o per la Bibbia. Se due categorie di un canto hanno temi
   diversi vince quella più in alto nell'elenco.
 
+### Fase 17: output e personalizzazione
+
+- Più posti dove si vedono le slide: schermi, pagina web per la diretta, telefoni e tablet in Specchio. Ognuno con i suoi temi.
+- Editor dei temi con più scelte, e salvataggio esplicito: finché non si salva, sugli schermi resta la versione di prima.
+- Un canto può avere un aspetto solo suo, per tutte le slide o solo per alcune.
+
+### Fase 18: Semplice e Completa
+
+- Al posto dei due aspetti ci sono due modalità. Cambiano ciò che si può modificare, mai ciò che è a schermo.
+- Semplice è per chi vuole le cose di base; Completa ha tutto. Si passa dall'una all'altra in ogni momento.
+
+### Fase 19: stile Metro
+
+- Nomi delle sezioni in alto, grigio scuro per cominciare, nero e chiaro da scegliere. Niente petrolio.
+- App Android e modalità Semplice solo così. Completa nasce così, e può tornare all'aspetto Da scrivania.
+
 Qui esce la **v0.4**.
 
 ### Dopo, solo su richiesta

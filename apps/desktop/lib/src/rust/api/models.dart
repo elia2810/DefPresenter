@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `ids`, `projector`, `remote`, `slides`, `song`, `state`
+// These functions are ignored because they are not marked as `pub`: `bible`, `group`, `ids`, `projector`, `remote`, `slides`, `song`, `state`, `web`
 
 class BibleItem {
   final PlatformInt64 id;
@@ -191,12 +191,16 @@ class DeviceItem {
   final bool canCommand;
   final bool connected;
 
+  /// Adesso fa vedere le slide a tutto schermo.
+  final bool mirroring;
+
   const DeviceItem({
     required this.id,
     required this.name,
     required this.tablet,
     required this.canCommand,
     required this.connected,
+    required this.mirroring,
   });
 
   @override
@@ -205,7 +209,8 @@ class DeviceItem {
       name.hashCode ^
       tablet.hashCode ^
       canCommand.hashCode ^
-      connected.hashCode;
+      connected.hashCode ^
+      mirroring.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -216,7 +221,8 @@ class DeviceItem {
           name == other.name &&
           tablet == other.tablet &&
           canCommand == other.canCommand &&
-          connected == other.connected;
+          connected == other.connected &&
+          mirroring == other.mirroring;
 }
 
 class LiveContent {
@@ -234,6 +240,9 @@ class LiveContent {
   /// canti o della Bibbia.
   final String? theme;
 
+  /// L'aspetto fatto apposta per il canto.
+  final String? look;
+
   const LiveContent({
     this.songId,
     this.bookId,
@@ -243,6 +252,7 @@ class LiveContent {
     required this.slides,
     required this.index,
     this.theme,
+    this.look,
   });
 
   @override
@@ -254,7 +264,8 @@ class LiveContent {
       subtitle.hashCode ^
       slides.hashCode ^
       index.hashCode ^
-      theme.hashCode;
+      theme.hashCode ^
+      look.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -268,7 +279,8 @@ class LiveContent {
           subtitle == other.subtitle &&
           slides == other.slides &&
           index == other.index &&
-          theme == other.theme;
+          theme == other.theme &&
+          look == other.look;
 }
 
 /// Una scheda di rete collegata.
@@ -299,6 +311,26 @@ class NetworkItem {
           address == other.address;
 }
 
+class OutputState {
+  final String id;
+  final ProjectorStatus status;
+  final String? problem;
+
+  const OutputState({required this.id, required this.status, this.problem});
+
+  @override
+  int get hashCode => id.hashCode ^ status.hashCode ^ problem.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OutputState &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          status == other.status &&
+          problem == other.problem;
+}
+
 /// Cosa è in proiezione, visto dall'app.
 class ProjectionState {
   final PlatformInt64 rev;
@@ -323,17 +355,14 @@ class ProjectionState {
 class ProjectorState {
   /// Da sinistra a destra.
   final List<ScreenItem> screens;
-  final ProjectorStatus status;
-  final String? problem;
 
-  const ProjectorState({
-    required this.screens,
-    required this.status,
-    this.problem,
-  });
+  /// Gli output accesi.
+  final List<OutputState> outputs;
+
+  const ProjectorState({required this.screens, required this.outputs});
 
   @override
-  int get hashCode => screens.hashCode ^ status.hashCode ^ problem.hashCode;
+  int get hashCode => screens.hashCode ^ outputs.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -341,13 +370,12 @@ class ProjectorState {
       other is ProjectorState &&
           runtimeType == other.runtimeType &&
           screens == other.screens &&
-          status == other.status &&
-          problem == other.problem;
+          outputs == other.outputs;
 }
 
-/// Dove si trova la finestra del proiettore.
+/// Dove si trova la finestra di un output.
 enum ProjectorStatus {
-  /// Nessuno schermo scelto, o proiettore spento.
+  /// Nessuno schermo scelto, o output spento.
   off,
   opening,
   showing,
@@ -358,7 +386,7 @@ enum ProjectorStatus {
   /// Sullo schermo scelto c'è la regia.
   onControlScreen,
 
-  /// Il motivo è in `ProjectorState::problem`.
+  /// Il motivo è in `OutputState::problem`.
   failed,
 }
 
@@ -375,6 +403,9 @@ class RemoteState {
   /// Quella nel QR.
   final String? networkId;
 
+  /// La porta su cui si ascolta.
+  final int? port;
+
   /// Il QR, una riga dopo l'altra: `true` dove è scuro. Vuoto se non c'è.
   final List<bool> qr;
 
@@ -390,6 +421,7 @@ class RemoteState {
     required this.code,
     required this.networks,
     this.networkId,
+    this.port,
     required this.qr,
     this.problem,
     this.blocked,
@@ -402,6 +434,7 @@ class RemoteState {
       code.hashCode ^
       networks.hashCode ^
       networkId.hashCode ^
+      port.hashCode ^
       qr.hashCode ^
       problem.hashCode ^
       blocked.hashCode ^
@@ -416,6 +449,7 @@ class RemoteState {
           code == other.code &&
           networks == other.networks &&
           networkId == other.networkId &&
+          port == other.port &&
           qr == other.qr &&
           problem == other.problem &&
           blocked == other.blocked &&
@@ -504,6 +538,9 @@ class SongDetails {
   /// vale il tema dei canti.
   final String? theme;
 
+  /// L'aspetto fatto apposta per lui.
+  final String? look;
+
   const SongDetails({
     required this.id,
     required this.title,
@@ -513,6 +550,7 @@ class SongDetails {
     required this.categories,
     this.ownTheme,
     this.theme,
+    this.look,
   });
 
   @override
@@ -524,7 +562,8 @@ class SongDetails {
       slides.hashCode ^
       categories.hashCode ^
       ownTheme.hashCode ^
-      theme.hashCode;
+      theme.hashCode ^
+      look.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -538,7 +577,8 @@ class SongDetails {
           slides == other.slides &&
           categories == other.categories &&
           ownTheme == other.ownTheme &&
-          theme == other.theme;
+          theme == other.theme &&
+          look == other.look;
 }
 
 /// Una riga dell'elenco dei canti.
@@ -570,4 +610,26 @@ class SongItem {
           title == other.title &&
           author == other.author &&
           categories == other.categories;
+}
+
+/// Le pagine web con le slide.
+class WebPages {
+  /// La porta su questo PC. `None` se non se ne è trovata una libera.
+  final int? port;
+
+  /// Quanti stanno guardando ogni pagina, data la sua chiave.
+  final Map<String, int> viewers;
+
+  const WebPages({this.port, required this.viewers});
+
+  @override
+  int get hashCode => port.hashCode ^ viewers.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WebPages &&
+          runtimeType == other.runtimeType &&
+          port == other.port &&
+          viewers == other.viewers;
 }

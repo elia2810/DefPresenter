@@ -1,6 +1,7 @@
 //! Il guardiano della finestra, con schermi finti e processi veri.
 #![cfg(windows)]
 
+use std::collections::BTreeMap;
 use std::io;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -13,6 +14,8 @@ struct Desk {
     screens: Vec<Screen>,
     /// Lo schermo e il processo di ogni finestra aperta finora.
     opened: Vec<(String, u32)>,
+    /// L'output di ognuna.
+    outputs: Vec<String>,
     awake: bool,
     refuses: bool,
     /// Le finestre si chiudono appena aperte.
@@ -27,7 +30,7 @@ impl System for Fake {
         self.0.lock().unwrap().screens.clone()
     }
 
-    fn open(&mut self, screen: &str) -> io::Result<Child> {
+    fn open(&mut self, output: &str, screen: &str) -> io::Result<Child> {
         let mut desk = self.0.lock().unwrap();
         if desk.refuses {
             return Err(io::Error::other("file mancante"));
@@ -39,6 +42,7 @@ impl System for Fake {
             .stderr(Stdio::null())
             .spawn()?;
         desk.opened.push((screen.into(), process.id()));
+        desk.outputs.push(output.into());
         Ok(process)
     }
 
@@ -71,7 +75,12 @@ fn wait(projector: &Projector, what: &str, right: impl Fn(&State) -> bool) {
 }
 
 fn wait_status(projector: &Projector, status: &Status) {
-    wait(projector, &format!("{status:?}"), |s| s.status == *status);
+    wait(projector, &format!("{status:?}"), |s| s.outputs.get("tv") == Some(status));
+}
+
+/// L'output "tv" su questo schermo, e nessun altro.
+fn tv_on(screen: &str) -> BTreeMap<String, String> {
+    BTreeMap::from([("tv".into(), screen.into())])
 }
 
 fn running(process: u32) -> bool {
@@ -98,10 +107,10 @@ impl Fake {
 #[test]
 fn opens_reopens_and_closes() {
     let (fake, projector) = start();
-    wait(&projector, "due schermi", |s| s.screens.len() == 2 && s.status == Status::Off);
+    wait(&projector, "due schermi", |s| s.screens.len() == 2 && s.outputs.is_empty());
     assert!(!fake.awake());
 
-    projector.show_on(Some("sala".into()));
+    projector.show_on(tv_on("sala"));
     wait_status(&projector, &Status::Showing);
     let first = fake.opened()[0].clone();
     assert_eq!(first.0, "sala");
@@ -118,20 +127,51 @@ fn opens_reopens_and_closes() {
     assert!(fake.awake());
 
     // Chiedere lo stesso schermo non lo fa lampeggiare.
-    projector.show_on(Some("sala".into()));
+    projector.show_on(tv_on("sala"));
     std::thread::sleep(Duration::from_millis(300));
     assert_eq!(fake.opened().len(), 2);
 
-    projector.show_on(None);
-    wait_status(&projector, &Status::Off);
+    projector.show_on(BTreeMap::new());
+    wait(&projector, "tutto spento", |s| s.outputs.is_empty());
     assert!(!running(second));
     assert!(!fake.awake());
 }
 
 #[test]
+fn every_output_has_its_own_window() {
+    let (fake, projector) = start();
+    fake.0.lock().unwrap().screens.push(screen("atrio", 3840, false));
+    let both = |second: &str| {
+        BTreeMap::from([("tv".into(), "sala".into()), ("tv2".into(), second.into())])
+    };
+    let showing = |state: &State| {
+        state.outputs.len() == 2 && state.outputs.values().all(|s| *s == Status::Showing)
+    };
+    projector.show_on(both("atrio"));
+    wait(&projector, "due finestre", showing);
+    assert_eq!(fake.0.lock().unwrap().outputs, ["tv", "tv2"]);
+    let (first, second) = (fake.opened()[0].clone(), fake.opened()[1].clone());
+
+    // Uno schermo sparito non tocca l'altro output.
+    let atrio = fake.0.lock().unwrap().screens.pop().unwrap();
+    wait(&projector, "uno solo", |s| {
+        s.outputs["tv"] == Status::Showing && s.outputs["tv2"] == Status::Disconnected
+    });
+    fake.0.lock().unwrap().screens.push(atrio);
+    wait(&projector, "di nuovo due", showing);
+    assert_eq!(fake.opened().len(), 2);
+
+    // Spegnendone uno l'altro resta com'è.
+    projector.show_on(tv_on("sala"));
+    wait(&projector, "ne resta uno", |s| s.outputs.len() == 1);
+    assert!(running(first.1) && !running(second.1));
+    assert!(fake.awake());
+}
+
+#[test]
 fn an_unplugged_screen_comes_back() {
     let (fake, projector) = start();
-    projector.show_on(Some("sala".into()));
+    projector.show_on(tv_on("sala"));
     wait_status(&projector, &Status::Showing);
     let sala = fake.0.lock().unwrap().screens.pop().unwrap();
     wait_status(&projector, &Status::Disconnected);
@@ -150,7 +190,7 @@ fn an_unplugged_screen_comes_back() {
 #[test]
 fn never_opens_over_the_control_window() {
     let (fake, projector) = start();
-    projector.show_on(Some("regia".into()));
+    projector.show_on(tv_on("regia"));
     wait_status(&projector, &Status::OnControlScreen);
     assert!(fake.opened().is_empty());
     // La regia si sposta sull'altro schermo: ora c'è posto.
@@ -163,7 +203,7 @@ fn never_opens_over_the_control_window() {
 fn problems_are_reported_without_insisting() {
     let (fake, projector) = start();
     fake.0.lock().unwrap().refuses = true;
-    projector.show_on(Some("sala".into()));
+    projector.show_on(tv_on("sala"));
     wait_status(&projector, &Status::Failed("file mancante".into()));
 
     fake.0.lock().unwrap().refuses = false;

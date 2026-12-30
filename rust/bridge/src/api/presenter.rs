@@ -63,15 +63,45 @@ impl Presenter {
         });
     }
 
-    /// Mostra le slide su uno schermo, o su nessuno.
-    pub fn show_projector_on(&self, screen_id: Option<String>) -> Result<(), String> {
+    /// Lo schermo di ogni output acceso, dato il suo id. Gli altri si chiudono.
+    pub fn show_outputs(&self, screens: HashMap<String, String>) -> Result<(), String> {
         match &self.projection {
-            Ok(projection) => projection.projector.show_on(screen_id),
+            Ok(projection) => projection.projector.show_on(screens.into_iter().collect()),
             // Se non si vuole proiettare non è un problema.
-            Err(error) if screen_id.is_some() => return Err(error.clone()),
+            Err(error) if !screens.is_empty() => return Err(error.clone()),
             Err(_) => {}
         }
         Ok(())
+    }
+
+    /// Le pagine web con le slide: lo stato attuale, poi ogni cambio.
+    pub fn web_states(&self, sink: StreamSink<WebPages>) {
+        let Ok(projection) = &self.projection else { return };
+        let updates = projection.server.subscribe_web();
+        std::thread::spawn(move || {
+            for state in updates {
+                if sink.add(models::web(state)).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
+    /// Le pagine web che esistono, date le chiavi nei loro indirizzi.
+    pub fn set_web_pages(&self, keys: Vec<String>) -> Result<(), String> {
+        match &self.projection {
+            Ok(projection) => projection.server.set_web_pages(&keys),
+            Err(error) if !keys.is_empty() => return Err(error.clone()),
+            Err(_) => {}
+        }
+        Ok(())
+    }
+
+    /// Fa vedere un'immagine PNG a chi guarda una pagina web.
+    pub fn show_on_web(&self, key: String, png: Vec<u8>) {
+        if let Ok(projection) = &self.projection {
+            projection.server.show_on_web(&key, png);
+        }
     }
 
     /// Il collegamento dei telefoni: lo stato attuale, poi ogni cambio.
@@ -194,6 +224,16 @@ impl Presenter {
         self.engine.set_song_theme(&songs, theme.as_deref()).map_err(message)
     }
 
+    /// Dà a un canto un aspetto fatto apposta. Senza, vale il suo tema.
+    pub fn set_song_look(&self, song: i64, look: Option<String>) -> Result<(), String> {
+        self.engine.set_song_look(song, look.as_deref()).map_err(message)
+    }
+
+    /// Gli aspetti fatti apposta per i canti.
+    pub fn song_looks(&self) -> Result<Vec<String>, String> {
+        self.engine.library().song_looks().map_err(message)
+    }
+
     pub fn set_category_theme(&self, id: i64, theme: Option<String>) -> Result<(), String> {
         self.engine.set_category_theme(id, theme.as_deref()).map_err(message)
     }
@@ -233,6 +273,7 @@ impl Presenter {
             text: s.text,
             categories: models::ids(&categories),
             own_theme: s.theme,
+            look: s.look,
             theme,
         }))
     }

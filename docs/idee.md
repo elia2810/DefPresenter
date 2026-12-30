@@ -14,4 +14,7 @@ Funzioni non previste dal piano. Si scrivono qui e si decidono con l'utente, non
 - **Ordine delle categorie:** cambiarlo trascinandole. Oggi restano nell'ordine in cui sono nate.
 - **Altri caratteri per i temi:** uno elegante e uno scritto a mano, come nel mockup. Servono i file con licenza libera.
 - **Immagini nelle copie:** oggi una copia della libreria non contiene sfondi e loghi dei temi.
+- **NDI:** mandare le slide in rete a OBS e ai mixer video senza una pagina web. Serve l'SDK di Vizrt e la sua licenza, che deve
+  accettare chi pubblica l'app. Vedi la decisione 005.
+- **Un carattere da un file:** usare nei temi un font scelto dall'utente. Va mandato anche a telefoni e tablet.
 - **Modello di un tema da passare a un altro PC:** esportarne uno solo, con le sue immagini.

@@ -150,8 +150,14 @@ abstract class Presenter implements RustOpaqueInterface {
 
   Future<void> setSetting({required String key, required String value});
 
+  /// Dà a un canto un aspetto fatto apposta. Senza, vale il suo tema.
+  Future<void> setSongLook({required PlatformInt64 song, String? look});
+
   /// Dà un tema a questi canti. Senza, vale quello della categoria.
   Future<void> setSongTheme({required Int64List songs, String? theme});
+
+  /// Le pagine web che esistono, date le chiavi nei loro indirizzi.
+  Future<void> setWebPages({required List<String> keys});
 
   /// I canti in scaletta, in ordine.
   Future<List<SongItem>> setlist();
@@ -164,8 +170,11 @@ abstract class Presenter implements RustOpaqueInterface {
     required int index,
   });
 
-  /// Mostra le slide su uno schermo, o su nessuno.
-  Future<void> showProjectorOn({String? screenId});
+  /// Fa vedere un'immagine PNG a chi guarda una pagina web.
+  Future<void> showOnWeb({required String key, required List<int> png});
+
+  /// Lo schermo di ogni output acceso, dato il suo id. Gli altri si chiudono.
+  Future<void> showOutputs({required Map<String, String> screens});
 
   /// Fa comparire per poco un numero su ogni schermo.
   void showScreenNumbers();
@@ -180,9 +189,15 @@ abstract class Presenter implements RustOpaqueInterface {
 
   Future<int> songCount();
 
+  /// Gli aspetti fatti apposta per i canti.
+  Future<List<String>> songLooks();
+
   /// Lo stato della proiezione: quello attuale, poi ogni cambio.
   Stream<ProjectionState> states();
 
   /// Quanti canti hanno scelto ogni tema.
   Future<Map<String, int>> themeUses();
+
+  /// Le pagine web con le slide: lo stato attuale, poi ogni cambio.
+  Stream<WebPages> webStates();
 }

@@ -37,6 +37,7 @@ class ListRow extends StatelessWidget {
     this.leading,
     required this.title,
     this.subtitle,
+    this.twoLines = false,
     this.trailing,
     this.marks = const [],
     this.selected = false,
@@ -50,6 +51,9 @@ class ListRow extends StatelessWidget {
   final Widget? leading;
   final String title;
   final String? subtitle;
+
+  /// Il sottotitolo sta sotto al titolo anche dove le righe sono basse.
+  final bool twoLines;
 
   /// Testo secondario a destra, come "28 capitoli".
   final String? trailing;
@@ -112,7 +116,7 @@ class ListRow extends StatelessWidget {
             ? colors.accent
             : colors.cardHover.withValues(alpha: state.hovered ? 1 : 0),
         child: SizedBox(
-          height: 30,
+          height: twoLines ? 46 : 30,
           child: Padding(
             padding: EdgeInsets.only(left: 12, right: _end(context.shape)),
             child: Row(
@@ -130,14 +134,17 @@ class ListRow extends StatelessWidget {
                       children: [
                         if (subtitle != null)
                           TextSpan(
-                            text: '   $subtitle',
+                            text: twoLines ? '\n$subtitle' : '   $subtitle',
                             style: TextStyles.small.copyWith(color: muted),
                           ),
                       ],
                     ),
-                    maxLines: 1,
+                    maxLines: twoLines ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyles.body.copyWith(color: ink),
+                    style: TextStyles.body.copyWith(
+                      color: ink,
+                      height: twoLines ? 1.3 : null,
+                    ),
                   ),
                 ),
                 if (trailing != null)
@@ -223,23 +230,33 @@ class ListRow extends StatelessWidget {
                   spacing: 5,
                   children: marks,
                 ),
-              if (live)
-                Semantics(
-                  label: 'In proiezione',
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.live,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const SizedBox.square(dimension: 10),
-                  ),
-                ),
+              if (live) const LiveDot(label: 'In proiezione'),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Il punto di ciò che è a schermo.
+class LiveDot extends StatelessWidget {
+  const LiveDot({super.key, required this.label});
+
+  /// Per i lettori di schermo.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.live,
+        shape: BoxShape.circle,
+      ),
+      child: SizedBox.square(dimension: context.shape(10, 8)),
+    ),
+  );
 }
 
 class _RowButton extends StatelessWidget {

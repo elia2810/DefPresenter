@@ -1,12 +1,12 @@
 //! I messaggi scambiati, uguali a quelli in `fixtures/protocol`.
 
 use presenter_core::{
-    Action, Bible, BibleBook, Chapter, Item, Live, Look, Slide, Song, SongSummary, State,
+    Action, Bible, BibleBook, Chapter, Item, Live, Slide, Song, SongSummary, State,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::media::is_name;
+use crate::views::Painter;
 
 /// Cresce quando un messaggio cambia in modo non compatibile.
 pub const VERSION: u32 = 1;
@@ -34,6 +34,9 @@ pub enum ClientMessage {
         #[serde(flatten)]
         query: QueryMessage,
     },
+    /// Chi lo manda sta facendo da specchio, o ha smesso: può avere dei temi
+    /// scelti per lui.
+    Mirroring { on: bool },
     /// Da una versione più nuova: si ignora.
     #[serde(other)]
     Unknown,
@@ -51,6 +54,10 @@ pub struct Hello {
     /// Ricevuto dopo il codice giusto. Senza, si può solo guardare.
     #[serde(default)]
     pub token: Option<String>,
+    /// Solo per le finestre del proiettore: quale output fa vedere. Dalla rete non
+    /// conta.
+    #[serde(default)]
+    pub output: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -277,79 +284,22 @@ pub struct SlideMessage {
 }
 
 impl From<&State> for StateMessage {
+    /// Ciò che si vede sull'output principale.
     fn from(state: &State) -> Self {
+        Self::clone(Painter::default().paint(state).main())
+    }
+}
+
+impl From<&Live> for LiveMessage {
+    fn from(live: &Live) -> Self {
         Self {
-            rev: state.rev,
-            black: state.black,
-            live: state.live.as_ref().map(|live| LiveMessage {
-                item: live.item.map(ItemMessage::from),
-                title: live.title.clone(),
-                subtitle: live.subtitle.clone(),
-                slides: slides(&live.slides),
-                index: live.index,
-            }),
-            style: state.live.as_ref().and_then(|live| theme(&state.look, live)),
-            idle: state.look.idle.as_deref().and_then(object),
-            media: media(&state.look),
+            item: live.item.map(ItemMessage::from),
+            title: live.title.clone(),
+            subtitle: live.subtitle.clone(),
+            slides: slides(&live.slides),
+            index: live.index,
         }
     }
-}
-
-/// Il tema che vale finché non se ne sceglie un altro: lo stesso id sta in
-/// `packages/presenter_ui`.
-const USUAL_THEME: &str = "classico";
-
-/// Il tema del canto, se c'è ancora, altrimenti quello dei canti o della
-/// Bibbia. Si guarda la slide e non l'`item`, che manca se è stato eliminato
-/// dalla libreria.
-fn theme(look: &Look, live: &Live) -> Option<Box<Value>> {
-    let usual = if live.slide().reference.is_some() { &look.bible } else { &look.songs };
-    let own = live.theme.as_deref().and_then(|id| theme_with(look, id));
-    own.or_else(|| chosen_theme(look, usual))
-}
-
-fn chosen_theme(look: &Look, id: &Option<String>) -> Option<Box<Value>> {
-    theme_with(look, id.as_deref().unwrap_or(USUAL_THEME))
-}
-
-fn theme_with(look: &Look, id: &str) -> Option<Box<Value>> {
-    let themes: Vec<Value> = serde_json::from_str(look.themes.as_deref()?).ok()?;
-    themes.into_iter().find(|t| t.is_object() && t["id"] == id).map(Box::new)
-}
-
-/// I file di cui ha bisogno chi disegna lo schermo.
-fn media(look: &Look) -> Vec<String> {
-    let mut names = Vec::new();
-    let mut add = |name: &Value| {
-        if let Some(name) = name.as_str()
-            && is_name(name)
-            && !names.iter().any(|n| n == name)
-        {
-            names.push(name.to_owned());
-        }
-    };
-    // Lo sfondo sta in un campo che si chiama come il suo genere.
-    let file = |look: &Value, field: &str| match look[field].as_str() {
-        Some(kind @ ("image" | "video")) => look[kind].clone(),
-        _ => Value::Null,
-    };
-    if let Some(idle) = look.idle.as_deref().and_then(object) {
-        add(&file(&idle, "kind"));
-    }
-    let usual = [&look.songs, &look.bible].map(|id| chosen_theme(look, id));
-    let used = look.used.iter().map(|id| theme_with(look, id));
-    for theme in usual.into_iter().chain(used).flatten() {
-        add(&file(&theme, "background"));
-        for element in theme["elements"].as_array().into_iter().flatten() {
-            add(&element["image"]);
-        }
-    }
-    names
-}
-
-/// Ciò che non è un oggetto JSON vale come se non ci fosse.
-fn object(text: &str) -> Option<Box<Value>> {
-    serde_json::from_str(text).ok().filter(Value::is_object).map(Box::new)
 }
 
 fn slides(slides: &[Slide]) -> Vec<SlideMessage> {

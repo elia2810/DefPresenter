@@ -247,8 +247,7 @@ void main() {
           await tester.click(tab('Temi'));
           expect(tester.takeException(), isNull, reason: '$size temi');
           await tester.click(tab('Impostazioni'));
-          for (final page in SettingsPage.values) {
-            if (!page.onDesk) continue;
+          for (final page in SettingsPage.of(AppLook.desk)) {
             await tester.ensureVisible(find.text(page.label).first);
             await tester.pumpAndSettle();
             await tester.click(find.widgetWithText(NavItem, page.label));

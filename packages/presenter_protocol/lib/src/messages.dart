@@ -15,6 +15,7 @@ class Hello {
     required this.name,
     required this.form,
     this.token,
+    this.output,
   });
 
   final String deviceId;
@@ -26,8 +27,16 @@ class Hello {
   /// Ricevuto dal PC dopo il codice giusto.
   final String? token;
 
-  Hello withToken(String? token) =>
-      Hello(deviceId: deviceId, name: name, form: form, token: token);
+  /// Solo per le finestre del proiettore: quale output fanno vedere.
+  final String? output;
+
+  Hello withToken(String? token) => Hello(
+    deviceId: deviceId,
+    name: name,
+    form: form,
+    token: token,
+    output: output,
+  );
 
   String toJson() => jsonEncode({
     'type': 'hello',
@@ -36,7 +45,13 @@ class Hello {
     'name': name,
     'form': form,
     'token': ?token,
+    'output': ?output,
   });
+
+  /// Chi lo manda sta facendo da specchio, o ha smesso. Non ha risposta: arriva
+  /// uno stato nuovo, con i temi scelti per lui.
+  static String mirroring({required bool on}) =>
+      jsonEncode({'type': 'mirroring', 'on': on});
 }
 
 /// Una richiesta che aspetta risposta.

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
@@ -9,8 +10,10 @@ import '../engine/engine.dart';
 import 'categories.dart';
 import 'editor.dart';
 import 'library.dart';
+import 'output.dart';
 import 'projection.dart';
 import 'settings.dart';
+import 'song_look.dart';
 import 'songs.dart';
 import 'theme_editor.dart';
 import 'toast.dart';
@@ -37,29 +40,56 @@ SlideTheme themeOf(AppSettings settings, String? id, {bool bible = false}) {
       SlideTheme.classic;
 }
 
-/// Il tema di un canto, dato quello scelto per lui o per una sua categoria.
-final songThemeProvider = Provider.family<SlideTheme, String?>(
-  (ref, id) => themeOf(ref.watch(settingsProvider), id),
+/// Il tema scelto per un canto o per una sua categoria, e l'aspetto fatto apposta
+/// per lui.
+typedef SongTheme = ({String? theme, String? look});
+
+/// Come si vedono le slide di un canto.
+final songStyleProvider = Provider.autoDispose.family<SongStyle, SongTheme>(
+  (ref, song) => SongStyle(
+    ref.watch(settingsProvider.select((s) => themeOf(s, song.theme))),
+    SongLook.parse(song.look),
+  ),
 );
 
-/// Il tema di ciò che è in proiezione, o dei canti se non c'è nulla.
+/// Il tema di una slide su un output. È la stessa scelta che fa il server per chi
+/// disegna altrove: vedi `views.rs`.
+SlideTheme themeOn(AppSettings settings, Output output, LiveContent? live) {
+  SlideTheme? find(String id) =>
+      settings.slideThemes.where((t) => t.id == id).firstOrNull;
+  final bible = live?.slide.reference != null;
+  final usual =
+      find(bible ? output.bible : output.songs) ??
+      themeOf(settings, null, bible: bible);
+  if (live == null || !output.own) return usual;
+  final theme = live.theme == null ? null : find(live.theme!);
+  return SongStyle(
+    theme ?? usual,
+    SongLook.parse(live.look),
+  ).of(live.slide.text);
+}
+
+/// Ciò che fa vedere un telefono con le stesse cose di un altro output.
+Output shownBy(AppSettings settings, Output output) => output.follow == null
+    ? output
+    : settings.output(output.follow).copyWith(rest: output.rest);
+
+/// Il tema di ciò che è in proiezione sull'output principale, o dei canti se non
+/// c'è nulla.
 final liveThemeProvider = Provider<SlideTheme>((ref) {
-  final live = ref.watch(liveProvider);
-  return themeOf(
-    ref.watch(settingsProvider),
-    live?.theme,
-    bible: live?.slide.reference != null,
-  );
+  final settings = ref.watch(settingsProvider);
+  return themeOn(settings, settings.mainOutput, ref.watch(liveProvider));
 });
 
-/// Il tema con cui si vedrà il canto che si sta scrivendo.
-final draftThemeProvider = Provider<SlideTheme>((ref) {
+/// Come si vedrà il canto che si sta scrivendo.
+final draftStyleProvider = Provider<SongStyle>((ref) {
   final id = ref.watch(editorProvider.select((draft) => draft?.id));
-  final theme = id != null
-      ? ref.watch(songProvider(id)).value?.theme
-      // Un canto nuovo entrerà nella categoria aperta.
-      : ref.watch(openCategoryProvider)?.theme;
-  return ref.watch(songThemeProvider(theme));
+  final song = id == null ? null : ref.watch(songProvider(id)).value;
+  // Un canto nuovo entrerà nella categoria aperta.
+  final theme = id == null
+      ? ref.watch(openCategoryProvider)?.theme
+      : song?.theme;
+  return ref.watch(songStyleProvider((theme: theme, look: song?.look)));
 });
 
 /// Quanti canti hanno scelto ogni tema.
@@ -149,6 +179,10 @@ class LookActions {
         slideThemes: left,
         songTheme: kept(s.songTheme),
         bibleTheme: kept(s.bibleTheme),
+        moreOutputs: [
+          for (final o in s.moreOutputs)
+            o.copyWith(songs: kept(o.songs), bible: kept(o.bible)),
+        ],
       ),
     );
     await _toast.guard('Non riesco a togliere il tema dai canti', () async {
@@ -158,22 +192,54 @@ class LookActions {
     await clean();
   }
 
-  /// Il tema dei canti. Con [on] falso torna il primo diverso da questo.
-  void useForSongs(SlideTheme theme, {bool on = true}) => _settings.change(
-    (s) => s.copyWith(songTheme: on ? theme.id : _other(theme)),
-  );
-
-  void useForBible(SlideTheme theme, {bool on = true}) => _settings.change(
-    (s) => s.copyWith(bibleTheme: on ? theme.id : _other(theme)),
-  );
+  /// Il tema dei canti, o della Bibbia, su un output. Con [on] falso torna il
+  /// primo diverso da questo.
+  void useOn(
+    Output output,
+    SlideTheme theme, {
+    required bool bible,
+    bool on = true,
+  }) => _settings.change((s) {
+    final id = on ? theme.id : _other(theme);
+    final now = s.output(output.id);
+    return s.withOutput(
+      bible ? now.copyWith(bible: id) : now.copyWith(songs: id),
+    );
+  });
 
   String _other(SlideTheme theme) =>
       _now.slideThemes.where((t) => t.id != theme.id).firstOrNull?.id ??
       theme.id;
 
   /// Il tema di uno o più canti. Con `null` vale quello della categoria.
+  ///
+  /// Un aspetto fatto apposta coprirebbe il tema scelto: si toglie.
   Future<void> useForSong(List<int> songs, String? theme) =>
-      _assign((engine) => engine.setSongTheme(songs, theme));
+      _assign((engine) async {
+        if (theme != null) {
+          for (final id in songs) {
+            if ((await engine.song(id))?.look != null) {
+              await engine.setSongLook(id, null);
+            }
+          }
+        }
+        await engine.setSongTheme(songs, theme);
+      });
+
+  /// Il canto torna come gli altri: niente aspetto suo e niente tema scelto.
+  Future<void> useUsual(int song) async {
+    await makeForSong(song, null);
+    await useForSong([song], null);
+  }
+
+  /// Dà a un canto un aspetto fatto apposta. Con `null` torna al suo tema.
+  Future<void> makeForSong(int song, SongLook? look) async {
+    await _toast.guard('Non riesco a cambiare l’aspetto', () async {
+      await _ref.read(engineProvider).setSongLook(song, look?.text);
+      _ref.read(libraryProvider).refreshSongs();
+    });
+    await clean();
+  }
 
   Future<void> useForCategory(int category, String? theme) =>
       _assign((engine) => engine.setCategoryTheme(category, theme));
@@ -231,10 +297,19 @@ class LookActions {
   /// restano, e se ne andranno la prossima volta.
   Future<void> clean() async {
     final settings = _now;
+    final List<String> looks;
+    try {
+      looks = await _ref.read(engineProvider).songLooks();
+    } on Object catch (error) {
+      // Senza sapere cosa usano i canti non si toglie nulla.
+      debugPrint('Aspetti dei canti non letti: $error');
+      return;
+    }
     final used = {
       settings.idle.image,
       settings.idle.video,
       for (final theme in settings.slideThemes) ...theme.files,
+      for (final look in looks) ...?SongLook.parse(look)?.files,
       // Anche ciò a cui si può ancora tornare con Annulla.
       ...?_ref.read(themeEditorProvider)?.files,
     };

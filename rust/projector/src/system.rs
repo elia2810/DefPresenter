@@ -42,12 +42,13 @@ impl System for Windows {
         screens()
     }
 
-    fn open(&mut self, screen: &str) -> io::Result<Child> {
+    fn open(&mut self, output: &str, screen: &str) -> io::Result<Child> {
         let mut media = OsString::from("--media=");
         media.push(&self.media);
         let mut process = Command::new(&self.program)
             .arg("--projector")
             .arg(format!("--monitor={screen}"))
+            .arg(format!("--output={output}"))
             .arg(format!("--port={}", self.port))
             .arg(media)
             .spawn()?;

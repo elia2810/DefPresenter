@@ -33,7 +33,13 @@ si collega in rete locale. Piano completo: PIANO.md. Mockup: docs/mockup/.
   smette di disegnare e al ritorno si vede per un attimo la slide di prima.
 - `colors.accent` è ciò che è scelto, `colors.live` ciò che è in proiezione. Nel Classico sono lo stesso colore.
 - La finestra del proiettore non deve mai aprirsi sopra la regia, nemmeno mentre l'app si avvia.
-- Temi e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
+- Le slide si vedono su più output, ognuno con i suoi temi. Quello `principale` c'è sempre e sta nelle chiavi `projector_*`; gli
+  altri in `outputs`. Cosa vede ognuno lo decide solo `rust/server/src/views.rs`: in Dart `themeOn` fa la stessa scelta per le
+  anteprime, e se ne cambi una cambi l'altra.
+- La pagina web per la diretta riceve immagini disegnate da `slide_picture.dart`, mai testo e tema (decisione 005).
+- L'aspetto di un canto solo sta nel canto (`songs.look`): una slide si riconosce dalle sue parole, perché non è salvata.
+- Nell'editor dei temi si salva con "Salva". Prima di aprire altro si passa da `ThemeEditor.leave`.
+- Temi, output e schermo d'attesa sono testi JSON nelle impostazioni: il motore li mette nello stato senza interpretarli, li legge
   solo `SlideTheme`/`IdleScreen` in presenter_ui. Le chiavi si chiamano ancora `slide_styles` e simili, e nel protocollo
   `style`: `SlideTheme.parse` legge anche gli stili della 0.3. Un valore sconosciuto non deve mai fermare la proiezione.
 - Immagini e video si indicano con il solo nome del file, controllato da `mediaName` e in Rust da `media::is_name`: mai un
@@ -112,4 +118,5 @@ Sul PC di sviluppo principale:
   `android sdk install ndk/<versione>`, con `android` in `cmdline-tools\latest\bin` dell'SDK.
 
 ## Fase attuale
-Beta della v0.4 su `release/dev`: si correggono solo i difetti trovati da chi prova. Poi si unisce in `main` ed esce la 0.4.0.
+Beta della v0.4 su `release/dev`, fasi 17-19 del piano: output e personalizzazione, modalità Semplice e Completa, stile Metro.
+Poi si unisce in `main` ed esce la 0.4.0.

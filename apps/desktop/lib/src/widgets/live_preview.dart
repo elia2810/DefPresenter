@@ -14,7 +14,9 @@ class LivePreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final live = ref.watch(liveProvider);
-    final idle = ref.watch(settingsProvider.select((s) => s.idle));
+    final idle = ref.watch(
+      settingsProvider.select((s) => s.mainOutput.idleOf(s.idle)),
+    );
     if (live == null && idle.free) {
       return const ExcludeSemantics(child: FreeScreen());
     }
@@ -38,7 +40,10 @@ final nowProvider = Provider<(String, String)>((ref) {
     projectionProvider.select((s) => s.value?.black ?? false),
   );
   final (free, idleBlack) = ref.watch(
-    settingsProvider.select((s) => (s.idle.free, s.idle.isBlack)),
+    settingsProvider.select((s) {
+      final idle = s.mainOutput.idleOf(s.idle);
+      return (idle.free, idle.isBlack);
+    }),
   );
   return switch (live) {
     null when free => ('Niente in presentazione', 'Sul proiettore c’è Windows'),

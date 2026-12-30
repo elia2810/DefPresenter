@@ -13,6 +13,7 @@ use crate::Latest;
 use crate::client::{self, From};
 use crate::hub::Hub;
 use crate::media;
+use crate::web::Web;
 
 type Shared = (Arc<Hub>, Latest);
 
@@ -21,6 +22,24 @@ pub fn projector(hub: Arc<Hub>, latest: Latest) -> Router {
         upgrade(shared, &headers, up, From::Projector)
     };
     Router::new().route("/ws", get(accept)).with_state((hub, latest))
+}
+
+/// Le pagine web con le slide.
+pub fn pages(web: Arc<Web>) -> Router {
+    let page = async |State(web): State<Arc<Web>>, Path(key): Path<String>| web.page(&key);
+    let frames = async |State(web): State<Arc<Web>>,
+                        Path(key): Path<String>,
+                        headers: HeaderMap,
+                        upgrade: WebSocketUpgrade| {
+        if !web.accepts(&key, &headers) {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+        upgrade.max_message_size(1024).on_upgrade(async move |socket| web.serve(&key, socket).await)
+    };
+    Router::new()
+        .route("/live/{key}", get(page))
+        .route("/live/{key}/ws", get(frames))
+        .with_state(web)
 }
 
 pub fn network(hub: Arc<Hub>, latest: Latest) -> Router {
@@ -39,10 +58,10 @@ pub fn network(hub: Arc<Hub>, latest: Latest) -> Router {
             return StatusCode::FORBIDDEN.into_response();
         }
         let folder = hub.engine.library().folder().map(std::path::Path::to_owned);
-        let in_use = latest.borrow().media.clone();
+        let in_use = latest.borrow().uses(&name);
         match folder {
-            Some(folder) => media::send(&folder, &name, &in_use).await,
-            None => StatusCode::NOT_FOUND.into_response(),
+            Some(folder) if in_use => media::send(&folder, &name).await,
+            _ => StatusCode::NOT_FOUND.into_response(),
         }
     };
     Router::new()

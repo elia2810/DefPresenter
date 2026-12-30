@@ -9,6 +9,7 @@ export 'src/components/book_cell.dart';
 export 'src/components/buttons.dart';
 export 'src/components/category_tag.dart';
 export 'src/components/check_mark.dart';
+export 'src/components/color_picker.dart';
 export 'src/components/desk_frame.dart';
 export 'src/components/empty_state.dart';
 export 'src/components/grid_cell.dart';
@@ -51,6 +52,7 @@ export 'src/motion/verse_stage.dart';
 export 'src/slide/backdrop.dart'
     show Backdrop, BackdropKind, IdleKind, IdleScreen, mediaName;
 export 'src/slide/backdrop_view.dart';
+export 'src/slide/clear_ground.dart';
 export 'src/slide/element_view.dart' show ElementView, SlideClock;
 export 'src/slide/free_screen.dart';
 export 'src/slide/slide_content.dart';

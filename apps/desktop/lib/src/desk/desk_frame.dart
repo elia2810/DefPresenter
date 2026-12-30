@@ -4,13 +4,16 @@ import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
 import '../layout.dart';
+import '../settings/outputs_page.dart';
 import '../state/editor.dart';
 import '../state/navigation.dart';
+import '../state/output.dart';
 import '../state/projection.dart';
 import '../state/projector.dart';
 import '../state/remote.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
+import '../state/theme_editor.dart';
 import '../text.dart';
 import '../widgets/live_preview.dart';
 import '../widgets/projection_bar.dart';
@@ -79,6 +82,10 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
       final themes = section == Section.themes;
       final songs = section == Section.songs;
       final splitters = songs ? layout.forSongs : layout;
+      final page = SettingsPages.shown(
+        ref.watch(settingsPageProvider),
+        AppLook.desk,
+      );
       final chapter =
           section == Section.bible &&
           !ref.watch(settingsProvider.select((s) => s.bibleAsList));
@@ -103,7 +110,14 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
                   Section.themes: 'Temi',
                   Section.settings: 'Impostazioni',
                 },
-                value: section,
+                // L'aspetto di un canto si modifica dal canto.
+                value:
+                    themes &&
+                        ref.watch(
+                          themeEditorProvider.select((d) => d?.song != null),
+                        )
+                    ? Section.songs
+                    : section,
                 onChanged: ref.read(sectionProvider.notifier).goTo,
               ),
             ),
@@ -119,7 +133,11 @@ class _DeskFrameState extends ConsumerState<DeskFrame> {
                   (!songs || !list && ref.watch(editorProvider) == null))
                 Positioned.fromRect(
                   rect: layout.under!,
-                  child: const Panel(child: _Keys()),
+                  child:
+                      section == Section.settings &&
+                          page == SettingsPage.outputs
+                      ? const OutputsNow()
+                      : const Panel(child: _Keys()),
                 ),
               if (splitters.categoriesSplitter case final rect? when list)
                 Positioned.fromRect(
@@ -218,6 +236,38 @@ class _Keys extends StatelessWidget {
 class _Status extends ConsumerWidget {
   const _Status();
 
+  /// Dove si vedono le slide: il nome dello schermo se è uno solo, altrimenti
+  /// quanti sono, e se qualcosa non va.
+  static String _outputs(AppSettings settings, ProjectorState? projector) {
+    final windows = projector?.outputs ?? const <OutputState>[];
+    for (final window in windows) {
+      final name = windows.length == 1
+          ? 'Il proiettore'
+          : settings.output(window.id).name;
+      switch (window.status) {
+        case ProjectorStatus.opening:
+          return '$name si apre';
+        case ProjectorStatus.disconnected:
+          return windows.length == 1
+              ? 'Proiettore scollegato'
+              : '$name: schermo scollegato';
+        case ProjectorStatus.onControlScreen || ProjectorStatus.failed:
+          return '$name non si apre';
+        case ProjectorStatus.off || ProjectorStatus.showing:
+          break;
+      }
+    }
+    final pages = settings.moreOutputs
+        .where((o) => o.kind == OutputKind.web && o.on)
+        .length;
+    final on = windows.length + pages;
+    if (on > 1) return '$on output accesi';
+    if (pages == 1) return 'Pagina web accesa';
+    if (windows.isEmpty) return 'Proiettore spento';
+    final name = settings.output(windows.single.id).screenName;
+    return name.isEmpty ? 'Proiettore acceso' : name;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final live = ref.watch(liveProvider);
@@ -248,17 +298,7 @@ class _Status extends ConsumerWidget {
             )
           : null,
       details: [
-        switch (projector?.status) {
-          ProjectorStatus.showing =>
-            settings.projectorName.isEmpty
-                ? 'Proiettore acceso'
-                : settings.projectorName,
-          ProjectorStatus.opening => 'Il proiettore si apre',
-          ProjectorStatus.disconnected => 'Proiettore scollegato',
-          ProjectorStatus.onControlScreen ||
-          ProjectorStatus.failed => 'Il proiettore non si apre',
-          ProjectorStatus.off || null => 'Proiettore spento',
-        },
+        _outputs(settings, projector),
         if (settings.remoteOn)
           countOf(devices, 'dispositivo collegato', 'dispositivi collegati'),
       ],

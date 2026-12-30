@@ -53,13 +53,24 @@ class ThemeCard extends ConsumerWidget {
     title: title ?? (theme.name.isEmpty ? 'Senza nome' : theme.name),
     subtitle: subtitle ?? ref.watch(themeUseProvider(theme.id)),
     selected: selected,
-    preview: ThemePreview(SlideView(SlideContent.sample, theme: theme)),
+    preview: ThemePreview.of(theme),
     onTap: onTap,
   );
 }
 
 class ThemePreview extends StatelessWidget {
   const ThemePreview(this.child, {super.key});
+
+  /// Com'è [content] con questo tema. Dove è trasparente c'è una scacchiera.
+  ThemePreview.of(
+    SlideTheme theme, {
+    super.key,
+    SlideContent content = SlideContent.sample,
+  }) : child = theme.background == SlideBackground.none
+           ? ClearGround(
+               child: SlideView(content, theme: theme, transparent: true),
+             )
+           : SlideView(content, theme: theme);
 
   final Widget child;
 

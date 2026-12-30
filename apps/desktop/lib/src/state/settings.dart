@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:presenter_ui/presenter_ui.dart';
 
 import '../engine/engine.dart';
+import 'output.dart';
 
 /// Tutto ciò che si sceglie nelle impostazioni.
 @immutable
@@ -27,6 +28,10 @@ class AppSettings {
     this.projectorOn = true,
     this.projectorScreen,
     this.projectorName = '',
+    this.projectorLabel = 'TV 1',
+    this.projectorOwn = true,
+    this.projectorBlack = false,
+    this.moreOutputs = const [],
     this.slideThemes = SlideTheme.samples,
     this.songTheme = _usualTheme,
     this.bibleTheme = _usualTheme,
@@ -41,6 +46,16 @@ class AppSettings {
     const usual = AppSettings();
     T choice<T extends Enum>(String key, List<T> values, T otherwise) =>
         values.asNameMap()[map[key]] ?? otherwise;
+    final songTheme = _id(map['slide_style_songs']);
+    final bibleTheme = _id(map['slide_style_bible']);
+    final outputs = switch (_json(map['outputs'])) {
+      final List<dynamic> outputs => outputs,
+      _ => const <dynamic>[],
+    };
+    final main = outputs
+        .whereType<Map<String, dynamic>>()
+        .where((o) => o['id'] == Output.main)
+        .firstOrNull;
     return AppSettings(
       asksLook: !AppLook.values.asNameMap().containsKey(map['look']),
       appearance: Appearance(
@@ -74,9 +89,19 @@ class AppSettings {
           ? null
           : map['projector_screen'],
       projectorName: map['projector_name'] ?? '',
+      projectorLabel: switch (main?['name']) {
+        final String name when name.isNotEmpty => name,
+        _ => usual.projectorLabel,
+      },
+      projectorOwn: main?['own'] != false,
+      projectorBlack: main?['rest'] == OutputRest.black.name,
+      moreOutputs: [
+        for (final output in outputs)
+          ?Output.parse(output, songs: songTheme, bible: bibleTheme),
+      ],
       slideThemes: _themes(map['slide_styles']) ?? usual.slideThemes,
-      songTheme: _id(map['slide_style_songs']),
-      bibleTheme: _id(map['slide_style_bible']),
+      songTheme: songTheme,
+      bibleTheme: bibleTheme,
       idle: IdleScreen.parse(_json(map['idle_screen'])),
       remoteOn: map['remote_on'] == 'yes',
       remoteNetwork: (map['remote_network'] ?? '').isEmpty
@@ -136,6 +161,82 @@ class AppSettings {
   final String? projectorScreen;
   final String projectorName;
 
+  /// Il nome dell'output principale, se rispetta il tema dei singoli canti e se
+  /// resta nero quando non si presenta nulla.
+  final String projectorLabel;
+  final bool projectorOwn;
+  final bool projectorBlack;
+
+  /// Gli altri posti dove si vedono le slide.
+  final List<Output> moreOutputs;
+
+  /// L'output principale. Le sue scelte si salvano una per una, con i nomi di
+  /// quando era l'unico: così chi aggiorna le ritrova.
+  Output get mainOutput => Output(
+    id: Output.main,
+    name: projectorLabel,
+    kind: OutputKind.screen,
+    on: projectorOn,
+    screen: projectorScreen,
+    screenName: projectorName,
+    songs: songTheme,
+    bible: bibleTheme,
+    own: projectorOwn,
+    rest: projectorBlack
+        ? OutputRest.black
+        : idle.free
+        ? OutputRest.free
+        : OutputRest.idle,
+  );
+
+  /// Tutti, il principale per primo.
+  List<Output> get outputs => [mainOutput, ...moreOutputs];
+
+  Output output(String? id) =>
+      moreOutputs.where((o) => o.id == id).firstOrNull ?? mainOutput;
+
+  /// Le stesse scelte con [output] aggiunto, o al posto di quello con il suo id.
+  AppSettings withOutput(Output output) => output.isMain
+      ? copyWith(
+          projectorLabel: output.name,
+          projectorOn: output.on,
+          projectorScreen: output.screen,
+          projectorName: output.screenName,
+          songTheme: output.songs,
+          bibleTheme: output.bible,
+          projectorOwn: output.own,
+          projectorBlack: output.rest == OutputRest.black,
+          idle: idle.copyWith(free: output.rest == OutputRest.free),
+        )
+      : copyWith(
+          moreOutputs: moreOutputs.any((o) => o.id == output.id)
+              ? [for (final o in moreOutputs) o.id == output.id ? output : o]
+              : [...moreOutputs, output],
+        );
+
+  AppSettings withoutOutput(String id) => copyWith(
+    moreOutputs: [
+      for (final o in moreOutputs)
+        if (o.id != id)
+          // Chi lo seguiva torna a mostrare le stesse cose del principale.
+          o.follow == id ? o.copyWith(follow: () => Output.main) : o,
+    ],
+  );
+
+  /// Solo ciò che non sta già nelle altre impostazioni.
+  String get _outputs {
+    final main = {
+      if (projectorLabel != 'TV 1') 'name': projectorLabel,
+      if (!projectorOwn) 'own': false,
+      if (projectorBlack) 'rest': OutputRest.black.name,
+    };
+    if (main.isEmpty && moreOutputs.isEmpty) return '';
+    return jsonEncode([
+      {'id': Output.main, ...main},
+      ...moreOutputs,
+    ]);
+  }
+
   /// I temi delle slide, e quale vale per i canti e per la Bibbia. Si salvano con
   /// i nomi della 0.3, quando erano stili: così chi aggiorna li ritrova.
   final List<SlideTheme> slideThemes;
@@ -150,7 +251,8 @@ class AppSettings {
   bool get _usualLook =>
       identical(slideThemes, SlideTheme.samples) &&
       songTheme == _usualTheme &&
-      bibleTheme == _usualTheme;
+      bibleTheme == _usualTheme &&
+      moreOutputs.isEmpty;
 
   /// Accetta i telefoni. All'inizio è spento: accendendolo Windows fa la sua
   /// domanda sul firewall, e così si capisce a cosa serve.
@@ -177,6 +279,7 @@ class AppSettings {
     'projector_on': projectorOn ? 'yes' : 'no',
     'projector_screen': projectorScreen ?? '',
     'projector_name': projectorName,
+    'outputs': _outputs,
     'slide_styles': _usualLook ? '' : jsonEncode(slideThemes),
     'slide_style_songs': songTheme,
     'slide_style_bible': bibleTheme,
@@ -200,6 +303,10 @@ class AppSettings {
     bool? projectorOn,
     String? projectorScreen,
     String? projectorName,
+    String? projectorLabel,
+    bool? projectorOwn,
+    bool? projectorBlack,
+    List<Output>? moreOutputs,
     List<SlideTheme>? slideThemes,
     String? songTheme,
     String? bibleTheme,
@@ -221,6 +328,10 @@ class AppSettings {
     projectorOn: projectorOn ?? this.projectorOn,
     projectorScreen: projectorScreen ?? this.projectorScreen,
     projectorName: projectorName ?? this.projectorName,
+    projectorLabel: projectorLabel ?? this.projectorLabel,
+    projectorOwn: projectorOwn ?? this.projectorOwn,
+    projectorBlack: projectorBlack ?? this.projectorBlack,
+    moreOutputs: moreOutputs ?? this.moreOutputs,
     slideThemes: slideThemes ?? this.slideThemes,
     songTheme: songTheme ?? this.songTheme,
     bibleTheme: bibleTheme ?? this.bibleTheme,
@@ -229,7 +340,7 @@ class AppSettings {
     remoteNetwork: remoteNetwork ?? this.remoteNetwork,
   );
 
-  /// Le stesse scelte, ma con ciò che riguarda il PC, cioè schermo e rete,
+  /// Le stesse scelte, ma con ciò che riguarda il PC, cioè output e rete,
   /// preso da [other]. Anche l'aspetto, se qui non era ancora stato scelto.
   AppSettings withHardwareOf(AppSettings other) => AppSettings(
     asksLook: asksLook && other.asksLook,
@@ -248,6 +359,10 @@ class AppSettings {
     projectorOn: other.projectorOn,
     projectorScreen: other.projectorScreen,
     projectorName: other.projectorName,
+    projectorLabel: other.projectorLabel,
+    projectorOwn: other.projectorOwn,
+    projectorBlack: other.projectorBlack,
+    moreOutputs: other.moreOutputs,
     slideThemes: slideThemes,
     songTheme: songTheme,
     bibleTheme: bibleTheme,

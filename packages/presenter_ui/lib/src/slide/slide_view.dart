@@ -20,6 +20,7 @@ class SlideView extends StatelessWidget {
     this.theme = SlideTheme.classic,
     this.idle,
     this.still = true,
+    this.transparent = false,
   });
 
   /// Senza testo si vede [idle].
@@ -33,18 +34,29 @@ class SlideView extends StatelessWidget {
   /// Sfondi e orologi fermi, per le anteprime.
   final bool still;
 
+  /// Uno sfondo trasparente lascia vedere ciò che c'è dietro, invece del nero.
+  final bool transparent;
+
   @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      BackdropView(
-        backdropOf(content, black: black, theme: theme, idle: idle),
-        still: still,
-      ),
-      if (!black && content.text.isNotEmpty)
-        SlideElements(content, theme: theme, still: still),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final backdrop = backdropOf(
+      content,
+      black: black,
+      theme: theme,
+      idle: idle,
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        BackdropView(
+          backdrop == Backdrop.none && !transparent ? Backdrop.black : backdrop,
+          still: still,
+        ),
+        if (!black && content.text.isNotEmpty)
+          SlideElements(content, theme: theme, still: still),
+      ],
+    );
+  }
 }
 
 /// Lo sfondo giusto per ciò che si mostra.

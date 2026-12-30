@@ -6,6 +6,7 @@ import '../engine/engine.dart';
 import '../settings/page_body.dart';
 import '../state/categories.dart';
 import '../state/look.dart';
+import '../state/outputs.dart';
 import '../state/settings.dart';
 import '../state/songs.dart';
 import '../state/theme_editor.dart';
@@ -49,7 +50,7 @@ class _Choices extends ConsumerWidget {
       String detail,
       String? chosen,
       String? usual,
-      String usualName,
+      String? usualName,
       void Function(String?) choose,
     ) = switch (target) {
       SongThemeTarget(:final songs) => () {
@@ -82,6 +83,27 @@ class _Choices extends ConsumerWidget {
           null,
           'Come gli altri canti',
           (String? theme) => look.useForCategory(id, theme),
+        );
+      }(),
+      OutputThemeTarget(:final output, :final bible) => () {
+        // Un telefono appena collegato non è ancora tra quelli salvati.
+        final now =
+            settings.outputs.where((o) => o.id == output.id).firstOrNull ??
+            output;
+        final chosen = bible ? now.bible : now.songs;
+        return (
+          'Tema ${bible ? 'della Bibbia' : 'dei canti'} su ${output.name}',
+          bible
+              ? 'Vale per i versetti che si vedono lì.'
+              : 'Vale per i canti che non hanno un aspetto loro.',
+          themeOf(settings, chosen, bible: bible).id,
+          null,
+          null,
+          (String? theme) => ref
+              .read(outputActionsProvider)
+              .save(
+                bible ? now.copyWith(bible: theme) : now.copyWith(songs: theme),
+              ),
         );
       }(),
     };
@@ -118,13 +140,14 @@ class _Choices extends ConsumerWidget {
             child: CardGrid(
               minWidth: 160,
               children: [
-                ThemeCard(
-                  theme: base,
-                  title: usualName,
-                  subtitle: base.name,
-                  selected: !known,
-                  onTap: () => choose(null),
-                ),
+                if (usualName != null)
+                  ThemeCard(
+                    theme: base,
+                    title: usualName,
+                    subtitle: base.name,
+                    selected: !known,
+                    onTap: () => choose(null),
+                  ),
                 for (final theme in settings.slideThemes)
                   ThemeCard(
                     theme: theme,

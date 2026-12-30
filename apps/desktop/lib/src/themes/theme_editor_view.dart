@@ -9,15 +9,16 @@ import '../engine/engine.dart';
 import '../state/categories.dart';
 import '../state/look.dart';
 import '../state/settings.dart';
+import '../state/song_look.dart';
 import '../state/theme_editor.dart';
 import 'theme_board.dart';
+import 'theme_gallery.dart';
 import 'theme_panels.dart';
 
+/// I pannelli, uno alla volta, quando la finestra è stretta.
 enum _Tab {
-  elements('Elementi'),
-  background('Sfondo'),
-  layers('Livelli'),
-  chosen('Scelto');
+  layers('Aggiungi e livelli'),
+  chosen('Proprietà');
 
   const _Tab(this.label);
 
@@ -37,7 +38,7 @@ class ThemeEditorView extends ConsumerStatefulWidget {
 
 class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
   final _focus = FocusNode(debugLabel: 'Editor dei temi');
-  _Tab _tab = _Tab.elements;
+  _Tab _tab = _Tab.chosen;
 
   @override
   void initState() {
@@ -126,41 +127,23 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
   Widget _beside(BuildContext context, double width) {
     final shape = context.shape;
     final small = width < 1100;
-    final left = _tab == _Tab.chosen ? _Tab.elements : _tab;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: shape(0, Splitter.thickness),
       children: [
         SizedBox(
           width: shape(small ? 230 : 270, small ? 200 : 228),
-          child: _surface(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _tabs(left, const [
-                  _Tab.elements,
-                  _Tab.background,
-                  _Tab.layers,
-                ]),
-                Expanded(child: _panel(left)),
-              ],
-            ),
-          ),
+          child: _surface(_layers()),
         ),
         Expanded(child: _center(context)),
         SizedBox(
-          width: shape(small ? 260 : 322, small ? 250 : 270),
+          width: shape(small ? 260 : 322, small ? 250 : 280),
           child: _surface(
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (shape.isDesk)
-                  DeskBar(
-                    title:
-                        widget.draft.element?.kind.caption ??
-                        'Niente di scelto',
-                  ),
-                Expanded(child: _panel(_Tab.chosen)),
+                if (shape.isDesk) DeskBar(title: _chosenName),
+                Expanded(child: _chosen()),
               ],
             ),
           ),
@@ -168,6 +151,39 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
       ],
     );
   }
+
+  String get _chosenName => widget.draft.isBackground
+      ? 'Sfondo'
+      : widget.draft.element?.kind.caption ?? 'Niente di scelto';
+
+  /// Cosa si può aggiungere, e cosa c'è già.
+  Widget _layers() => Builder(
+    builder: (context) {
+      final desk = context.shape.isDesk;
+      Widget title(String text) => desk
+          ? DeskBar(title: text)
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
+              child: Text(text, style: TextStyles.label),
+            );
+      final edge = EdgeInsets.symmetric(horizontal: context.shape(8, 0));
+      return ListView(
+        children: [
+          title('Aggiungi'),
+          Padding(padding: edge, child: const AddPanel()),
+          title('Livelli'),
+          Padding(
+            padding: edge,
+            child: LayersPanel(draft: widget.draft),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _chosen() => widget.draft.isBackground
+      ? BackgroundPanel(theme: widget.draft.theme)
+      : ElementPanel(element: widget.draft.element);
 
   Widget _stacked(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,8 +194,17 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _tabs(_tab, _Tab.values),
-              Expanded(child: _panel(_tab)),
+              Padding(
+                padding: EdgeInsets.all(context.shape(10, 6)),
+                child: SegmentedSelector(
+                  expand: true,
+                  compact: true,
+                  options: {for (final tab in _Tab.values) tab: tab.label},
+                  value: _tab,
+                  onChanged: (tab) => setState(() => _tab = tab),
+                ),
+              ),
+              Expanded(child: _tab == _Tab.layers ? _layers() : _chosen()),
             ],
           ),
         ),
@@ -190,25 +215,6 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
   /// Senza angoli: i pannelli dell'editor stanno a filo in tutti e due gli
   /// aspetti.
   Widget _surface(Widget child) => Panel(radius: 0, child: child);
-
-  Widget _tabs(_Tab value, List<_Tab> tabs) => Padding(
-    padding: EdgeInsets.all(context.shape(10, 6)),
-    child: SegmentedSelector(
-      // Affiancati al testo ognuno è largo quanto il suo nome.
-      expand: tabs.length == _Tab.values.length,
-      compact: true,
-      options: {for (final tab in tabs) tab: tab.label},
-      value: value,
-      onChanged: (tab) => setState(() => _tab = tab),
-    ),
-  );
-
-  Widget _panel(_Tab tab) => switch (tab) {
-    _Tab.elements => const ElementsPanel(),
-    _Tab.background => BackgroundPanel(theme: widget.draft.theme),
-    _Tab.layers => LayersPanel(draft: widget.draft),
-    _Tab.chosen => ElementPanel(element: widget.draft.element),
-  };
 
   Widget _center(BuildContext context) {
     final shape = context.shape;
@@ -232,6 +238,12 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
         if (shape.isDesk) _Header(draft: widget.draft),
         _Toolbar(element: widget.draft.element),
         Expanded(child: board),
+        if (MediaQuery.sizeOf(context).height >= 620)
+          widget.draft.song != null
+              ? _SongSlides(widget.draft)
+              : shape.isDesk
+              ? _Samples(widget.draft)
+              : const SizedBox(),
         if (!shape.isDesk)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -244,6 +256,125 @@ class _ThemeEditorViewState extends ConsumerState<ThemeEditorView> {
       ],
     );
     return shape.isDesk ? _surface(content) : content;
+  }
+}
+
+/// Slide piccole in fila, sotto a quella che si modifica.
+class _Strip extends StatelessWidget {
+  const _Strip({
+    required this.title,
+    this.actions = const [],
+    required this.count,
+    required this.card,
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final int count;
+  final Widget Function(int index) card;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      DeskBar(title: title, actions: actions),
+      SizedBox(
+        height: 148,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(8),
+          itemCount: count,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          // Con le scritte ingrandite da Windows la scheda può essere più alta.
+          itemBuilder: (context, i) => SizedBox(
+            width: 144,
+            child: SingleChildScrollView(child: card(i)),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Il tema con testi di lunghezza diversa. Se ne può scegliere uno da vedere in
+/// grande.
+class _Samples extends ConsumerWidget {
+  const _Samples(this.draft);
+
+  final ThemeDraft draft;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chosen = ref.watch(themeSampleProvider);
+    return _Strip(
+      title: 'Prova con testi diversi',
+      count: ThemeSample.values.length,
+      card: (i) {
+        final sample = ThemeSample.values[i];
+        return OptionCard(
+          compact: true,
+          title: sample.label,
+          selected: sample == chosen,
+          preview: ThemePreview.of(draft.theme, content: sample.content),
+          onTap: () => ref.read(themeSampleProvider.notifier).choose(sample),
+        );
+      },
+    );
+  }
+}
+
+/// Le slide del canto, e per quali valgono le modifiche.
+class _SongSlides extends ConsumerWidget {
+  const _SongSlides(this.draft);
+
+  final ThemeDraft draft;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final editor = ref.read(themeEditorProvider.notifier);
+    final song = draft.song!;
+    final style = SongStyle(song.base, draft.look);
+    final different = draft.isDifferent(draft.slide);
+    final label = song.slides[draft.slide].label;
+    return _Strip(
+      title: 'Slide del canto',
+      actions: [
+        if (different)
+          NumberButton(label: 'Falla come le altre', onTap: editor.likeOthers),
+        SegmentedSelector(
+          compact: true,
+          options: {
+            false: draft.look.slides.isEmpty
+                ? 'Cambia tutte'
+                : 'Tutte, tranne le diverse',
+            true: label.isEmpty ? 'Solo questa' : 'Solo «$label»',
+          },
+          value: draft.single,
+          onChanged: (single) => editor.changeOnly(shown: single),
+        ),
+      ],
+      count: song.slides.length,
+      card: (i) {
+        final slide = song.slides[i];
+        return OptionCard(
+          compact: true,
+          title: slide.label,
+          subtitle: draft.isDifferent(i) ? 'Diversa' : null,
+          selected: i == draft.slide,
+          preview: ThemePreview.of(
+            style.of(slide.text),
+            content: songContent(
+              song.slides,
+              i,
+              title: song.title,
+              author: song.author,
+            ),
+          ),
+          onTap: () => editor.look(i),
+        );
+      },
+    );
   }
 }
 
@@ -264,33 +395,37 @@ class _Header extends ConsumerWidget {
         return Row(
           spacing: shape(8, 4),
           children: [
-            if (!shape.isDesk)
-              draft.saved
-                  ? NumberButton(
-                      icon: IconPaths.close,
-                      semanticLabel: 'Chiudi',
-                      onTap: editor.close,
-                    )
-                  : ConfirmButton(
-                      anchor: (context, open) => NumberButton(
-                        icon: IconPaths.close,
-                        semanticLabel: 'Chiudi',
-                        onTap: open,
-                      ),
-                      confirmation: const Confirmation(
-                        title: 'Chiudere senza salvare?',
-                        detail: 'Le modifiche a questo tema si perdono.',
-                        action: 'Chiudi',
-                      ),
-                      onConfirmed: editor.close,
-                    ),
+            if (!shape.isDesk || draft.song != null)
+              NumberButton(
+                icon: shape.isDesk ? IconPaths.previous : IconPaths.close,
+                semanticLabel: draft.song == null ? 'Chiudi' : 'Torna al canto',
+                onTap: () => editor.leave(editor.close),
+              ),
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: shape(240, 180)),
-                  child: _Name(key: ValueKey(draft.theme.id), draft: draft),
-                ),
+                child: switch (draft.song) {
+                  final song? => Text.rich(
+                    TextSpan(
+                      text: song.title,
+                      children: [
+                        TextSpan(
+                          text: '   Aspetto solo di questo canto',
+                          style: TextStyles.small.copyWith(
+                            color: context.colors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyles.strong,
+                  ),
+                  null => ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: shape(240, 180)),
+                    child: _Name(key: ValueKey(draft.theme.id), draft: draft),
+                  ),
+                },
               ),
             ),
             NumberButton(
@@ -303,28 +438,46 @@ class _Header extends ConsumerWidget {
               semanticLabel: 'Rifai la modifica',
               onTap: draft.next.isEmpty ? null : editor.redo,
             ),
-            if (roomy)
+            if (roomy && !shape.isDesk)
               SegmentedSelector(
                 compact: true,
                 options: {for (final s in ThemeSample.values) s: s.label},
                 value: sample,
                 onChanged: ref.read(themeSampleProvider.notifier).choose,
               ),
-            _Uses(draft: draft),
-            _More(draft: draft),
-            if (!shape.isDesk)
-              AppButton(
-                label: 'Salva',
-                primary: true,
-                height: 44,
-                onTap: draft.saved
-                    ? null
-                    : () {
-                        editor
-                          ..save()
-                          ..close();
-                      },
-              ),
+            if (draft.song case final song?) ...[
+              if (!draft.look.isEmpty)
+                ConfirmButton(
+                  anchor: (context, open) => AppButton(
+                    label: 'Torna al tema ${song.base.name}',
+                    compact: true,
+                    height: 44,
+                    onTap: open,
+                  ),
+                  confirmation: const Confirmation(
+                    title: 'Togliere l’aspetto di questo canto?',
+                    detail: 'Tornerà a usare il suo tema.',
+                    action: 'Togli',
+                  ),
+                  onConfirmed: () => unawaited(editor.backToTheme()),
+                ),
+            ] else ...[
+              _Uses(draft: draft),
+              _More(draft: draft),
+            ],
+            AppButton(
+              label: draft.saved ? 'Salvato' : 'Salva',
+              primary: !draft.saved,
+              height: 44,
+              onTap: draft.saved
+                  ? null
+                  : () {
+                      editor.save();
+                      // Nel Classico l'editor copre tutto: salvato, si torna
+                      // dov'era.
+                      if (!shape.isDesk) editor.close();
+                    },
+            ),
           ],
         );
       },
@@ -412,19 +565,24 @@ class _Uses extends ConsumerWidget {
     final categories =
         ref.watch(categoriesProvider).value ?? const <CategoryItem>[];
     final look = ref.read(lookProvider);
+    // Con un output solo il suo nome non serve.
+    final outputs = context.shape.isDesk
+        ? settings.outputs.where((o) => o.follow == null).toList()
+        : [settings.mainOutput];
+    final one = outputs.length == 1;
     final uses = <(String, int?, bool, ValueChanged<bool>)>[
-      (
-        'Tutti i canti',
-        null,
-        settings.songTheme == theme.id,
-        (on) => look.useForSongs(theme, on: on),
-      ),
-      (
-        'La Bibbia',
-        null,
-        settings.bibleTheme == theme.id,
-        (on) => look.useForBible(theme, on: on),
-      ),
+      for (final output in outputs)
+        for (final bible in [false, true])
+          (
+            one
+                ? bible
+                      ? 'La Bibbia'
+                      : 'Tutti i canti'
+                : '${bible ? 'Bibbia' : 'Canti'}, ${output.name}',
+            null,
+            (bible ? output.bible : output.songs) == theme.id,
+            (on) => look.useOn(output, theme, bible: bible, on: on),
+          ),
       for (final category in categories)
         (
           category.name,
@@ -531,6 +689,7 @@ class _More extends ConsumerWidget {
               final next = themes.firstWhere((t) => t.id != draft.theme.id);
               final desk =
                   ref.read(settingsProvider).appearance.look == AppLook.desk;
+              editor.forget();
               await ref.read(lookProvider).remove(draft.theme);
               // Da scrivania un tema aperto c'è sempre.
               desk ? editor.open(next) : editor.close();
@@ -591,6 +750,68 @@ class _Toolbar extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Chiede cosa fare delle modifiche prima di aprire altro.
+class LeaveThemeDialog extends ConsumerWidget {
+  const LeaveThemeDialog({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asking = ref.watch(leavingProvider) != null;
+    final draft = ref.watch(themeEditorProvider);
+    if (!asking || draft == null) return const SizedBox();
+    final leaving = ref.read(leavingProvider.notifier);
+    final name = draft.song?.title ?? draft.theme.name;
+    return ModalLayer(
+      label: 'Modifiche non salvate',
+      maxWidth: 460,
+      onDismiss: leaving.stay,
+      child: Padding(
+        padding: EdgeInsets.all(context.shape(24, 18)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(
+                  name.isEmpty
+                      ? 'Salvare le modifiche?'
+                      : 'Salvare le modifiche a «$name»?',
+                  style: TextStyles.title,
+                ),
+                Text(
+                  'Finché non salvi, sugli schermi resta la versione di prima.',
+                  style: TextStyles.body.copyWith(color: context.colors.muted),
+                ),
+              ],
+            ),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                AppButton(label: 'Annulla', onTap: leaving.stay),
+                AppButton(
+                  label: 'Non salvare',
+                  onTap: () => leaving.go(save: false),
+                ),
+                AppButton(
+                  label: 'Salva',
+                  primary: true,
+                  onTap: () => leaving.go(save: true),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

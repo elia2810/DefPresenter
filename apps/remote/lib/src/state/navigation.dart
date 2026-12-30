@@ -37,9 +37,11 @@ class ModeController extends Notifier<Mode?> {
       }
     });
     final store = ref.watch(storeProvider);
-    return store.pc == null
+    final mode = store.pc == null
         ? null
         : Mode.values.asNameMap()[store.read('mode')];
+    ref.read(linkProvider.notifier).mirroring = mode == Mode.mirror;
+    return mode;
   }
 
   void sing() => _set(Mode.sing);
@@ -60,6 +62,7 @@ class ModeController extends Notifier<Mode?> {
 
   void _set(Mode? mode) {
     state = mode;
+    ref.read(linkProvider.notifier).mirroring = mode == Mode.mirror;
     ref.read(storeProvider).write('mode', mode?.name);
   }
 }

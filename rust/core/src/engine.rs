@@ -30,6 +30,9 @@ pub struct Live {
     /// L'id del tema scelto per questo canto o per una sua categoria. `None` se
     /// vale quello dei canti o della Bibbia.
     pub theme: Option<String>,
+    /// L'aspetto fatto apposta per questo canto. Come i temi, lo legge solo chi
+    /// disegna.
+    pub look: Option<String>,
 }
 
 impl Live {
@@ -194,8 +197,10 @@ impl Engine {
         if let Some(live) = &mut next.live
             && let Some(Item::Song { song_id }) = live.item
             && let Ok(theme) = library.theme_of(song_id)
+            && let Ok(song) = library.song(song_id)
         {
             live.theme = theme;
+            live.look = song.look;
         }
         self.publish(&mut state, next);
     }
@@ -212,6 +217,11 @@ impl Engine {
     /// Dà un tema a questi canti. Con `None` tornano a quello della categoria.
     pub fn set_song_theme(&self, songs: &[i64], theme: Option<&str>) -> crate::Result<()> {
         self.restyle(|library| library.set_song_theme(songs, theme))
+    }
+
+    /// Dà a un canto un aspetto fatto apposta. Con `None` torna a quello del tema.
+    pub fn set_song_look(&self, song: i64, look: Option<&str>) -> crate::Result<()> {
+        self.restyle(|library| library.set_song_look(song, look))
     }
 
     pub fn set_category_theme(&self, category: i64, theme: Option<&str>) -> crate::Result<()> {
@@ -288,22 +298,22 @@ impl Engine {
 
     fn load(&self, item: Item, index: usize) -> Result<Live, CommandError> {
         let library = self.library();
-        let (title, subtitle, slides, theme) = match item {
+        let (title, subtitle, slides, theme, look) = match item {
             Item::Song { song_id } => {
                 let song = library.song(song_id)?;
                 let slides = song.slides();
-                (song.title, song.author, slides, library.theme_of(song_id)?)
+                (song.title, song.author, slides, library.theme_of(song_id)?, song.look)
             }
             Item::Chapter { book_id, chapter } => {
                 let chapter = library.chapter(book_id, chapter)?;
                 let slides = chapter.slides();
-                (chapter.title(), chapter.bible, slides, None)
+                (chapter.title(), chapter.bible, slides, None, None)
             }
         };
         if index >= slides.len() {
             return Err(CommandError::NoSuchSlide);
         }
-        Ok(Live { item: Some(item), title, subtitle, slides: slides.into(), index, theme })
+        Ok(Live { item: Some(item), title, subtitle, slides: slides.into(), index, theme, look })
     }
 }
 

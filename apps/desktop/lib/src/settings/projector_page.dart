@@ -7,6 +7,7 @@ import '../state/projector.dart';
 import '../state/settings.dart';
 import 'page_body.dart';
 import 'previews.dart';
+import 'screens.dart';
 
 /// Dove si vedono le slide.
 class ProjectorPage extends ConsumerWidget {
@@ -19,7 +20,7 @@ class ProjectorPage extends ConsumerWidget {
     final projector = ref.watch(projectorProvider).value;
     final screens = projector?.screens ?? const <ScreenItem>[];
     final colors = context.colors;
-    final notice = _notice(settings, projector);
+    final notice = screenNotice(settings.mainOutput, projector);
     return PageBody(
       title: 'Proiettore',
       children: [
@@ -95,37 +96,6 @@ class ProjectorPage extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  /// Cosa impedisce di proiettare, e come rimediare.
-  static (String, String)? _notice(
-    AppSettings settings,
-    ProjectorState? projector,
-  ) {
-    if (projector == null) return null;
-    final name = settings.projectorName;
-    return switch (projector.status) {
-      ProjectorStatus.disconnected => (
-        name.isEmpty
-            ? 'Lo schermo scelto non è collegato'
-            : '$name non è collegato',
-        'Appena lo ricolleghi le slide tornano lì.',
-      ),
-      ProjectorStatus.onControlScreen => (
-        'Sullo schermo scelto c’è la regia',
-        'Sposta questa finestra su un altro schermo, oppure scegline un altro.',
-      ),
-      ProjectorStatus.failed => (
-        'Il proiettore non si apre',
-        projector.problem ?? '',
-      ),
-      _ when projector.screens.length < 2 => (
-        'C’è un solo schermo',
-        'Collega il proiettore. Se è già acceso, premi Windows + P e scegli '
-            '«Estendi».',
-      ),
-      _ => null,
-    };
   }
 }
 

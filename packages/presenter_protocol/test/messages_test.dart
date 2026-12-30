@@ -27,6 +27,21 @@ void main() {
       ),
       jsonDecode(fixture('hello_projector')),
     );
+    expect(
+      jsonDecode(
+        const Hello(
+          deviceId: 'proiettore',
+          name: 'Proiettore',
+          form: 'projector',
+          output: 'tv-2',
+        ).toJson(),
+      ),
+      jsonDecode(fixture('hello_output')),
+    );
+    expect(
+      jsonDecode(Hello.mirroring(on: true)),
+      jsonDecode(fixture('mirroring')),
+    );
     const phone = Hello(
       deviceId: 'telefono-1',
       name: 'Telefono regia',

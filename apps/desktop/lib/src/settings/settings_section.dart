@@ -8,10 +8,12 @@ import '../layout.dart';
 import '../state/navigation.dart';
 import '../look/look_card.dart';
 import '../state/settings.dart';
+import '../state/theme_editor.dart';
 import '../themes/theme_gallery.dart';
 import '../widgets/section_button.dart';
 import 'idle_page.dart';
 import 'library_page.dart';
+import 'outputs_page.dart';
 import 'page_body.dart';
 import 'previews.dart';
 import 'projector_page.dart';
@@ -26,7 +28,7 @@ class SettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final desk = context.shape.isDesk;
     final chosen = ref.watch(settingsPageProvider);
-    final current = desk && !chosen.onDesk ? SettingsPage.appearance : chosen;
+    final current = SettingsPages.shown(chosen, context.shape.look);
     final nav = _Nav(current);
     return Stack(
       clipBehavior: Clip.none,
@@ -44,6 +46,7 @@ class SettingsSection extends ConsumerWidget {
                     SettingsPage.reading => const _Reading(),
                     SettingsPage.library => const LibraryPage(),
                     SettingsPage.projector => const ProjectorPage(),
+                    SettingsPage.outputs => const OutputsPage(),
                     SettingsPage.themes => const ThemesPage(),
                     SettingsPage.idle => const IdlePage(),
                     SettingsPage.remote => const RemotePage(),
@@ -124,26 +127,29 @@ class SettingsSection extends ConsumerWidget {
         child: const SizedBox(width: Splitter.thickness),
       ),
       Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DeskBar(title: current.label),
-            Expanded(
-              child: SingleChildScrollView(
-                key: ValueKey(current),
-                padding: const EdgeInsets.all(18),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  // Più larghe, nome e comando finirebbero troppo lontani.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
-                    child: page,
+        // Gli output hanno un elenco loro, e usano tutto il posto.
+        child: current == SettingsPage.outputs
+            ? page
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DeskBar(title: current.label),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: ValueKey(current),
+                      padding: const EdgeInsets.all(18),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        // Più larghe, nome e comando finirebbero troppo lontani.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 760),
+                          child: page,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     ],
   );
@@ -167,14 +173,13 @@ class _Nav extends ConsumerWidget {
             child: Text('Impostazioni', style: TextStyles.title),
           ),
         ),
-      for (final page in SettingsPage.values)
-        if (page.onDesk || !context.shape.isDesk)
-          NavItem(
-            icon: page.icon,
-            label: page.label,
-            selected: page == current,
-            onTap: () => ref.read(settingsPageProvider.notifier).open(page),
-          ),
+      for (final page in SettingsPage.of(context.shape.look))
+        NavItem(
+          icon: page.icon,
+          label: page.label,
+          selected: page == current,
+          onTap: () => ref.read(settingsPageProvider.notifier).open(page),
+        ),
     ],
   );
 }
@@ -199,7 +204,10 @@ class _Appearance extends ConsumerWidget {
               LookCard(
                 look: look,
                 selected: look == appearance.look,
-                onTap: () => change(appearance.copyWith(look: look)),
+                // Cambiando aspetto l'editor dei temi si chiude.
+                onTap: () => ref
+                    .read(themeEditorProvider.notifier)
+                    .leave(() => change(appearance.copyWith(look: look))),
               ),
           ],
         ),

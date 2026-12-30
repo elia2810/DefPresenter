@@ -5,7 +5,18 @@ import '../theme/colors.dart';
 import '../wallpaper/wallpaper.dart';
 
 /// Cosa si vede sul proiettore quando non si presenta nulla.
-enum IdleKind { hills, stars, rays, arches, image, video, black }
+enum IdleKind {
+  hills,
+  stars,
+  rays,
+  arches,
+  image,
+  video,
+  black,
+
+  /// Niente, per una diretta: dietro c'è la telecamera.
+  transparent,
+}
 
 @immutable
 class IdleScreen {
@@ -61,6 +72,7 @@ class IdleScreen {
     IdleKind.image => Backdrop.image(image),
     IdleKind.video => Backdrop.video(video),
     IdleKind.black => Backdrop.black,
+    IdleKind.transparent => Backdrop.none,
   };
 
   Backdrop _drawing(WallpaperKind kind) =>
@@ -92,7 +104,7 @@ class IdleScreen {
   };
 }
 
-enum BackdropKind { color, drawing, image, video }
+enum BackdropKind { none, color, drawing, image, video }
 
 /// Uno sfondo già deciso. Due uguali sono lo stesso sfondo: passando da una slide
 /// all'altra non riparte da capo.
@@ -107,6 +119,9 @@ class Backdrop {
     this.file,
     this.dim = 0,
   });
+
+  /// Trasparente: si vede ciò che c'è dietro alla slide.
+  static const none = Backdrop._(BackdropKind.none, color: Color(0x00000000));
 
   const Backdrop.color(Color color) : this._(BackdropKind.color, color: color);
 

@@ -30,9 +30,9 @@ pub fn is_name(name: &str) -> bool {
     name.split_once('.').is_some_and(|(stem, kind)| simple(stem, true) && simple(kind, false))
 }
 
-/// Il file `name`, se è tra quelli `in_use`.
-pub async fn send(folder: &Path, name: &str, in_use: &[String]) -> Response {
-    if !is_name(name) || !in_use.iter().any(|n| n == name) {
+/// Il file `name`. Che sia in uso lo controlla chi chiama.
+pub async fn send(folder: &Path, name: &str) -> Response {
+    if !is_name(name) {
         return StatusCode::NOT_FOUND.into_response();
     }
     let Ok(file) = File::open(folder.join(name)).await else {
